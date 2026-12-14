@@ -3624,6 +3624,8 @@ function runBadgeFx(){
   if(badgeBusy || !badgeQueue.length) return;
   var d = $("donefx");
   if(d && d.classList && d.classList.contains("on")){ setTimeout(runBadgeFx, 900); return; }
+  var sc0 = $("scard");
+  if(sc0 && sc0.classList && sc0.classList.contains("on")){ setTimeout(runBadgeFx, 900); return; }
   var t = badgeQueue.shift();
   if(pendingBadges.indexOf(t) < 0) pendingBadges.push(t);
   var f = $("setfx");
@@ -4405,6 +4407,7 @@ function closeShareCard(){
   if(!sc) return;
   sc.classList.remove("on");
   sc.setAttribute("aria-hidden","true");
+  if(badgeQueue.length) setTimeout(runBadgeFx, 500);
 }
 
 function dayDoneFx(){
@@ -4436,6 +4439,7 @@ function dayDoneFxHide(){
   clearTimeout(dayDoneFx._t);
   d.classList.remove("on");
   d.setAttribute("aria-hidden","true");
+  if(badgeQueue.length) setTimeout(runBadgeFx, 700);
 }
 function beepDone(){
   if(isBeginner()) flashScreen();
