@@ -5042,6 +5042,10 @@ function motivStats(){
     if(top > running + 0.05){ if(running > 0) st.prs++; running = top; }
   });
   st.top = running;
+  lifts.forEach(function(Lf){
+    var mm = moveState(Lf.id);
+    if(mm && mm.rm > 0 && mm.rm > (st.byLift[Lf.id] || 0)) st.byLift[Lf.id] = mm.rm;
+  });
   var streak = 0, ws = weekStartOf(todayIso());
   if(!st.byWeek[ws]) ws = addDaysIso(ws, -7);
   while(st.byWeek[ws]){ streak++; ws = addDaysIso(ws, -7); }
@@ -6207,6 +6211,7 @@ function setOneRM(id, kg, quiet){
   }
   saveMoves();
   render();
+  if(!quiet) badgeCheck();
   if(quiet) return;
   renderSettings();
   var nm = (lifts.filter(function(x){ return x.id === id; })[0] || {}).name || "";
