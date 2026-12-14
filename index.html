@@ -3427,7 +3427,7 @@ function renderCal(){
       btn.appendChild(el("i","cal-tags", st.shorts.join("·")));
     } else if(plist.length || plan){
       var pl = plist.map(shortName);
-      btn.appendChild(el("i","cal-tags", pl.length ? pl.join("·") : plan.ses + " 예정"));
+      btn.appendChild(el("i","cal-tags", pl.length ? pl.join("·") : "운동 예정"));
     } else if(rst){
       btn.appendChild(el("i","cal-tags","휴식 " + rst.map(function(x){ return x.label; }).slice(0,2).join("·")));
     }
