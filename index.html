@@ -5512,6 +5512,13 @@ function renderColl(){
     box.appendChild(grp);
   });
 
+  var rb = el("button","btn wide","받은 배지 알림 다시 보기");
+  rb.onclick = function(){
+    del(K.badges);
+    toast("다음 운동 완료 때 배지 알림이 다시 뜹니다.");
+  };
+  box.appendChild(rb);
+
   var i = 0;
   function step(){
     var budget = 2;
