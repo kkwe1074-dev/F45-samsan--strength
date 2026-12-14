@@ -6202,7 +6202,11 @@ function setOneRM(id, kg, quiet){
       var it = todayItem(id);
       if(it){
         if(doneCount(it) > 0) kept = true;
-        else { delete it.manual; saveLog(ensureLog()); }
+        else {
+          if(m.w !== null && m.w !== undefined) it.w = m.w;
+          delete it.manual;
+          saveLog(ensureLog());
+        }
       }
     }
   } else {
