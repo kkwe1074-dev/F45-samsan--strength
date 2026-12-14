@@ -4747,28 +4747,7 @@ function renderOnboard(){
     });
     fs.appendChild(seg2);
     wrap.appendChild(fs);
-
-    var fd = el("div","field");
-    fd.appendChild(el("label",null,"운동하는 요일"));
-    var days = el("div","days");
-    [1,2,3,4,5,6,0].forEach(function(dw){
-      var b = el("button", has(ob.days,dw) ? "on" : "", DOW[dw]);
-      b.onclick = function(){
-        if(has(ob.days,dw)) ob.days = ob.days.filter(function(x){ return x !== dw; });
-        else ob.days = ob.days.concat([dw]);
-        renderOnboard();
-      };
-      days.appendChild(b);
-    });
-    fd.appendChild(days);
-    var quick = el("div","btnrow");
-    [["월·수·금",[1,3,5]],["화·목",[2,4]],["월·화·목·금",[1,2,4,5]]].forEach(function(q){
-      var b = el("button","btn",q[0]);
-      b.onclick = function(){ ob.days = q[1].slice(); renderOnboard(); };
-      quick.appendChild(b);
-    });
-    fd.appendChild(quick);
-    wrap.appendChild(fd);
+    wrap.appendChild(el("p","onb-p","운동 요일은 시작한 뒤 설정에서 종목별로 정하시면 됩니다."));
   }
 
   if(ob.step === 4){
@@ -4809,7 +4788,6 @@ function obNext(){
     if(!ob.weight || !isFinite(kg) || kg <= 0){ ob.err = "체중을 숫자로 적어 주십시오."; renderOnboard(); return; }
     ob.step = 3; renderOnboard(); return;
   }
-  if(!ob.days.length){ ob.err = "운동하는 요일을 하나 이상 골라 주십시오."; renderOnboard(); return; }
   if(ob.step === 3){ ob.step = 4; if(!cpSel) cpSel = { A:(ses.A||[]).slice(), B:(ses.B||[]).slice() }; renderOnboard(); return; }
   if(!cpSel || !cpSel.ids || !cpSel.ids.length){ ob.err = "종목을 하나 이상 골라 주십시오."; renderOnboard(); return; }
   finishOnboard();
