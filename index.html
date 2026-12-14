@@ -5527,6 +5527,7 @@ function openRMWeek(after){
       var v = parseFloat(inputs[i].value);
       if(!isNaN(v) && v > 0) setOneRM(inputs[i].getAttribute("data-rm"), v, true);
     }
+    badgeCheck();
     closeRMWeek(true);
   };
   box.appendChild(ok);
