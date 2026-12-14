@@ -5514,8 +5514,16 @@ function renderColl(){
 
   var rb = el("button","btn wide","받은 배지 알림 다시 보기");
   rb.onclick = function(){
-    del(K.badges);
-    toast("다음 운동 완료 때 배지 알림이 다시 뜹니다.");
+    var all = badgeNow();
+    if(!all.length){ toast("아직 받은 배지가 없습니다."); return; }
+    put(K.badges, all);
+    badgeQueue = all.slice();
+    badgeBusy = false;
+    clearTimeout(badgeFxTimer);
+    var f0 = $("setfx");
+    if(f0) f0.className = "setfx";
+    runBadgeFx();
+    toast("배지 알림을 다시 보여 드립니다 · " + all.length + "개");
   };
   box.appendChild(rb);
 
