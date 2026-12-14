@@ -5529,6 +5529,7 @@ function openRMWeek(after){
     }
     badgeCheck();
     closeRMWeek(true);
+    setTimeout(badgeCheck, 800);
   };
   box.appendChild(ok);
   var skip = el("button","rowbtn");
