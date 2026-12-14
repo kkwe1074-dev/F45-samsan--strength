@@ -4705,17 +4705,12 @@ function renderOnboard(){
     wrap.appendChild(el("p","onb-p","체중에 맞춰 시작 무게와 영양 목표를 계산합니다. 나중에 언제든 바꿀 수 있습니다."));
     var fw = el("div","field");
     var lw = el("label"); lw.appendChild(document.createTextNode("체중 "));
-    var up = el("span","unitpick");
-    ["kg","lb"].forEach(function(u){
-      var b = el("button", ob.unit === u ? "on" : "", u.toUpperCase());
-      b.onclick = function(){ ob.unit = u; renderOnboard(); };
-      up.appendChild(b);
-    });
-    lw.appendChild(up);
+    lw.appendChild(el("em",null,"kg"));
+    ob.unit = "kg";
     fw.appendChild(lw);
     var wInp = document.createElement("input");
     wInp.className = "inp"; wInp.type = "number"; wInp.inputMode = "decimal"; wInp.step = "0.1";
-    wInp.placeholder = ob.unit === "kg" ? "예: 70" : "예: 155";
+    wInp.placeholder = "예: 70";
     wInp.value = ob.weight;
     wInp.addEventListener("input", function(){ ob.weight = wInp.value; });
     fw.appendChild(wInp);
