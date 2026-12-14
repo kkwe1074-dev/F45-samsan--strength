@@ -832,6 +832,14 @@ html[data-theme="light"] .toast{background:#16161a;color:#fff}
 .seg button small{display:block;font-size:10px;font-weight:600;color:var(--dim2);margin-top:3px;letter-spacing:0}
 .seg button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .seg button.on small{color:var(--accent)}
+.seg button.on.mbeg{border-color:#5C93D8;background:rgba(96,150,222,.16);color:#77A9E8;box-shadow:0 0 0 1px #5C93D8 inset}
+.seg button.on.mbeg small{color:#77A9E8;opacity:.9}
+.seg button.on.mexp{border-color:#C99239;background:rgba(226,162,63,.15);color:#E0A94F;box-shadow:0 0 0 1px #C99239 inset}
+.seg button.on.mexp small{color:#E0A94F;opacity:.9}
+html[data-theme="light"] .seg button.on.mbeg{border-color:#5B84B5;background:#DCE7F4;color:#2E5580;box-shadow:0 0 0 1px #5B84B5 inset}
+html[data-theme="light"] .seg button.on.mbeg small{color:#2E5580}
+html[data-theme="light"] .seg button.on.mexp{border-color:#BE8F3C;background:#F3E6CD;color:#8A5C18;box-shadow:0 0 0 1px #BE8F3C inset}
+html[data-theme="light"] .seg button.on.mexp small{color:#8A5C18}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .days button{padding:13px 0;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-size:13px;font-weight:900}
 .days button.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -4738,7 +4746,7 @@ function renderOnboard(){
     var fs = el("div","field");
     var seg2 = el("div","seg");
     [["beginner","베이직","5×5가 처음"],["experienced","5×5 Strength","바벨 운동이 익숙"]].forEach(function(p){
-      var b = el("button", ob.mode === p[0] ? "on" : "");
+      var b = el("button", (ob.mode === p[0] ? "on " : "") + (p[0] === "beginner" ? "mbeg" : "mexp"));
       b.appendChild(document.createTextNode(p[1]));
       b.appendChild(el("small",null,p[2]));
       b.onclick = function(){ ob.mode = p[0]; renderOnboard(); };
