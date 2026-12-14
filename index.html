@@ -4680,7 +4680,7 @@ function renderOnboard(){
     var l2 = el("label"); l2.appendChild(document.createTextNode("성별 ")); l2.appendChild(el("em",null,"선택"));
     f2.appendChild(l2);
     var seg = el("div","seg");
-    [["m","남성"],["f","여성"],["","선택 안 함"]].forEach(function(p){
+    [["m","남성"],["f","여성"]].forEach(function(p){
       var b = el("button", ob.gender === p[0] ? "on" : "", p[1]);
       b.onclick = function(){ ob.gender = p[0]; renderOnboard(); };
       seg.appendChild(b);
