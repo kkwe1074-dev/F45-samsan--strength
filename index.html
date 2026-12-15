@@ -5626,23 +5626,45 @@ function liftGraph(id, name, weeks){
 }
 function rmTrendPts(id){
   var hs = (S.rmhist && S.rmhist[id]) ? S.rmhist[id].filter(function(x){ return x && Number(x.v) > 0; }) : [];
-  if(hs.length >= 2) return { pts: hs.map(function(x){ return { lab:x.d, v:Number(x.v) }; }), est:false };
-  var weeks = liftWeeks(id, 12);
-  if(weeks){
-    var f = weeks.filter(function(x){ return x.v; });
-    if(f.length >= 2) return { pts: f.map(function(x){ return { lab:x.wk, v:x.v }; }), est:true };
+  var byW = liftWeekMap(id);
+  var startIso = "";
+  var ds = logDates().slice().sort();
+  if(ds.length) startIso = ds[0];
+  if(hs.length){
+    var h0 = hs.slice().sort(function(a,b){ return String(a.d) < String(b.d) ? -1 : 1; })[0].d;
+    if(!startIso || String(h0) < startIso) startIso = h0;
   }
-  return { pts: [], est:false };
+  if(!startIso) return { pts:[], est:false };
+  var curIso = weekStartOf(startIso), wsNow = weekStartOf(todayIso());
+  var out = [], last = 0, est = false, guard = 0;
+  while(curIso <= wsNow && guard < 260){
+    var v = 0;
+    hs.forEach(function(h){
+      if(weekStartOf(String(h.d)) === curIso && Number(h.v) > v) v = Number(h.v);
+    });
+    if(!v && byW[curIso]){ v = byW[curIso]; est = true; }
+    if(v) last = v;
+    if(v || last) out.push({ lab: curIso, v: v || last });
+    curIso = addDaysIso(curIso, 7); guard++;
+  }
+  return { pts: out, est: est };
 }
 function rmTrendCard(id, name){
   var card = el("div","clg");
   var head = el("div","clgh");
-  head.appendChild(el("span", null, name + (rmTrendPts(id).est ? " · 추정" : "")));
   var got = rmTrendPts(id), weeks2 = got.pts;
-  var val = el("b");
-  if(weeks2.length < 2){ val.textContent = "기록 없음"; head.appendChild(val); card.appendChild(head); return card; }
+  head.appendChild(el("span", null, name + (got.est ? " · 추정 포함" : "")));
+  if(weeks2.length < 2){
+    var v0 = el("b"); v0.textContent = "기록 없음";
+    head.appendChild(v0); card.appendChild(head);
+    if(weeks2.length === 1){
+      var g0 = el("div","hintline","이번 주 기록부터 시작했습니다. 다음 주부터 선이 이어집니다.");
+      card.appendChild(g0);
+    }
+    return card;
+  }
   var first = weeks2[0].v, last = weeks2[weeks2.length-1].v;
-  val.textContent = fmtW(last);
+  var val = el("b"); val.textContent = fmtW(last);
   head.appendChild(val);
   card.appendChild(head);
 
@@ -5650,7 +5672,7 @@ function rmTrendCard(id, name){
   var nums = weeks2.map(function(x){ return x.v; });
   var min = Math.min.apply(null, nums), max = Math.max.apply(null, nums);
   if(max - min < 2){ var mid = (max + min) / 2; min = mid - 1; max = mid + 1; }
-  var stepX = weeks2.length > 1 ? (W - padX * 2) / (weeks2.length - 1) : 0;
+  var stepX = (W - padX * 2) / (weeks2.length - 1);
   var d = "";
   weeks2.forEach(function(x, i){
     var px = padX + stepX * i, py = padY + (H - padY*2) * (1 - (x.v - min) / (max - min));
@@ -5663,7 +5685,7 @@ function rmTrendCard(id, name){
   g.innerHTML = svg;
   card.appendChild(g);
   var ft = el("div","clgf");
-  ft.appendChild(el("span", null, mmdd(weeks2[0].lab)));
+  ft.appendChild(el("span", null, mmdd(weeks2[0].lab) + " 시작"));
   var dv = Math.round((last - first) * 10) / 10;
   var dd = el("em", null, (dv > 0 ? "+" : "") + dv + (S.unit === "lb" ? "lb" : "kg"));
   if(dv < 0) dd.className = "down";
