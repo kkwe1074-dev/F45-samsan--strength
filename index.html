@@ -7370,7 +7370,19 @@ boot();
    (https 로 열었을 때만 동작하고, 안 되면 조용히 넘어갑니다) */
 if("serviceWorker" in navigator){
   window.addEventListener("load", function(){
-    try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
+    try{
+      navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(function(reg){
+        try{ reg.update(); }catch(e){}
+        setInterval(function(){ try{ reg.update(); }catch(e){} }, 60000);
+        if(reg.waiting){ try{ reg.waiting.postMessage({type:"skip"}); }catch(e){} }
+      }).catch(function(){});
+      var reloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function(){
+        if(reloaded) return;
+        reloaded = true;
+        setTimeout(function(){ location.reload(); }, 300);
+      });
+    }catch(e){}
   });
 }
 })();

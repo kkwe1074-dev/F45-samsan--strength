@@ -2,7 +2,7 @@
    - 열 때는 먼저 인터넷에서 새 화면을 받아 옵니다(고친 화면이 바로 보이도록).
    - 인터넷이 없으면 담아 둔 화면으로 엽니다.
    - 기록(localStorage)은 이 파일과 상관없이 기기에 그대로 남습니다. */
-var CACHE = "f45-samsan-strength-v6";
+var CACHE = "f45-samsan-strength-v7";
 var ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
@@ -35,6 +35,10 @@ self.addEventListener("activate", function(e){
   );
 });
 
+self.addEventListener("message", function(e){
+  if(e.data && e.data.type === "skip") self.skipWaiting();
+});
+
 self.addEventListener("fetch", function(e){
   var req = e.request;
   if(req.method !== "GET") return;
@@ -45,7 +49,7 @@ self.addEventListener("fetch", function(e){
   /* 화면 열기: 인터넷 우선, 없으면 담아 둔 화면 */
   if(req.mode === "navigate"){
     e.respondWith(
-      fetch(req).then(function(r){
+      fetch(req, {cache:"reload"}).then(function(r){
         var copy = r.clone();
         caches.open(CACHE).then(function(c){ c.put("./index.html", copy); });
         return r;
