@@ -3295,7 +3295,8 @@ function renderNut(){
   if(!nutDay){
     var inDays = false;
     try{ inDays = todayLiftsByDay().length > 0 && !isPaused(); }catch(e){}
-    if(!inDays && S.profile && has(S.profile.days, new Date().getDay())) inDays = true;
+    /* 일정이 아직 없는 초기 상태에서만 요일 설정을 씁니다 */
+    if(!inDays && (sesList().length === 0) && S.profile && has(S.profile.days, new Date().getDay())) inDays = true;
     nutDay = inDays ? "train" : "rest";
   }
   var isTr = nutDay !== "rest";
