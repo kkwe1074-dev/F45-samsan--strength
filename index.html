@@ -7212,6 +7212,7 @@ function boot(){
     $("menuTitle").textContent = MENU_TITLES[key] || "";
     var ps = sh.querySelectorAll(".menupanel");
     for(var i=0;i<ps.length;i++) ps[i].classList.toggle("on", ps[i].id === "panel-" + key);
+    if(key === "nut"){ nutDay = ""; renderNut(); }
     sh.className = "msheet on";
     sh.scrollTop = 0;
   }
