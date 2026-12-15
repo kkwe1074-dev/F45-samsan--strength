@@ -86,6 +86,17 @@ html[data-theme="light"] .logo-b{display:block}
 .main-uslot{margin-left:auto;flex:0 0 auto;display:flex;align-items:center}
 .main-uslot .unitSw{margin:0;transform:scale(.92);transform-origin:right center}
 .wtunit{font-size:13px;font-weight:800;color:var(--dim);margin-left:2px}
+.mainmenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.mmbtn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:13px 14px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line);text-align:left;transition:transform .12s ease,border-color .15s ease}
+.mmbtn:active{transform:scale(.98);border-color:var(--accent)}
+.mmbtn b{font-size:13.5px;font-weight:900;color:var(--ink);letter-spacing:-.2px}
+.mmbtn span{font-size:11px;font-weight:700;color:var(--dim2)}
+html[data-theme="light"] .mmbtn{box-shadow:var(--shadow-card)}
+#menuSheet{z-index:58}
+.menupanel{display:none}
+.menupanel.on{display:block}
+.menupanel .sec:first-child{margin-top:4px}
 .todayline{font-size:11.5px;color:var(--dim);letter-spacing:.6px;font-weight:600}
 .modebadge{font-size:10px;font-weight:900;letter-spacing:.5px;padding:4px 9px;border-radius:99px;
   background:rgba(96,150,222,.17);color:#77A9E8;white-space:nowrap}
@@ -1223,39 +1234,55 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
 
   <div id="lifts"></div>
   <div class="cycbar" id="cycBar"></div>
-  <h2 class="sec">성장 기록</h2>
-  <div class="motiv" id="motiv"></div>
-  <div class="form" id="form">
-    <input type="text" id="fName" placeholder="종목 이름 (예: 풀업)">
-    <div class="row3">
-      <label>세트<input type="number" id="fSets" value="3" inputmode="numeric"></label>
-      <label>횟수<input type="number" id="fReps" value="8" inputmode="numeric"></label>
-      <label>올리는 무게<input type="number" id="fInc" value="2.5" step="0.5" inputmode="decimal"></label>
-    </div>
-    <button class="save" id="fSave">추가</button>
-  </div>
 
-  <h2 class="sec">운동 캘린더</h2>
-  <div class="cal" id="cal"></div>
-
-  <h2 class="sec">영양 · 회복</h2>
-  <div class="nut" id="nut"></div>
-
-  <h2 class="sec">최근 기록</h2>
-  <div id="history"></div>
-
-  <div class="note">
-    <div class="nhead">
-      <div class="nlabel">MEMO · TODAY</div>
-      <button id="memoAll" class="nall">지난 메모 보기 ›</button>
-    </div>
-    <textarea id="memo" placeholder="컨디션, 통증, 자세 체크..."></textarea>
+  <div class="mainmenu" id="mainMenu">
+    <button class="mmbtn" data-panel="motiv"><b>성장 기록</b><span>볼륨 · 배지 컬렉션</span></button>
+    <button class="mmbtn" data-panel="cal"><b>운동 캘린더</b><span>일정 · 출석 현황</span></button>
+    <button class="mmbtn" data-panel="nut"><b>영양 · 회복</b><span>단백질 · 수분 목표</span></button>
+    <button class="mmbtn" data-panel="hist"><b>기록 · 메모</b><span>최근 운동 · 오늘 메모</span></button>
   </div>
 
   <div class="foot">
     기록은 이 기기 브라우저에만 저장됩니다<br>
     <button id="footSettings">설정 · 백업 · 복구</button>
     <div class="maker">만든이 · 이현석 <span>F45 SAMSAN</span></div>
+  </div>
+</div>
+
+<div class="msheet" id="menuSheet">
+  <div class="mshead">
+    <b id="menuTitle">성장 기록</b>
+    <button class="msx" id="menuClose">닫기</button>
+  </div>
+  <div class="msbody">
+    <div class="menupanel" id="panel-motiv">
+      <div class="motiv" id="motiv"></div>
+      <div class="form" id="form">
+        <input type="text" id="fName" placeholder="종목 이름 (예: 풀업)">
+        <div class="row3">
+          <label>세트<input type="number" id="fSets" value="3" inputmode="numeric"></label>
+          <label>횟수<input type="number" id="fReps" value="8" inputmode="numeric"></label>
+          <label>올리는 무게<input type="number" id="fInc" value="2.5" step="0.5" inputmode="decimal"></label>
+        </div>
+        <button class="save" id="fSave">추가</button>
+      </div>
+    </div>
+    <div class="menupanel" id="panel-cal">
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="menupanel" id="panel-nut">
+      <div class="nut" id="nut"></div>
+    </div>
+    <div class="menupanel" id="panel-hist">
+      <div id="history"></div>
+      <div class="note">
+        <div class="nhead">
+          <div class="nlabel">MEMO · TODAY</div>
+          <button id="memoAll" class="nall">지난 메모 보기 ›</button>
+        </div>
+        <textarea id="memo" placeholder="컨디션, 통증, 자세 체크..."></textarea>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -6520,6 +6547,24 @@ function boot(){
   });
 
   $("btnSettings").onclick = openSettings;
+  var MENU_TITLES = { motiv: "성장 기록", cal: "운동 캘린더", nut: "영양 · 회복", hist: "기록 · 메모" };
+  function openMenuPanel(key){
+    var sh = $("menuSheet");
+    if(!sh) return;
+    $("menuTitle").textContent = MENU_TITLES[key] || "";
+    var ps = sh.querySelectorAll(".menupanel");
+    for(var i=0;i<ps.length;i++) ps[i].classList.toggle("on", ps[i].id === "panel-" + key);
+    sh.className = "msheet on";
+    sh.scrollTop = 0;
+  }
+  if($("menuClose")) $("menuClose").onclick = function(){ $("menuSheet").className = "msheet"; };
+  var mm = $("mainMenu");
+  if(mm){
+    var mbs = mm.querySelectorAll(".mmbtn");
+    for(var i=0;i<mbs.length;i++){
+      (function(b){ b.onclick = function(){ openMenuPanel(b.getAttribute("data-panel")); }; })(mbs[i]);
+    }
+  }
   var rf = $("btnRefresh");
   if(rf) rf.onclick = function(){
     toast("최신 화면으로 새로고침합니다.");
