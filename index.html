@@ -3293,7 +3293,9 @@ function renderNut(){
   clearNode(box);
   var w = (S.bw && S.bw > 0) ? S.bw : 70;
   if(!nutDay){
-    var inDays = S.profile && has(S.profile.days, new Date().getDay());
+    var inDays = false;
+    try{ inDays = todayLiftsByDay().length > 0 && !isPaused(); }catch(e){}
+    if(!inDays && S.profile && has(S.profile.days, new Date().getDay())) inDays = true;
     nutDay = inDays ? "train" : "rest";
   }
   var isTr = nutDay !== "rest";
