@@ -51,7 +51,7 @@ body{
 }
 .hero .wrap{position:relative}
 .hero-mark{
-  position:absolute; top:26px; width:108px;
+  position:absolute; top:32px; width:88px;
   left:calc(132px + (100% - 132px) / 2);
   transform:translateX(-50%);
   opacity:.16; pointer-events:none;
@@ -63,7 +63,7 @@ body{
   .hero-mark .mk-dark{display:none}
   .hero-mark .mk-light{display:block}
 }
-@media (max-width:380px){ .hero-mark{width:92px;top:32px} }
+@media (max-width:380px){ .hero-mark{width:74px;top:38px} }
 
 .plate{
   position:relative; width:132px; height:132px; margin:0 0 22px;
@@ -87,8 +87,8 @@ h1{
   font-size:31px; line-height:1.28; letter-spacing:-0.02em;
 }
 h1 em{font-style:normal;color:var(--accent)}
-.lead{margin:0;color:var(--dim);font-size:16px;max-width:26em}
-.lead + .lead{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.lead{margin:0;color:var(--dim);font-size:16px;line-height:1.72;max-width:24em}
+.lead + .lead{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
 .lead b{color:var(--ink);font-weight:800}
 
 .cta{
@@ -103,22 +103,23 @@ h1 em{font-style:normal;color:var(--accent)}
 @media (prefers-color-scheme: light){ .cta{color:#FFF8F5} }
 
 /* ---------- sections ---------- */
-section{padding:34px 0 4px;border-top:1px solid var(--line);margin-top:34px}
+section{padding:48px 0 12px;border-top:1px solid var(--line);margin-top:48px}
+section .card + .card{margin-top:14px}
 section:first-of-type{border-top:0;margin-top:26px}
 .kicker{
   font-family:'Bebas',var(--sans); font-size:13px; letter-spacing:.2em;
   color:var(--dim2); margin:0 0 6px;
 }
 h2{
-  margin:0 0 6px; font-size:21px; line-height:1.4; font-weight:800;
+  margin:0 0 10px; font-size:21px; line-height:1.45; font-weight:800;
   letter-spacing:-0.025em;
 }
-.sub{margin:0 0 18px;color:var(--dim);font-size:14.5px}
+.sub{margin:0 0 20px;color:var(--dim);font-size:14.5px;line-height:1.7}
 
 /* cards */
 .card{
-  background:var(--card); border:1px solid var(--line); border-radius:14px;
-  padding:16px 16px; margin-bottom:10px;
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:20px 18px; margin-bottom:14px; line-height:1.68;
 }
 .card h3{
   margin:0 0 12px; font-size:15px; font-weight:800; letter-spacing:-0.01em;
@@ -130,6 +131,7 @@ h2{
   padding:3px 7px; font-weight:400;
 }
 ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li + li{margin-top:16px}
 ol.steps li{
   counter-increment:s; position:relative; padding:0 0 0 30px; margin:0 0 10px;
   font-size:14.5px; color:var(--ink); line-height:1.55;
@@ -204,7 +206,7 @@ ol.steps li b{color:var(--accent);font-weight:800}
   border-radius:12px; padding:15px 16px; margin-bottom:10px;
 }
 .warn h3{margin:0 0 6px;font-size:14.5px;font-weight:800}
-.warn p{margin:0;font-size:14px;color:var(--dim);line-height:1.6}
+.warn p{margin:0;font-size:14px;color:var(--dim);line-height:1.72}
 .warn p + p{margin-top:8px}
 .warn b{color:var(--ink)}
 
@@ -215,7 +217,7 @@ ol.steps li b{color:var(--accent);font-weight:800}
   border-radius:14px;
 }
 .made h2{margin:0 0 8px;font-size:19px;line-height:1.4}
-.made p{margin:0;font-size:14.5px;color:var(--dim);line-height:1.65}
+.made p{margin:0;font-size:14.5px;color:var(--dim);line-height:1.75}
 
 .foot{
   margin-top:34px; padding-top:20px; border-top:1px solid var(--line);
