@@ -581,10 +581,10 @@ h2.sec:before{content:"";width:4px;height:10px;background:var(--accent);border-r
 .lift.done .donewrap{flex:1;display:flex;align-items:center;justify-content:center;height:52px;
   border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);
   color:var(--accent);font-size:17px;font-weight:900;letter-spacing:4px}
-.wstatic{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:12px;
-  padding:13px 12px;border-radius:13px;background:var(--card2);border:1px solid var(--line);
-  font-size:12.5px;font-weight:700;color:var(--dim2)}
+.wstatic{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;
+  padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:12px;color:var(--dim)}
 .wstatic b{font-size:19px;font-weight:900;color:var(--ink);letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.wstatic .unitSw{margin:0 0 0 2px;transform:scale(.9);transform-origin:left center}
 .memohd{padding-right:0}
 .memohd .memogo{margin-left:auto;padding-left:8px;font-size:11.5px;font-weight:800;color:var(--dim2);padding:4px 0 4px 4px}
 .memonote{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
@@ -2958,6 +2958,23 @@ function liftCard(L){
 
   /* 종목별 변형 선택은 카드에서 빼 두었어요 */
   /* 운동을 시작하면 무게는 운동 화면에서만 조절합니다 */
+  function makeUnitSw(){
+    var u = el("div","unitSw" + (S.unit === "lb" ? " lb" : ""));
+    u.setAttribute("role","group");
+    u.setAttribute("aria-label", L.name + " 무게 단위");
+    u.appendChild(el("i"));
+    [["kg","KG"],["lb","LB"]].forEach(function(o){
+      var lb = el("b", S.unit === o[0] ? "on" : "", o[1]);
+      lb.setAttribute("role","button");
+      lb.onclick = function(){
+        if(S.unit === o[0]) return;
+        S.unit = o[0]; put(K.unit, S.unit); render();
+        toast("무게 단위를 " + o[1] + "로 바꿨습니다.");
+      };
+      u.appendChild(lb);
+    });
+    return u;
+  }
   var sessLock = focusOn || sessRunning() || doneN > 0;
   if(sessLock){
     var wstatic = el("div","wstatic");
@@ -2965,7 +2982,8 @@ function liftCard(L){
       wstatic.appendChild(document.createTextNode("무게 미정"));
     } else {
       wstatic.appendChild(document.createTextNode("오늘 무게 "));
-      wstatic.appendChild(el("b", null, fmtW(w)));
+      wstatic.appendChild(el("b", null, fmtN(disp(w))));
+      wstatic.appendChild(makeUnitSw());
     }
     card.appendChild(wstatic);
   } else {
@@ -2994,20 +3012,7 @@ function liftCard(L){
       }
     });
   };
-  var u = el("div","unitSw" + (S.unit === "lb" ? " lb" : ""));
-  u.setAttribute("role","group");
-  u.setAttribute("aria-label", L.name + " 무게 단위");
-  u.appendChild(el("i"));
-  [["kg","KG"],["lb","LB"]].forEach(function(o){
-    var lb = el("b", S.unit === o[0] ? "on" : "", o[1]);
-    lb.setAttribute("role","button");
-    lb.onclick = function(){
-      if(S.unit === o[0]) return;
-      S.unit = o[0]; put(K.unit, S.unit); render();
-      toast("무게 단위를 " + o[1] + "로 바꿨습니다.");
-    };
-    u.appendChild(lb);
-  });
+  var u = makeUnitSw();
   wtline.appendChild(inp);
   wtline.appendChild(u);
   var conv = el("div","wtconv", convLine(w));
