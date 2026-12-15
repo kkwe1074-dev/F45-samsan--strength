@@ -3309,10 +3309,12 @@ function renderNut(){
   // 스트렝스는 훈련일 살짝 잉여, 휴식일 살짝 결손
   var kcalT = Math.round(tdee * (adv ? (isTr ? 1.05 : 0.95) : (isTr ? 1.0 : 0.95)) / 10) * 10;
 
-  var pBase = adv ? (isF ? 2.0 : 2.2) : (isF ? 1.8 : 2.0);
+  var ageT = age >= 65 ? 2 : (age >= 50 ? 1 : 0);   /* 나이 들수록 단백질은 더, 탄수·지방은 조금 덜 */
+  var pBase = (adv ? (isF ? 2.0 : 2.2) : (isF ? 1.8 : 2.0)) + 0.1 * ageT;
   var p = Math.round(w * pBase), pLo = Math.round(w * (pBase - 0.2)), pHi = Math.round(w * (pBase + 0.2));
-  var f = Math.round(w * 1.0), fLo = Math.round(w * 0.9), fHi = Math.round(w * 1.1);
-  var cMin = Math.round(w * (isF ? 2.5 : 3.0));
+  var fBase = 1.0 - 0.05 * ageT;
+  var f = Math.round(w * fBase), fLo = Math.round(w * (fBase - 0.1)), fHi = Math.round(w * (fBase + 0.1));
+  var cMin = Math.round(w * ((isF ? 2.5 : 3.0) - 0.15 * ageT));
   var c = Math.max(cMin, Math.round((kcalT - p*4 - f*9) / 4));
   var kcal = Math.round(p*4 + c*4 + f*9);
   var waterL = w * (isF ? 0.038 : (isM ? 0.042 : 0.040)) + (isTr ? 0.9 : 0.4);
