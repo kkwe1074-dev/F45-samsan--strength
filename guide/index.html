@@ -436,18 +436,18 @@ ol.steps li b{color:var(--accent);font-weight:800}
   if(!box) return;
   var lns = [].slice.call(box.querySelectorAll(".ln"));
   function w(n){ return Math.max(n.getBoundingClientRect().width, n.scrollWidth); }
-  function fit(){
-    var avail = box.clientWidth;
-    if(!avail || !lns.length) return;
-    var size = 16.5;
-    box.style.fontSize = size + "px";
+  function fitLine(n){
+    var box2 = box;
+    var avail = box2.clientWidth;
+    var size = 19;
+    n.style.fontSize = size + "px";
     while(size > 7){
-      var over = lns.some(function(n){ return w(n) > avail + 0.5; });
-      if(!over) return;
+      if(n.getBoundingClientRect().width <= avail + 0.5 && n.scrollWidth <= avail + 0.5) return;
       size -= 0.25;
-      box.style.fontSize = size + "px";
+      n.style.fontSize = size + "px";
     }
   }
+  function fit(){ box.style.fontSize = ""; lns.forEach(fitLine); }
   fit();
   window.addEventListener("resize", fit);
   window.addEventListener("load", fit);
