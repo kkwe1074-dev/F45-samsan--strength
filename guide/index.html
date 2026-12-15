@@ -121,6 +121,8 @@ h1 em{font-style:normal;color:var(--accent)}
 }
 .cta span{font-size:20px;line-height:1}
 .cta-note{color:var(--dim2);font-size:13px;margin:0;text-align:center}
+.cta-foot{margin:34px 0 10px;padding-top:26px;border-top:1px solid var(--line)}
+.cta-foot .cta{margin:0 0 8px}
 .in-app .hero .cta.back{margin-top:22px}
 @media (prefers-color-scheme: light){ .cta{color:#FFF8F5} }
 
@@ -273,8 +275,6 @@ ol.steps li b{color:var(--accent);font-weight:800}
     <h1>오늘 들 무게까지<br><em>미리 알려 주는</em> 기록장</h1>
     <p class="lead intro-lines" id="introLines"><span class="ln"><b class="em-blue">F45 프로그램</b>으로 컨디셔닝, 카디오, 웨이트<br><span class="em-u">기반 훈련하고</span>.</span><span class="ln"><b class="em-red">5×5 스트렝스</b>로 다룰 수 있는 한계 중량을 높여.<br>육각형 피지컬을 만드는 프로젝트.</span><span class="ln">F45 SAMSAN 멤버만을 위한 <b class="em-acc">이코치</b>의 애정이 담긴 기록장입니다.</span></p>
     <p class="lead">앱 설치도, 회원가입도 없습니다. 링크를 열고 홈 화면에 한 번 담아 두면, 그날부터 무게와 세트가 자동으로 채워집니다.</p>
-    <a class="cta" href="../index.html">앱 열기 <span>→</span></a>
-    <p class="cta-note">이미 담아 두셨다면 홈 화면의 F45삼산 아이콘을 눌러 주세요.</p>
   </div>
 </header>
 
@@ -314,30 +314,8 @@ ol.steps li b{color:var(--accent);font-weight:800}
     </div>
   </section>
 
-  <section id="setup">
-    <p class="kicker">2 · 처음 한 번</p>
-    <h2>세 가지만 물어봅니다</h2>
-    <div class="trio">
-      <div><b>01</b><span>이름</span></div>
-      <div><b>02</b><span>체중·키</span></div>
-      <div><b>03</b><span>입문 / 경험자</span></div>
-    </div>
-    <div class="mode">
-      <article class="new">
-        <span class="tag">처음이면</span>
-        <h3>입문</h3>
-        <p>체중만 넣으면 시작 무게를 잡아 드립니다.</p>
-      </article>
-      <article>
-        <span class="tag">해 보셨다면</span>
-        <h3>경험자</h3>
-        <p>시작 무게를 직접 정하고 지난 기록을 잇습니다.</p>
-      </article>
-    </div>
-  </section>
-
   <section id="daily">
-    <p class="kicker">3 · 매일</p>
+    <p class="kicker">2 · 매일</p>
     <h2>카드 보고, 세트마다 탭 한 번</h2>
     <div class="grid2">
       <div>오늘 무게<span>미리 채워 둔 값</span></div>
@@ -347,8 +325,33 @@ ol.steps li b{color:var(--accent);font-weight:800}
     </div>
 
     <div class="warn">
+      <h3>운동하는 날 · 쉬는 날</h3>
+      <p><b>운동하는 날</b>에만 <b>운동 시작 버튼</b>이 뜹니다. <b>쉬는 날</b>은 같은 자리에 <b>휴식</b>이라고만 표시되고 버튼은 나오지 않습니다. 그냥 넘기시면 됩니다.</p>
+    </div>
+
+    <div class="warn">
+      <h3>한 세션은 이렇게 흘러갑니다</h3>
+      <p><b>1.</b> 오늘 할 종목과 무게가 미리 채워져 있습니다. 무게가 안 맞으면 <b>−/＋</b>로 편하게 조정하고, <b>숫자를 직접 눌러</b> 정확한 값도 넣을 수 있습니다.</p>
+      <p><b>2.</b> 본 세트를 시작하기 전에 <b>타이머를 켭니다.</b> 그 세션에 걸린 전체 시간을 재는 타이머입니다.</p>
+      <p><b>3.</b> 세트를 마칠 때마다 <b>그 세트 칸을 눌러 횟수</b>를 넣습니다.</p>
+      <p><b>4.</b> 마지막 세트 횟수까지 넣으면 <b>타이머가 저절로 멈추고</b>, 걸린 시간이 <b>기록 카드</b>에 함께 남습니다.</p>
+    </div>
+
+    <div class="warn">
       <h3>카카오톡 단체방에 바로 공유</h3>
       <p>기록 카드의 <b>공유</b> 버튼 <b>한 번</b>. 공유 창에서 <b>카카오톡</b> → <b>단체방</b>을 고르면 그대로 보내집니다.</p>
+    </div>
+  </section>
+
+  <section id="strength">
+    <p class="kicker">보조 훈련</p>
+    <h2>5×5 스트렝스 훈련이란</h2>
+    <div class="card">
+      <p style="margin:0 0 8px">주 훈련은 <b>F45 프로그램</b>입니다.</p>
+      <p style="margin:0 0 8px">F45에서 채우기 아쉬운 스트렝스를 메우는 <b>보조 훈련</b>입니다.</p>
+      <p style="margin:0 0 8px"><b>5×5 스트렝스 훈련</b>은 기본 피지컬 스트렝스와 안정적인 컨트롤 능력을 올립니다.</p>
+      <p style="margin:0 0 8px">그 능력을 기반으로 F45 프로그램에서 보다 높은 강도를 <b>안정적으로 소화</b>할 수 있게 됩니다.</p>
+      <p style="margin:0">무리해서 무게를 올리지 않고, <b>자세가 유지되는 선</b>에서 진행합니다.</p>
     </div>
   </section>
 
@@ -388,8 +391,8 @@ ol.steps li b{color:var(--accent);font-weight:800}
     <h2>가끔 나오는 질문</h2>
     <div class="card">
       <ol class="steps">
-        <li><b>무게가 안 맞다면</b> — 카드의 −/＋로 바꿉니다. 오늘 기록에만 적용됩니다.</li>
-        <li><b>오늘 쉬고 싶다면</b> — 세트를 누르지 않으시면 됩니다. 기록은 지워지지 않습니다.</li>
+        <li><b>무게가 안 맞다면</b> — 카드의 −/＋로 바꾸거나, <b>무게 숫자를 눌러</b> 정확한 값을 넣습니다. 오늘 기록에만 적용됩니다.</li>
+        <li><b>오늘 쉬고 싶다면</b> — <b>START WORKOUT</b> 버튼을 누르지 않고 그냥 넘기시면 됩니다. 기록은 지워지지 않습니다.</li>
         <li><b>도중에 폰을 잠갔다면</b> — 다시 여시면 그대로 있습니다.</li>
       </ol>
     </div>
@@ -409,6 +412,11 @@ ol.steps li b{color:var(--accent);font-weight:800}
     <b>F45 삼산 스트랭스 · 근력 기록장</b><br>
     통증이 있으면 운동을 멈추고 코치에게 먼저 확인해 주세요. 이 앱은 의학적 조언이 아닙니다.
   </p>
+
+  <div class="cta-foot">
+    <a class="cta" href="../index.html">앱 열기 <span>→</span></a>
+    <p class="cta-note">이미 담아 두셨다면 홈 화면의 F45삼산 아이콘을 눌러 주세요.</p>
+  </div>
 </main>
 
 
