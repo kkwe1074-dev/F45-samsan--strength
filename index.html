@@ -83,6 +83,9 @@ html[data-theme="light"] .logo-b{display:block}
 .memomini textarea{width:100%;margin-top:7px;min-height:56px;border:0;background:transparent;color:var(--ink);
   font-family:var(--sans);font-family:var(--sans);font-size:13px;font-weight:600;line-height:1.55;resize:none;outline:none}
 .hrow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.main-uslot{margin-left:auto;flex:0 0 auto;display:flex;align-items:center}
+.main-uslot .unitSw{margin:0;transform:scale(.92);transform-origin:right center}
+.wtunit{font-size:13px;font-weight:800;color:var(--dim);margin-left:2px}
 .todayline{font-size:11.5px;color:var(--dim);letter-spacing:.6px;font-weight:600}
 .modebadge{font-size:10px;font-weight:900;letter-spacing:.5px;padding:4px 9px;border-radius:99px;
   background:rgba(96,150,222,.17);color:#77A9E8;white-space:nowrap}
@@ -1212,6 +1215,7 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
     <div class="hrow">
       <div class="todayline" id="todayLine"></div>
       <span class="modebadge" id="modeBadge"></span>
+      <div class="main-uslot" id="mainUnitSlot"></div>
     </div>
     <div class="ses" id="sesTabs"></div>
     <button class="startbtn" id="startBtn"><span class="amt">START WORKOUT</span><b>해낸다는 마인드로</b><span class="sub">지금, 한 세트부터</span></button>
@@ -2063,6 +2067,25 @@ function renderHead(){
     mb.textContent = beg ? "베이직 모드" : "5×5 STRENGTH";
     mb.className = "modebadge" + (beg ? "" : " exp") + (isPaused() ? " rest" : "");
     mb.title = beg ? "베이직 모드로 진행 중입니다" : "5×5 Strength 모드로 진행 중입니다";
+  }
+  var us = $("mainUnitSlot");
+  if(us){
+    clearNode(us);
+    var u = el("div","unitSw" + (S.unit === "lb" ? " lb" : ""));
+    u.setAttribute("role","group");
+    u.setAttribute("aria-label","무게 단위");
+    u.appendChild(el("i"));
+    [["kg","KG"],["lb","LB"]].forEach(function(o){
+      var lb = el("b", S.unit === o[0] ? "on" : "", o[1]);
+      lb.setAttribute("role","button");
+      lb.onclick = function(){
+        if(S.unit === o[0]) return;
+        S.unit = o[0]; put(K.unit, S.unit); render();
+        toast("무게 단위를 " + o[1] + "로 바꿨습니다.");
+      };
+      u.appendChild(lb);
+    });
+    us.appendChild(u);
   }
 }
 
@@ -2958,23 +2981,6 @@ function liftCard(L){
 
   /* 종목별 변형 선택은 카드에서 빼 두었어요 */
   /* 운동을 시작하면 무게는 운동 화면에서만 조절합니다 */
-  function makeUnitSw(){
-    var u = el("div","unitSw" + (S.unit === "lb" ? " lb" : ""));
-    u.setAttribute("role","group");
-    u.setAttribute("aria-label", L.name + " 무게 단위");
-    u.appendChild(el("i"));
-    [["kg","KG"],["lb","LB"]].forEach(function(o){
-      var lb = el("b", S.unit === o[0] ? "on" : "", o[1]);
-      lb.setAttribute("role","button");
-      lb.onclick = function(){
-        if(S.unit === o[0]) return;
-        S.unit = o[0]; put(K.unit, S.unit); render();
-        toast("무게 단위를 " + o[1] + "로 바꿨습니다.");
-      };
-      u.appendChild(lb);
-    });
-    return u;
-  }
   var sessLock = focusOn || sessRunning() || doneN > 0;
   if(sessLock){
     var wstatic = el("div","wstatic");
@@ -2982,8 +2988,7 @@ function liftCard(L){
       wstatic.appendChild(document.createTextNode("무게 미정"));
     } else {
       wstatic.appendChild(document.createTextNode("오늘 무게 "));
-      wstatic.appendChild(el("b", null, fmtN(disp(w))));
-      wstatic.appendChild(makeUnitSw());
+      wstatic.appendChild(el("b", null, fmtW(w)));
     }
     card.appendChild(wstatic);
   } else {
@@ -3012,9 +3017,8 @@ function liftCard(L){
       }
     });
   };
-  var u = makeUnitSw();
   wtline.appendChild(inp);
-  wtline.appendChild(u);
+  wtline.appendChild(el("span","wtunit", S.unit));
   var conv = el("div","wtconv", convLine(w));
   wtbox.appendChild(wtline);
   wtbox.appendChild(conv);
