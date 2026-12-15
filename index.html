@@ -6556,13 +6556,15 @@ function renderSettings(){
   box.appendChild(el("div","settitle", cycleWeeks() + "주 사이클"));
   var ccy = el("div","setcard");
 
-  var guide = el("div","modeguide");
-  guide.appendChild(el("p",null,"주 훈련은 F45 프로그램입니다."));
-  guide.appendChild(el("p",null,"F45에서 채우기 아쉬운 스트렝스를 메우는 보조 훈련입니다."));
-  guide.appendChild(el("p",null,"5×5 스트렝스 훈련은 기본 피지컬 스트렝스와 안정적인 컨트롤 능력을 올립니다."));
-  guide.appendChild(el("p",null,"그 능력들을 기반으로 F45 프로그램에서 보다 높은 강도를 안정적으로 소화할 수 있게 됩니다."));
-  guide.appendChild(el("p",null,"무리해서 무게를 올리지 않고, 자세가 유지되는 선에서 진행합니다."));
-  ccy.appendChild(guide);
+  var gLink = el("button","setmenu-row nguide");
+  var gLinkL = el("div","setmenu-l");
+  gLinkL.appendChild(el("b",null,"훈련 소개 · 사용 안내"));
+  gLinkL.appendChild(el("span",null,"5×5 스트렝스 훈련이 무엇인지 보기"));
+  gLink.appendChild(gLinkL);
+  gLink.appendChild(el("span","setmenu-r","›"));
+  gLink.type = "button";
+  gLink.onclick = function(){ window.open("guide-v5/#strength", "_blank"); };
+  ccy.appendChild(gLink);
   var cycHost = el("div");
   cycHost.id = "cycSet";
   ccy.appendChild(cycHost);
