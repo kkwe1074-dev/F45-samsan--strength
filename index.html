@@ -1623,7 +1623,7 @@ function fmtW(kg){
 }
 function convTxt(kg){
   if(kg===null || kg===undefined) return "";
-  return S.unit === "lb" ? "≈" + fmtN(cut1(kg)) + "kg" : "≈" + fmtN(snapLb(kg*LB)) + "lb";
+  return S.unit === "lb" ? "≈" + fmtN(Math.floor(kg + 1e-9)) + "kg" : "≈" + fmtN(snapLb(kg*LB)) + "lb";
 }
 function stepOf(def){ return (def && def.step) ? def.step : 2.5; }
 function rmPct(){ var n = Number(S.rmpct); return (n === 70 || n === 75) ? n : 75; }
