@@ -94,7 +94,7 @@ h1 em{font-style:normal;color:var(--accent)}
   white-space:normal; font-size:inherit; letter-spacing:inherit;
   color:inherit; line-height:inherit;
 }
-.intro-lines{display:flex;flex-direction:column;gap:6px}
+.intro-lines{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
 .intro-lines .ln{display:block;white-space:nowrap;letter-spacing:-0.012em}
 
 .cta{
@@ -403,15 +403,17 @@ ol.steps li b{color:var(--accent);font-weight:800}
   var box = document.getElementById("introLines");
   if(!box) return;
   var lns = [].slice.call(box.querySelectorAll(".ln"));
+  function wid(n){ return Math.max(n.getBoundingClientRect().width, n.scrollWidth); }
   function fit(){
     var avail = box.clientWidth;
     if(!avail) return;
-    var size = 16.5, lo = 8;
+    var size = 16.5, lo = 7.5;
+    box.style.fontSize = size + "px";
     while(size > lo){
-      box.style.fontSize = size + "px";
-      var over = lns.some(function(n){ return n.scrollWidth > avail + 0.5; });
+      var over = lns.some(function(n){ return wid(n) > avail + 0.5; });
       if(!over) break;
       size -= 0.25;
+      box.style.fontSize = size + "px";
     }
   }
   fit();
