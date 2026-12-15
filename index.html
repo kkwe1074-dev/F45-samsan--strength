@@ -6024,8 +6024,8 @@ function renderSettings(){
       addMenu("eq", "종목 · 기구", sesList().length + "종목 · 덤벨/바벨 선택");
     }
     addMenu("mode", "훈련 모드 · 사이클", (isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 시작일 " + cycleStart());
-    var cycNow = cycleInfo();
-    addMenu("cycle", cycleWeeks() + "주 사이클", cycNow.week + "주차 · 보조 훈련 안내");
+    var cWeek = cycleWeekOf(todayIso());
+    addMenu("cycle", cycleWeeks() + "주 사이클", cWeek + "주차 · 보조 훈련 안내");
     var cDays = collectCardDays();
     addMenu("cards", "기록 카드", cDays.length ? ("저장된 기록 " + cDays.length + "일") : "아직 기록이 없습니다");
     var thMap = { system:"자동", light:"라이트", dark:"다크" };
