@@ -70,7 +70,8 @@ html[data-theme="light"] .logo-b{display:block}
 .brandtx b.btx{font-family:"Barlow Condensed","Helvetica Neue",Arial,sans-serif;font-size:21px;font-weight:800;
   letter-spacing:.19em;text-transform:uppercase;line-height:1.05;margin-top:1px}
 .brandtx small{display:block;font-size:8px;letter-spacing:2.6px;color:var(--dim2);font-weight:800;margin-top:2px}
-.gear{margin-left:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+.headbtns{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.gear{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);
   color:var(--dim);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .gear svg{width:19px;height:19px}
 #nextSlot:not(:empty){margin-top:14px}
@@ -1188,12 +1189,20 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
           <small id="brandSub">F45 SAMSAN · LOG</small>
         </div>
       </div>
-      <button class="gear" id="btnSettings" aria-label="설정">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <circle cx="12" cy="12" r="3.2"></circle>
-          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V8.9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"></path>
-        </svg>
-      </button>
+      <div class="headbtns">
+        <button class="gear" id="btnRefresh" aria-label="새로고침">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+        </button>
+        <button class="gear" id="btnSettings" aria-label="설정">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="3.2"></circle>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V8.9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"></path>
+          </svg>
+        </button>
+      </div>
     </div>
     <div id="nextSlot"></div>
     <div class="hrow">
@@ -6497,6 +6506,18 @@ function boot(){
   });
 
   $("btnSettings").onclick = openSettings;
+  var rf = $("btnRefresh");
+  if(rf) rf.onclick = function(){
+    toast("최신 화면으로 새로고침합니다.");
+    var go = function(){ location.replace(location.pathname + "?r=" + Date.now() + (location.hash || "")); };
+    if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+      navigator.serviceWorker.getRegistrations().then(function(regs){
+        return Promise.all(regs.map(function(r){ return r.update().catch(function(){}); }));
+      }).then(go, go);
+    }else{
+      go();
+    }
+  };
   var sb = $("startBtn");
   if(sb) sb.onclick = function(){
     if(!todayLiftsByDay().length){
