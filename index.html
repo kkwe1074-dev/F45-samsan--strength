@@ -1199,6 +1199,16 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
   100%{transform:scale(1);box-shadow:0 0 0 0 rgba(224,54,74,0)}
 }
 
+
+/* ---------- 문의 · 건의 ---------- */
+var manHelpDraft = "";
+function helpBody(txt){
+  var t = String(txt || "").trim();
+  var head = "[F45 삼산 스트랭스 v" + BRAND.ver + "]";
+  var who = S.profile && S.profile.name ? " · " + S.profile.name : "";
+  return head + who + "\n" + (t ? t : "문의드립니다.");
+}
+
 /* ---------- 지난 훈련 수기 입력 ---------- */
 .manchips{display:flex;flex-wrap:wrap;gap:7px;padding:10px 2px 4px}
 .manchip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:13px;font-family:var(--sans)}
@@ -1211,6 +1221,12 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
 .mansets button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .mansave{width:100%;margin:14px 0 6px;padding:14px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;font-family:var(--sans)}
 .setnote{font-size:12.5px;line-height:1.65;color:var(--dim2);padding:4px 2px 8px}
+
+/* ---------- 문의 · 건의 ---------- */
+.helpcard{margin:0 0 12px}
+.helpmsg{width:100%;min-height:96px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:11px;font-size:14px;font-family:var(--sans);line-height:1.6;resize:vertical}
+.helpbtn{display:block;width:100%;margin:9px 0 0;padding:14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;font-family:var(--sans);text-align:center;text-decoration:none}
+.helpbtn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <!-- rev:30 -->
 </head>
@@ -1423,6 +1439,12 @@ var BRAND = {
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
   ver:  "1.0.0"
+};
+
+/* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
+var CONTACT = {
+  phone: "01028525572",                 /* 문자·전화 (숫자만) */
+  kakao: ""                             /* 카카오톡 오픈채팅 주소 (https://open.kakao.com/o/...) */
 };
 
 var P = "st55.";
@@ -6071,6 +6093,7 @@ function renderSettings(){
     cycle: cycleWeeks() + "주 사이클",
     cards: "기록 카드",
     manual: "지난 훈련 입력",
+    help: "문의 · 건의",
     display: "화면",
     data: "백업 · 휴식 · 초기화"
   };
@@ -6115,6 +6138,7 @@ function renderSettings(){
     addMenu("cards", "기록 카드", cDays.length ? ("저장된 기록 " + cDays.length + "일") : "아직 기록이 없습니다");
     addMenu("manual", "지난 훈련 입력", "지나간 날짜 기록을 직접 적기 · 종목/세트 선택");
     var thMap = { system:"자동", light:"라이트", dark:"다크" };
+    addMenu("help", "문의 · 건의", "오류 신고 · 건의사항 · 이 코치에게 연락");
     addMenu("display", "화면", "테마 · " + (thMap[S.theme] || "다크"));
     addMenu("data", "백업 · 휴식 · 초기화", (isPaused() ? "일시 정지 중 · " : "") + "카톡 보내기 · 파일 백업/복구 · 기록 지우기");
     var guideRow = el("button","setmenu-row");
@@ -6471,6 +6495,48 @@ function renderSettings(){
   mSave.onclick = function(){ manSave(); };
   mcard2.appendChild(mSave);
   box.appendChild(mcard2);
+  }
+
+
+  if(setSub === "help"){
+  /* 문의 · 건의 */
+  box.appendChild(el("div","settitle","문의 · 건의"));
+  var hc = el("div","setcard helpcard");
+  hc.appendChild(el("div","setnote","앱을 쓰다 막히는 부분이나 오류, 바라는 점을 이 코치에게 바로 보내 주세요. 내용을 적고 아래 버튼을 누르면 문자로 전달됩니다."));
+  var hmsg = document.createElement("textarea");
+  hmsg.className = "helpmsg";
+  hmsg.placeholder = "예: 3주차 기록이 사라졌어요 / 이런 기능이 있었으면 좋겠어요";
+  hmsg.value = manHelpDraft || "";
+  hmsg.addEventListener("input", function(){ manHelpDraft = hmsg.value; });
+  hc.appendChild(hmsg);
+  box.appendChild(hc);
+
+  var hc2 = el("div","setcard");
+  var smsA = document.createElement("a");
+  smsA.className = "helpbtn primary";
+  smsA.textContent = "문자로 보내기";
+  smsA.setAttribute("href", "sms:" + CONTACT.phone + "?&body=" + encodeURIComponent(helpBody(hmsg.value)));
+  smsA.onclick = function(){ smsA.setAttribute("href", "sms:" + CONTACT.phone + "?&body=" + encodeURIComponent(helpBody(hmsg.value))); };
+  hc2.appendChild(smsA);
+
+  var callA = document.createElement("a");
+  callA.className = "helpbtn";
+  callA.textContent = "이 코치에게 전화";
+  callA.setAttribute("href", "tel:" + CONTACT.phone);
+  hc2.appendChild(callA);
+
+  var kak = document.createElement("a");
+  kak.className = "helpbtn";
+  kak.textContent = "카카오톡 오픈채팅으로 문의";
+  if(CONTACT.kakao){ kak.setAttribute("href", CONTACT.kakao); kak.setAttribute("target","_blank"); }
+  else { kak.setAttribute("href", "javascript:void(0)"); kak.style.opacity = ".45"; }
+  kak.onclick = function(){
+    if(!CONTACT.kakao){ toast("카카오톡 주소는 준비 중입니다. 문자로 보내 주세요."); return; }
+    try{ window.open(CONTACT.kakao, "_blank"); }catch(e){}
+  };
+  hc2.appendChild(kak);
+  hc2.appendChild(el("div","setnote","보내 주신 내용은 이 코치 휴대폰으로 바로 갑니다. 급하면 전화가 가장 빠릅니다."));
+  box.appendChild(hc2);
   }
 
   if(setSub === "display"){
