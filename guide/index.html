@@ -49,12 +49,21 @@ body{
   background:radial-gradient(ellipse at 50% 0%, var(--accent-soft), transparent 68%);
   pointer-events:none;
 }
-.club{
-  display:inline-flex; align-items:center; gap:8px;
-  font-family:'Bebas',var(--sans); font-size:15px; letter-spacing:.22em;
-  color:var(--accent); margin-bottom:14px;
+.hero .wrap{position:relative}
+.hero-mark{
+  position:absolute; top:6px; right:-4px; width:116px;
+  opacity:.13; pointer-events:none;
+  -webkit-mask-image:linear-gradient(255deg,#000 38%,transparent 92%);
+  mask-image:linear-gradient(255deg,#000 38%,transparent 92%);
 }
-.club i{display:block;width:22px;height:2px;background:var(--accent);border-radius:2px}
+.hero-mark img{display:block;width:100%;height:auto}
+.hero-mark .mk-light{display:none}
+@media (prefers-color-scheme: light){
+  .hero-mark{opacity:.12}
+  .hero-mark .mk-dark{display:none}
+  .hero-mark .mk-light{display:block}
+}
+@media (max-width:380px){ .hero-mark{width:96px;top:2px} }
 
 .plate{
   position:relative; width:132px; height:132px; margin:0 0 22px;
@@ -219,7 +228,10 @@ ol.steps li b{color:var(--accent);font-weight:800}
 
 <header class="hero">
   <div class="wrap">
-    <p class="club"><i></i>F45 삼산 트레이닝</p>
+    <div class="hero-mark" aria-hidden="true">
+      <img class="mk-dark" src="../flogo-paper.png" alt="">
+      <img class="mk-light" src="../flogo-ink.png" alt="">
+    </div>
     <div class="plate"><b>5<span>×</span>5</b></div>
     <h1>오늘 들 무게까지<br><em>미리 알려 주는</em> 기록장</h1>
     <p class="lead">F45 프로그램으로 컨디셔닝·카디오·웨이트 기반을 다지고, 5×5 스트랭스로 무게를 쌓아 <b>6각형 피지컬</b>을 만드는 프로젝트. 이 기록장은 그 과정을 매일 손에 들고 다니는 도구입니다.</p>
