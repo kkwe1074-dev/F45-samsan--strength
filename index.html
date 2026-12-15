@@ -3317,7 +3317,7 @@ function renderNut(){
   var water = (Math.round(waterL * 2) / 2).toFixed(1);
 
   var hd = el("div","nut-hd");
-  hd.appendChild(el("b",null,"체중 " + fmtN(round1(w)) + " kg 기준"));
+  hd.appendChild(el("b",null,"체중 " + fmtN(snapKg(w)) + " kg 기준"));
   hd.appendChild(el("i","nut-tag", isM ? "남" : (isF ? "여" : "성별 미선택")));
   hd.appendChild(document.createTextNode("하루 목표"));
   var tg = el("div","nut-day");
