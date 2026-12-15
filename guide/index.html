@@ -97,8 +97,8 @@ h1 em{font-style:normal;color:var(--accent)}
   white-space:normal; font-size:inherit; letter-spacing:inherit;
   color:inherit; line-height:inherit;
 }
-.intro-lines{max-width:none;margin-left:-10px;margin-right:-10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:16.5px;line-height:1.55;color:var(--ink);font-weight:400;letter-spacing:-0.01em}
-.intro-lines .ln{display:block;white-space:nowrap;letter-spacing:-0.015em}
+.intro-lines{max-width:none;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:15px;line-height:1.55;color:var(--ink);font-weight:400;letter-spacing:-0.01em}
+.intro-lines .ln{display:block;white-space:normal;letter-spacing:-0.015em}
 .intro-lines b{font-weight:700}
 .intro-lines .em-blue{color:#5B9BFF}
 .intro-lines .em-red{color:#F2435A}
@@ -430,33 +430,6 @@ ol.steps li b{color:var(--accent);font-weight:800}
 })();
 </script>
 
-<script id="introFit">
-(function(){
-  var box = document.getElementById("introLines");
-  if(!box) return;
-  var lns = [].slice.call(box.querySelectorAll(".ln"));
-  function wid(n){ return Math.max(n.getBoundingClientRect().width, n.scrollWidth); }
-  function fit(){
-    var avail = box.clientWidth;
-    if(!avail || !lns.length) return;
-    var size = 19;
-    box.style.fontSize = size + "px";
-    while(size > 7){
-      var over = false;
-      for(var i=0;i<lns.length;i++){ if(wid(lns[i]) > avail + 0.5){ over = true; break; } }
-      if(!over) return;
-      size -= 0.25;
-      box.style.fontSize = size + "px";
-    }
-  }
-  fit();
-  window.addEventListener("resize", fit);
-  window.addEventListener("load", fit);
-  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fit); }
-  setTimeout(fit, 250);
-  setTimeout(fit, 900);
-})();
-</script>
 
 </body>
 </html>
