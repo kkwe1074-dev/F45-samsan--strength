@@ -2730,6 +2730,8 @@ function undoLastSet(byId){
 function renderLifts(){
   var box = $("lifts");
   clearNode(box);
+  var ns = $("nextSlot");
+  if(ns) clearNode(ns);
   var ids = sesList();
   if(!ids.length){
     box.appendChild(el("div","empty","이 세션에 종목이 없습니다. 아래에서 추가해 주십시오."));
@@ -2744,13 +2746,9 @@ function renderLifts(){
   var sb2 = $("startBtn");
   if(sb2) sb2.style.display = allDone ? "none" : "";
 
-  var ns = $("nextSlot");
-  if(ns){
-    clearNode(ns);
-    if(allDone){
-      ns.appendChild(nextDoneRow());
-      ns.appendChild(memoMiniCard());
-    }
+  if(ns && allDone){
+    ns.appendChild(nextDoneRow());
+    ns.appendChild(memoMiniCard());
   }
 }
 function nextSetToday(){ return S.nextdone === todayIso(); }
