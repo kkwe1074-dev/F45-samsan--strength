@@ -1224,6 +1224,8 @@ function helpBody(txt){
 
 /* ---------- 문의 · 건의 ---------- */
 .helpcard{margin:0 0 12px}
+.helpnum{display:block;text-align:center;font-size:26px;letter-spacing:.04em;color:var(--ink);padding:6px 0 2px}
+.helpwho{display:block;text-align:center;font-size:12px;color:var(--dim2);padding-bottom:12px}
 .helpmsg{width:100%;min-height:96px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:11px;font-size:14px;font-family:var(--sans);line-height:1.6;resize:vertical}
 .helpbtn{display:block;width:100%;margin:9px 0 0;padding:14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;font-family:var(--sans);text-align:center;text-decoration:none}
 .helpbtn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -6498,33 +6500,26 @@ function renderSettings(){
 
 
   if(setSub === "help"){
-  /* 문의 · 건의 */
+  /* 문의 · 건의 — 이 코치 번호 한 장 */
   box.appendChild(el("div","settitle","문의 · 건의"));
   var hc = el("div","setcard helpcard");
-  hc.appendChild(el("div","setnote","앱을 쓰다 막히는 부분이나 오류, 바라는 점을 이 코치에게 바로 보내 주세요. 내용을 적고 아래 버튼을 누르면 문자로 전달됩니다."));
-  var hmsg = document.createElement("textarea");
-  hmsg.className = "helpmsg";
-  hmsg.placeholder = "예: 3주차 기록이 사라졌어요 / 이런 기능이 있었으면 좋겠어요";
-  hmsg.value = manHelpDraft || "";
-  hmsg.addEventListener("input", function(){ manHelpDraft = hmsg.value; });
-  hc.appendChild(hmsg);
+  hc.appendChild(el("div","setnote","오류 신고나 건의사항은 이 코치 번호로 문자를 보내거나 전화해 주세요."));
+  hc.appendChild(el("b","helpnum","010-2852-5572"));
+  hc.appendChild(el("span","helpwho","F45 삼산 · 이 코치"));
   box.appendChild(hc);
 
   var hc2 = el("div","setcard");
   var smsA = document.createElement("a");
   smsA.className = "helpbtn primary";
   smsA.textContent = "문자로 보내기";
-  smsA.setAttribute("href", "sms:" + CONTACT.phone + "?&body=" + encodeURIComponent(helpBody(hmsg.value)));
-  smsA.onclick = function(){ smsA.setAttribute("href", "sms:" + CONTACT.phone + "?&body=" + encodeURIComponent(helpBody(hmsg.value))); };
+  smsA.setAttribute("href", "sms:" + CONTACT.phone + "?&body=" + encodeURIComponent(helpBody("")));
   hc2.appendChild(smsA);
 
   var callA = document.createElement("a");
   callA.className = "helpbtn";
-  callA.textContent = "이 코치에게 전화";
+  callA.textContent = "전화하기";
   callA.setAttribute("href", "tel:" + CONTACT.phone);
   hc2.appendChild(callA);
-
-  hc2.appendChild(el("div","setnote","보내 주신 내용은 이 코치 휴대폰으로 바로 갑니다. 급하면 전화가 가장 빠릅니다."));
   box.appendChild(hc2);
   }
 
