@@ -6139,7 +6139,7 @@ function renderSettings(){
     addMenu("cards", "기록 카드", cDays.length ? ("저장된 기록 " + cDays.length + "일") : "아직 기록이 없습니다");
     addMenu("manual", "지난 훈련 입력", "지나간 날짜 기록을 직접 적기 · 종목/세트 선택");
     var thMap = { system:"자동", light:"라이트", dark:"다크" };
-    addMenu("help", "문의 · 건의", "010-2852-5572 · 이 코치에게 문자/전화");
+    addMenu("help", "문의 · 건의", "010-2852-5572 · 이현석에게 문자/전화");
     addMenu("display", "화면", "테마 · " + (thMap[S.theme] || "다크"));
     addMenu("data", "백업 · 휴식 · 초기화", (isPaused() ? "일시 정지 중 · " : "") + "카톡 보내기 · 파일 백업/복구 · 기록 지우기");
     var guideRow = el("button","setmenu-row");
@@ -6500,16 +6500,16 @@ function renderSettings(){
 
 
   if(setSub === "help"){
-  /* 문의 · 건의 — 이 코치 번호 한 장 */
+  /* 문의 · 건의 — 이현석 번호 한 장 */
   box.appendChild(el("div","settitle","문의 · 건의"));
   var hc = el("div","setcard helpcard");
-  hc.appendChild(el("div","setnote","오류 신고나 건의사항은 이 코치 번호로 문자를 보내거나 전화해 주세요."));
+  hc.appendChild(el("div","setnote","오류 신고나 건의사항은 아래 번호로 문자를 보내거나 전화해 주세요."));
   var numA = document.createElement("a");
   numA.className = "helpnum";
   numA.textContent = "010-2852-5572";
   numA.setAttribute("href", "tel:" + CONTACT.phone);
   hc.appendChild(numA);
-  hc.appendChild(el("span","helpwho","F45 삼산 · 이 코치"));
+  hc.appendChild(el("span","helpwho","F45 삼산 · 이현석"));
   box.appendChild(hc);
 
   var hc2 = el("div","setcard");
