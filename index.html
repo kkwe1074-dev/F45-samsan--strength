@@ -972,6 +972,12 @@ body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .modecard .hintline.ctr{text-align:center;margin-top:8px}
 .settitle{font-size:11px;font-weight:900;letter-spacing:1.6px;color:var(--dim);margin:22px 4px 8px;text-transform:uppercase}
 .settitle + .setcard{margin-top:0}
+.setmenu-row{width:100%;display:flex;align-items:center;gap:12px;padding:15px 2px;border-bottom:1px solid var(--line);text-align:left;background:transparent}
+.setmenu-row:last-child{border-bottom:none}
+.setmenu-l{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.setmenu-l b{font-size:14.5px;font-weight:800;color:var(--ink)}
+.setmenu-l span{font-size:11.5px;font-weight:600;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setmenu-r{flex:0 0 auto;font-size:16px;font-weight:800;color:var(--dim2)}
 
 /* ---------- workout focus ---------- */
 .startbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;margin:13px 0 3px;
@@ -5774,7 +5780,9 @@ function renderMotiv(){
   pendingBadges = [];
 }
 /* ---------- 설정 화면 ---------- */
+var setSub = "";
 function openSettings(){
+  setSub = "";
   document.body.classList.add("settings-open");
   renderSettings();
   try{ window.scrollTo(0,0); }catch(e){}
@@ -5898,6 +5906,7 @@ function renderMemoSheet(){
   });
 }
 function closeSettings(){
+  setSub = "";
   document.body.classList.remove("settings-open");
   render();
   try{ window.scrollTo(0,0); }catch(e){}
@@ -5970,13 +5979,69 @@ function collectCardDays(){
 function renderSettings(){
   var box = $("settings");
   clearNode(box);
+  var SET_TITLES = {
+    info: "내 정보",
+    rm: "1RM · 단위",
+    eq: "종목 · 기구",
+    mode: "훈련 모드 · 사이클",
+    cycle: cycleWeeks() + "주 사이클",
+    cards: "기록 카드",
+    display: "화면",
+    data: "백업 · 휴식 · 초기화"
+  };
   var head = el("div","sethead");
   var back = el("button","back","‹");
-  back.onclick = closeSettings;
+  back.onclick = function(){
+    if(setSub){ setSub = ""; renderSettings(); try{ window.scrollTo(0,0); }catch(e){} }
+    else closeSettings();
+  };
   head.appendChild(back);
-  head.appendChild(el("b",null,"설정"));
+  head.appendChild(el("b",null, setSub ? (SET_TITLES[setSub] || "설정") : "설정"));
   box.appendChild(head);
 
+  if(!setSub){
+    var mcard = el("div","setcard setmenu");
+    function addMenu(key, title, sub){
+      var b = el("button","setmenu-row");
+      var l = el("div","setmenu-l");
+      l.appendChild(el("b",null, title));
+      l.appendChild(el("span",null, sub));
+      b.appendChild(l);
+      b.appendChild(el("span","setmenu-r","›"));
+      b.onclick = function(){ setSub = key; renderSettings(); try{ window.scrollTo(0,0); }catch(e){} };
+      mcard.appendChild(b);
+    }
+    var pParts = [];
+    if(S.profile.name) pParts.push(S.profile.name);
+    if(S.profile.age) pParts.push(S.profile.age + "세");
+    if(S.profile.height) pParts.push(S.profile.height + "cm");
+    if(S.bw) pParts.push(fmtN(round1(S.bw)) + "kg");
+    addMenu("info", "내 정보", pParts.length ? pParts.join(" · ") : "이름 · 성별 · 나이 · 키 · 체중");
+    if(!isBeginner()){
+      var rmCnt = lifts.filter(function(L){ return varList(L.id).length && moveState(L.id).rm; }).length;
+      addMenu("rm", "1RM · 단위", (rmCnt ? rmCnt + "종목 입력됨" : "1RM 미입력") + " · " + S.unit.toUpperCase());
+    } else {
+      addMenu("eq", "종목 · 기구", sesList().length + "종목 · 덤벨/바벨 선택");
+    }
+    addMenu("mode", "훈련 모드 · 사이클", (isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 시작일 " + cycleStart());
+    var cycNow = cycleInfo();
+    addMenu("cycle", cycleWeeks() + "주 사이클", cycNow.week + "주차 · 보조 훈련 안내");
+    var cDays = collectCardDays();
+    addMenu("cards", "기록 카드", cDays.length ? ("저장된 기록 " + cDays.length + "일") : "아직 기록이 없습니다");
+    var thMap = { system:"자동", light:"라이트", dark:"다크" };
+    addMenu("display", "화면", "테마 · " + (thMap[S.theme] || "다크"));
+    addMenu("data", "백업 · 휴식 · 초기화", (isPaused() ? "일시 정지 중 · " : "") + "카톡 보내기 · 파일 백업/복구 · 기록 지우기");
+    box.appendChild(mcard);
+
+    var foot = el("div","foot");
+    foot.appendChild(document.createTextNode(BRAND.name + " v" + BRAND.ver + " · 5×5 근력 기록"));
+    foot.appendChild(document.createElement("br"));
+    foot.appendChild(document.createTextNode("모든 기록은 이 기기의 브라우저 저장소에만 있습니다."));
+    box.appendChild(foot);
+    return;
+  }
+
+  if(setSub === "info"){
   /* 내 정보 */
   box.appendChild(el("div","settitle","내 정보"));
   var c1 = el("div","setcard infocard");
@@ -6012,8 +6077,9 @@ function renderSettings(){
     put(K.bw, S.bw); render(); renderSettings();
   }, "0.1"), "kg")));
   box.appendChild(c1);
+  }
 
-    if(!isBeginner()){
+  if(setSub === "rm" && !isBeginner()){
     /* 1RM */
     var rmT = null;
     box.appendChild(el("div","settitle","1RM"));
@@ -6057,6 +6123,9 @@ function renderSettings(){
   }
 
 
+  }
+
+  if(setSub === "mode"){
   /* 훈련 모드 */
   box.appendChild(el("div","settitle","훈련 모드"));
   var c3 = el("div","setcard modecard");
@@ -6141,9 +6210,9 @@ function renderSettings(){
   csWrap.appendChild(cs);
   c3.appendChild(csWrap);
   box.appendChild(c3);
+  }
 
-
-  if(isBeginner()){
+  if(setSub === "eq" && isBeginner()){
     box.appendChild(el("div","settitle","종목 · 기구"));
     var cb = el("div","setcard");
     var eg = el("div","eqgrid");
@@ -6172,6 +6241,9 @@ function renderSettings(){
     box.appendChild(cb);
   }
 
+  }
+
+  if(setSub === "cycle"){
   /* 6주 사이클 */
   box.appendChild(el("div","settitle", cycleWeeks() + "주 사이클"));
   var ccy = el("div","setcard");
@@ -6188,8 +6260,9 @@ function renderSettings(){
   ccy.appendChild(cycHost);
   box.appendChild(ccy);
   renderCycleSettings();
+  }
 
-
+  if(setSub === "cards"){
   /* 기록 카드 모아 보기 */
   box.appendChild(el("div","settitle","기록 카드"));
   var ccards = el("div","setcard");
@@ -6232,7 +6305,9 @@ function renderSettings(){
   });
   ccards.appendChild(cardList);
   box.appendChild(ccards);
+  }
 
+  if(setSub === "display"){
   /* 화면 */
   box.appendChild(el("div","settitle","화면"));
   var c4 = el("div","setcard");
@@ -6240,7 +6315,9 @@ function renderSettings(){
     S.theme = t; put(K.theme, t); applyTheme(t); renderSettings();
   }));
   box.appendChild(c4);
+  }
 
+  if(setSub === "data"){
   /* 데이터 */
   box.appendChild(el("div","settitle","기록 백업 · 복구"));
   var c5 = el("div","setcard");
@@ -6337,13 +6414,7 @@ function renderSettings(){
   db.appendChild(el("div","dangerhint","운동 기록·메모·설정이 이 기기에서 모두 사라집니다. 되돌릴 수 없습니다."));
   c6.appendChild(db);
   box.appendChild(c6);
-
-
-  var foot = el("div","foot");
-  foot.appendChild(document.createTextNode(BRAND.name + " v" + BRAND.ver + " · 5×5 근력 기록"));
-  foot.appendChild(document.createElement("br"));
-  foot.appendChild(document.createTextNode("모든 기록은 이 기기의 브라우저 저장소에만 있습니다."));
-  box.appendChild(foot);
+  }
 }
 
 function setMode(mode){
