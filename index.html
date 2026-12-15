@@ -302,9 +302,11 @@ html[data-theme="light"] .rmchip.on{border-color:#BE8F3C;background:#F3E6CD;colo
 .reps .rin:focus{outline:none;border-color:var(--accent)}
 .reps .rin::placeholder{font-size:11px;color:var(--dim2);font-weight:800}
 .reps .rin.filled{border-color:var(--accent);color:var(--ink)}
-.rmunit{font-style:normal;font-size:10.5px;color:var(--dim2);font-weight:700}
-.rminfo{margin-left:auto;font-style:normal;font-size:11px;color:var(--dim);font-weight:700;font-variant-numeric:tabular-nums}
+.rmunit{font-style:normal;font-size:11px;color:var(--dim2);font-weight:700;min-width:16px;text-align:left}
+.rminfo{font-style:normal;font-size:11px;color:var(--dim);font-weight:700;font-variant-numeric:tabular-nums;min-width:66px;text-align:right}
 .rminfo.ok{color:var(--done)}
+.rmlist .setrow .k{flex:1 1 auto;min-width:0}
+.rmlist .setrow input{width:90px}
 .dlhint{margin-top:9px;font-size:11px;color:var(--done);font-weight:700;background:var(--done-soft);border-radius:9px;padding:8px 10px;line-height:1.5}
 .dlhint b{color:var(--done)}
 
@@ -943,17 +945,19 @@ body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .hintline{font-size:10.5px;font-weight:700;color:var(--dim2);line-height:1.55;margin-top:7px}
 .hintline.ctr{text-align:center}
 /* 훈련 모드 카드 · 문구 가운데 정렬 */
-.modecard .rowbtn{flex-direction:column;align-items:center;gap:6px;text-align:center}
-.modecard .rowbtn .lb{text-align:center}
-.modecard .rowbtn .go{text-align:center}
-.modecard .rowbox{padding:2px 10px}
-.modecard .setrow{flex-direction:column;align-items:center;gap:8px;text-align:center}
-.modecard .setrow .k{min-width:0;text-align:center}
-.modecard .seg2{width:100%;margin-left:0 !important;justify-content:center}
-.modecard .seg2 button{flex:1 1 0;text-align:center}
-.modecard .setrow input.cycdate{width:100%;text-align:center;font-size:13px;font-weight:800;padding:9px 10px;color:var(--ink)}
-.modecard .hintline.ctr{text-align:center}
-.settitle{font-size:10px;font-weight:900;letter-spacing:2px;color:var(--dim2);margin:20px 2px 0;text-transform:uppercase}
+.setrow .seg2{margin-left:auto}
+.modecard .rowbtn{flex-direction:row;align-items:center;text-align:left}
+.modecard .rowbtn .lb{text-align:left}
+.modecard .rowbtn .go{text-align:right}
+.modecard .rowbox{padding:0}
+.modecard .setrow{flex-direction:row;align-items:center;gap:10px;text-align:left}
+.modecard .setrow .k{min-width:88px;text-align:left}
+.modecard .seg2{width:auto;margin-left:auto;justify-content:flex-end}
+.modecard .seg2 button{flex:0 0 auto;text-align:center}
+.modecard .setrow input.cycdate{margin-left:auto;width:auto;min-width:136px;text-align:center;font-size:13px;font-weight:800;padding:8px 10px;color:var(--ink)}
+.modecard .hintline.ctr{text-align:center;margin-top:8px}
+.settitle{font-size:11px;font-weight:900;letter-spacing:1.6px;color:var(--dim);margin:22px 4px 8px;text-transform:uppercase}
+.settitle + .setcard{margin-top:0}
 
 /* ---------- workout focus ---------- */
 .startbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;margin:13px 0 3px;
@@ -5980,9 +5984,9 @@ function renderSettings(){
     /* 1RM */
     var rmT = null;
     box.appendChild(el("div","settitle","1RM"));
+    var rmCardAll = el("div","setcard rmlist");
     lifts.forEach(function(L){
       if(!varList(L.id).length) return;
-      var c = el("div","setcard");
       var m = moveState(L.id);
       var rmVal = (m.rm === null || m.rm === undefined) ? "" : fmtN(disp(m.rm));
       var rmRow = el("div","setrow");
@@ -5996,10 +6000,10 @@ function renderSettings(){
       rmIn.type = "number"; rmIn.inputMode = "decimal"; rmIn.step = "0.5";
       rmIn.value = rmVal; rmIn.placeholder = "미입력";
       rmIn.setAttribute("aria-label", L.name + " 1RM");
-      var rmRatio = el("em","rminfo", ratioTxt(m.rm) || "체중 ×" + "—");
+      var rmRatio = el("em","rminfo", ratioTxt(m.rm) || "체중 ×—");
       rmIn.addEventListener("input", function(){
         var kg = kgOf(rmIn.value);
-        rmRatio.textContent = (kg && S.bw) ? "체중 ×" + (kg/S.bw).toFixed(2) : (kg ? "체중 ×—" : "");
+        rmRatio.textContent = (kg && S.bw) ? "체중 ×" + (kg/S.bw).toFixed(2) : (kg ? "체중 ×—" : "체중 ×—");
         if(rmT) clearTimeout(rmT);
         rmT = setTimeout(function(){ setOneRM(L.id, kgOf(rmIn.value), true); }, 450);
       });
@@ -6011,9 +6015,9 @@ function renderSettings(){
       rmWrap.appendChild(el("em","rmunit", S.unit));
       rmWrap.appendChild(rmRatio);
       rmRow.appendChild(rmWrap);
-      c.appendChild(rmRow);
-      box.appendChild(c);
+      rmCardAll.appendChild(rmRow);
     });
+    box.appendChild(rmCardAll);
   }
 
 
