@@ -71,9 +71,11 @@ html[data-theme="light"] .logo-b{display:block}
   letter-spacing:.19em;text-transform:uppercase;line-height:1.05;margin-top:1px}
 .brandtx small{display:block;font-size:8px;letter-spacing:2.6px;color:var(--dim2);font-weight:800;margin-top:2px}
 .headbtns{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.gear{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+.gear{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);
   color:var(--dim);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .gear svg{width:19px;height:19px}
+.nbadge{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px var(--card)}
+.nrefresh{width:100%;height:44px;margin:0 0 12px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;font-weight:800}
 #nextSlot:not(:empty){margin-top:14px}
 .memomini{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 8px}
 .memomini .mk{display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -6131,10 +6133,57 @@ function collectCardDays(){
   out.sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
   return out;
 }
+/* ---------- 이코치 공지: 고정 목록이 아니라 notices.json에서 받아 옵니다 ---------- */
+var COACH_NOTICES = [];
+var COACH_NOTICE_VER = "";
+var NOTICE_SEEN_KEY = P + "noticeSeen";
+var NOTICE_CACHE_KEY = P + "noticeCache";
+
+function applyNotices(list, ver){
+  if(!list || !list.length) return;
+  COACH_NOTICES = list;
+  COACH_NOTICE_VER = ver || "";
+}
+function loadNotices(done){
+  try{
+    var c = JSON.parse(localStorage.getItem(NOTICE_CACHE_KEY) || "null");
+    if(c && c.list && c.list.length) applyNotices(c.list, c.version);
+  }catch(e){}
+  fetch("./notices.json?t=" + Date.now(), {cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(d && d.notices && d.notices.length){
+        applyNotices(d.notices, d.version);
+        try{ localStorage.setItem(NOTICE_CACHE_KEY, JSON.stringify({version: COACH_NOTICE_VER, list: COACH_NOTICES})); }catch(e){}
+        if(done) done(true);
+      } else if(done) done(false);
+    })
+    .catch(function(){ if(done) done(false); });
+}
+function noticeUnread(){
+  var seen = "";
+  try{ seen = localStorage.getItem(NOTICE_SEEN_KEY) || ""; }catch(e){}
+  return !!(COACH_NOTICE_VER && COACH_NOTICE_VER !== seen);
+}
+function paintNoticeBadge(){
+  var g = $("btnSettings");
+  if(!g) return;
+  var dot = g.querySelector(".nbadge");
+  if(noticeUnread()){
+    if(!dot){ dot = el("span","nbadge"); g.appendChild(dot); }
+  } else if(dot && dot.parentNode){
+    dot.parentNode.removeChild(dot);
+  }
+}
+function markNoticesSeen(){
+  try{ if(COACH_NOTICE_VER) localStorage.setItem(NOTICE_SEEN_KEY, COACH_NOTICE_VER); }catch(e){}
+  paintNoticeBadge();
+}
+
 function renderSettings(){
   var box = $("settings");
   clearNode(box);
-  var COACH_NOTICES = [
+  if(!COACH_NOTICES.length) COACH_NOTICES = [
     {
       date: "2026.12.15",
       badge: "NEW",
@@ -6249,6 +6298,17 @@ function renderSettings(){
   }
 
   if(setSub === "notice"){
+    markNoticesSeen();
+    var nRefresh = el("button","nrefresh","공지 새로고침");
+    nRefresh.type = "button";
+    nRefresh.onclick = function(){
+      nRefresh.textContent = "불러오는 중…";
+      loadNotices(function(ok){
+        renderSettings();
+        toast(ok ? "최신 공지를 불러왔습니다." : "인터넷이 없어 최근 공지를 보여 드립니다.");
+      });
+    };
+    box.appendChild(nRefresh);
     COACH_NOTICES.forEach(function(nt){
       var card = el("div","notice-card" + (nt.pin ? " pin" : ""));
       var meta = el("div","notice-meta");
@@ -7117,6 +7177,9 @@ function boot(){
       mq.addEventListener("change", function(){ if(S.theme === "system") applyTheme("system"); });
     }
   }
+
+  loadNotices(function(){ paintNoticeBadge(); });
+  paintNoticeBadge();
 
   if(!S.onboarded){
     renderOnboard();
