@@ -2311,17 +2311,6 @@ function toggleSesLift(id){
   put(K.ses, ses);
   render(); renderSettings();
 }
-function setCycleStart(iso){
-  if(!iso) return;
-  var d = Math.floor((new Date(todayIso() + "T00:00:00") - new Date(iso + "T00:00:00")) / 86400000);
-  var w = Math.max(1, Math.min(cycleWeeks(), Math.floor(d / 7) + 1));
-  S.cyc.week = w;
-  S.cyc.start = iso;
-  put(K.cyc, S.cyc);
-  render();
-  renderSettings();
-  toast("사이클 시작일 " + mmdd(iso) + " · " + w + "주차로 맞췄습니다.");
-}
 function setWeek(w){
   w = Math.max(1, Math.min(cycleWeeks(), w));
   S.cyc.week = w;
@@ -6659,43 +6648,7 @@ function renderSettings(){
 
   c3.appendChild(grp);
 
-  var wkWrap = el("div","rowbox");
-  var wkHead = el("div","setrow");
-  wkHead.appendChild(el("span","k","현재 진행 주차"));
-  var curW = cycleWeekOf(todayIso()) || S.cyc.week;
-  wkHead.appendChild(el("span","v", curW + "주차 진행 중"));
-  wkWrap.appendChild(wkHead);
-  var wkGrid = el("div","cyc-wks");
-  wkGrid.style.marginTop = "8px";
-  for(var wi=1; wi<=cycleWeeks(); wi++){
-    (function(wk){
-      var wb = el("button","cyc-wk" + (wk===5?" dl":"") + (curW===wk?" on":""));
-      wb.type = "button";
-      wb.appendChild(document.createTextNode(wk + "주"));
-      wb.appendChild(el("span",null, wk===5 ? "디로드" : wk===6 ? "1RM" : "증량"));
-      wb.onclick = function(){
-        setWeek(wk);
-        renderSettings();
-        toast("현재 진행 주차를 " + wk + "주차로 맞췄습니다.");
-      };
-      wkGrid.appendChild(wb);
-    })(wi);
-  }
-  wkWrap.appendChild(wkGrid);
-  c3.appendChild(wkWrap);
-
-  var csWrap = el("div","rowbox");
-  var cs = el("div","setrow");
-  cs.appendChild(el("span","k","사이클 시작일"));
-  var csIn = document.createElement("input");
-  csIn.className = "cycdate";
-  csIn.type = "date";
-  csIn.value = cycleStart();
-  csIn.setAttribute("aria-label","사이클 시작일");
-  csIn.onchange = function(){ setCycleStart(csIn.value); };
-  cs.appendChild(csIn);
-  csWrap.appendChild(cs);
-  c3.appendChild(csWrap);
+  c3.appendChild(el("div","hintline","진행 주차와 사이클 시작일은 설정 › 처음 설정 3번에서 바꿀 수 있습니다."));
   box.appendChild(c3);
   }
 
