@@ -5975,9 +5975,6 @@ function renderSettings(){
     S.bw = (isFinite(n) && n > 0) ? round1(n) : null;
     put(K.bw, S.bw); render(); renderSettings();
   }, "0.1"), "kg")));
-  c1.appendChild(segRow("단위", [["kg","KG"],["lb","LB"]], S.unit, function(u){
-    S.unit = u; put(K.unit, u); render(); renderSettings();
-  }));
   box.appendChild(c1);
 
     if(!isBeginner()){
@@ -5985,6 +5982,9 @@ function renderSettings(){
     var rmT = null;
     box.appendChild(el("div","settitle","1RM"));
     var rmCardAll = el("div","setcard rmlist");
+    rmCardAll.appendChild(segRow("단위", [["kg","KG"],["lb","LB"]], S.unit, function(u){
+      S.unit = u; put(K.unit, u); render(); renderSettings();
+    }));
     lifts.forEach(function(L){
       if(!varList(L.id).length) return;
       var m = moveState(L.id);
@@ -6082,6 +6082,12 @@ function renderSettings(){
     });
     sqRow.appendChild(sqSeg);
     grp.appendChild(sqRow);
+  } else {
+    var uRow = el("div","rowbox");
+    uRow.appendChild(segRow("단위", [["kg","KG"],["lb","LB"]], S.unit, function(u){
+      S.unit = u; put(K.unit, u); render(); renderSettings();
+    }));
+    grp.appendChild(uRow);
   }
 
   c3.appendChild(grp);
