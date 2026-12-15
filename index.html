@@ -1604,9 +1604,10 @@ var LB = 2.20462;
 
 function isBeginner(){ return !S.profile || S.profile.mode !== "experienced"; }
 
+function cut1(x){ if(!isFinite(x)) return x; return Math.floor((x + 1e-9) * 10) / 10; }
 function disp(kg){
   if(kg===null || kg===undefined || kg==="" || !isFinite(kg)) return null;
-  return S.unit === "lb" ? round1(kg*LB) : round1(kg);
+  return S.unit === "lb" ? cut1(kg*LB) : round1(kg);
 }
 function kgOf(v){
   if(v===null || v===undefined || v==="") return null;
@@ -1620,7 +1621,7 @@ function fmtW(kg){
 }
 function convTxt(kg){
   if(kg===null || kg===undefined) return "";
-  return S.unit === "lb" ? "≈" + fmtN(round1(kg)) + "kg" : "≈" + fmtN(round1(kg*LB)) + "lb";
+  return S.unit === "lb" ? "≈" + fmtN(cut1(kg)) + "kg" : "≈" + fmtN(cut1(kg*LB)) + "lb";
 }
 function stepOf(def){ return (def && def.step) ? def.step : 2.5; }
 function rmPct(){ var n = Number(S.rmpct); return (n === 70 || n === 75) ? n : 75; }
