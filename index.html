@@ -2175,11 +2175,19 @@ function cycleStrip(host, withTop){
   }
   var wks = el("div","cyc-wks");
   for(var w=1; w<=lastW; w++){
-    var b = el("div","cyc-wk ro" + (w===5?" dl":"") + (S.cyc.week===w?" on":""));
-    b.appendChild(document.createTextNode(String(w)));
-    b.appendChild(el("span",null, w===5 ? "디로드" : w===6 ? "1RM" : "증량 주"));
-    b.appendChild(el("i",null, mmdd(weekStartIso(w))));
-    wks.appendChild(b);
+    (function(wk){
+      var b = el("button","cyc-wk" + (wk===5?" dl":"") + (S.cyc.week===wk?" on":""));
+      b.type = "button";
+      b.appendChild(document.createTextNode(String(wk)));
+      b.appendChild(el("span",null, wk===5 ? "디로드" : wk===6 ? "1RM" : "증량 주"));
+      b.appendChild(el("i",null, mmdd(weekStartIso(wk))));
+      b.onclick = function(){
+        setWeek(wk);
+        renderSettings();
+        toast("현재 진행 주차를 " + wk + "주차로 맞췄습니다.");
+      };
+      wks.appendChild(b);
+    })(w);
   }
   host.appendChild(wks);
   var wsIso = weekStartIso(S.cyc.week);
@@ -6134,9 +6142,9 @@ function renderSettings(){
     } else {
       addMenu("eq", "종목 · 기구", sesList().length + "종목 · 덤벨/바벨 선택");
     }
-    addMenu("mode", "훈련 모드 · 사이클", (isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 시작일 " + cycleStart());
-    var cWeek = cycleWeekOf(todayIso());
-    addMenu("cycle", cycleWeeks() + "주 사이클", cWeek + "주차 · 보조 훈련 안내");
+    var cWeek = cycleWeekOf(todayIso()) || S.cyc.week;
+    addMenu("mode", "훈련 모드 · 사이클", (isBeginner() ? "베이직 모드" : "5×5 Strength") + " · " + cWeek + "주차");
+    addMenu("cycle", cycleWeeks() + "주 사이클", cWeek + "주차 진행 중 · 주차 선택");
     var cDays = collectCardDays();
     addMenu("cards", "기록 카드", cDays.length ? ("저장된 기록 " + cDays.length + "일") : "아직 기록이 없습니다");
     addMenu("manual", "지난 훈련 입력", "지나간 날짜 기록을 직접 적기 · 종목/세트 선택");
@@ -6314,6 +6322,31 @@ function renderSettings(){
   }
 
   c3.appendChild(grp);
+
+  var wkWrap = el("div","rowbox");
+  var wkHead = el("div","setrow");
+  wkHead.appendChild(el("span","k","현재 진행 주차"));
+  var curW = cycleWeekOf(todayIso()) || S.cyc.week;
+  wkHead.appendChild(el("span","v", curW + "주차 진행 중"));
+  wkWrap.appendChild(wkHead);
+  var wkGrid = el("div","cyc-wks");
+  wkGrid.style.marginTop = "8px";
+  for(var wi=1; wi<=cycleWeeks(); wi++){
+    (function(wk){
+      var wb = el("button","cyc-wk" + (wk===5?" dl":"") + (curW===wk?" on":""));
+      wb.type = "button";
+      wb.appendChild(document.createTextNode(wk + "주"));
+      wb.appendChild(el("span",null, wk===5 ? "디로드" : wk===6 ? "1RM" : "증량"));
+      wb.onclick = function(){
+        setWeek(wk);
+        renderSettings();
+        toast("현재 진행 주차를 " + wk + "주차로 맞췄습니다.");
+      };
+      wkGrid.appendChild(wb);
+    })(wi);
+  }
+  wkWrap.appendChild(wkGrid);
+  c3.appendChild(wkWrap);
 
   var csWrap = el("div","rowbox");
   var cs = el("div","setrow");
