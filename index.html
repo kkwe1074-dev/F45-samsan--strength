@@ -2192,16 +2192,11 @@ function cycleStrip(host, withTop){
   var wks = el("div","cyc-wks");
   for(var w=1; w<=lastW; w++){
     (function(wk){
-      var b = el("button","cyc-wk" + (wk===5?" dl":"") + (S.cyc.week===wk?" on":""));
+      var b = el("button","cyc-wk ro" + (wk===5?" dl":"") + (S.cyc.week===wk?" on":""));
       b.type = "button";
       b.appendChild(document.createTextNode(String(wk)));
       b.appendChild(el("span",null, wk===5 ? "디로드" : wk===6 ? "1RM" : "증량 주"));
       b.appendChild(el("i",null, mmdd(weekStartIso(wk))));
-      b.onclick = function(){
-        setWeek(wk);
-        renderSettings();
-        toast("현재 진행 주차를 " + wk + "주차로 맞췄습니다.");
-      };
       wks.appendChild(b);
     })(w);
   }
@@ -2211,6 +2206,7 @@ function cycleStrip(host, withTop){
     ? (S.cyc.num + "번째 사이클 · 4주 동안 무게를 올리고, 5주차는 가볍게 디로드입니다. 5주가 끝나면 1주차로 돌아갑니다.")
     : (S.cyc.num + "번째 사이클 · 4주 동안 무게를 올리고, 5주차는 디로드, 6주차에 최대 무게를 확인합니다. 6주가 끝나면 1주차로 돌아갑니다.");
   host.appendChild(el("div","cyc-note", "이번 주 " + mmdd(wsIso) + "~" + mmdd(addDaysIso(wsIso, 6)) + " · " + noteTxt));
+  if(withTop) host.appendChild(el("div","hintline","진행 주차는 설정 › 훈련 모드 · 사이클에서 바꿀 수 있습니다."));
 }
 function renderCycle(){
   var box = $("cycBar");
