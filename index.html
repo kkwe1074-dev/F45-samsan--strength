@@ -6325,7 +6325,6 @@ function renderSettings(){
     addMenu("setup", "처음 설정", "이름 · 체중 · 진행 주차 · 1RM 한 번에");
     addSec("지금 설정");
     addMenu("mode", "훈련 모드 · 사이클", (isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 지금 " + cWeek + "주차");
-    addMenu("cycle", "진행 주차 · 사이클 시작일", cycleWeeks() + "주 사이클 · " + mmdd(stIso) + " 시작 · 주차 선택");
     if(!isBeginner()){
       var rmCnt = lifts.filter(function(L){ return varList(L.id).length && moveState(L.id).rm; }).length;
       addMenu("rm", "1RM · 세트 무게", (rmCnt ? rmCnt + "종목 입력됨" : "아직 미입력") + " · " + S.unit.toUpperCase());
