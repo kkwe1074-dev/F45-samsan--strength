@@ -5318,9 +5318,9 @@ function motivGraphLifts(keys, endLabel, cycNum){
 
   wrap.appendChild(el("div","mhint","곡선을 누르면 주차별 상세"));
   var x = el("div","mgx");
-  x.appendChild(el("span", null, "1주"));
-  x.appendChild(el("em", null, "첫 주 = 100"));
-  x.appendChild(el("span", null, keys.length + "주"));
+  x.appendChild(el("span", null, cycNum === "all" ? mmdd(keys[0]) : "1주"));
+  x.appendChild(el("em", null, cycNum === "all" ? "시작 = 100" : "첫 주 = 100"));
+  x.appendChild(el("span", null, cycNum === "all" ? (endLabel || mmdd(keys[keys.length-1])) : (keys.length + "주")));
   wrap.appendChild(x);
   return wrap;
 }
@@ -5555,7 +5555,7 @@ function liftGraph(id, name, weeks){
   card.appendChild(ft);
   return card;
 }
-var collRaf = null, motivCycleSel = null;
+var collRaf = null, motivCycleSel = "all";
 var motivLiftOn = { sq:1, bp:1, ohp:1, dl:1 };
 function medalThumb(t, size){
   var S0 = 760, c = document.createElement("canvas");
@@ -5782,15 +5782,19 @@ function renderMotiv(){
   var allCyc = cyclesBack(8);
   var cycs = allCyc.filter(cycleHasLog);
   if(!cycs.length) cycs = [allCyc[0]];
-  var selC = null;
-  cycs.forEach(function(c){ if(c.num === motivCycleSel) selC = c; });
-  if(!selC) selC = cycs[0];
-  motivCycleSel = selC.num;
+  if(motivCycleSel !== "all"){
+    var foundC = cycs.some(function(c){ return c.num === motivCycleSel; });
+    if(!foundC) motivCycleSel = "all";
+  }
 
   if(cycs.length > 1){
     var tabs = el("div","mcycs");
+    var allB = el("button","mcyc" + (motivCycleSel === "all" ? " on" : ""), "전체");
+    allB.type = "button";
+    allB.onclick = function(){ motivCycleSel = "all"; renderMotiv(); };
+    tabs.appendChild(allB);
     cycs.forEach(function(c){
-      var b = el("button","mcyc" + (c.num === selC.num ? " on" : ""), c.num + "번째");
+      var b = el("button","mcyc" + (c.num === motivCycleSel ? " on" : ""), c.num + "번째");
       b.type = "button";
       b.onclick = function(){ motivCycleSel = c.num; renderMotiv(); };
       tabs.appendChild(b);
@@ -5799,16 +5803,36 @@ function renderMotiv(){
   }
 
   var keys = [];
-  var base = weekStartOf(selC.start);
-  for(var wi=1; wi<=selC.weeks; wi++) keys.push(addDaysIso(base, (wi-1)*7));
-  var isCur = (S.cyc && S.cyc.num === selC.num);
-  var endLbl = isCur ? "이번 주" : mmdd(keys[keys.length-1]);
+  var endLbl = "이번 주";
+  var graphCyc = motivCycleSel;
+  if(motivCycleSel === "all"){
+    var dts = logDates().sort();
+    if(dts.length){
+      var fw = weekStartOf(dts[0]);
+      var lw = weekStartOf(dts[dts.length - 1]);
+      var wkCursor = fw;
+      while(wkCursor <= lw && keys.length < 104){
+        keys.push(wkCursor);
+        wkCursor = addDaysIso(wkCursor, 7);
+      }
+      endLbl = (lw === weekStartOf(todayIso())) ? "이번 주" : mmdd(lw);
+    }
+  } else {
+    var selC = null;
+    cycs.forEach(function(c){ if(c.num === motivCycleSel) selC = c; });
+    if(!selC) selC = cycs[0];
+    graphCyc = selC.num;
+    var base = weekStartOf(selC.start);
+    for(var wi=1; wi<=selC.weeks; wi++) keys.push(addDaysIso(base, (wi-1)*7));
+    var isCur = (S.cyc && S.cyc.num === selC.num);
+    endLbl = isCur ? "이번 주" : mmdd(keys[keys.length-1]);
+  }
   var g = null;
-  var anyLift = GRAPH_LIFTS.some(function(p){
+  var anyLift = keys.length >= 2 && GRAPH_LIFTS.some(function(p){
     var m = liftWeekMap(p[0]);
     return keys.filter(function(k){ return m[k]; }).length >= 2;
   });
-  if(anyLift) g = motivGraphLifts(keys, endLbl, selC.num);
+  if(anyLift) g = motivGraphLifts(keys, endLbl, graphCyc);
   if(g) box.appendChild(g);
   else box.appendChild(el("div","mempty","기록이 두 주 쌓이면 1RM 성장 곡선이 그려집니다."));
   var cp = motivCyclePanel(cycs.slice().sort(function(x,y){ return x.num - y.num; }));
@@ -5844,7 +5868,7 @@ function openLiftSheet(id, name, keys, cycNum){
   for(var i=vals.length-1;i>=0;i--){ if(vals[i]){ lastV = vals[i]; break; } }
   var firstV = vals.filter(function(v){ return v; })[0] || 0;
 
-  $("lsTitle").textContent = name + (cycNum ? " · " + cycNum + "번째 사이클" : "");
+  $("lsTitle").textContent = name + (cycNum === "all" ? " · 전체 추이" : (cycNum ? " · " + cycNum + "번째 사이클" : ""));
   clearNode(body);
 
   var top = el("div","lst");
@@ -5853,7 +5877,7 @@ function openLiftSheet(id, name, keys, cycNum){
   l.appendChild(el("b", null, fmtW(lastV)));
   top.appendChild(l);
   var r = el("div","lstr");
-  r.appendChild(el("span", null, "사이클 최고 무게"));
+  r.appendChild(el("span", null, cycNum === "all" ? "전체 최고 무게" : "사이클 최고 무게"));
   r.appendChild(el("b", null, fmtW(best)));
   top.appendChild(r);
   if(firstV && lastV && lastV !== firstV){
@@ -5878,7 +5902,7 @@ function openLiftSheet(id, name, keys, cycNum){
   vals.forEach(function(v, i){ if(v) lastIdx = i; });
   vals.forEach(function(v, i){
     var tr = el("tr", i === lastIdx ? "mjlast" : "");
-    tr.appendChild(el("td","mjcyc",(i+1) + "주"));
+    tr.appendChild(el("td","mjcyc", cycNum === "all" ? mmdd(keys[i]) : ((i+1) + "주")));
     var top2 = m[keys[i]] || null;
     tr.appendChild(el("td", null, v ? fmtW(v) : "-"));
     var sr = el("td", "mjsr", top2 ? setNotation(top2.reps) : "-");
