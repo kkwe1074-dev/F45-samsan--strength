@@ -1610,7 +1610,7 @@ function snapLb(x){ if(!isFinite(x)) return x; return Math.round(x / 2.5) * 2.5;
 function snapKg(x){ if(!isFinite(x)) return x; return Math.round(x / 2.5) * 2.5; }
 function disp(kg){
   if(kg===null || kg===undefined || kg==="" || !isFinite(kg)) return null;
-  return S.unit === "lb" ? snapLb(kg*LB) : round1(kg);
+  return S.unit === "lb" ? snapLb(kg*LB) : snapKg(round1(kg));
 }
 function kgOf(v){
   if(v===null || v===undefined || v==="") return null;
