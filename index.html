@@ -6627,7 +6627,7 @@ function renderSettings(){
     var rmT = null;
     box.appendChild(el("div","settitle","1RM"));
     box.appendChild(el("div","hintline",
-      "6주차는 1RM 측정 주입니다. 1RM은 한 번 들 수 있는 최대 무게입니다. 충분히 준비운동을 하고 운동 후 한 번 들어 올린 최고 무게를 넣으세요. 6주차 1RM 측정 세션을 마치고 나면 1RM이 자동 반영돼서 올라갑니다."));
+      "6주차는 1RM 측정 주입니다. 1RM은 한 번 들 수 있는 최대 무게입니다. 충분히 준비운동을 하고 운동 후 한 번 들어 올린 최고 무게를 넣으세요. 6주차 1RM 측정 세션을 마치고 기입하면 자동 갱신됩니다."));
     var rmCardAll = el("div","setcard rmlist");
     rmCardAll.appendChild(segRow("단위", [["kg","KG"],["lb","LB"]], S.unit, function(u){
       S.unit = u; put(K.unit, u); render(); renderSettings();
