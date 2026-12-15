@@ -97,8 +97,8 @@ h1 em{font-style:normal;color:var(--accent)}
   white-space:normal; font-size:inherit; letter-spacing:inherit;
   color:inherit; line-height:inherit;
 }
-.intro-lines{max-width:none;margin-top:14px;margin-bottom:4px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;font-size:16.5px;line-height:1.75;color:var(--ink);letter-spacing:-0.01em}
-.intro-lines .ln{display:block;white-space:normal;letter-spacing:-0.015em;font-family:var(--sans);font-size:16.5px;font-weight:400;line-height:1.75}
+.intro-lines{max-width:none;margin-top:14px;margin-bottom:4px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:17px;line-height:1.75;color:var(--ink);letter-spacing:-0.01em}
+.intro-lines .ln{display:block;white-space:normal;letter-spacing:-0.015em;font-family:var(--sans);font-size:17px;font-weight:400;line-height:1.75}
 .intro-lines b{font-weight:700}
 .intro-lines .em-blue{color:#5B9BFF}
 .intro-lines .em-red{color:#F2435A}
@@ -126,14 +126,15 @@ section{padding:30px 0 8px;border-top:1px solid var(--line);margin-top:30px}
 section .card + .card{margin-top:14px}
 section:first-of-type{border-top:0;margin-top:18px}
 .kicker{
-  font-family:'Bebas',var(--sans); font-size:13px; letter-spacing:.2em;
-  color:var(--dim2); margin:0 0 6px;
+  display:inline-block; font-family:var(--sans); font-size:12.5px; font-weight:800;
+  letter-spacing:.02em; color:var(--accent); margin:0 0 8px;
+  background:var(--accent-soft); border-radius:999px; padding:4px 10px;
 }
 h2{
-  margin:0 0 8px; font-size:21px; line-height:1.4; font-weight:800;
+  margin:0 0 12px; font-size:22px; line-height:1.38; font-weight:800;
   letter-spacing:-0.025em;
 }
-.sub{margin:0 0 14px;color:var(--dim);font-size:16.5px;line-height:1.75}
+.sub{margin:0 0 16px;color:var(--dim);font-size:17px;line-height:1.78}
 
 /* cards */
 .card{
@@ -263,6 +264,18 @@ ol.steps li b{color:var(--accent);font-weight:800}
 </header>
 
 <main class="wrap">
+
+  <section>
+    <p class="kicker">한눈에 보기</p>
+    <h2>세 단계면 시작됩니다</h2>
+    <div class="card">
+      <ol class="steps">
+        <li><b>홈 화면에 담기</b> — 링크를 열고 아이콘으로 저장합니다.</li>
+        <li><b>세 가지만 입력</b> — 이름, 체중·키, 입문인지 경험자인지.</li>
+        <li><b>세트마다 탭 한 번</b> — 무게와 휴식은 앱이 채워 줍니다.</li>
+      </ol>
+    </div>
+  </section>
 
   <section>
     <p class="kicker">순서 1 · 1분</p>
