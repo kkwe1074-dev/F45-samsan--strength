@@ -979,6 +979,8 @@ body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .setmenu-row:last-child{border-bottom:none}
 .setsec{padding:16px 2px 6px;font-size:12.5px;letter-spacing:.06em;color:var(--dim);font-weight:700}
 .setsec:first-child{padding-top:6px}
+.setup-h{font-size:13px;font-weight:800;color:var(--accent);padding:2px 2px 8px}
+.setup-h span{color:var(--dim);font-weight:700;margin-left:6px;font-size:11.5px}
 .setmenu-l{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .setmenu-l b{font-size:14.5px;font-weight:800;color:var(--ink)}
 .setmenu-l span{font-size:11.5px;font-weight:600;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -6235,6 +6237,7 @@ function renderSettings(){
   ];
   var SET_TITLES = {
     notice: "이코치의 공지사항",
+    setup: "처음 설정",
     info: "내 정보",
     rm: "1RM · 단위",
     eq: "종목 · 기구",
@@ -6293,6 +6296,7 @@ function renderSettings(){
     var cWeek = cycleWeekOf(todayIso()) || S.cyc.week;
     var stIso = S.cyc.start || weekStartIso(S.cyc.week);
     /* 진행 중인 회원이 처음 앱을 열었을 때 손대는 세 가지를 맨 위에 모아 둡니다 */
+    addMenu("setup", "처음 설정", "이름 · 체중 · 진행 주차 · 1RM 한 번에");
     addSec("지금 설정");
     addMenu("mode", "훈련 모드 · 사이클", (isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 지금 " + cWeek + "주차");
     addMenu("cycle", "진행 주차 · 사이클 시작일", cycleWeeks() + "주 사이클 · " + mmdd(stIso) + " 시작 · 주차 선택");
@@ -6358,6 +6362,113 @@ function renderSettings(){
       box.appendChild(card);
     });
     box.appendChild(el("div","hintline","궁금한 점이나 건의사항은 설정 › 문의 · 건의에서 이코치에게 바로 연락 주세요."));
+  }
+
+  if(setSub === "setup"){
+  /* 처음 설정 — 새로 시작하는 회원도, 이미 진행 중인 회원도 여기서 한 번에 */
+  box.appendChild(el("div","settitle","처음 설정"));
+  box.appendChild(el("div","hintline","처음이면 1번부터, 이미 진행 중이면 1번은 건너뛰고 2~4번만 채우면 바로 시작할 수 있습니다."));
+
+  /* 1 내 정보 */
+  var sp1 = el("div","setcard");
+  var sp1h = el("div","setup-h","1 · 내 정보");
+  sp1h.appendChild(el("span","이름 · 성별 · 나이 · 키 · 체중"));
+  sp1.appendChild(sp1h);
+  var spName = setRow("이름", textInput(S.profile.name, "text", function(v){
+    S.profile.name = String(v).slice(0,20); put(K.profile, S.profile); renderHead();
+  }));
+  spName.className = "setrow namerow";
+  var spG = el("div","seg2 gseg");
+  [["m","남"],["f","여"]].forEach(function(pp){
+    var b = el("button", (S.profile.gender || "") === pp[0] ? "on" : "", pp[1]);
+    b.onclick = function(){ S.profile.gender = pp[0]; put(K.profile, S.profile); renderSettings(); render(); };
+    spG.appendChild(b);
+  });
+  spName.appendChild(spG);
+  sp1.appendChild(spName);
+  function spUnit(node, u){
+    var w = el("div","unitwrap");
+    w.appendChild(node);
+    w.appendChild(el("span","unit", u));
+    return w;
+  }
+  sp1.appendChild(setRow("나이", spUnit(textInput(S.profile.age || "", "number", function(v){
+    var n = Number(v); S.profile.age = (isFinite(n) && n > 10 && n < 100) ? Math.round(n) : null;
+    put(K.profile, S.profile); render();
+  }, "1", "numeric"), "세")));
+  sp1.appendChild(setRow("키", spUnit(textInput(S.profile.height || "", "number", function(v){
+    var n = Number(v); S.profile.height = (isFinite(n) && n > 80 && n < 250) ? Math.round(n) : null;
+    put(K.profile, S.profile); renderHead();
+  }, "1", "numeric"), "cm")));
+  sp1.appendChild(setRow("체중", spUnit(textInput(S.bw === null ? "" : fmtN(round1(S.bw)), "number", function(v){
+    var n = Number(v);
+    S.bw = (isFinite(n) && n > 0) ? round1(n) : null;
+    put(K.bw, S.bw); render();
+  }, "0.1"), "kg")));
+  box.appendChild(sp1);
+
+  /* 2 훈련 방식 */
+  var sp2 = el("div","setcard");
+  var sp2h = el("div","setup-h","2 · 훈련 방식");
+  sp2h.appendChild(el("span","베이직은 자동 무게, 5×5는 1RM 기준"));
+  sp2.appendChild(sp2h);
+  sp2.appendChild(segRow("훈련 방식", [["beginner","베이직"],["experienced","5×5"]], isBeginner() ? "beginner" : "experienced", function(m){
+    setMode(m); renderSettings();
+  }));
+  box.appendChild(sp2);
+
+  /* 3 지금 위치 */
+  var sp3 = el("div","setcard");
+  var sp3h = el("div","setup-h","3 · 지금 위치");
+  sp3h.appendChild(el("span","지금 진행 중인 주차를 누르면 시작일이 맞춰집니다"));
+  sp3.appendChild(sp3h);
+  var spWeek = el("div");
+  sp3.appendChild(spWeek);
+  cycleWeekGrid(spWeek);
+  sp3.appendChild(el("div","cyc-start", "사이클 시작일 " + mmdd(S.cyc.start || todayIso()) + " · 지금 " + S.cyc.week + "주차"));
+  box.appendChild(sp3);
+
+  /* 4 무게 기준 */
+  var sp4 = el("div","setcard");
+  var sp4h = el("div","setup-h","4 · 무게 기준");
+  sp4h.appendChild(el("span", isBeginner() ? "베이직은 무게를 자동으로 잡습니다" : "종목별 최고 무게를 넣으면 세트 무게가 채워집니다"));
+  sp4.appendChild(sp4h);
+  if(isBeginner()){
+    sp4.appendChild(el("div","hintline","베이직 모드는 지금 드는 무게로 시작해 매주 조금씩 올립니다. 나중에 5×5로 바꾸면 1RM을 넣을 수 있습니다."));
+  } else {
+    sp4.appendChild(segRow("단위", [["kg","KG"],["lb","LB"]], S.unit, function(u){
+      S.unit = u; put(K.unit, u); render(); renderSettings();
+    }));
+    lifts.forEach(function(L){
+      if(!varList(L.id).length) return;
+      var m = moveState(L.id);
+      var r = el("div","setrow");
+      r.appendChild(el("span","k", L.name));
+      var w = el("div");
+      w.style.marginLeft = "auto"; w.style.display = "flex"; w.style.alignItems = "center"; w.style.gap = "6px";
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.inputMode = "decimal"; inp.step = "0.5";
+      inp.value = (m.rm === null || m.rm === undefined) ? "" : fmtN(disp(m.rm));
+      inp.placeholder = "미입력";
+      inp.setAttribute("aria-label", L.name + " 1RM");
+      inp.addEventListener("change", function(){ setOneRM(L.id, kgOf(inp.value)); });
+      w.appendChild(inp);
+      w.appendChild(el("em","rmunit", S.unit));
+      r.appendChild(w);
+      sp4.appendChild(r);
+    });
+  }
+  box.appendChild(sp4);
+
+  var spDone = el("button","save pri","설정 저장하고 시작하기");
+  spDone.type = "button";
+  spDone.onclick = function(){
+    closeSettings();
+    render();
+    toast("설정을 저장했습니다. 오늘부터 바로 기록하시면 됩니다.");
+  };
+  box.appendChild(spDone);
+  box.appendChild(el("div","hintline","1RM은 나중에 설정 › 1RM · 세트 무게에서 언제든 고칠 수 있습니다."));
   }
 
   if(setSub === "info"){
