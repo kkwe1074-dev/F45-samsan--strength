@@ -94,6 +94,8 @@ h1 em{font-style:normal;color:var(--accent)}
   white-space:normal; font-size:inherit; letter-spacing:inherit;
   color:inherit; line-height:inherit;
 }
+.intro-lines{display:flex;flex-direction:column;gap:6px}
+.intro-lines .ln{display:block;white-space:nowrap;letter-spacing:-0.012em}
 
 .cta{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -241,7 +243,7 @@ ol.steps li b{color:var(--accent);font-weight:800}
     </div>
     <div class="plate"><b>5<span>×</span>5</b></div>
     <h1>오늘 들 무게까지<br><em>미리 알려 주는</em> 기록장</h1>
-    <p class="lead">F45 프로그램으로 컨디셔닝, 카디오, 웨이트 기반을 다지고.<br>5×5 스트렝스로 무게를 쌓아 육각형 피지컬을 만드는 프로젝트.<br>F45 SAMSAN 멤버만을 위한 이코치의 애정이 담긴 기록장입니다.</p>
+    <p class="lead intro-lines" id="introLines"><span class="ln">F45 프로그램으로 컨디셔닝, 카디오, 웨이트 기반을 다지고.</span><span class="ln">5×5 스트렝스로 무게를 쌓아 육각형 피지컬을 만드는 프로젝트.</span><span class="ln">F45 SAMSAN 멤버만을 위한 이코치의 애정이 담긴 기록장입니다.</span></p>
     <p class="lead">앱 설치도, 회원가입도 없습니다. 링크를 열고 홈 화면에 한 번 담아 두면, 그날부터 무게와 세트가 자동으로 채워집니다.</p>
     <a class="cta" href="../index.html">앱 열기 <span>→</span></a>
     <p class="cta-note">이미 담아 두셨다면 홈 화면의 F45삼산 아이콘을 눌러 주세요.</p>
@@ -395,6 +397,28 @@ ol.steps li b{color:var(--accent);font-weight:800}
     통증이 있으면 운동을 멈추고 코치에게 먼저 확인해 주세요. 이 앱은 의학적 조언이 아닙니다.
   </p>
 </main>
+
+<script>
+(function(){
+  var box = document.getElementById("introLines");
+  if(!box) return;
+  var lns = [].slice.call(box.querySelectorAll(".ln"));
+  function fit(){
+    var avail = box.clientWidth;
+    if(!avail) return;
+    var size = 16.5, lo = 8;
+    while(size > lo){
+      box.style.fontSize = size + "px";
+      var over = lns.some(function(n){ return n.scrollWidth > avail + 0.5; });
+      if(!over) break;
+      size -= 0.25;
+    }
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  document.addEventListener("DOMContentLoaded", fit);
+})();
+</script>
 
 <script>
 (function(){
