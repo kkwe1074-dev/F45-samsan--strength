@@ -6618,7 +6618,7 @@ function renderSettings(){
     var rmT = null;
     box.appendChild(el("div","settitle","1RM"));
     box.appendChild(el("div","hintline",
-      "6주차는 1RM 측정 주입니다. 3~5회 들 수 있는 무게까지 올려 성공한 무게를 여기에 넣으면, 다음 사이클 세트 무게가 그 값 기준으로 잡힙니다."));
+      "6주차는 1RM 측정 주입니다. 3~5회 들 수 있는 무게까지 올려 성공한 무게를 여기에 넣으세요. 기입한 1RM은 자동 반영돼서 올라갑니다."));
     var rmCardAll = el("div","setcard rmlist");
     rmCardAll.appendChild(segRow("단위", [["kg","KG"],["lb","LB"]], S.unit, function(u){
       S.unit = u; put(K.unit, u); render(); renderSettings();
