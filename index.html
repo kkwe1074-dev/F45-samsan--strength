@@ -1607,6 +1607,7 @@ function isBeginner(){ return !S.profile || S.profile.mode !== "experienced"; }
 
 function cut1(x){ if(!isFinite(x)) return x; return Math.floor((x + 1e-9) * 10) / 10; }
 function snapLb(x){ if(!isFinite(x)) return x; return Math.round(x / 2.5) * 2.5; }
+function snapKg(x){ if(!isFinite(x)) return x; return Math.round(x / 2.5) * 2.5; }
 function disp(kg){
   if(kg===null || kg===undefined || kg==="" || !isFinite(kg)) return null;
   return S.unit === "lb" ? snapLb(kg*LB) : round1(kg);
@@ -1623,7 +1624,7 @@ function fmtW(kg){
 }
 function convTxt(kg){
   if(kg===null || kg===undefined) return "";
-  return S.unit === "lb" ? "≈" + fmtN(Math.round(kg/5)*5) + "kg" : "≈" + fmtN(snapLb(kg*LB)) + "lb";
+  return S.unit === "lb" ? "≈" + fmtN(snapKg(kg)) + "kg" : "≈" + fmtN(snapLb(kg*LB)) + "lb";
 }
 function stepOf(def){ return (def && def.step) ? def.step : 2.5; }
 function rmPct(){ var n = Number(S.rmpct); return (n === 70 || n === 75) ? n : 75; }
