@@ -1224,7 +1224,7 @@ function helpBody(txt){
 
 /* ---------- 문의 · 건의 ---------- */
 .helpcard{margin:0 0 12px}
-.helpnum{display:block;text-align:center;font-size:26px;letter-spacing:.04em;color:var(--ink);padding:6px 0 2px}
+.helpnum{display:block;text-align:center;font-size:26px;letter-spacing:.04em;color:var(--ink);padding:6px 0 2px;text-decoration:none}
 .helpwho{display:block;text-align:center;font-size:12px;color:var(--dim2);padding-bottom:12px}
 .helpmsg{width:100%;min-height:96px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:11px;font-size:14px;font-family:var(--sans);line-height:1.6;resize:vertical}
 .helpbtn{display:block;width:100%;margin:9px 0 0;padding:14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;font-family:var(--sans);text-align:center;text-decoration:none}
@@ -6504,7 +6504,11 @@ function renderSettings(){
   box.appendChild(el("div","settitle","문의 · 건의"));
   var hc = el("div","setcard helpcard");
   hc.appendChild(el("div","setnote","오류 신고나 건의사항은 이 코치 번호로 문자를 보내거나 전화해 주세요."));
-  hc.appendChild(el("b","helpnum","010-2852-5572"));
+  var numA = document.createElement("a");
+  numA.className = "helpnum";
+  numA.textContent = "010-2852-5572";
+  numA.setAttribute("href", "tel:" + CONTACT.phone);
+  hc.appendChild(numA);
   hc.appendChild(el("span","helpwho","F45 삼산 · 이 코치"));
   box.appendChild(hc);
 
@@ -6512,7 +6516,7 @@ function renderSettings(){
   var smsA = document.createElement("a");
   smsA.className = "helpbtn primary";
   smsA.textContent = "문자로 보내기";
-  smsA.setAttribute("href", "sms:" + CONTACT.phone + "?&body=" + encodeURIComponent(helpBody("")));
+  smsA.setAttribute("href", "sms:" + CONTACT.phone + "&body=" + encodeURIComponent(helpBody("")));
   hc2.appendChild(smsA);
 
   var callA = document.createElement("a");
