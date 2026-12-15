@@ -44,7 +44,7 @@ body{
 /* ---------- hero ---------- */
 .hero{
   position:relative; overflow:hidden;
-  padding:calc(38px + env(safe-area-inset-top)) 0 34px;
+  padding:calc(22px + env(safe-area-inset-top)) 0 22px;
   border-bottom:1px solid var(--line);
 }
 .hero::after{
@@ -55,7 +55,7 @@ body{
 .hero .wrap{position:relative}
 .hero-mark{
   position:absolute; top:32px; width:88px;
-  left:calc(132px + (100% - 132px) / 2);
+  left:calc(104px + (100% - 104px) / 2);
   transform:translateX(-50%);
   opacity:.16; pointer-events:none;
 }
@@ -69,35 +69,35 @@ body{
 @media (max-width:380px){ .hero-mark{width:74px;top:38px} }
 
 .plate{
-  position:relative; width:132px; height:132px; margin:0 0 22px;
+  position:relative; width:104px; height:104px; margin:0 0 16px;
   border-radius:50%;
   background:conic-gradient(from 210deg, var(--accent) 0 62%, var(--card2) 62% 100%);
   display:grid; place-items:center;
   box-shadow:0 18px 40px -24px rgba(224,54,74,.9);
 }
 .plate::before{
-  content:""; position:absolute; inset:13px; border-radius:50%;
+  content:""; position:absolute; inset:10px; border-radius:50%;
   background:var(--bg); border:1px solid var(--line);
 }
 .plate b{
-  position:relative; font-family:'Bebas',var(--sans); font-size:44px;
+  position:relative; font-family:'Bebas',var(--sans); font-size:36px;
   letter-spacing:.04em; line-height:1; color:var(--ink);
 }
-.plate b span{font-size:26px;color:var(--dim)}
+.plate b span{font-size:22px;color:var(--dim)}
 
 h1{
-  margin:0 0 10px; font-family:'BlackKR',var(--sans); font-weight:400;
-  font-size:31px; line-height:1.28; letter-spacing:-0.02em;
+  margin:0 0 8px; font-family:'BlackKR',var(--sans); font-weight:400;
+  font-size:27px; line-height:1.26; letter-spacing:-0.02em;
 }
 h1 em{font-style:normal;color:var(--accent)}
 .lead{margin:0;color:var(--dim);font-size:16.5px;line-height:1.75;max-width:24em}
-.lead + .lead{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+.lead + .lead{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .lead b{color:var(--ink);font-weight:800}
 .line-one{
   white-space:normal; font-size:inherit; letter-spacing:inherit;
   color:inherit; line-height:inherit;
 }
-.intro-lines{max-width:none;margin-top:24px;margin-bottom:6px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;font-size:16.5px;line-height:1.75;color:var(--ink);letter-spacing:-0.01em}
+.intro-lines{max-width:none;margin-top:14px;margin-bottom:4px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;font-size:16.5px;line-height:1.75;color:var(--ink);letter-spacing:-0.01em}
 .intro-lines .ln{display:block;white-space:normal;letter-spacing:-0.015em;font-family:var(--sans);font-size:16.5px;font-weight:400;line-height:1.75}
 .intro-lines b{font-weight:700}
 .intro-lines .em-blue{color:#5B9BFF}
@@ -111,7 +111,7 @@ h1 em{font-style:normal;color:var(--accent)}
 
 .cta{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
-  margin-top:26px; margin:26px 0 10px; padding:18px 20px;
+  margin:18px 0 8px; padding:15px 18px;
   background:var(--accent); color:#fff; text-decoration:none;
   border-radius:14px; font-weight:700; font-size:17px;
   box-shadow:0 14px 28px -18px rgba(224,54,74,.95);
@@ -122,23 +122,23 @@ h1 em{font-style:normal;color:var(--accent)}
 @media (prefers-color-scheme: light){ .cta{color:#FFF8F5} }
 
 /* ---------- sections ---------- */
-section{padding:48px 0 12px;border-top:1px solid var(--line);margin-top:48px}
+section{padding:30px 0 8px;border-top:1px solid var(--line);margin-top:30px}
 section .card + .card{margin-top:14px}
-section:first-of-type{border-top:0;margin-top:26px}
+section:first-of-type{border-top:0;margin-top:18px}
 .kicker{
   font-family:'Bebas',var(--sans); font-size:13px; letter-spacing:.2em;
   color:var(--dim2); margin:0 0 6px;
 }
 h2{
-  margin:0 0 10px; font-size:23px; line-height:1.45; font-weight:800;
+  margin:0 0 8px; font-size:21px; line-height:1.4; font-weight:800;
   letter-spacing:-0.025em;
 }
-.sub{margin:0 0 20px;color:var(--dim);font-size:16.5px;line-height:1.75}
+.sub{margin:0 0 14px;color:var(--dim);font-size:16.5px;line-height:1.75}
 
 /* cards */
 .card{
   background:var(--card); border:1px solid var(--line); border-radius:16px;
-  padding:20px 18px; margin-bottom:14px; line-height:1.68;
+  padding:16px 16px; margin-bottom:10px; line-height:1.66;
 }
 .card h3{
   margin:0 0 12px; font-size:17px; font-weight:800; letter-spacing:-0.01em;
@@ -230,7 +230,7 @@ ol.steps li b{color:var(--accent);font-weight:800}
 .warn b{color:var(--ink)}
 
 .made{
-  margin-top:30px; padding:20px 18px;
+  margin-top:22px; padding:16px 16px;
   background:linear-gradient(180deg,var(--accent-soft),transparent 75%),var(--card);
   border:1px solid var(--line); border-left:3px solid var(--accent);
   border-radius:14px;
