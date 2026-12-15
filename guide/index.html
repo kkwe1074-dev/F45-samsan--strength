@@ -51,7 +51,9 @@ body{
 }
 .hero .wrap{position:relative}
 .hero-mark{
-  position:absolute; top:6px; right:22px; width:112px;
+  position:absolute; top:26px; width:108px;
+  left:calc(132px + (100% - 132px) / 2);
+  transform:translateX(-50%);
   opacity:.16; pointer-events:none;
 }
 .hero-mark img{display:block;width:100%;height:auto}
@@ -61,7 +63,7 @@ body{
   .hero-mark .mk-dark{display:none}
   .hero-mark .mk-light{display:block}
 }
-@media (max-width:380px){ .hero-mark{width:94px;top:2px;right:14px} }
+@media (max-width:380px){ .hero-mark{width:92px;top:32px} }
 
 .plate{
   position:relative; width:132px; height:132px; margin:0 0 22px;
