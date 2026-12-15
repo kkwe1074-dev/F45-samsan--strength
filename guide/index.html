@@ -239,6 +239,13 @@ ol.steps li b{color:var(--accent);font-weight:800}
 .made h2{margin:0 0 8px;font-size:21px;line-height:1.4}
 .made p{margin:0;font-size:17px;color:var(--dim);line-height:1.92}
 
+.endmark{display:flex;justify-content:center;margin:26px 0 14px}
+.endmark img{display:block;width:96px;height:auto;opacity:.55}
+.endmark .mk-light{display:none}
+@media (prefers-color-scheme: light){
+  .endmark .mk-dark{display:none}
+  .endmark .mk-light{display:block}
+}
 .foot{
   margin-top:34px; padding-top:20px; border-top:1px solid var(--line);
   color:var(--dim2); font-size:12.5px; line-height:1.7; text-align:center;
@@ -379,6 +386,11 @@ ol.steps li b{color:var(--accent);font-weight:800}
       </ol>
     </div>
   </section>
+
+  <div class="endmark">
+    <img class="mk-dark" src="../flogo-paper.png" alt="F45 삼산">
+    <img class="mk-light" src="../flogo-ink.png" alt="F45 삼산">
+  </div>
 
   <p class="foot">
     <b>F45 삼산 스트랭스 · 근력 기록장</b><br>
