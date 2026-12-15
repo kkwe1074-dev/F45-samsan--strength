@@ -152,6 +152,9 @@ html[data-theme="light"] .mmbtn{box-shadow:var(--shadow-card)}
 .cyc-wk.on span{color:rgba(255,255,255,.82)}
 .cyc-wk.on.dl{background:var(--done);border-color:var(--done)}
 .cyc-start{margin-top:10px;font-size:12.5px;font-weight:800;color:var(--dim)}
+.cyc-daterow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.cyc-daterow .k2{font-size:12px;color:var(--dim2);font-weight:700}
+.cyc-date{flex:1;background:var(--card2);border:1px solid var(--line);color:inherit;border-radius:10px;padding:9px 10px;font:inherit;font-size:13px}
 .cyc-note{margin-top:8px;font-size:10.5px;color:var(--dim2);line-height:1.5}
 
 /* ---------- session tabs ---------- */
@@ -2221,7 +2224,19 @@ function cycleStrip(host, withTop){
   var noteTxt = isBeginner()
     ? (S.cyc.num + "번째 사이클 · 4주 동안 무게를 올리고, 5주차는 가볍게 디로드입니다. 5주가 끝나면 1주차로 돌아갑니다.")
     : (S.cyc.num + "번째 사이클 · 4주 동안 무게를 올리고, 5주차는 디로드, 6주차에 최대 무게를 확인합니다. 6주가 끝나면 1주차로 돌아갑니다.");
-  if(withTop) host.appendChild(el("div","cyc-start", "사이클 시작일 " + mmdd(S.cyc.start || wsIso) + " · 지금 " + S.cyc.week + "주차 진행 중"));
+  if(withTop){
+    host.appendChild(el("div","cyc-start", "사이클 시작일 " + mmdd(S.cyc.start || wsIso) + " · 지금 " + S.cyc.week + "주차 진행 중"));
+    var dIn = document.createElement("input");
+    dIn.type = "date";
+    dIn.className = "cyc-date";
+    dIn.value = S.cyc.start || wsIso;
+    dIn.setAttribute("aria-label", "사이클 시작일");
+    dIn.addEventListener("change", function(){ setCycleStart(dIn.value); });
+    var dRow = el("div","cyc-daterow");
+    dRow.appendChild(el("span","k2","시작일 직접 고르기"));
+    dRow.appendChild(dIn);
+    host.appendChild(dRow);
+  }
   host.appendChild(el("div","cyc-note", "이번 주 " + mmdd(wsIso) + "~" + mmdd(addDaysIso(wsIso, 6)) + " · " + noteTxt));
   if(withTop) host.appendChild(el("div","hintline","진행 주차는 설정 › 훈련 모드 · 사이클에서 바꿀 수 있습니다."));
 }
@@ -2295,6 +2310,17 @@ function toggleSesLift(id){
   ses.A = a; ses.B = [];
   put(K.ses, ses);
   render(); renderSettings();
+}
+function setCycleStart(iso){
+  if(!iso) return;
+  var d = Math.floor((new Date(todayIso() + "T00:00:00") - new Date(iso + "T00:00:00")) / 86400000);
+  var w = Math.max(1, Math.min(cycleWeeks(), Math.floor(d / 7) + 1));
+  S.cyc.week = w;
+  S.cyc.start = iso;
+  put(K.cyc, S.cyc);
+  render();
+  renderSettings();
+  toast("사이클 시작일 " + mmdd(iso) + " · " + w + "주차로 맞췄습니다.");
 }
 function setWeek(w){
   w = Math.max(1, Math.min(cycleWeeks(), w));
@@ -6426,6 +6452,16 @@ function renderSettings(){
   sp3.appendChild(spWeek);
   cycleWeekGrid(spWeek);
   sp3.appendChild(el("div","cyc-start", "사이클 시작일 " + mmdd(S.cyc.start || todayIso()) + " · 지금 " + S.cyc.week + "주차"));
+  var spDate = document.createElement("input");
+  spDate.type = "date";
+  spDate.className = "cyc-date";
+  spDate.value = S.cyc.start || todayIso();
+  spDate.setAttribute("aria-label", "사이클 시작일");
+  spDate.addEventListener("change", function(){ setCycleStart(spDate.value); });
+  var spDateRow = el("div","cyc-daterow");
+  spDateRow.appendChild(el("span","k2","시작일 직접 고르기"));
+  spDateRow.appendChild(spDate);
+  sp3.appendChild(spDateRow);
   box.appendChild(sp3);
 
   /* 4 무게 기준 */
