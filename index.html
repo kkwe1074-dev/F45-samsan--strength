@@ -888,8 +888,14 @@ body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .namerow input{flex:1 1 auto;min-width:0;width:auto;text-align:center}
 .seg2.gseg{margin-left:2px;flex:0 0 auto}
 .gseg button{padding:7px 9px}
-.unitwrap{display:inline-flex;align-items:center;gap:5px}
-.unitwrap .unit{font-size:11px;font-weight:900;color:var(--dim2)}
+.unitwrap{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.unitwrap .unit{font-size:11px;font-weight:800;color:var(--dim2);min-width:22px;text-align:right}
+.infocard .setrow .k{min-width:56px}
+.infocard .setrow.namerow .k{min-width:56px}
+.infocard .setrow.namerow input{max-width:none}
+.infocard .unitwrap input{width:108px}
+.infocard .seg2{margin-left:auto}
+.infocard .seg2.gseg{margin-left:4px}
 .setrow input{width:104px;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:16px;color:var(--ink);font-weight:800}
 .setrow input:focus{outline:none;border-color:var(--accent)}
 .setrow select{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:15px;color:var(--ink);font-weight:800;max-width:150px}
@@ -5923,7 +5929,7 @@ function renderSettings(){
 
   /* 내 정보 */
   box.appendChild(el("div","settitle","내 정보"));
-  var c1 = el("div","setcard");
+  var c1 = el("div","setcard infocard");
   var nameRow = setRow("이름", textInput(S.profile.name, "text", function(v){
     S.profile.name = String(v).slice(0,20); put(K.profile, S.profile); renderHead();
   }));
@@ -5936,22 +5942,25 @@ function renderSettings(){
   });
   nameRow.appendChild(gseg);
   c1.appendChild(nameRow);
-  var ageWrap = el("div","unitwrap");
-  ageWrap.appendChild(textInput(S.profile.age || "", "number", function(v){
+  function unitWrap(node, u){
+    var w = el("div","unitwrap");
+    w.appendChild(node);
+    w.appendChild(el("span","unit", u));
+    return w;
+  }
+  c1.appendChild(setRow("나이", unitWrap(textInput(S.profile.age || "", "number", function(v){
     var n = Number(v); S.profile.age = (isFinite(n) && n > 10 && n < 100) ? Math.round(n) : null;
     put(K.profile, S.profile); render(); renderSettings();
-  }, "1", "numeric"));
-  ageWrap.appendChild(el("span","unit","세"));
-  c1.appendChild(setRow("나이", ageWrap));
-  c1.appendChild(setRow("키 (cm)", textInput(S.profile.height || "", "number", function(v){
+  }, "1", "numeric"), "세")));
+  c1.appendChild(setRow("키", unitWrap(textInput(S.profile.height || "", "number", function(v){
     var n = Number(v); S.profile.height = (isFinite(n) && n > 80 && n < 250) ? Math.round(n) : null;
     put(K.profile, S.profile); renderHead();
-  }, "1", "numeric")));
-  c1.appendChild(setRow("체중 (kg)", textInput(S.bw === null ? "" : fmtN(round1(S.bw)), "number", function(v){
+  }, "1", "numeric"), "cm")));
+  c1.appendChild(setRow("체중", unitWrap(textInput(S.bw === null ? "" : fmtN(round1(S.bw)), "number", function(v){
     var n = Number(v);
     S.bw = (isFinite(n) && n > 0) ? round1(n) : null;
     put(K.bw, S.bw); render(); renderSettings();
-  }, "0.1")));
+  }, "0.1"), "kg")));
   c1.appendChild(segRow("단위", [["kg","KG"],["lb","LB"]], S.unit, function(u){
     S.unit = u; put(K.unit, u); render(); renderSettings();
   }));
