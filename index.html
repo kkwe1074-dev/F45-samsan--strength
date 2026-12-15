@@ -978,6 +978,20 @@ body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .setmenu-l b{font-size:14.5px;font-weight:800;color:var(--ink)}
 .setmenu-l span{font-size:11.5px;font-weight:600;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .setmenu-r{flex:0 0 auto;font-size:16px;font-weight:800;color:var(--dim2)}
+.notice-hero{width:100%;display:flex;align-items:center;gap:12px;padding:15px 16px;margin-bottom:12px;border-radius:16px;border:1.5px solid rgba(255,90,31,.42);background:linear-gradient(135deg,rgba(255,90,31,.14),rgba(255,90,31,.04));text-align:left;cursor:pointer}
+html[data-theme="light"] .notice-hero{border-color:rgba(217,59,18,.38);background:linear-gradient(135deg,rgba(217,59,18,.11),rgba(217,59,18,.03))}
+.notice-hero-ico{flex:0 0 auto;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-size:16px;font-weight:900}
+.notice-hero-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.notice-hero-top{display:flex;align-items:center;gap:6px}
+.notice-hero-top b{font-size:15px;font-weight:900;color:var(--ink)}
+.notice-pill{font-size:9.5px;font-weight:900;letter-spacing:.4px;padding:2px 6px;border-radius:999px;background:var(--accent);color:#fff}
+.notice-hero-body span{font-size:12px;font-weight:600;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
+.notice-card.pin{border-color:rgba(255,90,31,.38)}
+.notice-meta{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.notice-date{font-size:11px;font-weight:800;color:var(--dim2)}
+.notice-title{font-size:15.5px;font-weight:900;color:var(--ink);margin:0 0 8px;line-height:1.35}
+.notice-body{font-size:13px;font-weight:500;color:var(--dim);line-height:1.65;display:flex;flex-direction:column;gap:6px}
 
 /* ---------- workout focus ---------- */
 .startbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;margin:13px 0 3px;
@@ -6120,7 +6134,31 @@ function collectCardDays(){
 function renderSettings(){
   var box = $("settings");
   clearNode(box);
+  var COACH_NOTICES = [
+    {
+      date: "2026.12.15",
+      badge: "NEW",
+      pin: true,
+      title: "F45 삼산 스트랭스 기록장 오픈 안내",
+      lines: [
+        "주 훈련인 F45 프로그램에 더해 스트렝스를 체계적으로 쌓을 수 있도록 만든 개인 운동 기록장입니다.",
+        "이미 프로그램을 진행 중인 분들은 설정 › 훈련 모드 · 사이클(또는 6주 사이클)에서 현재 진행 중인 주차를 바로 맞출 수 있습니다.",
+        "지나간 훈련 기록은 설정 › 지난 훈련 입력에서 날짜별로 직접 추가해 주세요."
+      ]
+    },
+    {
+      date: "2026.12.15",
+      badge: "안내",
+      pin: false,
+      title: "홈 화면에 추가 & 기록 백업 안내",
+      lines: [
+        "사파리(아이폰)나 크롬(안드로이드)에서 '홈 화면에 추가'를 해 두시면 앱처럼 바로 열 수 있습니다.",
+        "모든 운동 기록은 현재 기기 브라우저에만 저장되므로, 기기 변경 전에는 설정 › 백업 · 휴식 · 초기화에서 백업을 받아 두세요."
+      ]
+    }
+  ];
   var SET_TITLES = {
+    notice: "이코치의 공지사항",
     info: "내 정보",
     rm: "1RM · 단위",
     eq: "종목 · 기구",
@@ -6143,6 +6181,22 @@ function renderSettings(){
   box.appendChild(head);
 
   if(!setSub){
+    var nBtn = el("button","notice-hero");
+    nBtn.type = "button";
+    nBtn.appendChild(el("span","notice-hero-ico","📢"));
+    var nBody = el("div","notice-hero-body");
+    var nTop = el("div","notice-hero-top");
+    nTop.appendChild(el("b",null,"이코치의 공지사항"));
+    if(COACH_NOTICES[0] && COACH_NOTICES[0].badge){
+      nTop.appendChild(el("span","notice-pill", COACH_NOTICES[0].badge));
+    }
+    nBody.appendChild(nTop);
+    nBody.appendChild(el("span",null, COACH_NOTICES[0] ? (COACH_NOTICES[0].title + " · " + COACH_NOTICES[0].date) : "새 공지 확인하기"));
+    nBtn.appendChild(nBody);
+    nBtn.appendChild(el("span","setmenu-r","›"));
+    nBtn.onclick = function(){ setSub = "notice"; renderSettings(); try{ window.scrollTo(0,0); }catch(e){} };
+    box.appendChild(nBtn);
+
     var mcard = el("div","setcard setmenu");
     function addMenu(key, title, sub){
       var b = el("button","setmenu-row");
@@ -6192,6 +6246,24 @@ function renderSettings(){
     foot.appendChild(document.createTextNode("모든 기록은 이 기기의 브라우저 저장소에만 있습니다."));
     box.appendChild(foot);
     return;
+  }
+
+  if(setSub === "notice"){
+    COACH_NOTICES.forEach(function(nt){
+      var card = el("div","notice-card" + (nt.pin ? " pin" : ""));
+      var meta = el("div","notice-meta");
+      if(nt.badge) meta.appendChild(el("span","notice-pill", nt.badge));
+      meta.appendChild(el("span","notice-date", nt.date));
+      card.appendChild(meta);
+      card.appendChild(el("h3","notice-title", nt.title));
+      var bd = el("div","notice-body");
+      (nt.lines || []).forEach(function(ln){
+        bd.appendChild(el("div",null, ln));
+      });
+      card.appendChild(bd);
+      box.appendChild(card);
+    });
+    box.appendChild(el("div","hintline","궁금한 점이나 건의사항은 설정 › 문의 · 건의에서 이코치에게 바로 연락 주세요."));
   }
 
   if(setSub === "info"){
