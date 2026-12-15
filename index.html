@@ -907,6 +907,7 @@ body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .btn{flex:1 1 130px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;font-weight:800;text-align:center}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.kakao{background:#FEE500;border-color:#FEE500;color:#191919}
 .btn.armed{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .cardlist{display:flex;flex-direction:column}
 .cardday{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
@@ -6198,7 +6199,7 @@ function renderSettings(){
 
   var z1 = el("div","zone");
   z1.appendChild(el("div","zonelab","진행 상황 보내기"));
-  var b0 = el("button","btn pri wide","카톡으로 보내기");
+  var b0 = el("button","btn kakao wide","카톡으로 보내기");
   b0.onclick = shareProgress;
   z1.appendChild(b0);
   z1.appendChild(el("div","hintline","최근 운동을 사이클·주차별로 묶어 날짜·종목·무게·횟수로 정리해 보냅니다."));
