@@ -6263,7 +6263,7 @@ function renderSettings(){
     notice: "이코치의 공지사항",
     setup: "처음 설정",
     info: "내 정보",
-    rm: "1RM · 단위",
+    rm: "1RM · 기록",
     eq: "종목 · 기구",
     mode: "훈련 모드 · 사이클",
     cycle: cycleWeeks() + "주 사이클",
@@ -6325,7 +6325,7 @@ function renderSettings(){
     addMenu("mode", "훈련 모드 · 사이클", (isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 지금 " + cWeek + "주차");
     if(!isBeginner()){
       var rmCnt = lifts.filter(function(L){ return varList(L.id).length && moveState(L.id).rm; }).length;
-      addMenu("rm", "1RM · 세트 무게", (rmCnt ? rmCnt + "종목 입력됨" : "아직 미입력") + " · " + S.unit.toUpperCase());
+      addMenu("rm", "1RM · 기록", (rmCnt ? rmCnt + "종목 입력됨" : "아직 미입력") + " · " + S.unit.toUpperCase());
     } else {
       addMenu("eq", "종목 · 기구", sesList().length + "종목 · 덤벨/바벨 선택");
     }
@@ -6501,7 +6501,7 @@ function renderSettings(){
     toast("설정을 저장했습니다. 오늘부터 바로 기록하시면 됩니다.");
   };
   box.appendChild(spDone);
-  box.appendChild(el("div","hintline","1RM은 나중에 설정 › 1RM · 세트 무게에서 언제든 고칠 수 있습니다."));
+  box.appendChild(el("div","hintline","1RM은 나중에 설정 › 1RM · 기록에서 언제든 고칠 수 있습니다."));
   }
 
   if(setSub === "info"){
