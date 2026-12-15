@@ -1443,8 +1443,7 @@ var BRAND = {
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
 var CONTACT = {
-  phone: "01028525572",                 /* 문자·전화 (숫자만) */
-  kakao: ""                             /* 카카오톡 오픈채팅 주소 (https://open.kakao.com/o/...) */
+  phone: "01028525572"                  /* 문자·전화 (숫자만) */
 };
 
 var P = "st55.";
@@ -6525,16 +6524,6 @@ function renderSettings(){
   callA.setAttribute("href", "tel:" + CONTACT.phone);
   hc2.appendChild(callA);
 
-  var kak = document.createElement("a");
-  kak.className = "helpbtn";
-  kak.textContent = "카카오톡 오픈채팅으로 문의";
-  if(CONTACT.kakao){ kak.setAttribute("href", CONTACT.kakao); kak.setAttribute("target","_blank"); }
-  else { kak.setAttribute("href", "javascript:void(0)"); kak.style.opacity = ".45"; }
-  kak.onclick = function(){
-    if(!CONTACT.kakao){ toast("카카오톡 주소는 준비 중입니다. 문자로 보내 주세요."); return; }
-    try{ window.open(CONTACT.kakao, "_blank"); }catch(e){}
-  };
-  hc2.appendChild(kak);
   hc2.appendChild(el("div","setnote","보내 주신 내용은 이 코치 휴대폰으로 바로 갑니다. 급하면 전화가 가장 빠릅니다."));
   box.appendChild(hc2);
   }
