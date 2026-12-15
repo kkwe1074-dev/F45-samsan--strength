@@ -5624,6 +5624,15 @@ function liftGraph(id, name, weeks){
   card.appendChild(ft);
   return card;
 }
+function fillRMTrend(box){
+  if(!box) return;
+  clearNode(box);
+  lifts.forEach(function(L){
+    if(!varList(L.id).length) return;
+    if(rmTrendPts(L.id).pts.length < 2) return;
+    box.appendChild(rmTrendCard(L.id, L.name));
+  });
+}
 function rmTrendPts(id){
   var hs = (S.rmhist && S.rmhist[id]) ? S.rmhist[id].filter(function(x){ return x && Number(x.v) > 0; }) : [];
   var byW = liftWeekMap(id);
@@ -6643,7 +6652,10 @@ function renderSettings(){
         var kg = kgOf(rmIn.value);
         rmRatio.textContent = (kg && S.bw) ? "체중 ×" + (kg/S.bw).toFixed(2) : (kg ? "체중 ×—" : "체중 ×—");
         if(rmT) clearTimeout(rmT);
-        rmT = setTimeout(function(){ setOneRM(L.id, kgOf(rmIn.value), true); }, 450);
+        rmT = setTimeout(function(){
+          setOneRM(L.id, kgOf(rmIn.value), true);
+          fillRMTrend($("rmTrendBox"));
+        }, 450);
       });
       rmIn.addEventListener("change", function(){
         if(rmT){ clearTimeout(rmT); rmT = null; }
@@ -6657,12 +6669,8 @@ function renderSettings(){
     });
     box.appendChild(rmCardAll);
     var trWrap = el("div","cgs");
-    lifts.forEach(function(L){
-      if(!varList(L.id).length) return;
-      var got = rmTrendPts(L.id);
-      if(got.pts.length < 2) return;
-      trWrap.appendChild(rmTrendCard(L.id, L.name));
-    });
+    trWrap.id = "rmTrendBox";
+    fillRMTrend(trWrap);
     box.appendChild(el("div","settitle","종목별 1RM 추이"));
     if(trWrap.children.length) box.appendChild(trWrap);
     else box.appendChild(el("div","hintline","1RM을 두 번 이상 넣거나 운동을 쌓으면 여기에 상승 추이가 그려집니다."));
