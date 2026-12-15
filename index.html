@@ -1481,7 +1481,7 @@ var P = "st55.";
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", lifts: P+"lifts", ses: P+"ses",
-  undo: P+"undoSnapshot", mig: P+"mig", lastSet: P+"lastSet", badges: P+"badges",
+  undo: P+"undoSnapshot", mig: P+"mig", lastSet: P+"lastSet", badges: P+"badges", rmhist: P+"rmhist",
   log:  function(d){ return P+"log."+d; },
   note: function(d){ return P+"note."+d; }
 };
@@ -1586,7 +1586,7 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 /* ---------- 상태 ---------- */
 var S = {
   onboarded:false, profile:null, bw:null, unit:"kg", theme:"system",
-  moves:{}, vars:{}, next:{}, cyc:null, tdur:0, restmode:"self", rmpct:75, lifts:null, ses:null
+  moves:{}, vars:{}, next:{}, cyc:null, tdur:0, restmode:"self", rmpct:75, lifts:null, ses:null, rmhist:{}
 };
 var lifts = [], ses = { A:[], B:[] };
 function sesList(){ return ses.A || (ses.A = []); }
@@ -5624,6 +5624,55 @@ function liftGraph(id, name, weeks){
   card.appendChild(ft);
   return card;
 }
+function rmTrendPts(id){
+  var hs = (S.rmhist && S.rmhist[id]) ? S.rmhist[id].filter(function(x){ return x && Number(x.v) > 0; }) : [];
+  if(hs.length >= 2) return { pts: hs.map(function(x){ return { lab:x.d, v:Number(x.v) }; }), est:false };
+  var weeks = liftWeeks(id, 12);
+  if(weeks){
+    var f = weeks.filter(function(x){ return x.v; });
+    if(f.length >= 2) return { pts: f.map(function(x){ return { lab:x.wk, v:x.v }; }), est:true };
+  }
+  return { pts: [], est:false };
+}
+function rmTrendCard(id, name){
+  var card = el("div","clg");
+  var head = el("div","clgh");
+  head.appendChild(el("span", null, name + (rmTrendPts(id).est ? " · 추정" : "")));
+  var got = rmTrendPts(id), weeks2 = got.pts;
+  var val = el("b");
+  if(weeks2.length < 2){ val.textContent = "기록 없음"; head.appendChild(val); card.appendChild(head); return card; }
+  var first = weeks2[0].v, last = weeks2[weeks2.length-1].v;
+  val.textContent = fmtW(last);
+  head.appendChild(val);
+  card.appendChild(head);
+
+  var W = 300, H = 56, padX = 3, padY = 7;
+  var nums = weeks2.map(function(x){ return x.v; });
+  var min = Math.min.apply(null, nums), max = Math.max.apply(null, nums);
+  if(max - min < 2){ var mid = (max + min) / 2; min = mid - 1; max = mid + 1; }
+  var stepX = weeks2.length > 1 ? (W - padX * 2) / (weeks2.length - 1) : 0;
+  var d = "";
+  weeks2.forEach(function(x, i){
+    var px = padX + stepX * i, py = padY + (H - padY*2) * (1 - (x.v - min) / (max - min));
+    d += (i ? " L" : "M") + round1(px) + " " + round1(py);
+  });
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-label="' + name + ' 1RM 추이">';
+  svg += '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+  svg += '</svg>';
+  var g = el("div","clgg");
+  g.innerHTML = svg;
+  card.appendChild(g);
+  var ft = el("div","clgf");
+  ft.appendChild(el("span", null, mmdd(weeks2[0].lab)));
+  var dv = Math.round((last - first) * 10) / 10;
+  var dd = el("em", null, (dv > 0 ? "+" : "") + dv + (S.unit === "lb" ? "lb" : "kg"));
+  if(dv < 0) dd.className = "down";
+  if(dv === 0) dd.textContent = "변동 없음";
+  ft.appendChild(dd);
+  ft.appendChild(el("span", null, "최근"));
+  card.appendChild(ft);
+  return card;
+}
 var collRaf = null, motivCycleSel = "all";
 var motivLiftOn = { sq:1, bp:1, ohp:1, dl:1 };
 function medalThumb(t, size){
@@ -6583,6 +6632,16 @@ function renderSettings(){
       rmCardAll.appendChild(rmRow);
     });
     box.appendChild(rmCardAll);
+    var trWrap = el("div","cgs");
+    lifts.forEach(function(L){
+      if(!varList(L.id).length) return;
+      var got = rmTrendPts(L.id);
+      if(got.pts.length < 2) return;
+      trWrap.appendChild(rmTrendCard(L.id, L.name));
+    });
+    box.appendChild(el("div","settitle","종목별 1RM 추이"));
+    if(trWrap.children.length) box.appendChild(trWrap);
+    else box.appendChild(el("div","hintline","1RM을 두 번 이상 넣거나 운동을 쌓으면 여기에 상승 추이가 그려집니다."));
   }
 
   if(setSub === "mode"){
@@ -7066,6 +7125,17 @@ function setOneRM(id, kg, quiet){
     m.base = null;
     m.w = null;
   }
+  if(m.rm){
+    try{
+      S.rmhist = S.rmhist || {};
+      var hs = S.rmhist[id] || (S.rmhist[id] = []);
+      var d0 = todayIso();
+      if(hs.length && hs[hs.length-1].d === d0) hs[hs.length-1].v = m.rm;
+      else if(!hs.length || hs[hs.length-1].v !== m.rm) hs.push({ d:d0, v:m.rm });
+      if(hs.length > 60) hs.splice(0, hs.length - 60);
+      put(K.rmhist, S.rmhist);
+    }catch(e){}
+  }
   saveMoves();
   render();
   if(!quiet) badgeCheck();
@@ -7131,6 +7201,7 @@ function loadState(){
   S.restmode = ls(K.restmode, "self") || "self";
   if(isBeginner()) S.restmode = "auto";
   S.rmpct = Number(ls(K.rmpct, 75)) || 75;
+  S.rmhist = ls(K.rmhist, {}) || {};
   S.next = ls(K.next, {}) || {};
   S.nextdone = ls(K.nextdone, "");
   tLeft = tDur;
