@@ -6518,7 +6518,8 @@ function renderSettings(){
   var smsA = document.createElement("a");
   smsA.className = "helpbtn primary";
   smsA.textContent = "문자로 보내기";
-  smsA.setAttribute("href", "sms:" + CONTACT.phone + "&body=" + encodeURIComponent(helpBody("")));
+  smsA.setAttribute("href", "sms:" + CONTACT.phone);
+  smsA.onclick = function(ev){ ev.preventDefault(); window.location.href = "sms:" + CONTACT.phone; };
   hc2.appendChild(smsA);
 
   var callA = document.createElement("a");
