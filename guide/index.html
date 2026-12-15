@@ -104,6 +104,7 @@ h1 em{font-style:normal;color:var(--accent)}
 }
 .cta span{font-size:20px;line-height:1}
 .cta-note{color:var(--dim2);font-size:13px;margin:0;text-align:center}
+.in-app .hero .cta.back{margin-top:22px}
 @media (prefers-color-scheme: light){ .cta{color:#FFF8F5} }
 
 /* ---------- sections ---------- */
@@ -394,6 +395,25 @@ ol.steps li b{color:var(--accent);font-weight:800}
     통증이 있으면 운동을 멈추고 코치에게 먼저 확인해 주세요. 이 앱은 의학적 조언이 아닙니다.
   </p>
 </main>
+
+<script>
+(function(){
+  var q = (location.search || "") + (location.hash || "");
+  if(q.indexOf("from=app") < 0 && q.indexOf("inapp") < 0) return;
+  document.documentElement.className += " in-app";
+  var cta = document.querySelector(".hero .cta");
+  if(cta) cta.parentNode.removeChild(cta);
+  var note = document.querySelector(".hero .cta-note");
+  if(note) note.parentNode.removeChild(note);
+  var back = document.createElement("a");
+  back.className = "cta back";
+  back.href = "../index.html";
+  back.innerHTML = "기록장으로 돌아가기 <span>→</span>";
+  var hero = document.querySelector(".hero .wrap");
+  if(hero) hero.appendChild(back);
+  var mades = document.querySelectorAll("a[href='../index.html'], a[href$='index.html']");
+})();
+</script>
 
 </body>
 </html>
