@@ -6141,7 +6141,7 @@ function renderSettings(){
     addMenu("cards", "기록 카드", cDays.length ? ("저장된 기록 " + cDays.length + "일") : "아직 기록이 없습니다");
     addMenu("manual", "지난 훈련 입력", "지나간 날짜 기록을 직접 적기 · 종목/세트 선택");
     var thMap = { system:"자동", light:"라이트", dark:"다크" };
-    addMenu("help", "문의 · 건의", "이 코치에게 연락하기 · 010-2852-5572");
+    addMenu("help", "문의 · 건의", "이 코치에게 연락하기");
     addMenu("display", "화면", "테마 · " + (thMap[S.theme] || "다크"));
     addMenu("data", "백업 · 휴식 · 초기화", (isPaused() ? "일시 정지 중 · " : "") + "카톡 보내기 · 파일 백업/복구 · 기록 지우기");
     var guideRow = el("button","setmenu-row");
