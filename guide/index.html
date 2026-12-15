@@ -32,7 +32,7 @@
 html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
 body{
   background:var(--bg); color:var(--ink); font-family:var(--sans);
-  font-size:17px; line-height:1.72; letter-spacing:-0.01em;
+  font-size:18.5px; line-height:1.75; letter-spacing:-0.01em;
   -webkit-font-smoothing:antialiased;
   padding-bottom:calc(48px + env(safe-area-inset-bottom));
 }
@@ -87,7 +87,7 @@ h1{
   font-size:31px; line-height:1.28; letter-spacing:-0.02em;
 }
 h1 em{font-style:normal;color:var(--accent)}
-.lead{margin:0;color:var(--dim);font-size:17.5px;line-height:1.75;max-width:24em}
+.lead{margin:0;color:var(--dim);font-size:19px;line-height:1.78;max-width:24em}
 .lead + .lead{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
 .lead b{color:var(--ink);font-weight:800}
 .line-one{
@@ -118,10 +118,10 @@ section:first-of-type{border-top:0;margin-top:26px}
   color:var(--dim2); margin:0 0 6px;
 }
 h2{
-  margin:0 0 10px; font-size:21px; line-height:1.45; font-weight:800;
+  margin:0 0 10px; font-size:23px; line-height:1.45; font-weight:800;
   letter-spacing:-0.025em;
 }
-.sub{margin:0 0 20px;color:var(--dim);font-size:15.5px;line-height:1.72}
+.sub{margin:0 0 20px;color:var(--dim);font-size:16.5px;line-height:1.75}
 
 /* cards */
 .card{
@@ -129,7 +129,7 @@ h2{
   padding:20px 18px; margin-bottom:14px; line-height:1.68;
 }
 .card h3{
-  margin:0 0 12px; font-size:16px; font-weight:800; letter-spacing:-0.01em;
+  margin:0 0 12px; font-size:17px; font-weight:800; letter-spacing:-0.01em;
   display:flex; align-items:center; gap:8px;
 }
 .card h3 .os{
@@ -141,7 +141,7 @@ ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
 ol.steps li + li{margin-top:16px}
 ol.steps li{
   counter-increment:s; position:relative; padding:0 0 0 30px; margin:0 0 10px;
-  font-size:15.5px; color:var(--ink); line-height:1.6;
+  font-size:16.5px; color:var(--ink); line-height:1.62;
 }
 ol.steps li:last-child{margin-bottom:0}
 ol.steps li::before{
@@ -155,7 +155,7 @@ ol.steps li b{color:var(--accent);font-weight:800}
 .key{
   display:inline-block; background:var(--card2);
   border:1px solid var(--line); border-radius:6px; padding:1px 6px;
-  font-size:13.5px; font-weight:700; color:var(--ink);
+  font-size:14.5px; font-weight:700; color:var(--ink);
 }
 
 /* big 3 steps */
@@ -168,7 +168,7 @@ ol.steps li b{color:var(--accent);font-weight:800}
   display:block; font-family:'Bebas',var(--sans); font-size:26px;
   color:var(--accent); line-height:1;
 }
-.trio span{display:block;font-size:13.5px;color:var(--dim);margin-top:6px}
+.trio span{display:block;font-size:14.5px;color:var(--dim);margin-top:6px}
 
 /* mode compare */
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -176,8 +176,8 @@ ol.steps li b{color:var(--accent);font-weight:800}
   background:var(--card); border:1px solid var(--line); border-radius:14px;
   padding:15px 14px;
 }
-.mode h3{margin:0 0 4px;font-size:15px;font-weight:800}
-.mode p{margin:0;font-size:14.5px;color:var(--dim);line-height:1.62}
+.mode h3{margin:0 0 4px;font-size:16px;font-weight:800}
+.mode p{margin:0;font-size:15.5px;color:var(--dim);line-height:1.66}
 .mode article.new{border-color:rgba(224,54,74,.45);background:linear-gradient(180deg,var(--accent-soft),transparent 70%),var(--card)}
 .mode .tag{
   font-family:'Bebas',var(--sans); font-size:11px; letter-spacing:.14em;
@@ -204,7 +204,7 @@ ol.steps li b{color:var(--accent);font-weight:800}
   background:var(--card);border:1px solid var(--line);border-radius:12px;
   padding:13px 14px;font-size:14px;font-weight:700;
 }
-.grid2 div span{display:block;font-size:13.5px;color:var(--dim);font-weight:400;margin-top:3px}
+.grid2 div span{display:block;font-size:14.5px;color:var(--dim);font-weight:400;margin-top:3px}
 
 /* warning */
 .warn{
@@ -212,8 +212,8 @@ ol.steps li b{color:var(--accent);font-weight:800}
   border-left:3px solid var(--accent);
   border-radius:12px; padding:15px 16px; margin-bottom:10px;
 }
-.warn h3{margin:0 0 6px;font-size:15.5px;font-weight:800}
-.warn p{margin:0;font-size:15px;color:var(--dim);line-height:1.75}
+.warn h3{margin:0 0 6px;font-size:16.5px;font-weight:800}
+.warn p{margin:0;font-size:16px;color:var(--dim);line-height:1.78}
 .warn p + p{margin-top:8px}
 .warn b{color:var(--ink)}
 
@@ -223,8 +223,8 @@ ol.steps li b{color:var(--accent);font-weight:800}
   border:1px solid var(--line); border-left:3px solid var(--accent);
   border-radius:14px;
 }
-.made h2{margin:0 0 8px;font-size:19px;line-height:1.4}
-.made p{margin:0;font-size:15.5px;color:var(--dim);line-height:1.78}
+.made h2{margin:0 0 8px;font-size:21px;line-height:1.4}
+.made p{margin:0;font-size:16.5px;color:var(--dim);line-height:1.8}
 
 .foot{
   margin-top:34px; padding-top:20px; border-top:1px solid var(--line);
