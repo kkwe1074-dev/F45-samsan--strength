@@ -6,8 +6,8 @@
 <title>응원 화면 미리보기</title>
 <style>
   body { margin:0; background:#0b0c10; color:#f4f4f6; font-family:Pretendard,-apple-system,sans-serif; padding:18px 16px 40px; max-width:420px; margin:0 auto; }
-  .toast { background:rgba(25,27,34,.96); border:1px solid rgba(255,255,255,.14); color:#fff; padding:11px 16px; border-radius:999px; font-size:13px; font-weight:700; text-align:center; margin-bottom:16px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
-  .tb-bar { display:flex; align-items:center; justify-content:space-between; background:#14161c; border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:11px 14px; margin-bottom:16px; font-size:13px; }
+  .toast { background:rgba(25,27,34,.96); border:1px solid rgba(251,191,36,.42); color:#fff; padding:11px 16px; border-radius:999px; font-size:13px; font-weight:700; text-align:center; margin-bottom:14px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  .tb-bar { display:flex; align-items:center; justify-content:space-between; background:#14161c; border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:11px 14px; margin-bottom:14px; font-size:12.5px; }
   .tb-card { background:#14161c; border:1px solid rgba(255,255,255,.09); border-radius:16px; padding:14px; margin-bottom:14px; }
   .tb-ctitle { font-size:15px; font-weight:800; margin-bottom:5px; }
   .tb-csub { font-size:12px; color:#9aa0ad; margin-bottom:12px; line-height:1.45; }
@@ -15,29 +15,32 @@
   .tb-row-l { display:flex; flex-direction:column; gap:3px; }
   .tb-row-l b { font-size:14px; }
   .tb-row-l span { font-size:12px; color:#9aa0ad; line-height:1.4; }
-  .tb-btn { background:#1f232c; border:1px solid rgba(255,255,255,.14); color:#fff; border-radius:10px; padding:6px 11px; font-size:13px; font-weight:700; }
+  .coach-badge { display:inline-block; margin-top:4px; padding:3px 8px; border-radius:8px; background:rgba(251,191,36,.14); border:1px solid rgba(251,191,36,.38); color:#fcd34d; font-size:11.5px; font-weight:800; width:fit-content; }
+  .tb-btn { background:#1f232c; border:1px solid rgba(255,255,255,.14); color:#fff; border-radius:10px; padding:6px 11px; font-size:13px; font-weight:700; flex-shrink:0; }
   .tb-btn.on { background:rgba(251,146,60,.16); border-color:rgba(251,146,60,.5); color:#fb923c; }
-  .lbl { font-size:11px; color:#6b7280; font-weight:700; margin:14px 0 6px; text-transform:uppercase; }
+  .lbl { font-size:11px; color:#6b7280; font-weight:700; margin:12px 0 6px; }
 </style>
 </head>
 <body>
-  <div class="lbl">① 앱 열었을 때 토스트 알림 (이코치 응원)</div>
-  <div class="toast">🔥 이코치가 항상 응원하고 있습니다! (외 2명)</div>
+  <div class="lbl">① 앱 열었을 때 토스트 (이코치 + 회원 동시 응원)</div>
+  <div class="toast">🏅 이코치가 항상 응원하고 있습니다! (+회원 2명)</div>
 
-  <div class="lbl">② 메인 팀보드 바 표시</div>
+  <div class="lbl">② 메인 팀보드 바 (이코치 응원 시 골드 강조)</div>
   <div class="tb-bar">
-    <div>🔥 오늘 훈련예정 <b>6명</b> · 훈련완료 <b>2명</b> · <span style="color:#fb923c;font-weight:800">🔥 응원 3</span></div>
+    <div>🔥 오늘 훈련예정 <b>6명</b> · 훈련완료 <b>2명</b> · <span style="color:#fcd34d;font-weight:800">🏅 이코치 응원</span></div>
     <div style="color:#9aa0ad;font-size:12px">열기 ›</div>
   </div>
 
-  <div class="lbl">③ 팀보드 '오늘' 탭 내 목록</div>
+  <div class="lbl">③ 팀보드 '오늘' 탭 (이코치 응원 배지 + 회원 응원 구분)</div>
   <div class="tb-card">
     <div class="tb-ctitle">🔥 오늘 훈련 중 · 완료 회원 (2명)</div>
     <div class="tb-csub">오늘 1세트 이상 기록하거나 완료한 F45 삼산 회원분들이에요. 서로 🔥 응원을 눌러주세요!</div>
     <div class="tb-row">
       <div class="tb-row-l">
         <b>김지윤님 ✅ 완료</b>
-        <span>스쿼트 · 데드리프트 · 2,400kg 볼륨 · 🔥 이코치가 항상 응원하고 있습니다! · 박민수님, 이서연님 응원</span>
+        <span>스쿼트 · 데드리프트 · 2,400kg 볼륨</span>
+        <div class="coach-badge">🏅 이코치가 항상 응원하고 있습니다!</div>
+        <span style="color:#fb923c">💬 박민수님, 이서연님 응원</span>
       </div>
       <button class="tb-btn on">🔥 3</button>
     </div>
@@ -45,6 +48,7 @@
       <div class="tb-row-l">
         <b>박민수님 · 진행 중</b>
         <span>스쿼트 · 1,200kg 볼륨</span>
+        <span style="color:#fb923c">💬 이서연님 응원</span>
       </div>
       <button class="tb-btn">🔥 1</button>
     </div>
