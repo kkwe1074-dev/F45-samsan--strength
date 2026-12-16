@@ -2654,7 +2654,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.3.0"
+  ver:  "2.3.1"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -9630,12 +9630,75 @@ function renderSettings(){
   box.appendChild(el("div","settitle","훈련 모드"));
   var c3 = el("div","setcard modecard");
   var modeBox = el("div","modepick");
+  function openWebModeSwitchModal(targetMode){
+    var old = document.getElementById("modeSwitchModal");
+    if(old) old.remove();
+    var info = {
+      beginner: {
+        title: "🌿 BASIC (베이직) 모드",
+        color: "#60a5fa",
+        bg: "rgba(96,165,250,.12)",
+        bd: "rgba(96,165,250,.45)",
+        items: [
+          "• <b>스쿼트 1종목</b> 기본기 집중 · 신체 기준 자동 무게 세팅",
+          "• <b>영양/회복</b>: F45 본 운동 + 기본 근력 컨디션 기준(단백질·수분) 적용",
+          "• <b>화면 구성</b>: 복잡한 설정 없이 가볍고 빠른 루틴 위주"
+        ]
+      },
+      experienced: {
+        title: "🔥 STRENGTH (5×5 스트렝스) 모드",
+        color: "#E0A94F",
+        bg: "rgba(224,169,79,.12)",
+        bd: "rgba(224,169,79,.45)",
+        items: [
+          "• <b>스쿼트·프레스·데드 5×5</b> 본격 근력 + 1RM 추이·자동 증량",
+          "• <b>영양/회복</b>: F45 본 수업 + 고중량 병행 회복(탄수·단백질 넉넉히) 기준",
+          "• <b>화면 구성</b>: 주차 사이클, 배지, 1RM 성장 그래프 활성화"
+        ]
+      }
+    }[targetMode];
+    if(!info){ setMode(targetMode); return; }
+    var ov = el("div","modal on"); ov.id = "modeSwitchModal";
+    ov.style.display = "flex";
+    ov.style.zIndex = "950";
+    var mbox = el("div","modal-box");
+    mbox.style.maxWidth = "380px";
+    mbox.innerHTML = ''
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+      +   '<div style="font-size:15px;font-weight:900;color:' + info.color + '">' + info.title + '</div>'
+      +   '<button type="button" id="msClose" style="background:none;border:none;color:var(--dim);font-size:18px;padding:4px 6px;cursor:pointer">✕</button>'
+      + '</div>'
+      + '<div style="font-size:12px;color:var(--dim);margin-bottom:10px">모드를 바꾸면 아래 기능과 기준이 자동으로 맞춰집니다.</div>'
+      + '<div style="font-size:12.5px;line-height:1.65;color:var(--ink);padding:12px;border-radius:12px;background:' + info.bg + ';border:1px solid ' + info.bd + ';margin-bottom:10px">'
+      +   info.items.join('<br>')
+      + '</div>'
+      + '<div style="font-size:12px;line-height:1.55;color:var(--ink);padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:14px">'
+      +   '💾 <b>안심하세요!</b> 각 모드의 기록과 설정은 서로 <b>분리되어 그대로 저장</b>됩니다. 나중에 기존 모드로 돌아오셔도 이전 기록은 사라지지 않아요.'
+      + '</div>'
+      + '<div style="display:flex;gap:8px">'
+      +   '<button type="button" id="msCancel" class="btn" style="flex:1">취소</button>'
+      +   '<button type="button" id="msGo" class="btn pri" style="flex:1">이 모드로 변경</button>'
+      + '</div>';
+    ov.appendChild(mbox);
+    document.body.appendChild(ov);
+    var close = function(){ ov.remove(); };
+    ov.onclick = function(e){ if(e.target === ov) close(); };
+    document.getElementById("msClose").onclick = close;
+    document.getElementById("msCancel").onclick = close;
+    document.getElementById("msGo").onclick = function(){
+      close();
+      setMode(targetMode);
+    };
+  }
   [["beginner","베이직","처음 시작 · 자동 무게"],["experienced","5×5 Strength","1RM 기반 · 증량"]].forEach(function(p){
     var on = (isBeginner() ? "beginner" : "experienced") === p[0];
     var b = el("button", (on ? "on " : "") + (p[0] === "beginner" ? "mbeg" : "mexp"));
     b.appendChild(el("b",null,p[1]));
     b.appendChild(el("span",null,p[2]));
-    b.onclick = function(){ setMode(p[0]); };
+    b.onclick = function(){
+      if(on) toast("현재 " + p[1] + " 모드를 사용 중입니다.");
+      else openWebModeSwitchModal(p[0]);
+    };
     modeBox.appendChild(b);
   });
   c3.appendChild(modeBox);
