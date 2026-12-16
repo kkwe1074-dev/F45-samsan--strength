@@ -1397,7 +1397,8 @@ function helpBody(txt){
     <button class="agbtn primary" id="agGoogle" type="button">Google 계정으로 시작하기</button>
     <div class="agor">또는</div>
     <input class="agin" id="agEmail" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
-    <input class="agin" id="agPass" type="password" placeholder="이 앱용 비밀번호 (메일 비번 X · 6자 이상)" autocomplete="current-password" style="margin-top:8px">
+    <p style="margin:8px 0 4px;font-size:11.5px;line-height:1.45;color:#f5b342;font-weight:700;text-align:left">※ 실제 메일 비밀번호가 아닙니다! 이 앱에서 쓸 비밀번호를 새로(6자 이상) 정해 주세요.</p>
+    <input class="agin" id="agPass" type="password" placeholder="앱 전용 비밀번호 설정 (6자 이상)" autocomplete="current-password">
     <button class="agbtn" id="agSend" type="button" style="margin-top:8px">이메일로 시작 / 로그인</button>
     <button type="button" id="agReset" style="width:100%;margin-top:6px;background:transparent;border:0;color:#9a958d;font-size:11.5px;cursor:pointer;text-decoration:underline">비밀번호를 잊으셨나요?</button>
     <p class="agmsg" id="agMsg"></p>
@@ -1964,7 +1965,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.7.8"
+  ver:  "1.7.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
