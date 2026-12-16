@@ -2654,7 +2654,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.3.3"
+  ver:  "2.3.4"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -9862,9 +9862,17 @@ function renderSettings(){
       var on = has(sesList(), id);
       var cell = el("div","eqcell" + (on ? "" : " off"));
       var top = el("div","eqtop");
-      var nmB = el("button","liftname" + (on ? " on" : ""), d.name);
-      nmB.onclick = function(){ toggleSesLift(id); };
-      top.appendChild(nmB);
+      top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px";
+      var nmLbl = el("span",null, d.name);
+      nmLbl.style.cssText = "font-size:13.5px;font-weight:800;color:" + (on ? "var(--ink)" : "var(--dim)");
+      var togB = el("button","eqtog", on ? "✓ 선택됨" : "해제됨");
+      togB.type = "button";
+      togB.style.cssText = on
+        ? "padding:4px 8px;border-radius:7px;border:1px solid rgba(96,165,250,.55);background:rgba(96,165,250,.18);color:#60a5fa;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0"
+        : "padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0";
+      togB.onclick = function(){ toggleSesLift(id); };
+      top.appendChild(nmLbl);
+      top.appendChild(togB);
       cell.appendChild(top);
       var ech3 = el("div","eqchips");
       [["db","덤벨"],["bar","바벨"]].forEach(function(o){
@@ -9877,7 +9885,7 @@ function renderSettings(){
       eg.appendChild(cell);
     });
     cb.appendChild(eg);
-    cb.appendChild(el("div","hintline","이름을 누르면 오늘 운동에서 빼거나 넣습니다. 아래에서 덤벨·바벨을 고르십시오."));
+    cb.appendChild(el("div","hintline","선택됨/해제됨 버튼으로 오늘 운동을 빼거나 넣습니다. 아래에서 덤벨·바벨을 고르십시오."));
     box.appendChild(cb);
 
     box.appendChild(el("div","settitle","운동 요일"));
