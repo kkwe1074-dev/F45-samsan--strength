@@ -2324,7 +2324,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.9.3"
+  ver:  "1.9.4"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -4353,11 +4353,11 @@ function nextCard(){
 function nextLiftDay(){
   var dw0 = new Date().getDay();
   var curW = (S.cyc && S.cyc.week) || 1;
-  var total = totalWeeks();
-  var curEnd = weekEndIso();
+  var total = isBeginner() ? 5 : 6;
+  var curEnd = addDaysIso(weekStartIso(curW), 6);
   for(var i=1;i<=7;i++){
     var d = (dw0 + i) % 7;
-    var nextIso = addDays(todayIso(), i);
+    var nextIso = addDaysIso(todayIso(), i);
     var overWeek = curEnd && nextIso > curEnd;
     var wkNext = overWeek ? (curW >= total ? 1 : curW + 1) : curW;
     var names = [];
@@ -4374,8 +4374,7 @@ function nextLiftDay(){
       } else {
         if(nx && nx.w !== null && nx.w !== undefined && nextIso >= (nx.d || todayIso())) wt = nx.w;
         else if(m2.rm && !isBeginner()){
-          var pct = (typeof WK_PCT !== "undefined" && WK_PCT[wkNext]) ? WK_PCT[wkNext] : rmPct();
-          wt = snapToStep(m2.rm * pct / 100, stepOf(moveDef(L.id)));
+          wt = snapToStep(m2.rm * rmPct() / 100, stepOf(moveDef(L.id)));
         } else if(isBeginner()){
           wt = planTarget(L.id);
         }
@@ -6066,8 +6065,8 @@ function renderTeamBoard(){
   }
 
   if(_tbTab === "chal"){
-    var wStart = weekStartIso ? weekStartIso() : addDays(todayIso(), -((new Date().getDay()+6)%7));
-    var wEnd = addDays(wStart, 6);
+    var wStart = weekStartOf(todayIso());
+    var wEnd = addDaysIso(wStart, 6);
     Promise.all([window.F45Team.getChallenge(), window.F45Team.getWeekVolume(wStart, wEnd)]).then(function(res){
       var ch = res[0] || {}, vol = res[1] || { totalKg:0, members:0 };
       clearNode(body);
