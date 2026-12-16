@@ -2087,7 +2087,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.8.6"
+  ver:  "1.8.7"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -8063,10 +8063,6 @@ function renderSettings(){
     addMenu("help", "문의 · 건의", "이코치에게 연락하기");
     addMenu("display", "화면", "테마 · " + (thMap[S.theme] || "다크"));
     addMenu("data", "백업 · 휴식 · 초기화", (isPaused() ? "일시 정지 중 · " : "") + "카톡 보내기 · 파일 백업/복구 · 기록 지우기");
-    if(window.F45AUTH && window.F45AUTH.admin){
-      addMenu("allow", "허용 명단", "이 앱을 열 수 있는 이메일 관리");
-      addMenu("reports", "오류 제보함", "회원 오류 제보 확인 · 처리");
-    }
     var guideRow = el("button","setmenu-row");
     var gL = el("div","setmenu-l");
     gL.appendChild(el("b",null,"앱 사용 안내"));
@@ -8075,6 +8071,11 @@ function renderSettings(){
     guideRow.appendChild(el("span","setmenu-r","›"));
     guideRow.onclick = function(){ window.location.href = "./guide/index.html?from=app"; };
     mcard.appendChild(guideRow);
+    if(window.F45AUTH && window.F45AUTH.admin){
+      addSec("관리자");
+      addMenu("allow", "명단 · 등록 요청 관리", "등록 요청 승인/거절 및 허용 명단 관리");
+      addMenu("reports", "오류 제보함", "회원 오류 제보 확인 · 처리");
+    }
     box.appendChild(mcard);
 
     var foot = el("div","foot");
