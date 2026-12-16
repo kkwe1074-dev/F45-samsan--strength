@@ -2459,7 +2459,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.0.9"
+  ver:  "2.1.0"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -7123,21 +7123,23 @@ var cpSel = null, cpHost = null;
 
 /* 6주 종목 선택 본문 */
 function cpIds(){ return cpSel.ids || (cpSel.ids = []); }
-function cyclePickBody(rerender, onlyIds){
+function cyclePickBody(rerender, onlyIds, hideToggle){
   var box = el("div","cp-box");
   lifts.forEach(function(L){
     if(onlyIds && onlyIds.indexOf(L.id) < 0) return;
     var card = el("div","cp-card");
     var r = el("div","cp-row");
     r.appendChild(el("span","k", L.name));
-    var on = has(cpIds(), L.id);
-    var b = el("button", on ? "cp-btn on" : "cp-btn", on ? "선택됨" : "해제됨");
-    b.onclick = function(){
-      if(on) cpSel.ids = cpIds().filter(function(x){ return x !== L.id; });
-      else cpSel.ids = cpIds().concat([L.id]);
-      rerender();
-    };
-    r.appendChild(b);
+    if(!hideToggle){
+      var on = has(cpIds(), L.id);
+      var b = el("button", on ? "cp-btn on" : "cp-btn", on ? "선택됨" : "해제됨");
+      b.onclick = function(){
+        if(on) cpSel.ids = cpIds().filter(function(x){ return x !== L.id; });
+        else cpSel.ids = cpIds().concat([L.id]);
+        rerender();
+      };
+      r.appendChild(b);
+    }
     card.appendChild(r);
     /* 종목별 요일 */
     var dch = el("div","dchips");
@@ -7327,10 +7329,14 @@ function renderOnboard(){
   if(ob.step === 4 && ob.kind === "new"){
     wrap.classList.add("cp-mode");
     if(ob.mode === "beginner"){
-      cpSel = { ids: ["squat"] };
-      wrap.appendChild(el("h1","onb-h","이번 사이클 동안 할 종목"));
-      wrap.appendChild(el("p","onb-p","베이직 모드는 스쿼트 기본 동작으로 진행하며, 요일을 고를 수 있습니다."));
-      wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["squat"]));
+      cpSel = { ids: ["sq"] };
+      wrap.appendChild(el("h1","onb-h","스쿼트 요일 선택"));
+      wrap.appendChild(el("p","onb-p","이번 사이클에 스쿼트를 진행할 요일을 골라 주세요."));
+      wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["sq"], true));
+      var bGuide = el("div","infobox");
+      bGuide.style.marginTop = "12px";
+      bGuide.innerHTML = '<b>💡 첫 사이클은 스쿼트 한 종목으로 적응해요</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들도 하나씩 추가해 나가는 방향으로 진행합니다.';
+      wrap.appendChild(bGuide);
     } else {
       if(!cpSel) cpSel = { ids: sesList().slice() };
       wrap.appendChild(el("h1","onb-h","이번 사이클 동안 할 종목"));
@@ -7402,10 +7408,14 @@ function renderOnboard(){
     wrap.classList.add("cp-mode");
     if(!cpSel) cpSel = { ids: sesList().slice() };
     if(ob.mode === "beginner"){
-      cpSel = { ids: ["squat"] };
-      wrap.appendChild(el("h1","onb-h","이번 사이클 종목 · 요일"));
-      wrap.appendChild(el("p","onb-p","베이직 모드는 스쿼트 기본 동작으로 진행하며, 요일을 골라 주세요."));
-      wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["squat"]));
+      cpSel = { ids: ["sq"] };
+      wrap.appendChild(el("h1","onb-h","스쿼트 요일 선택"));
+      wrap.appendChild(el("p","onb-p","이번 사이클에 스쿼트를 진행할 요일을 골라 주세요."));
+      wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["sq"], true));
+      var bGuide2 = el("div","infobox");
+      bGuide2.style.marginTop = "12px";
+      bGuide2.innerHTML = '<b>💡 첫 사이클은 스쿼트 한 종목으로 적응해요</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들도 하나씩 추가해 나가는 방향으로 진행합니다.';
+      wrap.appendChild(bGuide2);
       wrap.appendChild(el("div","infobox","지난 훈련 기록은 시작 후 설정 › 지난 훈련 입력에서 날짜별로 직접 적을 수 있습니다."));
     } else {
       wrap.appendChild(el("h1","onb-h","종목 · 요일 · 1RM 기록"));
