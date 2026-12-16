@@ -1687,6 +1687,27 @@ function syncTodayWeights(){
 }
 function cycleWeeks(){ return isBeginner() ? 5 : 6; }
 function cycleStart(){ return (S.cyc && S.cyc.start) ? S.cyc.start : todayIso(); }
+function cycleOrigin(){
+  if(S.cyc && S.cyc.origin) return S.cyc.origin;
+  var st = cycleStart(), n = Math.max(1, Number((S.cyc && S.cyc.num) || 1));
+  return addDaysIso(st, -(n - 1) * cycleSpan());
+}
+function syncCycleFromOrigin(){
+  if(!S.cyc) return;
+  var org = cycleOrigin();
+  S.cyc.origin = org;
+  var days = diffDays(org, todayIso());
+  if(days < 0){
+    S.cyc.num = 1; S.cyc.week = 1; S.cyc.start = org;
+    return;
+  }
+  var span = cycleSpan();
+  var elapsed = Math.floor(days / span);
+  S.cyc.num = 1 + elapsed;
+  S.cyc.start = addDaysIso(org, elapsed * span);
+  var rem = days - elapsed * span;
+  S.cyc.week = Math.max(1, Math.min(cycleWeeks(), Math.floor(rem / 7) + 1));
+}
 function weekFromStart(){
   var st = parseIso(cycleStart()), td = parseIso(todayIso());
   var days = Math.floor((td - st) / 86400000);
@@ -1697,13 +1718,14 @@ function weekStartIso(w){ return addDaysIso(cycleStart(), (w - 1) * 7); }
 function mmdd(iso){ return String(iso).slice(5).replace("-", "/"); }
 function setCycleStart(iso){
   if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
-  S.cyc.start = iso;
-  S.cyc.week = weekFromStart();
+  S.cyc.origin = iso;
+  S.cyc.pauseFrom = null;
+  syncCycleFromOrigin();
   armNewCycle = false;
   put(K.cyc, S.cyc);
   render();
   renderSettings();
-  toast("사이클 시작일 " + mmdd(iso) + " · " + S.cyc.week + "주차로 맞췄습니다.");
+  toast("시작일 " + mmdd(iso) + " 기준 · " + S.cyc.num + "번째 사이클 " + S.cyc.week + "주차로 맞췄습니다.");
 }
 function cycleSpan(){ return cycleWeeks() * 7; }
 function dlReps(){ return 10; }
@@ -2319,6 +2341,7 @@ function setWeek(w){
   w = Math.max(1, Math.min(cycleWeeks(), w));
   S.cyc.week = w;
   S.cyc.start = addDaysIso(todayIso(), -(w - 1) * 7);
+  S.cyc.origin = addDaysIso(S.cyc.start, -(Math.max(1, Number(S.cyc.num) || 1) - 1) * cycleSpan());
   armNewCycle = false;
   put(K.cyc, S.cyc);
   render();
@@ -2354,7 +2377,9 @@ function startNewCycle(){
     msg.push(L.name + " " + fmtW(next));
   }
   saveMoves();
-  S.cyc = { num:(S.cyc.num||1) + 1, week:1, start: todayIso() };
+  var nextNum = (S.cyc.num||1) + 1;
+  var td = todayIso();
+  S.cyc = { num: nextNum, week:1, start: td, origin: addDaysIso(td, -(nextNum - 1) * cycleSpan()) };
   put(K.cyc, S.cyc);
   armNewCycle = false;
   if(document.body.classList.contains("settings-open")) closeSettings(); else render();
@@ -3473,7 +3498,10 @@ function pauseCycle(){
 function resumeCycle(){
   if(!isPaused()) return;
   var d = pauseDays();
-  if(d > 0) S.cyc.start = addDaysIso(S.cyc.start, d);
+  if(d > 0){
+    S.cyc.start = addDaysIso(S.cyc.start, d);
+    if(S.cyc.origin) S.cyc.origin = addDaysIso(S.cyc.origin, d);
+  }
   S.cyc.pauseFrom = null;
   put(K.cyc, S.cyc);
   render(); renderSettings();
@@ -6797,7 +6825,7 @@ function renderSettings(){
   var csIn = document.createElement("input");
   csIn.className = "cycdate";
   csIn.type = "date";
-  csIn.value = cycleStart();
+  csIn.value = cycleOrigin();
   csIn.setAttribute("aria-label","사이클 시작일");
   csIn.onchange = function(){ setCycleStart(csIn.value); };
   cs.appendChild(csIn);
@@ -7238,10 +7266,11 @@ function loadState(){
   S.theme = ls(K.theme, "dark");
   S.moves = ls(K.moves, {}) || {};
   S.vars = ls(K.vars, {}) || {};
-  S.cyc = ls(K.cyc, null) || { num:1, week:1, start: todayIso() };
+  S.cyc = ls(K.cyc, null) || { num:1, week:1, start: todayIso(), origin: todayIso() };
   if(!S.cyc.start) S.cyc.start = todayIso();
-  if(S.cyc.num === undefined) S.cyc.num = 1;
-  S.cyc.week = weekFromStart();
+  if(S.cyc.num === undefined || S.cyc.num < 1) S.cyc.num = 1;
+  if(!S.cyc.origin) S.cyc.origin = addDaysIso(S.cyc.start, -(S.cyc.num - 1) * cycleSpan());
+  if(!isPaused()) syncCycleFromOrigin();
   put(K.cyc, S.cyc);
   if(!S.cyc.week || S.cyc.week < 1) S.cyc.week = 1;
   if(S.cyc.week > cycleWeeks()) S.cyc.week = cycleWeeks();
