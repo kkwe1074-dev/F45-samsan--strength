@@ -55,7 +55,8 @@ input,select,textarea{-webkit-appearance:none;appearance:none;border-radius:0}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .num{font-variant-numeric:tabular-nums}
 
-.wrap{max-width:600px;margin:0 auto;padding:env(safe-area-inset-top,0px) 15px calc(40px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:600px;margin:0 auto;padding:env(safe-area-inset-top,0px) 15px calc(14px + env(safe-area-inset-bottom,0px))}
+html,body{overscroll-behavior-y:contain}
 
 /* ---------- header ---------- */
 header{padding:16px 0 2px}
@@ -1957,7 +1958,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.7.1"
+  ver:  "1.7.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -2685,7 +2686,22 @@ function render(){
   renderMemo();
   if(focusOn) renderFocus();
   renderTimer();
+  syncScrollLock();
 }
+function syncScrollLock(){
+  try{
+    if(document.body.classList.contains("settings-open")){
+      document.documentElement.style.overflowY = "";
+      document.body.style.overflowY = "";
+      return;
+    }
+    var w = document.querySelector(".wrap");
+    var need = !w || (w.scrollHeight > window.innerHeight + 2);
+    document.documentElement.style.overflowY = need ? "auto" : "hidden";
+    document.body.style.overflowY = need ? "auto" : "hidden";
+  }catch(e){}
+}
+window.addEventListener("resize", syncScrollLock);
 
 function isBeginnerSafe(){
   try{ return isBeginner(); }catch(e){ return false; }
