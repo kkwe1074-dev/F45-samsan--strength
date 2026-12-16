@@ -2369,7 +2369,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.0.3"
+  ver:  "2.0.4"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6216,22 +6216,32 @@ function renderTeamBoard(){
   if(_tbTab === "tier"){
     Promise.all([window.F45Team.getMyTier(), window.F45Team.listTiers()]).then(function(res){
       var mine = res[0], rows = res[1] || [];
+      var pref = null;
+      try{ pref = localStorage.getItem(P + "tierPublic"); }catch(e){}
+      var ratios = myTierRatios();
+      var regName = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || (S.prof && S.prof.name) || "회원";
+      if(!mine && pref !== "0" && Object.keys(ratios).length){
+        window.F45Team.setMyTier(true, regName, ratios).then(function(){ renderTeamBoard(); }).catch(function(){});
+        return;
+      }
+      var isPublic = mine ? true : (pref !== "0");
       clearNode(body);
       var top = el("div","tb-card");
       var hd = el("div","tb-ctitle");
       hd.appendChild(el("span",null,"내 체중 대비 기록 공개"));
       var swWrap = el("div","tb-sw-wrap");
-      swWrap.appendChild(el("span","tb-sw-lbl" + (mine ? " on" : ""), mine ? "공개" : "비공개"));
-      var tg = el("button","tb-switch" + (mine ? " on" : ""));
+      swWrap.appendChild(el("span","tb-sw-lbl" + (isPublic ? " on" : ""), isPublic ? "공개" : "비공개"));
+      var tg = el("button","tb-switch" + (isPublic ? " on" : ""));
       tg.type = "button";
       tg.setAttribute("role","switch");
-      tg.setAttribute("aria-checked", mine ? "true" : "false");
+      tg.setAttribute("aria-checked", isPublic ? "true" : "false");
       tg.setAttribute("aria-label","내 체중 대비 기록 공개");
       tg.onclick = function(){
-        var nextOn = !mine;
-        var ratios = myTierRatios();
-        if(nextOn && !Object.keys(ratios).length){ toast("먼저 내 정보(체중)와 1RM을 입력해 주세요."); return; }
-        window.F45Team.setMyTier(nextOn, (S.prof && S.prof.name) || "회원", ratios).then(function(){
+        var nextOn = !isPublic;
+        var curRatios = myTierRatios();
+        if(nextOn && !Object.keys(curRatios).length){ toast("먼저 내 정보(체중)와 1RM을 입력해 주세요."); return; }
+        try{ localStorage.setItem(P + "tierPublic", nextOn ? "1" : "0"); }catch(e){}
+        window.F45Team.setMyTier(nextOn, regName, curRatios).then(function(){
           toast(nextOn ? "팀보드에 내 티어가 공개되었어요." : "비공개로 바꿨습니다.");
           renderTeamBoard();
         }).catch(function(){ toast("변경 실패"); });
@@ -6239,7 +6249,7 @@ function renderTeamBoard(){
       swWrap.appendChild(tg);
       hd.appendChild(swWrap);
       top.appendChild(hd);
-      top.appendChild(el("div","tb-csub","절대 무게가 아니라 체중 대비 1RM 비율로 티어를 비교해요. 원할 때만 공개할 수 있습니다."));
+      top.appendChild(el("div","tb-csub","절대 무게가 아니라 체중 대비 1RM 비율로 티어를 비교해요. 기본은 공개이며 원할 때 언제든 비공개로 끌 수 있습니다."));
       body.appendChild(top);
 
       var ltabs = el("div","tb-tabs");
