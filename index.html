@@ -1754,7 +1754,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.5.1"
+  ver:  "1.5.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -5882,21 +5882,35 @@ function renderOnboard(){
   }
 
   if(ob.step === 5 && ob.kind === "ongoing"){
-    wrap.appendChild(el("h1","onb-h","1RM 기록 (선택)"));
-    wrap.appendChild(el("p","onb-p","알고 계신 1RM이 있으면 적어 주시고, 없으면 비워 두고 바로 넘어가셔도 됩니다. 나중에 설정 › 1RM · 기록에서 언제든 입력할 수 있습니다."));
+    if(!cpSel) cpSel = { ids: sesList().slice() };
+    wrap.appendChild(el("h1","onb-h","종목 선택 · 1RM 기록"));
+    wrap.appendChild(el("p","onb-p","이번 사이클에 진행할 종목을 고르고, 알고 계신 1RM이 있으면 적어 주세요. 비워 두고 넘어가도 됩니다."));
     var rc = el("div","setcard");
     rc.appendChild(segRow("무게 단위", [["kg","KG"],["lb","LB"]], ob.unit || "kg", function(u){
       ob.unit = u; renderOnboard();
     }));
     lifts.forEach(function(L){
       if(!varList(L.id).length) return;
+      var on = has(cpIds(), L.id);
       var r = el("div","setrow");
-      r.appendChild(el("span","k", L.name));
+      var tg = el("button", on ? "cp-btn on" : "cp-btn", on ? "선택됨" : "해제됨");
+      tg.style.minWidth = "56px"; tg.style.padding = "5px 9px"; tg.style.fontSize = "11px"; tg.style.marginRight = "8px";
+      tg.onclick = function(){
+        if(on) cpSel.ids = cpIds().filter(function(x){ return x !== L.id; });
+        else cpSel.ids = cpIds().concat([L.id]);
+        renderOnboard();
+      };
+      r.appendChild(tg);
+      var nm = el("span","k", L.name);
+      if(!on) nm.style.opacity = "0.45";
+      r.appendChild(nm);
       var w = el("div");
       w.style.marginLeft = "auto"; w.style.display = "flex"; w.style.alignItems = "center"; w.style.gap = "6px";
+      if(!on) w.style.opacity = "0.35";
       var inp = document.createElement("input");
       inp.type = "number"; inp.inputMode = "decimal"; inp.step = "0.5";
       inp.placeholder = "미입력";
+      inp.disabled = !on;
       inp.value = (ob.rms && ob.rms[L.id]) ? ob.rms[L.id] : "";
       inp.setAttribute("aria-label", L.name + " 1RM");
       inp.addEventListener("input", function(){ if(!ob.rms) ob.rms = {}; ob.rms[L.id] = inp.value; });
@@ -5951,6 +5965,9 @@ function obNext(){
     }
     ob.step = 5; renderOnboard(); return;
   }
+  if(ob.step === 5 && ob.kind === "ongoing" && (!cpSel || !cpSel.ids || !cpSel.ids.length)){
+    ob.err = "종목을 하나 이상 선택해 주십시오."; renderOnboard(); return;
+  }
   finishOnboard();
 }
 
@@ -5977,6 +5994,7 @@ function finishOnboard(){
     var cOrigin = addDaysIso(cStart, -(cNum - 1) * cycleSpan());
     S.cyc = { num: cNum, week: cWk, start: cStart, origin: cOrigin };
     put(K.cyc, S.cyc);
+    if(cpSel && cpSel.ids){ cpApply(); }
   } else {
     var sIso = ob.cycStart || todayIso();
     S.cyc = { num: 1, week: 1, start: sIso, origin: sIso };
