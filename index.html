@@ -2113,6 +2113,49 @@ window.F45Team = {
     }
     return { goal: rec, basis: basis, memberCount: memberCount };
   },
+  sendCoachNote: async function(email, text, withCheer, todayStr){
+    const em = String(email || "").trim().toLowerCase();
+    if (!em) return;
+    const key = "coachmsg_" + em.replace(/[^a-z0-9]/g, "_");
+    await setDoc(doc(db, "strength_presence", key), {
+      kind: "coachmsg",
+      email: em,
+      text: String(text || "").trim(),
+      cheer: !!withCheer,
+      date: todayStr || "",
+      updatedAt: Date.now()
+    });
+    if (withCheer && todayStr) {
+      try {
+        const pKey = todayStr + "_" + em.replace(/[^a-z0-9]/g, "_");
+        const pRef = doc(db, "strength_presence", pKey);
+        const ex = await getDoc(pRef);
+        if (ex.exists()) {
+          const xd = ex.data() || {};
+          await setDoc(pRef, Object.assign({}, xd, {
+            cheers: Number(xd.cheers || 0) + (xd.coachCheered ? 0 : 1),
+            coachCheered: true,
+            updatedAt: Date.now()
+          }));
+        }
+      } catch(_) {}
+    }
+  },
+  getMyCoachNote: async function(){
+    const me = this._email();
+    if (!me) return null;
+    const key = "coachmsg_" + me.replace(/[^a-z0-9]/g, "_");
+    try {
+      const snap = await getDoc(doc(db, "strength_presence", key));
+      return snap.exists() ? (snap.data() || null) : null;
+    } catch(_) { return null; }
+  },
+  dismissMyCoachNote: async function(){
+    const me = this._email();
+    if (!me) return;
+    const key = "coachmsg_" + me.replace(/[^a-z0-9]/g, "_");
+    try { await deleteDoc(doc(db, "strength_presence", key)); } catch(_) {}
+  },
   listMemberProgress: async function(todayStr){
     const allowSnap = await getDocs(collection(db, "strength_allowed"));
     const userSnap = await getDocs(collection(db, "strength_userdata"));
@@ -2721,7 +2764,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.4.5"
+  ver:  "2.4.6"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6715,6 +6758,32 @@ function refreshTeamBar(){
     } else {
       txt.innerHTML = 'F45 SAMSAN 팀보드 <em>· 챌린지 · 티어 · Q&A</em>';
     }
+  }).catch(function(){});
+  window.F45Team.getMyCoachNote().then(function(note){
+    var oldB = $("coachMsgBanner");
+    if(oldB && oldB.parentNode) oldB.parentNode.removeChild(oldB);
+    if(!note || (!note.text && !note.cheer)) return;
+    var b = document.createElement("div");
+    b.id = "coachMsgBanner";
+    b.style.cssText = "margin:8px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(224,169,79,.18),rgba(224,169,79,.06));border:1.5px solid rgba(224,169,79,.5);display:flex;align-items:center;justify-content:space-between;gap:10px";
+    var l = document.createElement("div");
+    l.style.cssText = "min-width:0;flex:1";
+    var hdTxt = note.cheer ? "🏅 이코치의 응원" : "💬 이코치의 메시지";
+    l.innerHTML = '<div style="font-size:11px;font-weight:900;color:#E0A94F">' + hdTxt + '</div>'
+      + '<div style="font-size:13px;font-weight:700;color:var(--ink);margin-top:3px;line-height:1.4;word-break:keep-all">'
+      + esc(note.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅 💪") + '</div>';
+    var okB = document.createElement("button");
+    okB.type = "button";
+    okB.textContent = "확인";
+    okB.style.cssText = "flex-shrink:0;padding:6px 12px;border-radius:99px;border:1px solid rgba(224,169,79,.55);background:rgba(224,169,79,.22);color:#E0A94F;font-size:11.5px;font-weight:900;cursor:pointer";
+    okB.onclick = function(){
+      window.F45Team.dismissMyCoachNote();
+      if(b.parentNode) b.parentNode.removeChild(b);
+      toast("확인했습니다!");
+    };
+    b.appendChild(l);
+    b.appendChild(okB);
+    bar.parentNode.insertBefore(b, bar.nextSibling);
   }).catch(function(){});
 }
 function openTeamBoard(){
@@ -10964,11 +11033,20 @@ function renderSettings(){
                   ? ("베이직 · 완료 " + m.sessions + "회" + (m.lastDone ? " · 최근 " + m.lastDone.slice(5).replace("-",".") : ""))
                   : (m.cycleNum + "사이클 " + m.week + "주차 · 완료 " + m.sessions + "회" + (m.lastDone ? " · 최근 " + m.lastDone.slice(5).replace("-",".") : "")));
             left.innerHTML = '<div style="font-size:13px;font-weight:800;color:var(--ink)">' + nm + '</div><div style="font-size:11px;color:var(--dim);margin-top:2px">' + esc(sub) + '</div>';
+            var rightWrap = document.createElement("div");
+            rightWrap.style.cssText = "flex-shrink:0;display:flex;align-items:center;gap:6px";
             var right = document.createElement("span");
-            right.style.cssText = "flex-shrink:0;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05);color:" + accent;
+            right.style.cssText = "font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05);color:" + accent;
             right.textContent = m.mode === "strength" ? (m.week + "주차") : (m.mode === "beginner" ? "베이직" : "대기");
+            var msgB = document.createElement("button");
+            msgB.type = "button";
+            msgB.textContent = "응원·쪽지";
+            msgB.style.cssText = "padding:4px 9px;border-radius:8px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.14);color:#E0A94F;font-size:11px;font-weight:800;cursor:pointer";
+            msgB.onclick = function(){ openCoachNoteModal(m); };
+            rightWrap.appendChild(right);
+            rightWrap.appendChild(msgB);
             row.appendChild(left);
-            row.appendChild(right);
+            row.appendChild(rightWrap);
             card.appendChild(row);
           });
           listHost.appendChild(card);
@@ -11003,6 +11081,53 @@ function renderSettings(){
         clearNode(pWrap);
         pWrap.appendChild(el("div","hintline","불러오기 실패: " + ((err && err.message) || "오류")));
       });
+    }
+    function openCoachNoteModal(m){
+      var ov = el("div","modal on");
+      var bx = el("div","modal-box");
+      bx.style.maxWidth = "380px";
+      bx.appendChild(el("div","mtitle","🏅 " + m.name + "님에게 응원 · 쪽지"));
+      var stDesc = m.mode === "strength" ? (m.cycleNum + "사이클 " + m.week + "주차") : (m.mode === "beginner" ? "베이직 모드" : "미시작");
+      bx.appendChild(el("div","mbody", stDesc + " 진행 중 · 회원이 앱을 열면 메인 상단에 바로 표시됩니다."));
+      var quickB = el("button","btn wide","🏅 이코치 응원만 바로 보내기");
+      quickB.type = "button";
+      quickB.style.cssText = "margin-bottom:10px;border-color:rgba(224,169,79,.55);background:rgba(224,169,79,.16);color:#E0A94F;font-weight:900";
+      quickB.onclick = function(){
+        quickB.disabled = true;
+        window.F45Team.sendCoachNote(m.email, "", true, todayIso()).then(function(){
+          ov.remove();
+          toast(m.name + "님에게 이코치 응원을 보냈습니다!");
+        }).catch(function(e){ quickB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
+      };
+      bx.appendChild(quickB);
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.maxLength = 120;
+      inp.placeholder = "한 줄 메시지 (예: 3주차 화이팅! 스쿼트 좋아요)";
+      inp.style.cssText = "width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;margin-bottom:10px;box-sizing:border-box";
+      bx.appendChild(inp);
+      var row = el("div","btnrow");
+      var sendB = el("button","btn primary","응원 + 메시지 보내기");
+      sendB.type = "button";
+      sendB.onclick = function(){
+        var txt = (inp.value || "").trim();
+        if(!txt){ toast("보낼 한 줄 메시지를 입력해 주세요."); return; }
+        sendB.disabled = true;
+        window.F45Team.sendCoachNote(m.email, txt, true, todayIso()).then(function(){
+          ov.remove();
+          toast(m.name + "님에게 응원과 한 줄 메시지를 보냈습니다!");
+        }).catch(function(e){ sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
+      };
+      var clsB = el("button","btn","닫기");
+      clsB.type = "button";
+      clsB.onclick = function(){ ov.remove(); };
+      row.appendChild(sendB);
+      row.appendChild(clsB);
+      bx.appendChild(row);
+      ov.appendChild(bx);
+      ov.onclick = function(ev){ if(ev.target === ov) ov.remove(); };
+      document.body.appendChild(ov);
+      setTimeout(function(){ try{ inp.focus(); }catch(_){} }, 80);
     }
     pRef.onclick = drawProgress;
     drawProgress();
