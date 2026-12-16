@@ -1241,6 +1241,12 @@ function helpBody(txt){
 .manchip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:13px;font-family:var(--sans)}
 .manchip.on{border-color:var(--ink);color:var(--ink);font-weight:600}
 .manrow2{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.manitem{border-bottom:1px solid var(--line);padding:10px 2px}
+.manitem .manrow2{padding:0;border-bottom:none}
+.manreps{display:flex;gap:6px;margin-top:8px}
+.manrep{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.manrep span{font-size:10px;font-weight:700;color:var(--dim2)}
+.manrep input{width:100%;box-sizing:border-box;text-align:center;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:7px 0;font-size:14px;font-weight:800;font-family:var(--sans)}
 .manrow2 .nm{flex:1;min-width:0;font-size:14px;color:var(--ink)}
 .manrow2 input{width:74px;text-align:right;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 8px;font-size:14px;font-family:var(--sans)}
 .mansets{display:flex;align-items:center;gap:4px}
@@ -6268,12 +6274,28 @@ function manLastWeight(id, dateIso){
   }catch(e){}
   return null;
 }
+function manDefaultReps(n){
+  var a = [];
+  for(var i = 0; i < 5; i++) a.push(n || 5);
+  return a;
+}
 function manBuild(dateIso){
   var sel = {}, dow = dowOf(dateIso);
+  var lg = getLog(dateIso);
   lifts.forEach(function(L){
     var id = L.id;
-    var on = has(sesList(), id) && liftOnDay(L, dow);
-    sel[id] = { on:on, w: on ? manLastWeight(id, dateIso) : null, sets: setsFor(L) || 5 };
+    var ex = lg && lg.items && lg.items[id];
+    var defS = Math.min(5, setsFor(L) || 5);
+    var defR = goalRepsFor(L) || 5;
+    if(ex){
+      var er = (ex.reps || []).slice(0, 5);
+      var rArr = manDefaultReps(defR);
+      for(var i=0;i<er.length;i++) rArr[i] = Number(er[i]) || 0;
+      sel[id] = { on:true, w: (typeof ex.w === "number") ? ex.w : kgOf(ex.w), sets: Math.min(5, er.length || defS), reps: rArr };
+    } else {
+      var on = has(sesList(), id) && liftOnDay(L, dow);
+      sel[id] = { on:on, w: on ? manLastWeight(id, dateIso) : null, sets: defS, reps: manDefaultReps(defR) };
+    }
   });
   return sel;
 }
@@ -6285,10 +6307,13 @@ function manSave(){
     var id = L.id;
     var st = manSel[id];
     if(!st || !st.on) return;
-    var n = Math.max(0, Math.min(10, Number(st.sets) || 0));
+    var n = Math.max(0, Math.min(5, Number(st.sets) || 0));
     if(!n) return;
     var reps = [];
-    for(var i = 0; i < n; i++) reps.push(5);
+    for(var i = 0; i < n; i++){
+      var rv = (st.reps && st.reps[i] !== undefined && st.reps[i] !== null) ? Number(st.reps[i]) : 5;
+      reps.push(Math.max(0, Math.min(99, isFinite(rv) ? rv : 5)));
+    }
     var w = (st.w === null || st.w === undefined || st.w === "") ? null : (typeof st.w === "number" ? st.w : kgOf(st.w));
     items[id] = { w:w, reps:reps, moveName:L.name };
     cnt++;
@@ -7019,7 +7044,7 @@ function renderSettings(){
     var st = manSel[id];
     var b = el("button", "manchip" + (st && st.on ? " on" : ""), L.name);
     b.onclick = function(){
-      if(!manSel[id]) manSel[id] = { on:false, w:null, sets: setsFor(L) };
+      if(!manSel[id]) manSel[id] = { on:false, w:null, sets: Math.min(5, setsFor(L) || 5), reps: manDefaultReps(goalRepsFor(L) || 5) };
       manSel[id].on = !manSel[id].on;
       if(manSel[id].on && (manSel[id].w === null || manSel[id].w === undefined)){
         manSel[id].w = manLastWeight(id, manDate);
@@ -7037,6 +7062,8 @@ function renderSettings(){
     var st = manSel[id];
     if(!st || !st.on) return;
     anyPick = true;
+    if(!st.reps) st.reps = manDefaultReps(goalRepsFor(L) || 5);
+    var itemWrap = el("div","manitem");
     var r = el("div","manrow2");
     r.appendChild(el("span","nm", L.name));
     var win = document.createElement("input");
@@ -7054,7 +7081,27 @@ function renderSettings(){
     };
     for(var n = 0; n <= 5; n++) mkSet(n);
     r.appendChild(setWrap);
-    mcard2.appendChild(r);
+    itemWrap.appendChild(r);
+    if(st.sets > 0){
+      var repsRow = el("div","manreps");
+      for(var si = 0; si < st.sets; si++){
+        (function(idx){
+          var cell = el("div","manrep");
+          cell.appendChild(el("span",null,(idx+1) + "세트"));
+          var rin = document.createElement("input");
+          rin.type = "number"; rin.inputMode = "numeric"; rin.min = "0"; rin.max = "99";
+          rin.value = String(st.reps[idx] !== undefined ? st.reps[idx] : 5);
+          rin.addEventListener("input", function(){
+            var v = parseInt(rin.value, 10);
+            st.reps[idx] = isFinite(v) ? Math.max(0, Math.min(99, v)) : 0;
+          });
+          cell.appendChild(rin);
+          repsRow.appendChild(cell);
+        })(si);
+      }
+      itemWrap.appendChild(repsRow);
+    }
+    mcard2.appendChild(itemWrap);
   });
   if(!anyPick) mcard2.appendChild(el("div","hintline","고른 종목이 없습니다. 위에서 종목을 눌러 주세요."));
 
