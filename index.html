@@ -1246,9 +1246,11 @@ function helpBody(txt){
 .manitem{border-bottom:1px solid var(--line);padding:10px 2px}
 .manitem .manrow2{padding:0;border-bottom:none}
 .manreps{display:flex;gap:6px;margin-top:8px}
-.manrep{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
-.manrep span{font-size:10px;font-weight:700;color:var(--dim2)}
-.manrep input{width:100%;box-sizing:border-box;text-align:center;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:7px 0;font-size:14px;font-weight:800;font-family:var(--sans)}
+.manrep-btn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:8px 0;cursor:pointer;touch-action:manipulation;font-family:var(--sans)}
+.manrep-btn span{font-size:10px;font-weight:700;color:var(--dim2)}
+.manrep-btn b{font-size:15px;font-weight:900;line-height:1.1}
+.manrep-btn.part b{color:var(--warn)}
+.manrep-btn.zero{opacity:.45}
 .manrow2 .nm{flex:1;min-width:0;font-size:14px;color:var(--ink)}
 .manrow2 input{width:74px;text-align:right;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 8px;font-size:14px;font-family:var(--sans)}
 .mansets{display:flex;align-items:center;gap:4px}
@@ -6284,22 +6286,20 @@ function manDefaultReps(n){
   for(var i = 0; i < 5; i++) a.push(n || 5);
   return a;
 }
-function manBuild(dateIso){
-  var sel = {}, dow = dowOf(dateIso);
-  var lg = getLog(dateIso);
+function manBuild(dateIso, blank){
+  var sel = {};
+  var lg = blank ? null : getLog(dateIso);
+  var defR = isBeginner() ? 10 : 5;
   lifts.forEach(function(L){
     var id = L.id;
     var ex = lg && lg.items && lg.items[id];
-    var defS = Math.min(5, setsFor(L) || 5);
-    var defR = goalRepsFor(L) || 5;
     if(ex){
       var er = (ex.reps || []).slice(0, 5);
       var rArr = manDefaultReps(defR);
       for(var i=0;i<er.length;i++) rArr[i] = Number(er[i]) || 0;
-      sel[id] = { on:true, w: (typeof ex.w === "number") ? ex.w : kgOf(ex.w), sets: Math.min(5, er.length || defS), reps: rArr };
+      sel[id] = { on:true, w: (typeof ex.w === "number") ? ex.w : kgOf(ex.w), sets: Math.min(5, er.length || 5), reps: rArr };
     } else {
-      var on = has(sesList(), id) && liftOnDay(L, dow);
-      sel[id] = { on:on, w: on ? manLastWeight(id, dateIso) : null, sets: defS, reps: manDefaultReps(defR) };
+      sel[id] = { on:false, w: null, sets: 5, reps: manDefaultReps(defR) };
     }
   });
   return sel;
@@ -6339,7 +6339,7 @@ function manSave(){
   try{ renderCal(); }catch(e){}
   try{ renderCycle(); }catch(e){}
   toast(manDate.slice(5).replace("-", "/") + " 기록을 저장했습니다.");
-  manSel = null;
+  manSel = manBuild(manDate, true);
   renderSettings();
 }
 
@@ -7049,7 +7049,7 @@ function renderSettings(){
     var st = manSel[id];
     var b = el("button", "manchip" + (st && st.on ? " on" : ""), L.name);
     b.onclick = function(){
-      if(!manSel[id]) manSel[id] = { on:false, w:null, sets: Math.min(5, setsFor(L) || 5), reps: manDefaultReps(goalRepsFor(L) || 5) };
+      if(!manSel[id]) manSel[id] = { on:false, w:null, sets: 5, reps: manDefaultReps(isBeginner() ? 10 : 5) };
       manSel[id].on = !manSel[id].on;
       if(manSel[id].on && (manSel[id].w === null || manSel[id].w === undefined)){
         manSel[id].w = manLastWeight(id, manDate);
@@ -7067,7 +7067,8 @@ function renderSettings(){
     var st = manSel[id];
     if(!st || !st.on) return;
     anyPick = true;
-    if(!st.reps) st.reps = manDefaultReps(goalRepsFor(L) || 5);
+    var maxR = isBeginner() ? 10 : 5;
+    if(!st.reps) st.reps = manDefaultReps(maxR);
     var itemWrap = el("div","manitem");
     var r = el("div","manrow2");
     r.appendChild(el("span","nm", L.name));
@@ -7091,17 +7092,18 @@ function renderSettings(){
       var repsRow = el("div","manreps");
       for(var si = 0; si < st.sets; si++){
         (function(idx){
-          var cell = el("div","manrep");
-          cell.appendChild(el("span",null,(idx+1) + "세트"));
-          var rin = document.createElement("input");
-          rin.type = "number"; rin.inputMode = "numeric"; rin.min = "0"; rin.max = "99";
-          rin.value = String(st.reps[idx] !== undefined ? st.reps[idx] : 5);
-          rin.addEventListener("input", function(){
-            var v = parseInt(rin.value, 10);
-            st.reps[idx] = isFinite(v) ? Math.max(0, Math.min(99, v)) : 0;
-          });
-          cell.appendChild(rin);
-          repsRow.appendChild(cell);
+          var curR = (st.reps[idx] !== undefined && st.reps[idx] !== null) ? Number(st.reps[idx]) : maxR;
+          var cls = "manrep-btn" + (curR <= 0 ? " zero" : (curR < maxR ? " part" : ""));
+          var rb = el("button", cls);
+          rb.type = "button";
+          rb.appendChild(el("span",null,(idx+1) + "세트"));
+          rb.appendChild(el("b",null, curR + "회"));
+          rb.onclick = function(){
+            var nextR = curR > 0 ? curR - 1 : maxR;
+            st.reps[idx] = nextR;
+            renderSettings();
+          };
+          repsRow.appendChild(rb);
         })(si);
       }
       itemWrap.appendChild(repsRow);
