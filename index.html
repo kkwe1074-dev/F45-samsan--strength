@@ -89,6 +89,8 @@ html[data-theme="light"] .logo-b{display:block}
 .fhint{margin:4px 0 10px;padding:8px 11px;border-radius:6px;background:rgba(217,170,74,.10);border:1px solid rgba(217,170,74,.32);font:500 11.5px/1.45 var(--sans);color:var(--muted)}
 .set-flogo{display:block;margin:10px auto 0;height:18px;width:auto;opacity:.26;pointer-events:none}
 .hist-acts{display:flex;gap:6px;align-items:center}
+.hist-bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+.hist-bar span{font:700 11.5px/1 var(--sans);color:var(--dim2);letter-spacing:.04em}
 .hsc.del{color:var(--accent);border-color:rgba(224,54,74,.38)}
 .hsc.del.arm{background:var(--accent);color:#fff;border-color:var(--accent)}
 html[data-theme="light"] .set-flogo-w{display:none}
@@ -1513,7 +1515,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.1.9"
+  ver:  "1.2.0"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -4021,6 +4023,7 @@ function renderCal(){
   }
 }
 
+var histEditMode = false;
 function editHistoryDay(dIso){
   var l = getLog(dIso);
   manDate = dIso;
@@ -4054,44 +4057,60 @@ function deleteHistoryDay(dIso){
 function renderHistory(){
   var box = $("history");
   clearNode(box);
-  var shown = 0;
-  for(var i=0;i<40 && shown<6;i++){
+  var rows = [];
+  for(var i=0;i<40 && rows.length<6;i++){
     var k = addDaysIso(todayIso(), -i);
     var l = getLog(k);
     if(!l || !l.items) continue;
     var ids = Object.keys(l.items).filter(function(id){ return doneCountOf(l.items[id]) > 0; });
     if(!ids.length) continue;
-    shown++;
+    rows.push({ k:k, l:l, ids:ids, isToday:(i === 0) });
+  }
+  if(!rows.length){
+    histEditMode = false;
+    box.appendChild(el("div","empty","아직 기록이 없습니다. 세트를 채우면 여기에 쌓입니다."));
+    return;
+  }
+  var bar = el("div","hist-bar");
+  bar.appendChild(el("span",null, histEditMode ? "수정하거나 삭제할 기록을 선택하세요" : "RECENT LOG"));
+  var tbtn = el("button","hsc", histEditMode ? "완료" : "수정");
+  tbtn.onclick = function(){ histEditMode = !histEditMode; renderHistory(); };
+  bar.appendChild(tbtn);
+  box.appendChild(bar);
+
+  rows.forEach(function(item){
+    var k = item.k, l = item.l, ids = item.ids;
     var card = el("div","hist");
     var hd = el("div","hd");
-    hd.appendChild(document.createTextNode(i === 0 ? "오늘" : k.slice(5).replace("-","/")));
+    hd.appendChild(document.createTextNode(item.isToday ? "오늘" : k.slice(5).replace("-","/")));
     var durSec = Number(l.dur) || Number(l.acc) || 0;
     hd.appendChild(el("span",null, ids.length + "종목" + (durSec ? " · 운동 " + fmtDur(durSec) : "")));
     var acts = el("div","hist-acts");
     (function(dayKey, isToday){
-      if(isToday){
-        var scb = el("button","hsc","카드");
+      if(histEditMode){
+        var eb = el("button","hsc","수정");
+        eb.onclick = function(){ histEditMode = false; editHistoryDay(dayKey); };
+        acts.appendChild(eb);
+        var db = el("button","hsc del","삭제");
+        db.onclick = function(){
+          if(db.classList.contains("arm")){
+            deleteHistoryDay(dayKey);
+          } else {
+            db.classList.add("arm");
+            db.textContent = "확인";
+            setTimeout(function(){
+              if(db && db.parentNode){ db.classList.remove("arm"); db.textContent = "삭제"; }
+            }, 3000);
+          }
+        };
+        acts.appendChild(db);
+      } else if(isToday){
+        var scb = el("button","hsc","카드로 보기");
         scb.onclick = function(){ openShareCard(dayKey); };
         acts.appendChild(scb);
       }
-      var eb = el("button","hsc","수정");
-      eb.onclick = function(){ editHistoryDay(dayKey); };
-      acts.appendChild(eb);
-      var db = el("button","hsc del","삭제");
-      db.onclick = function(){
-        if(db.classList.contains("arm")){
-          deleteHistoryDay(dayKey);
-        } else {
-          db.classList.add("arm");
-          db.textContent = "확인";
-          setTimeout(function(){
-            if(db && db.parentNode){ db.classList.remove("arm"); db.textContent = "삭제"; }
-          }, 3000);
-        }
-      };
-      acts.appendChild(db);
-    })(k, i === 0);
-    hd.appendChild(acts);
+    })(k, item.isToday);
+    if(acts.childNodes.length) hd.appendChild(acts);
     card.appendChild(hd);
     ids.forEach(function(id){
       var it = l.items[id];
@@ -4102,8 +4121,7 @@ function renderHistory(){
       card.appendChild(ln);
     });
     box.appendChild(card);
-  }
-  if(!shown) box.appendChild(el("div","empty","아직 기록이 없습니다. 세트를 채우면 여기에 쌓입니다."));
+  });
 }
 
 function renderMemo(){
