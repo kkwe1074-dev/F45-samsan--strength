@@ -1386,7 +1386,7 @@ function helpBody(txt){
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, isSignInWithEmailLink, sendSignInLinkToEmail, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const fbApp = initializeApp({
   apiKey: "AIzaSyAtR9Rq5hj0zfRqEznNnppo1ceR8TsZawY",
@@ -1495,6 +1495,40 @@ window.F45Cloud = {
       const snap = await getDoc(doc(db, "strength_userdata", email));
       return snap.exists() ? (snap.data() || null) : null;
     } catch (e) { return null; }
+  }
+};
+window.F45Report = {
+  submit: async function(payload){
+    const u = auth.currentUser;
+    const email = (u && u.email) ? String(u.email).trim().toLowerCase() : (window.F45AUTH && window.F45AUTH.email ? String(window.F45AUTH.email).toLowerCase() : "");
+    const docRef = await addDoc(collection(db, "strength_reports"), {
+      category: String((payload && payload.category) || "기타"),
+      message: String((payload && payload.message) || "").trim(),
+      name: String((payload && payload.name) || ""),
+      email: email,
+      ver: String((payload && payload.ver) || ""),
+      mode: String((payload && payload.mode) || ""),
+      cycle: String((payload && payload.cycle) || ""),
+      status: "open",
+      createdAt: Date.now()
+    });
+    return docRef.id;
+  },
+  list: async function(){
+    const snap = await getDocs(collection(db, "strength_reports"));
+    const rows = [];
+    snap.forEach(function(d){
+      const data = d.data() || {};
+      rows.push({ id: d.id, category: data.category || "기타", message: data.message || "", name: data.name || "", email: data.email || "", ver: data.ver || "", mode: data.mode || "", cycle: data.cycle || "", status: data.status || "open", createdAt: data.createdAt || 0 });
+    });
+    rows.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+    return rows;
+  },
+  setStatus: async function(id, status){
+    await updateDoc(doc(db, "strength_reports", id), { status: status });
+  },
+  remove: async function(id){
+    await deleteDoc(doc(db, "strength_reports", id));
   }
 };
 
@@ -1782,7 +1816,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.5.8"
+  ver:  "1.5.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -7482,7 +7516,9 @@ function renderSettings(){
     help: "문의 · 건의",
     display: "화면",
     data: "백업 · 휴식 · 초기화",
-    allow: "허용 명단"
+    allow: "허용 명단",
+    report: "오류 제보",
+    reports: "오류 제보함"
   };
   var head = el("div","sethead");
   var back = el("button","back","‹");
@@ -7551,6 +7587,7 @@ function renderSettings(){
     addMenu("data", "백업 · 휴식 · 초기화", (isPaused() ? "일시 정지 중 · " : "") + "카톡 보내기 · 파일 백업/복구 · 기록 지우기");
     if(window.F45AUTH && window.F45AUTH.admin){
       addMenu("allow", "허용 명단", "이 앱을 열 수 있는 이메일 관리");
+      addMenu("reports", "오류 제보함", "회원 오류 제보 확인 · 처리");
     }
     var guideRow = el("button","setmenu-row");
     var gL = el("div","setmenu-l");
@@ -8348,6 +8385,123 @@ function renderSettings(){
       });
     };
   }
+
+  if(setSub === "report"){
+    box.appendChild(el("div","settitle","베타 테스트 오류 제보"));
+    var rCard = el("div","setcard");
+    rCard.appendChild(el("div","hintline","불편하거나 이상한 부분을 적어 주시면 이코치가 확인 후 바로 고쳐 드립니다."));
+    var cats = ["화면 · 버튼","무게 · 계산","로그인 · 백업","기타"];
+    var selCat = cats[0];
+    var catRow = el("div","allowbulk-row");
+    catRow.style.flexWrap = "wrap";
+    catRow.style.gap = "6px";
+    catRow.style.margin = "8px 0 10px";
+    cats.forEach(function(c, idx){
+      var b = el("button","allowbtn" + (idx===0 ? " pri" : ""), c);
+      b.type = "button";
+      b.style.flex = "0 0 auto";
+      b.style.padding = "7px 11px";
+      b.style.fontSize = "12px";
+      b.onclick = function(){
+        selCat = c;
+        Array.prototype.forEach.call(catRow.children, function(ch){ ch.classList.remove("pri"); });
+        b.classList.add("pri");
+      };
+      catRow.appendChild(b);
+    });
+    rCard.appendChild(catRow);
+    var rta = document.createElement("textarea");
+    rta.className = "allowbulk-ta";
+    rta.rows = 4;
+    rta.placeholder = "어떤 화면에서 어떤 문제가 있었는지 편하게 적어 주세요.";
+    rCard.appendChild(rta);
+    var rBtn = el("button","allowbtn pri","제보 보내기");
+    rBtn.type = "button";
+    rBtn.style.width = "100%";
+    rBtn.style.marginTop = "10px";
+    rBtn.onclick = function(){
+      var msg = String(rta.value || "").trim();
+      if(!msg){ toast("내용을 적어 주세요."); return; }
+      if(!window.F45Report){ toast("연결을 확인하는 중입니다."); return; }
+      rBtn.disabled = true; rBtn.textContent = "보내는 중…";
+      window.F45Report.submit({
+        category: selCat,
+        message: msg,
+        name: (S.profile && S.profile.name) || "",
+        ver: BRAND.ver,
+        mode: isBeginner() ? "베이직" : "5x5",
+        cycle: S.cyc.num + "차 " + S.cyc.week + "주"
+      }).then(function(){
+        rta.value = "";
+        rBtn.disabled = false; rBtn.textContent = "제보 보내기";
+        toast("오류 제보가 이코치에게 전달되었습니다. 감사합니다!");
+        setSub = ""; renderSettings();
+      }).catch(function(e){
+        rBtn.disabled = false; rBtn.textContent = "제보 보내기";
+        toast("전송하지 못했습니다 (" + ((e && e.code) || "오류") + ")");
+      });
+    };
+    rCard.appendChild(rBtn);
+    box.appendChild(rCard);
+  }
+
+  if(setSub === "reports"){
+    box.appendChild(el("div","settitle","오류 제보함 (관리자)"));
+    var rList = el("div","allowlist");
+    var rRef = el("button","nrefresh","제보 새로고침");
+    rRef.type = "button";
+    box.appendChild(rRef);
+    box.appendChild(rList);
+    function drawReports(){
+      clearNode(rList);
+      if(!window.F45Report){ rList.appendChild(el("div","hintline","불러오는 중…")); return; }
+      rList.appendChild(el("div","hintline","불러오는 중…"));
+      window.F45Report.list().then(function(rows){
+        clearNode(rList);
+        if(!rows.length){ rList.appendChild(el("div","hintline","아직 들어온 오류 제보가 없습니다.")); return; }
+        rows.forEach(function(r){
+          var card = el("div","setcard");
+          card.style.marginBottom = "10px";
+          var top = el("div","allowrow");
+          top.style.border = "0"; top.style.padding = "0 0 6px";
+          var badge = el("span","notice-pill", (r.status === "done" ? "해결됨 · " : "접수 · ") + r.category);
+          if(r.status === "done") badge.style.opacity = "0.55";
+          var dt = r.createdAt ? new Date(r.createdAt).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
+          top.appendChild(badge);
+          top.appendChild(el("span","notice-date", dt));
+          card.appendChild(top);
+          var msg = el("div",null, r.message);
+          msg.style.fontSize = "13.5px"; msg.style.lineHeight = "1.5"; msg.style.margin = "4px 0 8px"; msg.style.whiteSpace = "pre-wrap";
+          card.appendChild(msg);
+          var meta = el("div","hintline", (r.name || "이름없음") + (r.email ? " (" + r.email + ")" : "") + " · v" + (r.ver||"?") + " · " + (r.mode||"") + " " + (r.cycle||""));
+          meta.style.padding = "0 0 8px";
+          card.appendChild(meta);
+          var act = el("div","allowbulk-row");
+          act.style.gap = "8px";
+          var stBtn = el("button","allowbtn", r.status === "done" ? "다시 열기" : "해결 처리");
+          stBtn.type = "button";
+          stBtn.onclick = function(){
+            window.F45Report.setStatus(r.id, r.status === "done" ? "open" : "done").then(drawReports);
+          };
+          var delBtn = el("button","allowdel","삭제");
+          delBtn.type = "button";
+          delBtn.onclick = function(){
+            delBtn.textContent = "확인";
+            delBtn.onclick = function(){ window.F45Report.remove(r.id).then(drawReports); };
+          };
+          act.appendChild(stBtn);
+          act.appendChild(delBtn);
+          card.appendChild(act);
+          rList.appendChild(card);
+        });
+      }).catch(function(e){
+        clearNode(rList);
+        rList.appendChild(el("div","hintline","불러오지 못했습니다 (" + ((e && e.code) || "") + ")"));
+      });
+    }
+    rRef.onclick = drawReports;
+    drawReports();
+  }
 }
 
 window.renderSettings = renderSettings;
@@ -8583,7 +8737,7 @@ function boot(){
       no.onclick = function(){ ov.classList.remove("on"); };
       var go = el("button","modal-b pri","이동하기");
       go.type = "button";
-      go.onclick = function(){ ov.classList.remove("on"); openSettings("help"); };
+      go.onclick = function(){ ov.classList.remove("on"); openSettings("report"); };
       btns.appendChild(no);
       btns.appendChild(go);
       box.appendChild(btns);
