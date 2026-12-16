@@ -1474,6 +1474,27 @@ window.F45Allow = {
   }
 };
 
+window.F45Cloud = {
+  save: async function(data){
+    const u = auth.currentUser;
+    const email = (u && u.email) ? String(u.email).trim().toLowerCase() : "";
+    if (!email || !data) return false;
+    try {
+      await setDoc(doc(db, "strength_userdata", email), { data: data, updatedAt: Date.now() });
+      return true;
+    } catch (e) { return false; }
+  },
+  load: async function(){
+    const u = auth.currentUser;
+    const email = (u && u.email) ? String(u.email).trim().toLowerCase() : "";
+    if (!email) return null;
+    try {
+      const snap = await getDoc(doc(db, "strength_userdata", email));
+      return snap.exists() ? (snap.data() || null) : null;
+    } catch (e) { return null; }
+  }
+};
+
 window.F45AUTH_READY = true;
 
 onAuthStateChanged(auth, async function(user){
@@ -1485,7 +1506,10 @@ onAuthStateChanged(auth, async function(user){
     return;
   }
   if (!gate || gate.classList.contains("on")) say("확인 중…");
-  if (await isAllowed(user)) unlock(user);
+  if (await isAllowed(user)) {
+    unlock(user);
+    if (window.onF45CloudReady) window.onF45CloudReady();
+  }
   else {
     try { localStorage.removeItem(KEY); } catch(e) {}
     lock((user.email || "") + " 계정은 허용 명단에 없습니다. 이코치에게 말씀해 주세요.");
@@ -1754,7 +1778,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.5.4"
+  ver:  "1.5.5"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -1836,11 +1860,33 @@ function ls(k, def){
   try{ var v = localStorage.getItem(k); if(v===null || v===undefined) return def; return JSON.parse(v); }
   catch(e){ return def; }
 }
+var cloudSaveT = null;
+function scheduleCloudSave(){
+  if(!window.F45Cloud) return;
+  if(cloudSaveT) clearTimeout(cloudSaveT);
+  cloudSaveT = setTimeout(function(){
+    try{ window.F45Cloud.save(collectAll()); }catch(e){}
+  }, 2000);
+}
+window.onF45CloudReady = function(){
+  if(!window.F45Cloud) return;
+  window.F45Cloud.load().then(function(doc){
+    if(!doc || !doc.data || typeof doc.data !== "object") return;
+    var hasLocal = (ls(K.onboard, 0) === 1);
+    if(!hasLocal){
+      Object.keys(doc.data).forEach(function(k){
+        if(k.indexOf(P) === 0){ try{ localStorage.setItem(k, doc.data[k]); }catch(e){} }
+      });
+      loadState();
+      if(S.onboarded){ $("onboard").className = "onb"; render(); toast("클라우드 백업을 불러왔습니다."); }
+    }
+  }).catch(function(){});
+};
 function put(k, v){
-  try{ localStorage.setItem(k, JSON.stringify(v)); return true; }
+  try{ localStorage.setItem(k, JSON.stringify(v)); if(k !== K.undo) scheduleCloudSave(); return true; }
   catch(e){ toast("이 브라우저에 저장하지 못했습니다. 저장 공간을 확인해 주십시오."); return false; }
 }
-function del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function del(k){ try{ localStorage.removeItem(k); if(k !== K.undo) scheduleCloudSave(); }catch(e){} }
 function p2(n){ return (n<10 ? "0" : "") + n; }
 function iso(d){ return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); }
 function parseIso(s){
@@ -3879,6 +3925,12 @@ function liftCard(L){
   wrow.appendChild(wtbox);
   wrow.appendChild(plus);
   card.appendChild(wrow);
+  if((w === null || w === undefined) && !isBeginner() && !isRmWeek()){
+    var rmGo = el("button","edit","1RM 입력하고 무게 받기 ›");
+    rmGo.style.display = "block"; rmGo.style.margin = "2px auto 4px"; rmGo.style.color = "var(--accent)"; rmGo.style.fontWeight = "800";
+    rmGo.onclick = function(){ openSettings(); setSub = "rm"; renderSettings(); };
+    card.appendChild(rmGo);
+  }
   }
 
 
@@ -7953,7 +8005,14 @@ function renderSettings(){
       if(!manSel[id]) manSel[id] = { on:false, w:null, sets: 5, reps: manDefaultReps(isBeginner() ? 10 : 5) };
       manSel[id].on = !manSel[id].on;
       if(manSel[id].on && (manSel[id].w === null || manSel[id].w === undefined)){
-        manSel[id].w = manLastWeight(id, manDate);
+        var lw = manLastWeight(id, manDate);
+        if(lw === null || lw === undefined){
+          var mv = moveState(id);
+          if(mv && mv.w > 0) lw = mv.w;
+          else if(mv && mv.rm > 0) lw = snapToStep(mv.rm * rmPct() / 100, stepOf(moveDef(id)));
+          else if(isBeginner()) lw = autoStart(id, moveDef(id));
+        }
+        manSel[id].w = lw;
       }
       renderSettings();
     };
@@ -8174,36 +8233,81 @@ function renderSettings(){
     var ab = el("button","btn wide","명단에 추가");
     awrap.appendChild(ab);
     ac.appendChild(awrap);
+    var bwrap = el("div"); bwrap.style.padding = "6px 0 4px"; bwrap.style.borderTop = "1px solid var(--line)"; bwrap.style.marginTop = "6px";
+    var bulk = document.createElement("textarea");
+    bulk.className = "agin"; bulk.rows = 3;
+    bulk.placeholder = "여러 명 한 번에 추가 (한 줄에 하나씩)\n예: 홍길동 member@naver.com\n또는 member2@gmail.com";
+    bulk.style.resize = "vertical"; bulk.style.minHeight = "64px"; bulk.style.fontSize = "12.5px";
+    bwrap.appendChild(bulk);
+    var bb = el("button","btn wide","여러 명 일괄 추가");
+    bb.style.marginTop = "4px";
+    bwrap.appendChild(bb);
+    ac.appendChild(bwrap);
+    var asearch = document.createElement("input");
+    asearch.type = "search"; asearch.className = "agin";
+    asearch.placeholder = "등록된 회원 검색 (이름 · 이메일)";
+    asearch.style.marginTop = "8px";
+    ac.appendChild(asearch);
     var alist = el("div");
     ac.appendChild(alist);
     box.appendChild(ac);
     box.appendChild(el("div","hintline","브루잉 가이드 앱의 명단과는 별개입니다."));
+
+    var allowRows = [];
+    function renderAllowRows(){
+      clearNode(alist);
+      var q = String(asearch.value || "").trim().toLowerCase();
+      var filt = q ? allowRows.filter(function(it){
+        return (it.name || "").toLowerCase().indexOf(q) >= 0 || (it.email || "").toLowerCase().indexOf(q) >= 0;
+      }) : allowRows;
+      if(!allowRows.length){ alist.appendChild(el("div","hintline","아직 등록된 이메일이 없습니다.")); return; }
+      if(!filt.length){ alist.appendChild(el("div","hintline","검색 결과가 없습니다.")); return; }
+      filt.forEach(function(item){
+        var mail = item.email;
+        var name = item.name;
+        var row = el("div","allowrow");
+        var info = el("div","allowinfo");
+        if(name) info.appendChild(el("div","allowname", name));
+        info.appendChild(el("div","allowmail", mail));
+        row.appendChild(info);
+        var x = el("button","allowdel","삭제");
+        x.onclick = function(){
+          x.textContent = "확인";
+          x.onclick = function(){
+            window.F45Allow.remove(mail).then(function(){ toast("명단에서 지웠습니다."); drawAllow(); }).catch(function(e){ toast("지우지 못했습니다 (" + ((e && e.code) || "") + ")"); });
+          };
+        };
+        row.appendChild(x);
+        alist.appendChild(row);
+      });
+    }
+    asearch.addEventListener("input", renderAllowRows);
+
+    bb.onclick = async function(){
+      var lines = String(bulk.value || "").split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+      if(!lines.length){ toast("추가할 이메일을 적어 주세요."); return; }
+      if(!window.F45Allow) return;
+      bb.disabled = true; bb.textContent = "추가 중…";
+      var okN = 0, failN = 0;
+      for(var i=0;i<lines.length;i++){
+        var m = lines[i].match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+        if(!m){ failN++; continue; }
+        var mail = m[0].toLowerCase();
+        var nm = lines[i].replace(m[0], "").replace(/[,/|<>]/g, " ").trim();
+        try{ await window.F45Allow.add(mail, nm); okN++; }catch(e){ failN++; }
+      }
+      bb.disabled = false; bb.textContent = "여러 명 일괄 추가";
+      if(okN > 0){ bulk.value = ""; toast(okN + "명 추가 완료" + (failN ? " (" + failN + "건 건너뜀)" : "")); drawAllow(); }
+      else toast("추가하지 못했습니다.");
+    };
 
     function drawAllow(){
       clearNode(alist);
       if(!window.F45Allow){ alist.appendChild(el("div","hintline","연결을 확인하는 중입니다…")); return; }
       alist.appendChild(el("div","hintline","불러오는 중…"));
       window.F45Allow.list().then(function(rows){
-        clearNode(alist);
-        if(!rows.length){ alist.appendChild(el("div","hintline","아직 등록된 이메일이 없습니다.")); return; }
-        rows.forEach(function(item){
-          var mail = item.email;
-          var name = item.name;
-          var row = el("div","allowrow");
-          var info = el("div","allowinfo");
-          if(name) info.appendChild(el("div","allowname", name));
-          info.appendChild(el("div","allowmail", mail));
-          row.appendChild(info);
-          var x = el("button","allowdel","삭제");
-          x.onclick = function(){
-            x.textContent = "확인";
-            x.onclick = function(){
-              window.F45Allow.remove(mail).then(function(){ toast("명단에서 지웠습니다."); drawAllow(); }).catch(function(e){ toast("지우지 못했습니다 (" + ((e && e.code) || "") + ")"); });
-            };
-          };
-          row.appendChild(x);
-          alist.appendChild(row);
-        });
+        allowRows = rows || [];
+        renderAllowRows();
       }).catch(function(e){
         clearNode(alist);
         var code = (e && e.code) || "";
@@ -8635,6 +8739,16 @@ if("serviceWorker" in navigator){
         try{ reg.update(); }catch(e){}
         setInterval(function(){ try{ reg.update(); }catch(e){} }, 60000);
         if(reg.waiting){ try{ reg.waiting.postMessage({type:"skip"}); }catch(e){} }
+        reg.addEventListener("updatefound", function(){
+          var nw = reg.installing;
+          if(!nw) return;
+          nw.addEventListener("statechange", function(){
+            if(nw.state === "installed" && navigator.serviceWorker.controller){
+              toast("새 버전이 적용되었습니다. 잠시 후 새로고침됩니다.");
+              try{ nw.postMessage({type:"skip"}); }catch(e){}
+            }
+          });
+        });
       }).catch(function(){});
       var reloaded = false;
       navigator.serviceWorker.addEventListener("controllerchange", function(){
