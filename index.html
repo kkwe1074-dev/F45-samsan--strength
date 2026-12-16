@@ -1380,11 +1380,11 @@ function helpBody(txt){
 .modal{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
 .allowbulk-ta{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(128,128,128,.12);color:var(--ink);font-size:13px;line-height:1.5;resize:vertical;font-family:inherit;box-sizing:border-box}
-.tb-bar{margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tb-bar{width:100%;margin:12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-family:var(--sans);text-align:left}
 .tb-bar-l{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink)}
 .tb-bar-l em{font-style:normal;color:var(--dim);font-weight:600}
 .tb-bar-r{font-size:12px;font-weight:700;color:var(--red);white-space:nowrap;flex:0 0 auto}
-.tb-sheet{position:fixed;inset:0;z-index:85;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+.tb-sheet{position:fixed;inset:0;z-index:900;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
 .tb-sheet.on{display:block}
 .tb-inner{max-width:480px;margin:0 auto;padding:14px 16px calc(36px + env(safe-area-inset-bottom,0px))}
 .tb-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -2150,10 +2150,10 @@ rbtn && rbtn.addEventListener("click", function(){
   </header>
 
   <div id="prBanner" hidden></div>
-  <div class="tb-bar" id="teamBoardBar" hidden>
+  <button type="button" class="tb-bar" id="teamBoardBar" hidden>
     <div class="tb-bar-l"><span>🔥</span><span id="teamBarTxt">오늘 함께 훈련 중 <em>· F45 SAMSAN 팀보드</em></span></div>
     <span class="tb-bar-r">열기 ›</span>
-  </div>
+  </button>
   <div id="todayProg"></div>
   <div id="lifts"></div>
   <div class="cycbar" id="cycBar"></div>
@@ -2324,7 +2324,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.9.4"
+  ver:  "1.9.5"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
