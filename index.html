@@ -1958,7 +1958,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.7.2"
+  ver:  "1.7.3"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -7577,7 +7577,7 @@ function renderMemoSheet(){
     delB.setAttribute("aria-label","메모 지우기");
     var armed = false;
     delB.onclick = function(){
-      if(!armed){ armed = true; delB.textContent = "지움?"; delB.className = "memodel arm";
+      if(!armed){ armed = true; delB.textContent = "지울까요?"; delB.className = "memodel arm";
         setTimeout(function(){ armed = false; if(delB.isConnected){ delB.textContent = "✕"; delB.className = "memodel"; } }, 2500); return; }
       del(K.note(m.date));
       if(m.date === todayIso()){
@@ -8292,7 +8292,7 @@ function renderSettings(){
       return function(ev){
         ev.stopPropagation();
         if(!armed){
-          armed = true; node.textContent = "지움?"; node.className = "cddel arm";
+          armed = true; node.textContent = "지울까요?"; node.className = "cddel arm";
           setTimeout(function(){ armed = false; if(node.isConnected){ node.textContent = "✕"; node.className = "cddel"; } }, 2500);
           return;
         }
