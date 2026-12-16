@@ -1816,7 +1816,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.6.0"
+  ver:  "1.6.1"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -2831,11 +2831,37 @@ function liftRestRemain(id){
   var elapsed = diffDays(last, todayIso());
   return elapsed <= 2 ? (3 - elapsed) : 0;
 }
+function showRestNoticeModal(id, rem, lastIso){
+  var name = moveDef(id).name;
+  var ov = $("restNoticeModal");
+  if(!ov){
+    ov = el("div","modal");
+    ov.id = "restNoticeModal";
+    ov.onclick = function(e){ if(e.target === ov) ov.classList.remove("on"); };
+    document.body.appendChild(ov);
+  }
+  clearNode(ov);
+  var box = el("div","modal-box");
+  box.appendChild(el("div","modal-t", name + " · 회복이 필요합니다"));
+  var desc = el("div","modal-d");
+  desc.style.whiteSpace = "pre-line";
+  desc.style.lineHeight = "1.6";
+  desc.textContent = "직전 훈련일" + (lastIso ? "(" + lastIso + ")" : "") + "과 최소 2일 회복기간 기준이 적용됩니다.\n\n충분히 회복되지 않은 상태에서 연달아 훈련하면 부상 위험이 커지고 다음 증량에도 무리가 갑니다.\n\n" + rem + "일 뒤부터 진행할 수 있으니, 오늘은 쉬면서 충분히 회복해 주세요!";
+  box.appendChild(desc);
+  var btns = el("div","modal-btns");
+  var ok = el("button","modal-b pri","알겠습니다");
+  ok.type = "button";
+  ok.onclick = function(){ ov.classList.remove("on"); };
+  btns.appendChild(ok);
+  box.appendChild(btns);
+  ov.appendChild(box);
+  ov.classList.add("on");
+}
 function pullLiftToday(id){
   if(!liftById(id)) return;
   var rem = liftRestRemain(id);
   if(rem > 0){
-    toast(moveDef(id).name + " · 최소 2일 회복 후 진행할 수 있습니다 (" + rem + "일 뒤 가능)");
+    showRestNoticeModal(id, rem, lastTrainedLiftIso(id));
     return;
   }
   var ids = pulledTodayIds();
@@ -3816,9 +3842,9 @@ function missedCard(){
     } else {
       info.appendChild(el("div","missdow", lbl));
     }
-    var btn = el("button","missbtn", m.restRemain > 0 ? "회복 중" : (m.kind === "missed" ? "오늘 바로 하기" : "미리 당겨 하기"));
-    if(m.restRemain > 0) btn.disabled = true;
-    else btn.onclick = function(){ pullLiftToday(m.lift.id); };
+    var btn = el("button","missbtn" + (m.restRemain > 0 ? " cool" : ""), m.restRemain > 0 ? "회복 중" : (m.kind === "missed" ? "오늘 바로 하기" : "미리 당겨 하기"));
+    if(m.restRemain > 0) btn.style.opacity = "0.68";
+    btn.onclick = function(){ pullLiftToday(m.lift.id); };
     row.appendChild(info);
     row.appendChild(btn);
     list.appendChild(row);
