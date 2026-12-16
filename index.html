@@ -1855,14 +1855,22 @@ window.F45Team = {
   getChallenge: async function(){
     const snap = await getDoc(doc(db, "strength_challenge", "current"));
     if (snap.exists()) return snap.data() || {};
-    return { title: "이번 주 F45 삼산 합산 50,000kg 도전!", goalKg: 50000 };
+    return { title: "이번 주 F45 삼산 합산 50,000kg 도전!", goalKg: 50000, enabled: true };
   },
-  setChallenge: async function(title, goalKg){
-    await setDoc(doc(db, "strength_challenge", "current"), {
+  setChallenge: async function(title, goalKg, enabled){
+    const payload = {
       title: String(title || "").trim() || "주간 센터 챌린지",
       goalKg: Math.max(1000, Number(goalKg || 50000)),
       updatedAt: Date.now()
-    });
+    };
+    if (typeof enabled === "boolean") payload.enabled = enabled;
+    await setDoc(doc(db, "strength_challenge", "current"), payload, { merge: true });
+  },
+  setChallengeEnabled: async function(enabled){
+    await setDoc(doc(db, "strength_challenge", "current"), {
+      enabled: !!enabled,
+      updatedAt: Date.now()
+    }, { merge: true });
   },
   getMyTier: async function(){
     const me = this._email();
@@ -2361,7 +2369,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.0.2"
+  ver:  "2.0.3"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6113,6 +6121,45 @@ function renderTeamBoard(){
     Promise.all([window.F45Team.getChallenge(), window.F45Team.getWeekVolume(wStart, wEnd)]).then(function(res){
       var ch = res[0] || {}, vol = res[1] || { totalKg:0, myKg:0, members:0 };
       clearNode(body);
+      var chEnabled = (ch.enabled !== false);
+      if(isAdm){
+        var swCard = el("div","tb-card");
+        var swHd = el("div","tb-ctitle");
+        swHd.style.marginBottom = "0";
+        swHd.appendChild(el("span",null,"챌린지 활성화 (관리자)"));
+        var swWrap = el("div","tb-sw-wrap");
+        swWrap.appendChild(el("span","tb-sw-lbl" + (chEnabled ? " on" : ""), chEnabled ? "활성화" : "비활성화"));
+        var swBtn = el("button","tb-switch" + (chEnabled ? " on" : ""));
+        swBtn.type = "button";
+        swBtn.setAttribute("role","switch");
+        swBtn.setAttribute("aria-checked", chEnabled ? "true" : "false");
+        swBtn.onclick = function(){
+          swBtn.disabled = true;
+          window.F45Team.setChallengeEnabled(!chEnabled).then(function(){
+            toast(!chEnabled ? "챌린지가 활성화되었습니다." : "챌린지를 비활성화했습니다.");
+            renderTeamBoard();
+          }).catch(function(){ swBtn.disabled = false; toast("변경 실패"); });
+        };
+        swWrap.appendChild(swBtn);
+        swHd.appendChild(swWrap);
+        swCard.appendChild(swHd);
+        if(!chEnabled){
+          var offNote = el("div","tb-csub","현재 회원 화면에는 '다음 챌린지 준비 중' 안내만 표시됩니다.");
+          offNote.style.marginTop = "8px";
+          offNote.style.marginBottom = "0";
+          swCard.appendChild(offNote);
+        }
+        body.appendChild(swCard);
+      }
+      if(!chEnabled && !isAdm){
+        var pauseCard = el("div","tb-card");
+        pauseCard.appendChild(el("div","tb-ctitle","🏆 다음 챌린지 준비 중"));
+        var psub = el("div","tb-csub","현재는 쉬어가는 기간이에요. 새로운 팀 챌린지가 열리면 여기서 바로 함께할 수 있습니다.");
+        psub.style.marginBottom = "0";
+        pauseCard.appendChild(psub);
+        body.appendChild(pauseCard);
+        return;
+      }
       var goal = Number(ch.goalKg || 50000);
       var pct = Math.min(100, Math.round((vol.totalKg / goal) * 100));
       var myKg = Number(vol.myKg || 0);
