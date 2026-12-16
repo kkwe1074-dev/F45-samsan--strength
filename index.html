@@ -1510,7 +1510,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.1.5"
+  ver:  "1.1.6"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3980,7 +3980,9 @@ function renderCal(){
       var lines2 = [];
       plannedLiftsOn(calSel).forEach(function(L){
         var m2 = moveState(L.id), wt = null;
+        var nx = (S.next && S.next[L.id]) ? S.next[L.id] : null;
         if(wkSel === 5) wt = dlTarget(L.id);
+        else if(nx && nx.w !== null && nx.w !== undefined && calSel >= (nx.d || todayIso())) wt = nx.w;
         else if(m2.rm) wt = snapToStep(m2.rm * rmPct() / 100, stepOf(moveDef(L.id)));
         else if(isBeginner() && S.cyc && S.cyc.week === wkSel) wt = planTarget(L.id);
         lines2.push(L.name + ((wt === null || wt === undefined) ? "" : " " + fmtW(wt)));
