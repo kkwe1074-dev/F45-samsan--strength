@@ -4404,7 +4404,8 @@ function openShareCard(dIso){
 
   var top = el("div","sc-top");
   var img = document.createElement("img");
-  img.src = "flogo-paper.png"; img.className = "sc-logo"; img.alt = "F45 SAMSAN";
+  img.src = (document.documentElement.getAttribute("data-theme") === "light") ? "flogo-ink.png" : "flogo-paper.png";
+  img.className = "sc-logo"; img.alt = "F45 SAMSAN";
   top.appendChild(img);
   var cd = cardDayIso();
   top.appendChild(el("div","sc-date", cd.replace(/-/g," . ") + " " + DOW[dowOf(cd)]));
@@ -4441,13 +4442,13 @@ function openShareCard(dIso){
     row.appendChild(lf); row.appendChild(rt);
     list.appendChild(row);
     sets += r.reps.length;
-    vol += (Number(r.w) || 0) * r.reps.reduce(function(a,b){ return a + (Number(b)||0); }, 0);
+    vol += disp(Number(r.w) || 0) * r.reps.reduce(function(a,b){ return a + (Number(b)||0); }, 0);
   });
   if(d.rows.length) box.appendChild(list);
   else box.appendChild(el("div","sc-none","아직 기록이 없습니다."));
 
   var stats = el("div","sc-stats");
-  [["종목", d.rows.length + "개"], ["세트", sets + "세트"], ["총 볼륨", fmtN(disp(vol)) + S.unit]]
+  [["종목", d.rows.length + "개"], ["세트", sets + "세트"], ["총 볼륨", fmtN(round1(vol)) + S.unit]]
     .forEach(function(p){
       var st = el("div","sc-stat");
       st.appendChild(el("span",null,p[0]));
@@ -4468,6 +4469,7 @@ function openShareCard(dIso){
 }
 /* ---------- 카드 이미지로 저장 ---------- */
 var CARD_LOGO = new Image(); CARD_LOGO.src = "flogo-paper.png";
+var CARD_LOGO_INK = new Image(); CARD_LOGO_INK.src = "flogo-ink.png";
 function rr(ctx, x, y, w, h, r){
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -4505,9 +4507,10 @@ function buildCardCanvas(noLogo){
   ctx.scale(k, k);
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
 
-  if(!noLogo && CARD_LOGO && CARD_LOGO.naturalWidth){
-    var lh = 92, lw = lh * (CARD_LOGO.naturalWidth / CARD_LOGO.naturalHeight);
-    ctx.drawImage(CARD_LOGO, PAD, PAD, lw, lh);
+  var cardLogo = (document.documentElement.getAttribute("data-theme") === "light") ? CARD_LOGO_INK : CARD_LOGO;
+  if(!noLogo && cardLogo && cardLogo.naturalWidth){
+    var lh = 92, lw = lh * (cardLogo.naturalWidth / cardLogo.naturalHeight);
+    ctx.drawImage(cardLogo, PAD, PAD, lw, lh);
   }
   tx(ctx, cardDayIso().replace(/-/g, " . ") + " " + DOW[dowOf(cardDayIso())], W - PAD, PAD + 58, '700 34px "Barlow Condensed", Pretendard', C.dim, "right", 3);
 
@@ -4537,12 +4540,12 @@ function buildCardCanvas(noLogo){
     ctx.fillStyle = C.line; ctx.fillRect(PAD, y + rowH - 2, W - PAD * 2, 2);
     y += rowH;
     sets += r.reps.length;
-    vol += (Number(r.w) || 0) * r.reps.reduce(function(a, b){ return a + (Number(b) || 0); }, 0);
+    vol += disp(Number(r.w) || 0) * r.reps.reduce(function(a, b){ return a + (Number(b) || 0); }, 0);
   });
   if(!d.rows.length) tx(ctx, "아직 기록이 없습니다.", PAD, rowsStart + 40, '700 34px Pretendard', C.dim);
 
   var sy = y + 64, bw = (W - PAD * 2 - 24) / 3;
-  [["종목", d.rows.length + "개"], ["세트", sets + "세트"], ["총 볼륨", fmtN(disp(vol)) + S.unit]]
+  [["종목", d.rows.length + "개"], ["세트", sets + "세트"], ["총 볼륨", fmtN(round1(vol)) + S.unit]]
     .forEach(function(p, i){
       var bx = PAD + i * (bw + 12);
       ctx.fillStyle = C.card2; rr(ctx, bx, sy, bw, 132, 18); ctx.fill();
