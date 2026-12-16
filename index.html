@@ -1754,7 +1754,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.5.0"
+  ver:  "1.5.1"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -8290,10 +8290,11 @@ function deleteAll(){
   Object.keys(snap).forEach(function(k){ del(k); });
   loadState();
   pendingRestore = null;
-  ob = { step:1, name:"", gender:"", height:"", weight:"", unit:"kg", mode:"beginner", days:[1,3,5], err:"" };
-  document.body.classList.remove("settings-open");
+  cpSel = null;
+  ob = { step:1, kind:"new", name:"", gender:"", height:"", weight:"", unit:"kg", mode:"beginner", days:[1,3,5], cycNum:1, cycWeek:1, cycStart:"", rms:{}, err:"" };
+  try{ closeSettings(); }catch(e){ document.body.classList.remove("settings-open"); }
   renderOnboard();
-  toast("모든 기록을 지웠습니다. 설정에서 되돌릴 수 있습니다.");
+  toast("모든 기록을 지웠습니다.");
 }
 
 /* ---------- 상태 불러오기 ---------- */
