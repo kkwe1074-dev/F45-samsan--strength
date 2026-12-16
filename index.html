@@ -1733,23 +1733,34 @@ sbtn && sbtn.addEventListener("click", async function(){
     say("로그인에 실패했습니다 (" + code + ")");
   }
 });
-function showAuthPopup(title, body){
+function showAuthPopup(title, body, onConfirm){
   try {
     var dm = document.getElementById("agDenyModal");
     if (!dm) {
       dm = document.createElement("div");
       dm.id = "agDenyModal";
       dm.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px";
-      dm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;text-align:center;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div id="agDenyTitle" style="font-size:16px;font-weight:800;margin-bottom:8px"></div><p id="agDenyTxt" style="margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#cfd3dc"></p><button type="button" id="agDenyOk" style="width:100%;height:44px;border-radius:10px;border:0;background:#e63946;color:#fff;font-size:14px;font-weight:800;cursor:pointer">확인</button></div>';
+      dm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;text-align:center;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div id="agDenyTitle" style="font-size:16px;font-weight:800;margin-bottom:8px"></div><p id="agDenyTxt" style="margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#cfd3dc"></p><div style="display:flex;gap:8px"><button type="button" id="agDenyCancel" style="flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer;display:none">취소</button><button type="button" id="agDenyOk" style="flex:1;height:44px;border-radius:10px;border:0;background:#e63946;color:#fff;font-size:14px;font-weight:800;cursor:pointer">확인</button></div></div>';
       document.body.appendChild(dm);
-      document.getElementById("agDenyOk").onclick = function(){ dm.style.display = "none"; };
     }
+    var cb = document.getElementById("agDenyCancel");
+    var ob = document.getElementById("agDenyOk");
     document.getElementById("agDenyTitle").textContent = title || "안내";
     document.getElementById("agDenyTxt").textContent = body || "";
+    if (onConfirm) {
+      cb.style.display = "block";
+      ob.textContent = "보내기";
+      cb.onclick = function(){ dm.style.display = "none"; };
+      ob.onclick = function(){ dm.style.display = "none"; onConfirm(); };
+    } else {
+      cb.style.display = "none";
+      ob.textContent = "확인";
+      ob.onclick = function(){ dm.style.display = "none"; };
+    }
     dm.style.display = "flex";
   } catch(_){}
 }
-rbtn && rbtn.addEventListener("click", async function(){
+rbtn && rbtn.addEventListener("click", function(){
   const email = String((ein && ein.value) || "").trim().toLowerCase();
   if (!email || email.indexOf("@") < 0) {
     say("먼저 위 칸에 이메일 주소를 적어 주세요.");
@@ -1757,17 +1768,19 @@ rbtn && rbtn.addEventListener("click", async function(){
     try { ein && ein.focus(); } catch(_){}
     return;
   }
-  say("재설정 메일 보내는 중…");
-  try {
-    await sendPasswordResetEmail(auth, email);
-    var okMsg = email + " 메일함으로 비밀번호 재설정 링크를 보냈습니다. (스팸함도 함께 확인해 주세요)";
-    say(okMsg);
-    showAuthPopup("재설정 메일 발송", okMsg);
-  } catch (e) {
-    var errMsg = "재설정 메일을 보내지 못했습니다 (" + ((e && e.code) || "") + ")";
-    say(errMsg);
-    showAuthPopup("발송 실패", errMsg);
-  }
+  showAuthPopup("재설정 메일 발송", email + " 메일함으로 앱 전용 비밀번호 재설정 링크를 보낼까요?", async function(){
+    say("재설정 메일 보내는 중…");
+    try {
+      await sendPasswordResetEmail(auth, email);
+      var okMsg = email + " 메일함으로 비밀번호 재설정 링크를 보냈습니다. (스팸함도 함께 확인해 주세요)";
+      say(okMsg);
+      showAuthPopup("발송 완료", okMsg);
+    } catch (e) {
+      var errMsg = "재설정 메일을 보내지 못했습니다 (" + ((e && e.code) || "") + ")";
+      say(errMsg);
+      showAuthPopup("발송 실패", errMsg);
+    }
+  });
 });
 
 (async function(){
@@ -2005,7 +2018,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.8.1"
+  ver:  "1.8.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
