@@ -2654,7 +2654,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.3.2"
+  ver:  "2.3.3"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3138,10 +3138,12 @@ function nextSessionForToday(){
 function ensureLog(){
   var t = todayIso();
   var l = getLog(t);
-  if(!l){ l = { ses: cur, items:{} }; put(K.log(t), l); }
+  var curM = isBeginner() ? "beginner" : "experienced";
+  if(!l){ l = { ses: cur, mode: curM, items:{} }; put(K.log(t), l); }
   else{
     if(!l.items) l.items = {};
     if(!l.ses) l.ses = cur;
+    if(!l.mode){ l.mode = curM; put(K.log(t), l); }
   }
   return l;
 }
@@ -5421,11 +5423,13 @@ function renderCal(){
   var mk = y + "-" + p2(m+1);
 
   var dayStatus = {}, restMap = {}, lastDoneByGroup = {}, monthDone = 0;
+  var curCalMode = isBeginner() ? "beginner" : "experienced";
 
   for(var i=0;i<180;i++){
     var k = addDaysIso(todayIso(), -i);
     var l = getLog(k);
     if(!l || !l.items) continue;
+    if(l.mode && l.mode !== curCalMode) continue;
     var ids = [];
     var allComplete = true;
     Object.keys(l.items).forEach(function(id){
@@ -5464,6 +5468,13 @@ function renderCal(){
     dayStatus[k] = { ids:ids, log:l, allComplete:allComplete, shorts:shorts };
     if(k.indexOf(mk + "-") === 0) monthDone++;
   }
+
+  var modeCalTag = el("div");
+  modeCalTag.style.cssText = isBeginner()
+    ? "padding:8px 11px;border-radius:10px;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.4);color:#60a5fa;font-size:11.5px;font-weight:800;margin-bottom:8px"
+    : "padding:8px 11px;border-radius:10px;background:rgba(224,169,79,.12);border:1px solid rgba(224,169,79,.4);color:#E0A94F;font-size:11.5px;font-weight:800;margin-bottom:8px";
+  modeCalTag.textContent = isBeginner() ? "🌿 BASIC 모드 전용 캘린더" : "🔥 STRENGTH (5×5) 모드 전용 캘린더";
+  box.appendChild(modeCalTag);
 
   if(S.cyc && S.cyc.start){
     var nb = el("div","now-bar cw" + S.cyc.week);
@@ -9711,15 +9722,17 @@ function renderSettings(){
   var grp = el("div","grp");
 
 
-  /* 이번 사이클 종목 · 요일 */
-  var cyB = el("button","rowbtn");
-  var cyL = el("div","lb");
-  cyL.appendChild(document.createTextNode("사이클 종목 · 요일 선택"));
-  cyL.appendChild(el("i",null,"사이클 " + ((S.cyc && S.cyc.num) || 1) + "번째 · 요일까지 여기서"));
-  cyB.appendChild(cyL);
-  cyB.appendChild(el("span","go","고르기 ›"));
-  cyB.onclick = openCyclePick;
-  grp.appendChild(cyB);
+  /* 이번 사이클 종목 · 요일 (스트렝스 모드에서만 표시) */
+  if(!isBeginner()){
+    var cyB = el("button","rowbtn");
+    var cyL = el("div","lb");
+    cyL.appendChild(document.createTextNode("사이클 종목 · 요일 선택"));
+    cyL.appendChild(el("i",null,"사이클 " + ((S.cyc && S.cyc.num) || 1) + "번째 · 요일까지 여기서"));
+    cyB.appendChild(cyL);
+    cyB.appendChild(el("span","go","고르기 ›"));
+    cyB.onclick = openCyclePick;
+    grp.appendChild(cyB);
+  }
 
   /* 1RM 적용 비율 */
   if(!isBeginner()){
@@ -9866,6 +9879,36 @@ function renderSettings(){
     cb.appendChild(eg);
     cb.appendChild(el("div","hintline","이름을 누르면 오늘 운동에서 빼거나 넣습니다. 아래에서 덤벨·바벨을 고르십시오."));
     box.appendChild(cb);
+
+    box.appendChild(el("div","settitle","운동 요일"));
+    var dCard = el("div","setcard");
+    var dRow = el("div","dowrow");
+    dRow.style.cssText = "display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px";
+    var curDays = (S.cyc && S.cyc.days && S.cyc.days.length) ? S.cyc.days.slice() : [1,3,5];
+    [1,2,3,4,5,6,0].forEach(function(dw){
+      var isOn = has(curDays, dw);
+      var db = el("button","dowbtn" + (isOn ? " on" : ""), DOW[dw]);
+      db.type = "button";
+      db.style.cssText = "padding:10px 0;border-radius:10px;border:1px solid " + (isOn ? "#60a5fa" : "var(--line)") + ";background:" + (isOn ? "rgba(96,165,250,.18)" : "var(--card2)") + ";color:" + (isOn ? "#60a5fa" : "var(--dim)") + ";font-size:13px;font-weight:800;cursor:pointer";
+      db.onclick = function(){
+        var next = curDays.slice();
+        if(has(next, dw)){
+          if(next.length <= 1){ toast("최소 1일은 선택해야 합니다."); return; }
+          next = next.filter(function(x){ return x !== dw; });
+        } else {
+          next.push(dw);
+        }
+        if(!S.cyc) S.cyc = {};
+        S.cyc.days = next;
+        put(K.cyc, S.cyc);
+        render(); renderSettings();
+        toast("운동 요일을 변경했습니다.");
+      };
+      dRow.appendChild(db);
+    });
+    dCard.appendChild(dRow);
+    dCard.appendChild(el("div","hintline","베이직 모드에서 운동할 요일을 선택하세요. 선택한 요일만 캘린더에 표시됩니다."));
+    box.appendChild(dCard);
   }
 
   if(setSub === "cycle"){
