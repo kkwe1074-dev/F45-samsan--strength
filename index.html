@@ -1754,7 +1754,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.4.7"
+  ver:  "1.4.8"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -5685,7 +5685,7 @@ function drawCyclePick(){
   var row = el("div","btnrow");
   var cancel = el("button","btn","닫기");
   cancel.onclick = function(){ cpHost.className = "onb"; };
-  var ok = el("button","btn pri","이 종목으로 시작");
+  var ok = el("button","btn pri","저장하기");
   ok.onclick = function(){
     cpApply();
     cpHost.className = "onb";
