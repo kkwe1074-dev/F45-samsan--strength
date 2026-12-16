@@ -1754,7 +1754,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.5.3"
+  ver:  "1.5.4"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -5854,7 +5854,7 @@ function renderOnboard(){
         var wb = el("button","cyc-wk" + (wk===5?" dl":"") + ((ob.cycWeek||1)===wk?" on":""));
         wb.type = "button";
         wb.appendChild(document.createTextNode(wk + "주"));
-        wb.appendChild(el("span",null, wk===5 ? "디로드" : wk===6 ? "1RM" : "증량"));
+        wb.appendChild(el("span",null, wk===5 ? (ob.mode==="beginner" ? "체크" : "디로드") : wk===6 ? "1RM" : "증량"));
         wb.onclick = function(){ ob.cycWeek = wk; renderOnboard(); };
         wkGrid2.appendChild(wb);
       })(wi);
@@ -5882,45 +5882,79 @@ function renderOnboard(){
   }
 
   if(ob.step === 5 && ob.kind === "ongoing"){
+    wrap.classList.add("cp-mode");
     if(!cpSel) cpSel = { ids: sesList().slice() };
-    wrap.appendChild(el("h1","onb-h","종목 선택 · 1RM 기록"));
-    wrap.appendChild(el("p","onb-p","이번 사이클에 진행할 종목을 고르고, 알고 계신 1RM이 있으면 적어 주세요. 비워 두고 넘어가도 됩니다."));
-    var rc = el("div","setcard");
-    rc.appendChild(segRow("무게 단위", [["kg","KG"],["lb","LB"]], ob.unit || "kg", function(u){
-      ob.unit = u; renderOnboard();
-    }));
-    lifts.forEach(function(L){
-      if(!varList(L.id).length) return;
-      var on = has(cpIds(), L.id);
-      var r = el("div","setrow");
-      var tg = el("button", on ? "cp-btn on" : "cp-btn", on ? "선택됨" : "해제됨");
-      tg.style.minWidth = "56px"; tg.style.padding = "5px 9px"; tg.style.fontSize = "11px"; tg.style.marginRight = "8px";
-      tg.onclick = function(){
-        if(on) cpSel.ids = cpIds().filter(function(x){ return x !== L.id; });
-        else cpSel.ids = cpIds().concat([L.id]);
-        renderOnboard();
-      };
-      r.appendChild(tg);
-      var nm = el("span","k", L.name);
-      if(!on) nm.style.opacity = "0.45";
-      r.appendChild(nm);
-      var w = el("div");
-      w.style.marginLeft = "auto"; w.style.display = "flex"; w.style.alignItems = "center"; w.style.gap = "6px";
-      if(!on) w.style.opacity = "0.35";
-      var inp = document.createElement("input");
-      inp.type = "number"; inp.inputMode = "decimal"; inp.step = "0.5";
-      inp.placeholder = "미입력";
-      inp.disabled = !on;
-      inp.value = (ob.rms && ob.rms[L.id]) ? ob.rms[L.id] : "";
-      inp.setAttribute("aria-label", L.name + " 1RM");
-      inp.addEventListener("input", function(){ if(!ob.rms) ob.rms = {}; ob.rms[L.id] = inp.value; });
-      w.appendChild(inp);
-      w.appendChild(el("em","rmunit", ob.unit || "kg"));
-      r.appendChild(w);
-      rc.appendChild(r);
-    });
-    wrap.appendChild(rc);
-    wrap.appendChild(el("div","infobox","지난 훈련 기록은 시작 후 설정 › 지난 훈련 입력에서 날짜별로 직접 적을 수 있습니다."));
+    if(ob.mode === "beginner"){
+      wrap.appendChild(el("h1","onb-h","이번 사이클 종목 · 요일"));
+      wrap.appendChild(el("p","onb-p","이번 사이클에 진행할 종목과 요일을 골라 주세요."));
+      wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }));
+      wrap.appendChild(el("div","infobox","지난 훈련 기록은 시작 후 설정 › 지난 훈련 입력에서 날짜별로 직접 적을 수 있습니다."));
+    } else {
+      wrap.appendChild(el("h1","onb-h","종목 · 요일 · 1RM 기록"));
+      wrap.appendChild(el("p","onb-p","종목과 요일을 고르고, 1RM은 알고 계시면 적어 주세요(비워 두고 넘어가도 됩니다)."));
+      var unitBar = el("div","setcard");
+      unitBar.style.marginBottom = "8px";
+      unitBar.appendChild(segRow("무게 단위", [["kg","KG"],["lb","LB"]], ob.unit || "kg", function(u){
+        ob.unit = u; renderOnboard();
+      }));
+      wrap.appendChild(unitBar);
+      var cpBox = el("div","cp-box");
+      lifts.forEach(function(L){
+        if(!varList(L.id).length) return;
+        var on = has(cpIds(), L.id);
+        var card = el("div","cp-card");
+        var r = el("div","cp-row");
+        var tg = el("button", on ? "cp-btn on" : "cp-btn", on ? "선택됨" : "해제됨");
+        tg.type = "button";
+        tg.style.minWidth = "56px"; tg.style.padding = "5px 9px"; tg.style.fontSize = "11px";
+        tg.onclick = function(){
+          if(on) cpSel.ids = cpIds().filter(function(x){ return x !== L.id; });
+          else cpSel.ids = cpIds().concat([L.id]);
+          renderOnboard();
+        };
+        r.appendChild(tg);
+        var nm = el("span","k", L.name);
+        nm.style.marginRight = "auto";
+        if(!on) nm.style.opacity = "0.45";
+        r.appendChild(nm);
+        var w = el("div");
+        w.style.display = "flex"; w.style.alignItems = "center"; w.style.gap = "5px";
+        if(!on) w.style.opacity = "0.35";
+        var inp = document.createElement("input");
+        inp.type = "number"; inp.inputMode = "decimal"; inp.step = "0.5";
+        inp.placeholder = "1RM 미입력";
+        inp.disabled = !on;
+        inp.style.width = "74px"; inp.style.textAlign = "right"; inp.style.padding = "5px 7px";
+        inp.style.borderRadius = "8px"; inp.style.border = "1px solid var(--line2)";
+        inp.style.background = "var(--card2)"; inp.style.color = "var(--ink)"; inp.style.fontSize = "13px";
+        inp.value = (ob.rms && ob.rms[L.id]) ? ob.rms[L.id] : "";
+        inp.setAttribute("aria-label", L.name + " 1RM");
+        inp.addEventListener("input", function(){ if(!ob.rms) ob.rms = {}; ob.rms[L.id] = inp.value; });
+        w.appendChild(inp);
+        w.appendChild(el("em","rmunit", ob.unit || "kg"));
+        r.appendChild(w);
+        card.appendChild(r);
+        var dch = el("div","dchips");
+        dch.style.gridTemplateColumns = "repeat(7,1fr)";
+        if(!on) dch.style.opacity = "0.35";
+        [1,2,3,4,5,6,0].forEach(function(d){
+          var don = has(liftDays(L), d);
+          var db = el("button","dchip" + (don ? " on" : ""), DOW[d]);
+          db.type = "button";
+          db.disabled = !on;
+          db.onclick = function(){
+            L.days = [d];
+            put(K.lifts, lifts);
+            renderOnboard();
+          };
+          dch.appendChild(db);
+        });
+        card.appendChild(dch);
+        cpBox.appendChild(card);
+      });
+      wrap.appendChild(cpBox);
+      wrap.appendChild(el("div","infobox","지난 훈련 기록은 시작 후 설정 › 지난 훈련 입력에서 날짜별로 직접 적을 수 있습니다."));
+    }
   }
 
   var err = el("div","onb-err", ob.err || "");
@@ -5990,7 +6024,7 @@ function finishOnboard(){
   if(ob.kind === "ongoing"){
     var cNum = Math.max(1, Number(ob.cycNum) || 1);
     var cWk = Math.max(1, Math.min(cycleWeeks(), Number(ob.cycWeek) || 1));
-    var cStart = addDaysIso(todayIso(), -(cWk - 1) * 7);
+    var cStart = addDaysIso(weekStartOf(todayIso()), -(cWk - 1) * 7);
     var cOrigin = addDaysIso(cStart, -(cNum - 1) * cycleSpan());
     S.cyc = { num: cNum, week: cWk, start: cStart, origin: cOrigin };
     put(K.cyc, S.cyc);
@@ -6013,15 +6047,18 @@ function finishOnboard(){
       m.base = null;
       m.w = null;
     }
-    if(ob.kind === "ongoing" && ob.rms && ob.rms[L.id]){
+  });
+  saveMoves();
+  if(ob.kind === "ongoing" && ob.mode !== "beginner" && ob.rms){
+    lifts.forEach(function(L){
+      if(!MOVES[L.id] || !ob.rms[L.id]) return;
       var rv = Number(ob.rms[L.id]);
       if(isFinite(rv) && rv > 0){
         var rkg = (S.unit === "lb") ? rv / LB : rv;
-        m.rm = Math.round(rkg * 10) / 10;
+        setOneRM(L.id, Math.round(rkg * 10) / 10, true);
       }
-    }
-  });
-  saveMoves();
+    });
+  }
 
   S.onboarded = true;
   put(K.onboard, 1);
