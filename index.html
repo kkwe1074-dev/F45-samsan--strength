@@ -1754,7 +1754,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.4.6"
+  ver:  "1.4.7"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -7289,7 +7289,8 @@ function renderSettings(){
     if(S.bw) pParts.push(fmtN(round1(S.bw)) + "kg");
     var cWeek = cycleWeekOf(todayIso()) || S.cyc.week;
     var stIso = S.cyc.start || weekStartIso(S.cyc.week);
-    /* 진행 중인 회원이 처음 앱을 열었을 때 손대는 세 가지를 맨 위에 모아 둡니다 */
+    addSec("내 정보");
+    addMenu("info", "내 정보", pParts.length ? pParts.join(" · ") : "이름 · 성별 · 나이 · 키 · 체중");
     addSec("지금 설정");
     addMenu("mode", "훈련 모드 · 사이클", (isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 지금 " + cWeek + "주차");
     if(!isBeginner()){
@@ -7298,8 +7299,6 @@ function renderSettings(){
     } else {
       addMenu("eq", "종목 · 기구", sesList().length + "종목 · 덤벨/바벨 선택");
     }
-    addSec("내 정보");
-    addMenu("info", "내 정보", pParts.length ? pParts.join(" · ") : "이름 · 성별 · 나이 · 키 · 체중");
     addSec("기록");
     var cDays = collectCardDays();
     addMenu("cards", "기록 카드", cDays.length ? ("저장된 기록 " + cDays.length + "일") : "아직 기록이 없습니다");
@@ -7538,12 +7537,16 @@ function renderSettings(){
   cp.type = "button"; cp.style.minWidth = "34px";
   cm.onclick = function(){
     var n = Math.max(1, ((S.cyc && S.cyc.num) || 1) - 1);
-    S.cyc.num = n; saveCycle(); render(); renderSettings();
+    S.cyc.num = n;
+    S.cyc.origin = addDaysIso(S.cyc.start, -(n - 1) * cycleSpan());
+    saveCycle(); render(); renderSettings();
     toast("현재 진행 사이클을 " + n + "번째로 맞췄습니다.");
   };
   cp.onclick = function(){
     var n = ((S.cyc && S.cyc.num) || 1) + 1;
-    S.cyc.num = n; saveCycle(); render(); renderSettings();
+    S.cyc.num = n;
+    S.cyc.origin = addDaysIso(S.cyc.start, -(n - 1) * cycleSpan());
+    saveCycle(); render(); renderSettings();
     toast("현재 진행 사이클을 " + n + "번째로 맞췄습니다.");
   };
   cycCtrl.appendChild(cm); cycCtrl.appendChild(cv); cycCtrl.appendChild(cp);
