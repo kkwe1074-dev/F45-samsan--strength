@@ -1741,7 +1741,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.4.0"
+  ver:  "1.4.1"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3516,7 +3516,13 @@ function renderLifts(){
     if(mc0) box.appendChild(mc0);
     return;
   }
-  todayL.forEach(function(L){ box.appendChild(liftCard(L)); });
+  todayL.forEach(function(L){
+    if(isRmWeek()){
+      var sv0 = todayItem(L.id);
+      if(!isFull(sv0 || {}, L) && !isPulledToday(L.id)) return;
+    }
+    box.appendChild(liftCard(L));
+  });
   var mc1 = missedCard();
   if(mc1) box.appendChild(mc1);
   var tp = $("todayProg");
