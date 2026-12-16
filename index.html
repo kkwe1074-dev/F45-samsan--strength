@@ -1338,10 +1338,10 @@ function helpBody(txt){
     <div class="ses" id="sesTabs"></div>
     <button class="startbtn" id="startBtn"><span class="amt">START WORKOUT</span><b>해낸다는 마인드로</b><span class="sub">세트 시작</span></button>
     <div class="quickbar" id="quickBar" aria-label="빠른 메뉴">
-      <button class="qchip" data-panel="motiv" type="button">📈 성장</button>
-      <button class="qchip" data-panel="cal" type="button">📅 캘린더</button>
-      <button class="qchip" data-panel="nut" type="button">🥗 영양</button>
-      <button class="qchip" data-panel="hist" type="button">📝 메모·기록</button>
+      <button class="qchip" data-panel="motiv" type="button">성장</button>
+      <button class="qchip" data-panel="cal" type="button">캘린더</button>
+      <button class="qchip" data-panel="nut" type="button">영양</button>
+      <button class="qchip" data-panel="hist" type="button">메모·기록</button>
     </div>
   </header>
 
@@ -1510,7 +1510,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.1.3"
+  ver:  "1.1.4"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3539,7 +3539,7 @@ function liftCard(L){
     var th = el("div","dlhint");
     th.textContent = isBeginner()
       ? "이번 주는 최대 무게 확인 주입니다. 충분히 준비운동 후 무리하지 않는 선에서 점진적으로 중량을 올려 확인해 보세요." + (est ? " (예상 " + fmtW(est) + ")" : "")
-      : (est ? "예상 1RM " + fmtW(est) + " · " : "") + "이번 주는 1RM 측정 주입니다. 충분히 준비운동 후 점진적으로 중량을 올려 1회 최대 무게를 측정해 보세요. 측정 후 기입하면 다음 사이클 무게가 자동 갱신됩니다.";
+      : (est ? "예상 1RM " + fmtW(est) + " · " : "") + "이번 주는 1RM 측정 주 · 1회 최대 무게 측정 후 기입";
     card.appendChild(th);
   }
 
