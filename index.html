@@ -1816,7 +1816,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.6.1"
+  ver:  "1.6.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -4479,6 +4479,10 @@ function renderCal(){
     strip.appendChild(chip);
   });
   box.appendChild(strip);
+
+  var rNote = el("div", null, "체중 대비 중량 강도(고·중·저)에 따라 부위별 1~4일 회복 권장일이 자동 계산됩니다.");
+  rNote.style.cssText = "font-size:11px;color:var(--t3);margin:2px 2px 10px;line-height:1.45;";
+  box.appendChild(rNote);
 
   if(calSel){
     var st2 = dayStatus[calSel];
