@@ -1023,6 +1023,8 @@ html[data-theme="light"] .notice-hero{border-color:rgba(217,59,18,.38);backgroun
 .startbtn.f45 .sub{font-family:var(--sans);font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:rgba(255,255,255,.62);margin-top:3px}
 .startbtn.f45.bgn{--pulse:96,150,222}
 .startbtn.f45.bgn .amt{color:#77A9E8}
+.startbtn.f45.rm6{--pulse:245,179,66;border-color:rgba(245,179,66,.55)}
+.startbtn.f45.rm6 .amt{color:#F5B342}
 .startbtn.f45::after{content:"";position:absolute;top:-20%;left:-55%;width:34%;height:140%;pointer-events:none;
   background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.40),rgba(255,255,255,0));
   transform:skewX(-20deg);animation:btnSweep 2.6s cubic-bezier(.45,0,.55,1) infinite}
@@ -2144,11 +2146,14 @@ function render(){
   if(sb0){
     sb0.style.display = (todayLiftsByDay().length && !isPaused()) ? "" : "none";
     var bgn = isBeginner();
+    var isRm6 = !!(S.cyc && S.cyc.week === 6 && !bgn);
     sb0.classList.add("f45");
     sb0.classList.toggle("bgn", bgn);
-    var amt0 = sb0.querySelector(".amt"), lb0 = sb0.querySelector("b");
-    if(amt0) amt0.style.display = "";
-    if(lb0) lb0.textContent = "해낸다는 마인드로";
+    sb0.classList.toggle("rm6", isRm6);
+    var amt0 = sb0.querySelector(".amt"), lb0 = sb0.querySelector("b"), sub0 = sb0.querySelector(".sub");
+    if(amt0){ amt0.style.display = ""; amt0.textContent = isRm6 ? "1RM TEST DAY · 6주차" : "START WORKOUT"; }
+    if(lb0) lb0.textContent = isRm6 ? "오늘 한계 깨러 간다, 파이팅!" : "해낸다는 마인드로";
+    if(sub0) sub0.textContent = isRm6 ? "1RM 측정 시작" : "세트 시작";
   }
   renderLifts();
   renderNut();
