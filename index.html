@@ -1401,6 +1401,7 @@ const unlock = function(user){
 async function isAllowed(user){
   const email = String(user.email || "").toLowerCase();
   if (!email) return false;
+  if (email === ADMIN) { try { localStorage.setItem(KEY, email); } catch(e) {} return true; }
   try {
     const snap = await getDoc(doc(db, COLL, email));
     if (snap.exists()) { try { localStorage.setItem(KEY, email); } catch(e) {} return true; }
