@@ -4410,6 +4410,10 @@ function memoMiniCard(){
 }
 
 function cycleMetaForDate(iso){
+  var lg = getLog(iso);
+  if(lg && lg.cyc && lg.cyc.num && lg.cyc.week){
+    return lg.cyc.num + "번째 사이클 · " + (weekTag(lg.cyc.week).txt || "");
+  }
   if(!S.cyc) return "";
   if(!S.cyc.start) return S.cyc.num + "번째 사이클 · " + (weekTag(S.cyc.week).txt || "");
   var wlen = cycleWeeks();
@@ -6224,7 +6228,24 @@ function collectMemos(){
 }
 
 /* ---------- 지난 훈련 수기 입력 ---------- */
-var manDate = null, manSel = null;
+var manDate = null, manSel = null, manCycNum = 1, manCycWeek = 1;
+function manDefaultCyc(dateIso){
+  var lg = getLog(dateIso);
+  if(lg && lg.cyc && lg.cyc.num && lg.cyc.week){
+    return { num: Number(lg.cyc.num) || 1, week: Math.max(1, Math.min(cycleWeeks(), Number(lg.cyc.week) || 1)) };
+  }
+  if(S.cyc){
+    var org = cycleOrigin();
+    var dDays = diffDays(org, dateIso);
+    if(dDays >= 0){
+      var span = cycleSpan();
+      var off = Math.floor(dDays / span);
+      var rem = dDays - off * span;
+      return { num: 1 + off, week: Math.max(1, Math.min(cycleWeeks(), Math.floor(rem / 7) + 1)) };
+    }
+  }
+  return { num: 1, week: 1 };
+}
 function manSessionOf(dateIso){
   var dow = dowOf(dateIso), best = null;
   try{
@@ -6278,7 +6299,7 @@ function manSave(){
   var merged = {};
   if(prev.items) for(var k in prev.items) merged[k] = prev.items[k];
   for(var k2 in items) merged[k2] = items[k2];
-  var out = { ses: prev.ses || manSessionOf(manDate), items: merged, manual: true };
+  var out = { ses: prev.ses || manSessionOf(manDate), items: merged, manual: true, cyc: { num: Math.max(1, Number(manCycNum) || 1), week: Math.max(1, Math.min(cycleWeeks(), Number(manCycWeek) || 1)) } };
   if(prev.dur) out.dur = prev.dur;
   if(prev.acc) out.acc = prev.acc;
   if(prev.run) out.run = prev.run;
@@ -6936,7 +6957,11 @@ function renderSettings(){
   var mcard2 = el("div","setcard");
   mcard2.appendChild(el("div","setnote","이미 지나간 훈련을 직접 적어 넣습니다. 여기에 적은 기록은 기록 카드·달력·사이클 진행에 그대로 반영됩니다."));
 
-  if(!manDate) manDate = addDaysIso(todayIso(), -1);
+  if(!manDate){
+    manDate = addDaysIso(todayIso(), -1);
+    var dc0 = manDefaultCyc(manDate);
+    manCycNum = dc0.num; manCycWeek = dc0.week;
+  }
   if(manDate > todayIso()) manDate = todayIso();
 
   var mDateIn = document.createElement("input");
@@ -6948,10 +6973,42 @@ function renderSettings(){
   mDateIn.addEventListener("change", function(){
     if(!mDateIn.value) return;
     manDate = mDateIn.value > todayIso() ? todayIso() : mDateIn.value;
+    var dc = manDefaultCyc(manDate);
+    manCycNum = dc.num; manCycWeek = dc.week;
     manSel = null;
     renderSettings();
   });
   mcard2.appendChild(setRow("날짜", mDateIn));
+
+  var cycSel = document.createElement("select");
+  cycSel.className = "vsel";
+  cycSel.style.marginLeft = "auto";
+  cycSel.style.flex = "0 0 auto";
+  var maxC = Math.max(10, (S.cyc && S.cyc.num) ? S.cyc.num : 1, manCycNum || 1);
+  for(var ci = 1; ci <= maxC; ci++){
+    var opt = document.createElement("option");
+    opt.value = String(ci);
+    opt.textContent = ci + "번째 사이클";
+    if(ci === manCycNum) opt.selected = true;
+    cycSel.appendChild(opt);
+  }
+  cycSel.addEventListener("change", function(){ manCycNum = Number(cycSel.value) || 1; });
+  mcard2.appendChild(setRow("사이클", cycSel));
+
+  var wkWrapM = el("div","setrow");
+  wkWrapM.appendChild(el("span","k","주차"));
+  var wkSets = el("div","mansets");
+  wkSets.style.marginLeft = "auto";
+  for(var wi = 1; wi <= cycleWeeks(); wi++){
+    (function(w){
+      var wb = el("button", manCycWeek === w ? "on" : "", w + "주");
+      wb.type = "button";
+      wb.onclick = function(){ manCycWeek = w; renderSettings(); };
+      wkSets.appendChild(wb);
+    })(wi);
+  }
+  wkWrapM.appendChild(wkSets);
+  mcard2.appendChild(wkWrapM);
 
   if(!manSel) manSel = manBuild(manDate);
 
