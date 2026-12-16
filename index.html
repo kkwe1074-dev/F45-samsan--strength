@@ -71,6 +71,8 @@ html[data-theme="light"] .logo-b{display:block}
   letter-spacing:.19em;text-transform:uppercase;line-height:1.05;margin-top:1px}
 .brandtx small{display:block;font-size:8px;letter-spacing:2.6px;color:var(--dim2);font-weight:800;margin-top:2px}
 .headbtns{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.beta-badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.6px;color:#ffb340;background:rgba(255,159,10,.13);border:1px solid rgba(255,159,10,.34);line-height:1;white-space:nowrap}
+html[data-theme="light"] .beta-badge{color:#b86200;background:rgba(255,159,10,.15);border-color:rgba(217,119,6,.35)}
 .gear{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);
   color:var(--dim);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .gear svg{width:19px;height:19px}
@@ -1583,6 +1585,7 @@ sbtn && sbtn.addEventListener("click", async function(){
         </div>
       </div>
       <div class="headbtns">
+        <span class="beta-badge" aria-label="베타 테스트">BETA TEST</span>
         <button class="gear" id="btnRefresh" aria-label="새로고침">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
@@ -1778,7 +1781,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.5.6"
+  ver:  "1.5.7"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
