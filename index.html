@@ -1451,6 +1451,12 @@ html[data-theme="light"] .tb-logo.logo-w,html[data-theme="dark"] .tb-logo.logo-b
 <body>
 <div id="authGate" class="on">
   <div class="agcard">
+    <div id="kakaoInAppWarn" style="display:none;margin-bottom:14px;padding:12px 13px;border-radius:14px;background:rgba(245,158,11,.15);border:1.5px solid rgba(245,158,11,.6);text-align:left;font-size:12px;line-height:1.55;color:var(--ink)">
+      <div style="font-weight:900;color:#fbbf24;margin-bottom:4px">⚠️ 카카오톡 안에서 열렸어요!</div>
+      카톡 내 창에서는 Google 로그인이 막히고 기록이 따로 저장될 수 있어요.<br>
+      <b>아이폰:</b> 오른쪽 아래 <b>⋯</b> → <b>Safari로 열기</b><br>
+      <b>안드로이드:</b> 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>
+    </div>
     <div class="agbrand">F45 SAMSAN</div>
     <p class="agsub">F45 삼산 회원 전용 앱입니다.<br>이코치에게 이메일 등록 후 로그인해 주세요.</p>
     <button class="agbtn primary" id="agGoogle" type="button">Google 계정으로 시작하기</button>
@@ -1469,6 +1475,12 @@ html[data-theme="light"] .tb-logo.logo-w,html[data-theme="dark"] .tb-logo.logo-b
 <script>
 /* 한 번 허용 확인을 받은 기기는 재실행 시 로그인 화면이 다시 뜨지 않게 바로 엽니다. */
 (function(){
+  try{
+    if(/KAKAOTALK/i.test(navigator.userAgent || "")){
+      var kw = document.getElementById("kakaoInAppWarn");
+      if(kw) kw.style.display = "block";
+    }
+  }catch(e){}
   var saved = "";
   try{ saved = String(localStorage.getItem("f45s.allow") || "").toLowerCase(); }catch(e){}
   if(saved){
@@ -2642,7 +2654,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.2.9"
+  ver:  "2.3.0"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
