@@ -2657,7 +2657,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.4.1"
+  ver:  "2.4.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -7320,11 +7320,24 @@ function buildCardCanvas(noLogo){
   ctx.scale(k, k);
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
 
+  var modeAcc = isBeginner() ? "#60A5FA" : "#E0A94F";
+  var modeBg = isBeginner() ? "rgba(96,165,250,0.16)" : "rgba(224,169,79,0.16)";
+  var modeBd = isBeginner() ? "rgba(96,165,250,0.42)" : "rgba(224,169,79,0.42)";
+  var modeTag = isBeginner() ? "BASIC" : "STRENGTH";
+
   var cardLogo = (document.documentElement.getAttribute("data-theme") === "light") ? CARD_LOGO_INK : CARD_LOGO;
+  var logoRight = PAD;
   if(!noLogo && cardLogo && cardLogo.naturalWidth){
     var lh = 92, lw = lh * (cardLogo.naturalWidth / cardLogo.naturalHeight);
     ctx.drawImage(cardLogo, PAD, PAD, lw, lh);
+    logoRight = PAD + lw + 22;
   }
+  ctx.font = '900 26px Pretendard';
+  var tw = ctx.measureText(modeTag).width + 36;
+  ctx.fillStyle = modeBg; rr(ctx, logoRight, PAD + 20, tw, 48, 12); ctx.fill();
+  ctx.strokeStyle = modeBd; ctx.lineWidth = 2; rr(ctx, logoRight, PAD + 20, tw, 48, 12); ctx.stroke();
+  tx(ctx, modeTag, logoRight + tw/2, PAD + 53, '900 26px Pretendard', modeAcc, "center", 1);
+
   tx(ctx, cardDayIso().replace(/-/g, " . ") + " " + DOW[dowOf(cardDayIso())], W - PAD, PAD + 58, '700 34px "Barlow Condensed", Pretendard', C.dim, "right", 3);
 
   var nm = (S.profile && S.profile.name) ? S.profile.name : "회원";
@@ -7332,13 +7345,11 @@ function buildCardCanvas(noLogo){
   var meta = [];
   var cm = cycleMetaForDate(cardDayIso());
   var isRm6 = cm.indexOf("6주차") >= 0;
-  if(isRm6){
-    ctx.strokeStyle = "#E5A93B"; ctx.lineWidth = 4;
-    rr(ctx, 28, 28, W - 56, H - 56, 28); ctx.stroke();
-  }
+  ctx.strokeStyle = isRm6 ? "#E5A93B" : modeBd; ctx.lineWidth = isRm6 ? 4 : 2.5;
+  rr(ctx, 28, 28, W - 56, H - 56, 28); ctx.stroke();
   if(cm){ meta.push(cm); }
   if(isRm6){ meta.push("★ 1RM TEST"); }
-  if(meta.length) tx(ctx, meta.join("   ·   "), PAD, PAD + 364, '800 31px Pretendard', isRm6 ? "#E5A93B" : C.dim);
+  if(meta.length) tx(ctx, meta.join("   ·   "), PAD, PAD + 364, '800 31px Pretendard', isRm6 ? "#E5A93B" : modeAcc);
 
   ctx.fillStyle = C.line; ctx.fillRect(PAD, PAD + 412, W - PAD * 2, 2);
 
@@ -7386,7 +7397,7 @@ function buildCardCanvas(noLogo){
     });
 
   var fy = H - 84;
-  tx(ctx, "F45 SAMSAN · STRENGTH", PAD, fy, '800 24px Pretendard', C.dim2, "left", 3);
+  tx(ctx, "F45 SAMSAN · " + modeTag, PAD, fy, '800 24px Pretendard', modeAcc, "left", 3);
   var durSec = Number(d.log.dur) || Number(d.log.acc) || 0;
   tx(ctx, isRm6 ? "1RM TEST" : (durSec ? "소요 시간 " + fmtDur(durSec) : (isBeginner() ? "BASIC LOG" : "5×5 LOG")), W - PAD, fy, '800 24px Pretendard', isRm6 ? "#E5A93B" : C.dim2, "right", 3);
 
