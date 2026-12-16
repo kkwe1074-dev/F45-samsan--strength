@@ -1354,6 +1354,25 @@ function helpBody(txt){
 .allowname{font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:2px}
 .allowmail{font-size:12.5px;color:var(--dim);word-break:break-all}
 .allowdel{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--dim);font-family:var(--sans);font-size:12.5px;cursor:pointer;flex:0 0 auto}
+.prban{margin:0 0 12px;border-radius:12px;background:linear-gradient(135deg,rgba(245,196,81,.13),rgba(220,38,38,.1));border:1px solid rgba(245,196,81,.36);overflow:hidden}
+.prban-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.prban-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.prban-ico{font-size:16px;line-height:1;flex:0 0 auto}
+.prban-txtwrap{min-width:0;flex:1;overflow:hidden}
+.prban-tag{font-size:10px;font-weight:700;letter-spacing:.04em;color:#f5c451;margin-bottom:2px}
+.prban-line{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prban-marquee{display:flex;width:max-content;animation:prMarquee 18s linear infinite}
+.prban-marquee span{padding-right:36px;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+@keyframes prMarquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.prban-cnt{flex:0 0 auto;border:1px solid rgba(245,196,81,.4);background:rgba(245,196,81,.14);color:#ffd575;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.prban-clap{flex:0 0 auto;border:1px solid rgba(245,196,81,.38);background:rgba(245,196,81,.12);color:#ffd575;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;white-space:nowrap;cursor:pointer}
+.prban-clap.on{background:rgba(245,196,81,.3);border-color:#f5c451;color:#fff}
+.prban-body{max-height:0;overflow:hidden;transition:max-height .28s ease}
+.prban.open .prban-body{max-height:360px;border-top:1px solid rgba(245,196,81,.18)}
+.prban-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
+.prban-row:last-child{border-bottom:none}
+.prban-rinfo{min-width:0;font-size:12.5px;font-weight:600;color:var(--ink)}
+.prban-rinfo small{display:block;font-size:11px;font-weight:400;color:var(--dim);margin-top:1px}
 </style>
 <!-- rev:31 -->
 </head>
@@ -1532,6 +1551,68 @@ window.F45Report = {
   }
 };
 
+window.F45PRs = {
+  publish: async function(p){
+    const u = auth.currentUser;
+    const email = (u && u.email) ? String(u.email).trim().toLowerCase() : (window.F45AUTH && window.F45AUTH.email ? String(window.F45AUTH.email).toLowerCase() : "");
+    if(!email) return false;
+    const d = String((p && p.date) || "");
+    const lid = String((p && p.liftId) || "");
+    if(!d || !lid) return false;
+    const key = d + "_" + email.replace(/[^a-z0-9]/g, "_") + "_" + lid;
+    const ref = doc(db, "strength_prs", key);
+    const snap = await getDoc(ref);
+    const prev = snap.exists() ? (snap.data() || {}) : {};
+    await setDoc(ref, {
+      date: d,
+      email: email,
+      name: String((p && p.name) || email.split("@")[0]).trim(),
+      liftId: lid,
+      liftName: String((p && p.liftName) || lid).trim(),
+      weightText: String((p && p.weightText) || "").trim(),
+      claps: Number(prev.claps || 0),
+      clappers: Array.isArray(prev.clappers) ? prev.clappers : [],
+      createdAt: Number(prev.createdAt || Date.now())
+    });
+    return true;
+  },
+  listToday: async function(d){
+    const snap = await getDocs(collection(db, "strength_prs"));
+    const rows = [];
+    snap.forEach(function(docSnap){
+      const x = docSnap.data() || {};
+      if(x.date === d){
+        rows.push({
+          id: docSnap.id,
+          name: x.name || "회원",
+          liftName: x.liftName || "",
+          weightText: x.weightText || "",
+          claps: Number(x.claps || 0),
+          clappers: Array.isArray(x.clappers) ? x.clappers : [],
+          createdAt: Number(x.createdAt || 0)
+        });
+      }
+    });
+    rows.sort(function(a,b){ return b.createdAt - a.createdAt; });
+    return rows;
+  },
+  clap: async function(id){
+    const u = auth.currentUser;
+    const email = (u && u.email) ? String(u.email).trim().toLowerCase() : (window.F45AUTH && window.F45AUTH.email ? String(window.F45AUTH.email).toLowerCase() : "");
+    if(!email || !id) return null;
+    const ref = doc(db, "strength_prs", id);
+    const snap = await getDoc(ref);
+    if(!snap.exists()) return null;
+    const x = snap.data() || {};
+    const arr = Array.isArray(x.clappers) ? x.clappers.slice() : [];
+    if(arr.indexOf(email) >= 0) return { claps: Number(x.claps || 0), clapped: true };
+    arr.push(email);
+    const nc = Number(x.claps || 0) + 1;
+    await updateDoc(ref, { claps: nc, clappers: arr });
+    return { claps: nc, clapped: true };
+  }
+};
+
 window.F45AUTH_READY = true;
 
 onAuthStateChanged(auth, async function(user){
@@ -1651,6 +1732,7 @@ sbtn && sbtn.addEventListener("click", async function(){
     </div>
   </header>
 
+  <div id="prBanner" hidden></div>
   <div id="todayProg"></div>
   <div id="lifts"></div>
   <div class="cycbar" id="cycBar"></div>
@@ -1816,7 +1898,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.6.2"
+  ver:  "1.6.3"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -1907,6 +1989,7 @@ function scheduleCloudSave(){
   }, 2000);
 }
 window.onF45CloudReady = function(){
+  if(typeof refreshPrBanner === "function") refreshPrBanner();
   if(!window.F45Cloud) return;
   window.F45Cloud.load().then(function(doc){
     if(!doc || !doc.data || typeof doc.data !== "object") return;
@@ -3499,6 +3582,7 @@ function toggleSet(id, idx){
   it.move = varIdOf(id);
   it.moveName = moveDef(id).name;
   var prevRm = (moveState(id).rm || 0);
+  var prevBestW = prevLiftWeightMaxBefore(id, todayIso());
   if(!was && isRmWeek() && it.w > 0){
     var hs0 = (S.rmhist && S.rmhist[id]) ? S.rmhist[id] : [];
     var prevToday = null;
@@ -3516,6 +3600,17 @@ function toggleSet(id, idx){
     setOneRM(id, it.w, true);
   }
   if(!was){
+    var hitPr = isRmWeek() ? !!it.pr : (prevBestW > 0 && Number(it.w) > prevBestW);
+    if(hitPr && window.F45PRs){
+      var uName = (S.name && String(S.name).trim()) ? String(S.name).trim() : ((window.F45AUTH && window.F45AUTH.email) ? window.F45AUTH.email.split("@")[0] : "회원");
+      window.F45PRs.publish({
+        date: todayIso(),
+        liftId: id,
+        liftName: (L ? L.name : id),
+        weightText: fmtW(it.w),
+        name: uName
+      }).then(function(){ if(typeof refreshPrBanner === "function") refreshPrBanner(); }).catch(function(){});
+    }
     lastSetDone = { id:id, idx:idx, date:todayIso() };
     put(K.lastSet, JSON.stringify(lastSetDone));
     if(allTodayDone()){
@@ -5261,6 +5356,98 @@ function prevBestRmBefore(id, dIso){
     if(x && x.d && x.d < dIso && Number(x.v) > best) best = Number(x.v);
   }
   return best;
+}
+function prevLiftWeightMaxBefore(id, cd){
+  var best = 0;
+  try{
+    for(var i=0; i<localStorage.length; i++){
+      var k = localStorage.key(i);
+      if(!k || k.indexOf(K.logPfx) !== 0) continue;
+      var d = k.slice(K.logPfx.length);
+      if(!d || d >= cd) continue;
+      var l = getLog(d);
+      var it = l && l.items && l.items[id];
+      if(!it || !it.reps || !it.reps.some(function(r){ return r > 0; })) continue;
+      if(Number(it.w) > best) best = Number(it.w);
+    }
+  }catch(e){}
+  return best;
+}
+var prBannerItems = [];
+var prBannerOpen = false;
+function refreshPrBanner(){
+  if(!window.F45PRs) return;
+  window.F45PRs.listToday(todayIso()).then(function(rows){
+    prBannerItems = rows || [];
+    renderPrBanner();
+  }).catch(function(){});
+}
+function renderPrBanner(){
+  var box = $("prBanner");
+  if(!box) return;
+  clearNode(box);
+  if(!prBannerItems.length){ box.hidden = true; return; }
+  box.hidden = false;
+  var me = (window.F45AUTH && window.F45AUTH.email) ? String(window.F45AUTH.email).toLowerCase() : "";
+  var wrap = el("div", "prban" + (prBannerOpen ? " open" : ""));
+  var hd = el("div", "prban-hd");
+  var left = el("div", "prban-left");
+  left.appendChild(el("span", "prban-ico", "🏆"));
+  var tw = el("div", "prban-txtwrap");
+  tw.appendChild(el("div", "prban-tag", "TODAY'S PR · 오늘 자정까지 축하"));
+  if(prBannerItems.length === 1){
+    var one = prBannerItems[0];
+    tw.appendChild(el("div", "prban-line", one.name + "님 · " + one.liftName + " " + one.weightText + " 갱신!"));
+    left.appendChild(tw);
+    hd.appendChild(left);
+    var clapped = me && one.clappers.indexOf(me) >= 0;
+    var cb = el("button", "prban-clap" + (clapped ? " on" : ""), "👏 " + one.claps);
+    cb.type = "button";
+    cb.onclick = function(ev){
+      ev.stopPropagation();
+      if(clapped) return;
+      window.F45PRs.clap(one.id).then(function(res){
+        if(res){ one.claps = res.claps; if(me) one.clappers.push(me); renderPrBanner(); }
+      }).catch(function(){});
+    };
+    hd.appendChild(cb);
+  } else {
+    var txt = prBannerItems.map(function(x){ return x.name + "님 " + x.liftName + " " + x.weightText; }).join("  ·  ");
+    var mq = el("div", "prban-marquee");
+    mq.appendChild(el("span", null, txt));
+    mq.appendChild(el("span", null, txt));
+    tw.appendChild(mq);
+    left.appendChild(tw);
+    hd.appendChild(left);
+    hd.appendChild(el("span", "prban-cnt", prBannerItems.length + "명 " + (prBannerOpen ? "▴" : "▾")));
+    hd.onclick = function(){ prBannerOpen = !prBannerOpen; renderPrBanner(); };
+    var body = el("div", "prban-body");
+    prBannerItems.forEach(function(item){
+      var row = el("div", "prban-row");
+      var info = el("div", "prban-rinfo");
+      info.appendChild(document.createTextNode(item.name + "님 · " + item.liftName + " " + item.weightText));
+      info.appendChild(el("small", null, "오늘 PR 갱신!"));
+      row.appendChild(info);
+      var cl = me && item.clappers.indexOf(me) >= 0;
+      var btn = el("button", "prban-clap" + (cl ? " on" : ""), "👏 " + item.claps);
+      btn.type = "button";
+      btn.onclick = function(ev){
+        ev.stopPropagation();
+        if(cl) return;
+        window.F45PRs.clap(item.id).then(function(res){
+          if(res){ item.claps = res.claps; if(me) item.clappers.push(me); renderPrBanner(); }
+        }).catch(function(){});
+      };
+      row.appendChild(btn);
+      body.appendChild(row);
+    });
+    wrap.appendChild(hd);
+    wrap.appendChild(body);
+    box.appendChild(wrap);
+    return;
+  }
+  wrap.appendChild(hd);
+  box.appendChild(wrap);
 }
 function prevLiftWeightBefore(id, cd){
   for(var i=1; i<=90; i++){
