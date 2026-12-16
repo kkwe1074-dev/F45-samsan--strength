@@ -1389,6 +1389,8 @@ function helpBody(txt){
 .tb-inner{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(36px + env(safe-area-inset-bottom,0px))}
 .tb-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .tb-hd-l{display:flex;align-items:center;gap:10px}
+.tb-logo{height:24px;width:auto;display:block;flex:0 0 auto;opacity:.94}
+html[data-theme="light"] .tb-logo.logo-w,html[data-theme="dark"] .tb-logo.logo-b{display:none}
 .tb-title{font-family:var(--disp);font-size:22px;letter-spacing:.03em;color:var(--ink)}
 .tb-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
 .tb-tab{padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-family:var(--sans);font-size:12.5px;font-weight:700;cursor:pointer;text-align:center}
@@ -2344,7 +2346,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.9.8"
+  ver:  "1.9.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6017,7 +6019,7 @@ function openTeamBoard(){
     sh = document.createElement("div");
     sh.id = "teamBoardSheet";
     sh.className = "tb-sheet";
-    sh.innerHTML = '<div class="tb-inner"><div class="tb-hd"><div class="tb-hd-l"><button type="button" class="back" id="tbClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="tb-title">F45 SAMSAN 팀보드</div></div></div><div class="tb-tabs" id="tbTabs"><button type="button" class="tb-tab on" data-t="today">오늘</button><button type="button" class="tb-tab" data-t="chal">챌린지</button><button type="button" class="tb-tab" data-t="tier">티어</button><button type="button" class="tb-tab" data-t="qna">Q&amp;A</button></div><div id="tbBody"></div></div>';
+    sh.innerHTML = '<div class="tb-inner"><div class="tb-hd"><div class="tb-hd-l"><button type="button" class="back" id="tbClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><img class="tb-logo logo-w" src="flogo-paper.png" alt="F45 SAMSAN"><img class="tb-logo logo-b" src="flogo-ink.png" alt="F45 SAMSAN"><div class="tb-title">F45 SAMSAN 팀보드</div></div></div><div class="tb-tabs" id="tbTabs"><button type="button" class="tb-tab on" data-t="today">오늘</button><button type="button" class="tb-tab" data-t="chal">챌린지</button><button type="button" class="tb-tab" data-t="tier">티어</button><button type="button" class="tb-tab" data-t="qna">Q&amp;A</button></div><div id="tbBody"></div></div>';
     document.body.appendChild(sh);
     $("tbClose").onclick = function(){ sh.classList.remove("on"); };
     sh.querySelectorAll(".tb-tab").forEach(function(b){
