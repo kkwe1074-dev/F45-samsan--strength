@@ -1719,7 +1719,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.3.2"
+  ver:  "1.3.3"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -5075,7 +5075,7 @@ function openShareCard(dIso){
   var foot = el("div","sc-foot");
   foot.appendChild(el("span",null,"F45 SAMSAN · STRENGTH"));
   var durSec = Number(d.log.dur) || Number(d.log.acc) || 0;
-  foot.appendChild(el("span",null, isRm6 ? "1RM TEST" : (durSec ? "소요 시간 " + fmtDur(durSec) : "5×5 LOG")));
+  foot.appendChild(el("span",null, isRm6 ? "1RM TEST" : (durSec ? "소요 시간 " + fmtDur(durSec) : (isBeginner() ? "BASIC LOG" : "5×5 LOG"))));
   box.appendChild(foot);
 
   sc.classList.add("on");
@@ -5190,7 +5190,7 @@ function buildCardCanvas(noLogo){
   var fy = H - 84;
   tx(ctx, "F45 SAMSAN · STRENGTH", PAD, fy, '800 24px Pretendard', C.dim2, "left", 3);
   var durSec = Number(d.log.dur) || Number(d.log.acc) || 0;
-  tx(ctx, isRm6 ? "1RM TEST" : (durSec ? "소요 시간 " + fmtDur(durSec) : "5×5 LOG"), W - PAD, fy, '800 24px Pretendard', isRm6 ? "#E5A93B" : C.dim2, "right", 3);
+  tx(ctx, isRm6 ? "1RM TEST" : (durSec ? "소요 시간 " + fmtDur(durSec) : (isBeginner() ? "BASIC LOG" : "5×5 LOG")), W - PAD, fy, '800 24px Pretendard', isRm6 ? "#E5A93B" : C.dim2, "right", 3);
 
   return { canvas: cv, name: "F45-기록-" + nm + "-" + cardDayIso().replace(/-/g, "") + ".png" };
 }
@@ -5581,11 +5581,11 @@ function renderOnboard(){
   }
 
   if(ob.step === 3){
-    wrap.appendChild(el("h1","onb-h","5×5는 처음이십니까?"));
+    wrap.appendChild(el("h1","onb-h","어떤 모드로 시작할까요?"));
     wrap.appendChild(el("p","onb-p","베이직은 시작 무게를 자동으로 잡아 드리고, 5×5 Strength는 직접 정하거나 지난 기록을 이어 갑니다."));
     var fs = el("div","field");
     var seg2 = el("div","seg");
-    [["beginner","베이직","5×5가 처음"],["experienced","5×5 Strength","바벨 운동이 익숙"]].forEach(function(p){
+    [["beginner","베이직","근력 운동이 처음"],["experienced","5×5 Strength","바벨 운동이 익숙"]].forEach(function(p){
       var b = el("button", (ob.mode === p[0] ? "on " : "") + (p[0] === "beginner" ? "mbeg" : "mexp"));
       b.appendChild(document.createTextNode(p[1]));
       b.appendChild(el("small",null,p[2]));
@@ -7086,7 +7086,7 @@ function renderSettings(){
     var cWeek = cycleWeekOf(todayIso()) || S.cyc.week;
     var stIso = S.cyc.start || weekStartIso(S.cyc.week);
     /* 진행 중인 회원이 처음 앱을 열었을 때 손대는 세 가지를 맨 위에 모아 둡니다 */
-    addMenu("setup", "처음 설정", "이름 · 체중 · 진행 주차 · 1RM 한 번에");
+    addMenu("setup", "처음 설정", isBeginner() ? "이름 · 체중 · 진행 주차 · 시작 무게 한 번에" : "이름 · 체중 · 진행 주차 · 1RM 한 번에");
     addSec("지금 설정");
     addMenu("mode", "훈련 모드 · 사이클", (isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 지금 " + cWeek + "주차");
     if(!isBeginner()){
@@ -7120,7 +7120,7 @@ function renderSettings(){
     box.appendChild(mcard);
 
     var foot = el("div","foot");
-    foot.appendChild(document.createTextNode(BRAND.name + " v" + BRAND.ver + " · 5×5 근력 기록"));
+    foot.appendChild(document.createTextNode(BRAND.name + " v" + BRAND.ver + " · " + (isBeginner() ? "베이직 근력 기록" : "5×5 근력 기록")));
     foot.appendChild(document.createElement("br"));
     foot.appendChild(document.createTextNode("모든 기록은 이 기기의 브라우저 저장소에만 있습니다."));
     var lw = document.createElement("img"); lw.src = "flogo-paper.png"; lw.alt = "F45 SAMSAN"; lw.className = "set-flogo set-flogo-w";
@@ -7517,7 +7517,7 @@ function renderSettings(){
   var gLink = el("button","setmenu-row nguide");
   var gLinkL = el("div","setmenu-l");
   gLinkL.appendChild(el("b",null,"훈련 소개 · 사용 안내"));
-  gLinkL.appendChild(el("span",null,"5×5 스트렝스 훈련이 무엇인지 보기"));
+  gLinkL.appendChild(el("span",null, isBeginner() ? "베이직 · 5×5 훈련 안내 보기" : "5×5 스트렝스 훈련이 무엇인지 보기"));
   gLink.appendChild(gLinkL);
   gLink.appendChild(el("span","setmenu-r","›"));
   gLink.type = "button";
