@@ -1741,7 +1741,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.4.2"
+  ver:  "1.4.3"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -2430,13 +2430,14 @@ function render(){
     sb0.style.display = (todayLiftsByDay().length && !isPaused()) ? "" : "none";
     var bgn = isBeginner();
     var isRm6 = !!(S.cyc && S.cyc.week === 6 && !bgn);
+    var isChk6 = !!(S.cyc && S.cyc.week === 6 && bgn);
     sb0.classList.add("f45");
     sb0.classList.toggle("bgn", bgn);
-    sb0.classList.toggle("rm6", isRm6);
+    sb0.classList.toggle("rm6", isRm6 || isChk6);
     var amt0 = sb0.querySelector(".amt"), lb0 = sb0.querySelector("b"), sub0 = sb0.querySelector(".sub");
-    if(amt0){ amt0.style.display = ""; amt0.textContent = isRm6 ? "1RM TEST DAY · 6주차" : "START WORKOUT"; }
-    if(lb0) lb0.textContent = isRm6 ? "무조건 올라간다는 마인드로" : "해낸다는 마인드로";
-    if(sub0) sub0.textContent = isRm6 ? "1RM 측정 시작" : "세트 시작";
+    if(amt0){ amt0.style.display = ""; amt0.textContent = isRm6 ? "1RM TEST DAY · 6주차" : (isChk6 ? "CHECK WEEK · 6주차" : "START WORKOUT"); }
+    if(lb0) lb0.textContent = isRm6 ? "무조건 올라간다는 마인드로" : (isChk6 ? "무리하지 않는 선에서 최대 무게 확인" : "해낸다는 마인드로");
+    if(sub0) sub0.textContent = isRm6 ? "1RM 측정 시작" : (isChk6 ? "체크 주간 시작" : "세트 시작");
   }
   renderLifts();
   renderNut();
@@ -2875,6 +2876,8 @@ function renderFocus(){
   box.appendChild(el("div","fxth","운동"));
   if(isRmWeek()){
     box.appendChild(el("div","fhint","성공한 1RM 무게를 직접 입력한 뒤 '측정 완료'를 누르면 1RM과 ★ PR이 자동 반영됩니다."));
+  } else if(S.cyc && S.cyc.week === 6 && isBeginner()){
+    box.appendChild(el("div","fhint","6주차 체크 주간입니다. 무리하지 않는 선에서 가능한 무게를 확인하면 다음 사이클 기준 무게가 됩니다."));
   }
 
   if(!list.length){
@@ -3951,9 +3954,12 @@ function liftCard(L){
   }
   if(S.cyc.week === 6){
     var th = el("div","dlhint");
-    th.textContent = isBeginner()
-      ? "이번 주는 최대 무게 확인 주입니다. 충분히 준비운동 후 무리하지 않는 선에서 점진적으로 중량을 올려 확인해 보세요." + (est ? " (예상 " + fmtW(est) + ")" : "")
-      : (est ? "예상 1RM " + fmtW(est) + " · " : "") + "이번 주는 1RM 측정 주 · 1회 최대 무게 측정 후 기입";
+    if(isBeginner()){
+      th.appendChild(el("b",null,"6주차 체크 · 다음 사이클 기준 무게 확인"));
+      th.appendChild(document.createTextNode(" · 충분히 워밍업 후 무리하지 않는 선에서 가능한 무게를 확인해 보세요." + (est ? " (예상 1RM " + fmtW(est) + ")" : "")));
+    } else {
+      th.textContent = (est ? "예상 1RM " + fmtW(est) + " · " : "") + "이번 주는 1RM 측정 주 · 1회 최대 무게 측정 후 기입";
+    }
     card.appendChild(th);
   }
 
