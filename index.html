@@ -2459,7 +2459,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.1.0"
+  ver:  "2.1.1"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -7335,7 +7335,7 @@ function renderOnboard(){
       wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["sq"], true));
       var bGuide = el("div","infobox");
       bGuide.style.marginTop = "12px";
-      bGuide.innerHTML = '<b>💡 첫 사이클은 스쿼트 한 종목으로 적응해요</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들도 하나씩 추가해 나가는 방향으로 진행합니다.';
+      bGuide.innerHTML = '<b>💡 첫 사이클은 스쿼트 한 종목으로 적응해요</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들을 하나씩 추가해 나가는 방향으로 진행합니다.<br><br>F45 프로그램도 벅차고 개인 운동 시간을 따로 빼기 여의치 않다면, <b>가장 중요하고 평생 해야 할 동작인 스쿼트 한 종목만 꾸준히 하셔도 충분합니다.</b>';
       wrap.appendChild(bGuide);
     } else {
       if(!cpSel) cpSel = { ids: sesList().slice() };
@@ -7414,7 +7414,7 @@ function renderOnboard(){
       wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["sq"], true));
       var bGuide2 = el("div","infobox");
       bGuide2.style.marginTop = "12px";
-      bGuide2.innerHTML = '<b>💡 첫 사이클은 스쿼트 한 종목으로 적응해요</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들도 하나씩 추가해 나가는 방향으로 진행합니다.';
+      bGuide2.innerHTML = '<b>💡 첫 사이클은 스쿼트 한 종목으로 적응해요</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들을 하나씩 추가해 나가는 방향으로 진행합니다.<br><br>F45 프로그램도 벅차고 개인 운동 시간을 따로 빼기 여의치 않다면, <b>가장 중요하고 평생 해야 할 동작인 스쿼트 한 종목만 꾸준히 하셔도 충분합니다.</b>';
       wrap.appendChild(bGuide2);
       wrap.appendChild(el("div","infobox","지난 훈련 기록은 시작 후 설정 › 지난 훈련 입력에서 날짜별로 직접 적을 수 있습니다."));
     } else {
