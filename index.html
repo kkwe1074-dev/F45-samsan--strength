@@ -2654,7 +2654,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.3.1"
+  ver:  "2.3.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -9575,6 +9575,10 @@ function renderSettings(){
     /* 1RM */
     var rmT = null;
     box.appendChild(el("div","settitle","1RM"));
+    var rmWarnBox = el("div");
+    rmWarnBox.style.cssText = "padding:10px 12px;border-radius:12px;background:rgba(224,169,79,.12);border:1px solid rgba(224,169,79,.45);margin-bottom:10px;font-size:12px;line-height:1.55;color:var(--ink)";
+    rmWarnBox.innerHTML = '<b style="color:#E0A94F">💡 1RM 수정 안내</b><br>이 숫자를 바꾸면 <b>다음 훈련부터 추천 세트 무게와 1RM 배지 기준이 함께 재계산</b>됩니다.';
+    box.appendChild(rmWarnBox);
     box.appendChild(el("div","hintline",
       "6주차는 1RM 측정 주입니다. 1RM은 한 번 들 수 있는 최대 무게입니다. 충분히 준비운동을 하고, 점진적으로 중량을 올려가면서 1RM을 측정해 보세요. 6주차 1RM 측정 세션을 마치고 기입하면 자동 갱신됩니다."));
     var rmCardAll = el("div","setcard rmlist");
@@ -10139,7 +10143,49 @@ function renderSettings(){
   rbL.appendChild(el("i",null, isPaused() ? "다시 시작하면 쉰 만큼 뒤로 밀어 이어 갑니다." : "부상·여행처럼 운동 못 하는 동안 눌러 두십시오."));
   rb.appendChild(rbL);
   rb.appendChild(el("span","go", isPaused() ? "다시 시작 ›" : "정지 ›"));
-  rb.onclick = function(){ isPaused() ? resumeCycle() : pauseCycle(); };
+  function openStrConfirmModal(opts){
+    var old = document.getElementById("strConfirmModal");
+    if(old) old.remove();
+    var ov = el("div","modal on"); ov.id = "strConfirmModal";
+    ov.style.display = "flex"; ov.style.zIndex = "960";
+    var mbox = el("div","modal-box"); mbox.style.maxWidth = "360px";
+    mbox.innerHTML = ''
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+      +   '<div style="font-size:15px;font-weight:900;color:' + (opts.color || 'var(--ink)') + '">' + opts.title + '</div>'
+      +   '<button type="button" id="scClose" style="background:none;border:none;color:var(--dim);font-size:18px;padding:4px 6px;cursor:pointer">✕</button>'
+      + '</div>'
+      + '<div style="font-size:12.5px;line-height:1.6;color:var(--ink);padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:14px">' + opts.bodyHtml + '</div>'
+      + '<div style="display:flex;gap:8px">'
+      +   '<button type="button" id="scCancel" class="btn" style="flex:1">취소</button>'
+      +   '<button type="button" id="scOk" class="btn pri" style="flex:1">' + (opts.okLabel || '확인') + '</button>'
+      + '</div>';
+    ov.appendChild(mbox);
+    document.body.appendChild(ov);
+    var close = function(){ ov.remove(); };
+    ov.onclick = function(e){ if(e.target === ov) close(); };
+    document.getElementById("scClose").onclick = close;
+    document.getElementById("scCancel").onclick = close;
+    document.getElementById("scOk").onclick = function(){ close(); if(opts.onOk) opts.onOk(); };
+  }
+  rb.onclick = function(){
+    if(isPaused()){
+      openStrConfirmModal({
+        title: "▶️ 휴식 종료 · 다시 시작",
+        color: "#4ade80",
+        bodyHtml: "지금까지 쉰 <b>" + pauseDays() + "일</b>만큼 훈련 일정을 뒤로 밀어서 자연스럽게 이어갑니다.",
+        okLabel: "다시 시작하기",
+        onOk: function(){ resumeCycle(); }
+      });
+    } else {
+      openStrConfirmModal({
+        title: "⏸️ 휴식 · 일시 정지",
+        color: "#fbbf24",
+        bodyHtml: "부상·여행 등으로 운동을 쉬는 동안 켜 두세요.<br><br>연속 기록이나 사이클이 꼬이지 않고, 나중에 다시 시작하면 <b>쉰 날짜만큼 자동으로 밀어 이어갑니다.</b>",
+        okLabel: "휴식 시작",
+        onOk: function(){ pauseCycle(); }
+      });
+    }
+  };
   z3.appendChild(rb);
   body5.appendChild(z3);
   var z2 = el("div","zone");
@@ -10149,7 +10195,15 @@ function renderSettings(){
   var b1 = el("button","btn","내려받기");
   b1.onclick = downloadBackup;
   var b2 = el("button","btn","파일로 복구");
-  b2.onclick = function(){ $("fileInp").click(); };
+  b2.onclick = function(){
+    openStrConfirmModal({
+      title: "📂 백업 파일(.json) 복구",
+      color: "#60a5fa",
+      bodyHtml: "백업 파일을 불러오면 <b>현재 기기의 기록이 파일 시점으로 바뀝니다.</b><br><br>복구 후에도 설정에서 직전 상태로 한 번 되돌릴 수 있으니 안심하세요.",
+      okLabel: "파일 선택하기",
+      onOk: function(){ $("fileInp").click(); }
+    });
+  };
   r2.appendChild(b1);
   r2.appendChild(b2);
   z2.appendChild(r2);
@@ -10358,17 +10412,39 @@ function renderSettings(){
         lk.type = "button";
         lk.style.cssText = item.paused ? "color:#4ade80;border-color:rgba(74,222,128,.45)" : "color:#fca5a5;border-color:rgba(248,113,113,.4)";
         lk.onclick = function(){
-          lk.disabled = true;
-          window.F45Allow.setPaused(mail, !item.paused).then(function(){
-            toast(item.paused ? "일시잠금을 해제했습니다." : "계정을 일시잠금 처리했습니다.");
-            drawAllow();
-          }).catch(function(){ lk.disabled = false; toast("처리 실패"); });
+          var who = (item.name ? item.name + " (" + mail + ")" : mail);
+          var ov = el("div","modal on"); ov.style.display = "flex"; ov.style.zIndex = "960";
+          var mb = el("div","modal-box"); mb.style.maxWidth = "340px";
+          mb.innerHTML = ''
+            + '<div style="font-size:15px;font-weight:900;color:' + (item.paused ? '#4ade80' : '#fca5a5') + ';margin-bottom:8px">' + (item.paused ? '🔓 일시잠금 해제' : '🔒 계정 일시잠금') + '</div>'
+            + '<div style="font-size:12.5px;line-height:1.6;color:var(--ink);margin-bottom:14px"><b>' + who + '</b> 님의 계정을 ' + (item.paused ? '다시 사용 가능하게 해제할까요?' : '일시잠금 처리할까요?<br><span style="font-size:11.5px;color:var(--dim)">잠긴 계정은 멤버십 안내 화면이 표시됩니다.</span>') + '</div>'
+            + '<div style="display:flex;gap:8px"><button type="button" id="lkNo" class="btn" style="flex:1">취소</button><button type="button" id="lkYes" class="btn pri" style="flex:1">' + (item.paused ? '해제하기' : '잠그기') + '</button></div>';
+          ov.appendChild(mb); document.body.appendChild(ov);
+          ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+          document.getElementById("lkNo").onclick = function(){ ov.remove(); };
+          document.getElementById("lkYes").onclick = function(){
+            ov.remove(); lk.disabled = true;
+            window.F45Allow.setPaused(mail, !item.paused).then(function(){
+              toast(item.paused ? "일시잠금을 해제했습니다." : "계정을 일시잠금 처리했습니다.");
+              drawAllow();
+            }).catch(function(){ lk.disabled = false; toast("처리 실패"); });
+          };
         };
         var x = el("button","allowdel","삭제");
         x.type = "button";
         x.onclick = function(){
-          x.textContent = "확인";
-          x.onclick = function(){
+          var who = (item.name ? item.name + " (" + mail + ")" : mail);
+          var ov = el("div","modal on"); ov.style.display = "flex"; ov.style.zIndex = "960";
+          var mb = el("div","modal-box"); mb.style.maxWidth = "340px";
+          mb.innerHTML = ''
+            + '<div style="font-size:15px;font-weight:900;color:#fca5a5;margin-bottom:8px">🗑️ 허용 명단 삭제</div>'
+            + '<div style="font-size:12.5px;line-height:1.6;color:var(--ink);margin-bottom:14px"><b>' + who + '</b> 님을 허용 명단에서 완전히 삭제할까요?<br><span style="font-size:11.5px;color:var(--dim)">삭제 후에는 앱 접속이 차단됩니다.</span></div>'
+            + '<div style="display:flex;gap:8px"><button type="button" id="rmNo" class="btn" style="flex:1">취소</button><button type="button" id="rmYes" class="btn pri" style="flex:1">삭제하기</button></div>';
+          ov.appendChild(mb); document.body.appendChild(ov);
+          ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+          document.getElementById("rmNo").onclick = function(){ ov.remove(); };
+          document.getElementById("rmYes").onclick = function(){
+            ov.remove();
             window.F45Allow.remove(mail).then(function(){ toast("명단에서 지웠습니다."); drawAllow(); }).catch(function(e){ toast("지우지 못했습니다 (" + ((e && e.code) || "") + ")"); });
           };
         };
