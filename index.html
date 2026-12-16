@@ -1576,12 +1576,14 @@ window.F45PRs = {
     });
     return true;
   },
-  listToday: async function(d){
+  listToday: async function(){
     const snap = await getDocs(collection(db, "strength_prs"));
+    const now = Date.now();
     const rows = [];
     snap.forEach(function(docSnap){
       const x = docSnap.data() || {};
-      if(x.date === d){
+      const ca = Number(x.createdAt || 0);
+      if(ca > 0 && (now - ca) < 86400000){
         rows.push({
           id: docSnap.id,
           name: x.name || "회원",
@@ -1589,7 +1591,7 @@ window.F45PRs = {
           weightText: x.weightText || "",
           claps: Number(x.claps || 0),
           clappers: Array.isArray(x.clappers) ? x.clappers : [],
-          createdAt: Number(x.createdAt || 0)
+          createdAt: ca
         });
       }
     });
@@ -1898,7 +1900,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.6.3"
+  ver:  "1.6.4"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -5377,7 +5379,7 @@ var prBannerItems = [];
 var prBannerOpen = false;
 function refreshPrBanner(){
   if(!window.F45PRs) return;
-  window.F45PRs.listToday(todayIso()).then(function(rows){
+  window.F45PRs.listToday().then(function(rows){
     prBannerItems = rows || [];
     renderPrBanner();
   }).catch(function(){});
@@ -5394,7 +5396,7 @@ function renderPrBanner(){
   var left = el("div", "prban-left");
   left.appendChild(el("span", "prban-ico", "🏆"));
   var tw = el("div", "prban-txtwrap");
-  tw.appendChild(el("div", "prban-tag", "TODAY'S PR · 오늘 자정까지 축하"));
+  tw.appendChild(el("div", "prban-tag", "TODAY'S PR · 24시간 축하"));
   if(prBannerItems.length === 1){
     var one = prBannerItems[0];
     tw.appendChild(el("div", "prban-line", one.name + "님 · " + one.liftName + " " + one.weightText + " 갱신!"));
