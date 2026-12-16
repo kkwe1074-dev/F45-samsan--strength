@@ -1812,7 +1812,7 @@ window.F45Team = {
     const me = this._email();
     snap.forEach(function(d){
       const x = d.data() || {};
-      if (x.date !== dIso) return;
+      if (x.kind === "sched" || x.date !== dIso) return;
       const arr = Array.isArray(x.cheerers) ? x.cheerers : [];
       rows.push({
         id: d.id,
@@ -1842,6 +1842,71 @@ window.F45Team = {
     await updateDoc(ref, { cheers: nc, cheerers: arr });
     return { cheers: nc, cheered: true };
   },
+  syncSched: async function(days, weekStart, skipped, added){
+    const email = this._email();
+    if (!email) return;
+    const payload = {
+      kind: "sched",
+      email: email,
+      days: Array.isArray(days) ? days : [],
+      week: weekStart || "",
+      skipped: skipped || {},
+      added: added || {},
+      updatedAt: Date.now()
+    };
+    const sig = JSON.stringify({ d: payload.days, w: payload.week, s: payload.skipped, a: payload.added });
+    if (window._lastSchedSyncSig === sig) return;
+    window._lastSchedSyncSig = sig;
+    const key = "sched_" + email.replace(/[^a-z0-9]/g, "_");
+    await setDoc(doc(db, "strength_presence", key), payload);
+  },
+  countScheduledToday: async function(dIso, myToday, isAdm){
+    const me = this._email();
+    const dt = new Date(dIso + "T00:00:00");
+    const dow = dt.getDay();
+    const seen = {};
+    const snap = await getDocs(collection(db, "strength_presence"));
+    snap.forEach(function(d){
+      const x = d.data() || {};
+      if (x.kind !== "sched" || !x.email) return;
+      const em = String(x.email).toLowerCase();
+      const days = Array.isArray(x.days) ? x.days : [];
+      const sameWk = (x.week && dIso >= x.week);
+      const isSkip = sameWk && x.skipped && x.skipped[dIso];
+      const isAdd = sameWk && x.added && x.added[dIso];
+      const hit = (!isSkip && days.indexOf(dow) >= 0) || !!isAdd;
+      seen[em] = hit;
+    });
+    if (isAdm) {
+      try {
+        const usnap = await getDocs(collection(db, "strength_userdata"));
+        usnap.forEach(function(d){
+          const em = String(d.id || "").toLowerCase();
+          if (!em || Object.prototype.hasOwnProperty.call(seen, em)) return;
+          const raw = (d.data() && d.data().data) || {};
+          try {
+            const cyc = raw.st55_cyc ? JSON.parse(raw.st55_cyc) : null;
+            const lfs = raw.st55_lifts ? JSON.parse(raw.st55_lifts) : [];
+            const active = (cyc && Array.isArray(cyc.lifts) && cyc.lifts.length) ? cyc.lifts : null;
+            const days = [];
+            (Array.isArray(lfs) ? lfs : []).forEach(function(L){
+              if (!L || !Array.isArray(L.days)) return;
+              if (active && active.indexOf(L.id) < 0) return;
+              L.days.forEach(function(dw){ if (days.indexOf(dw) < 0) days.push(dw); });
+            });
+            const pp = raw.st55_postpone ? JSON.parse(raw.st55_postpone) : null;
+            const sameWk = (pp && pp.week && dIso >= pp.week);
+            const isSkip = sameWk && pp.skipped && pp.skipped[dIso];
+            const isAdd = sameWk && pp.added && pp.added[dIso];
+            const hit = (!isSkip && days.indexOf(dow) >= 0) || !!isAdd;
+            seen[em] = hit;
+          } catch(_){}
+        });
+      } catch(_){}
+    }
+    if (me && typeof myToday === "boolean") seen[me] = myToday;
+    return Object.keys(seen).filter(function(k){ return seen[k]; }).length;
+  },
   getWeekVolume: async function(startIso, endIso, mode, lift){
     const me = this._email();
     const m = mode || "volume";
@@ -1853,7 +1918,7 @@ window.F45Team = {
     const byUser = {};
     snap.forEach(function(d){
       const x = d.data() || {};
-      if (!x.date || x.date < startIso || x.date > endIso) return;
+      if (!x.date || x.kind === "sched" || x.date < startIso || x.date > endIso) return;
       const em = String(x.email || "").toLowerCase();
       let v = 0;
       if (m === "sessions") {
@@ -2459,7 +2524,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.1.3"
+  ver:  "2.1.4"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6270,16 +6335,50 @@ function myTierRatios(){
   });
   return out;
 }
+function mySchedSummary(){
+  var days = [];
+  (lifts || []).forEach(function(L){
+    if(!L || !cycOn(L.id)) return;
+    liftDays(L).forEach(function(dw){ if(days.indexOf(dw) < 0) days.push(dw); });
+  });
+  var pp = postponeState();
+  var ti = todayIso();
+  var dow = new Date(ti + "T00:00:00").getDay();
+  var todayOn = (!pp.skipped[ti] && days.indexOf(dow) >= 0) || !!pp.added[ti];
+  return { days: days, week: pp.week, skipped: pp.skipped, added: pp.added, todayOn: todayOn };
+}
+function syncMySchedToTeam(){
+  if(!window.F45Team || !window.F45Team.syncSched || !S.onboarded) return;
+  var sm = mySchedSummary();
+  window.F45Team.syncSched(sm.days, sm.week, sm.skipped, sm.added).catch(function(){});
+}
 function renderTeamBoard(){
   var body = $("tbBody");
   if(!body || !window.F45Team) return;
   clearNode(body);
   body.appendChild(el("div","hintline","불러오는 중…"));
   var isAdm = !!(window.F45AUTH && window.F45AUTH.admin);
+  syncMySchedToTeam();
 
   if(_tbTab === "today"){
-    window.F45Team.listPresence(todayIso()).then(function(rows){
+    var ti = todayIso();
+    var myTodayOn = mySchedSummary().todayOn;
+    Promise.all([
+      window.F45Team.listPresence(ti),
+      window.F45Team.countScheduledToday(ti, myTodayOn, isAdm).catch(function(){ return null; })
+    ]).then(function(res){
+      var rows = res[0] || [];
+      var schedCnt = res[1];
       clearNode(body);
+      if(typeof schedCnt === "number"){
+        var scCard = el("div","tb-card");
+        scCard.style.padding = "12px 14px";
+        scCard.appendChild(el("div","tb-ctitle","📅 오늘 훈련 예정 회원 (" + schedCnt + "명)"));
+        var scSub = el("div","tb-csub","오늘 스트렝스 루틴 일정이 잡혀 있는 F45 삼산 회원 수예요.");
+        scSub.style.marginBottom = "0";
+        scCard.appendChild(scSub);
+        body.appendChild(scCard);
+      }
       var card = el("div","tb-card");
       card.appendChild(el("div","tb-ctitle","🔥 오늘 함께 훈련 중인 회원 (" + rows.length + "명)"));
       card.appendChild(el("div","tb-csub","오늘 1세트 이상 기록한 F45 삼산 회원분들이에요. 서로 🔥 응원을 눌러주세요!"));
