@@ -1171,7 +1171,10 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
 .fxrm-box:focus-within{border-color:#E5A93B}
 .fxrm-inp{flex:1 1 auto;min-width:0;width:100%;background:transparent;border:none;outline:none;color:var(--ink);font-family:"Barlow Condensed",var(--sans);font-size:36px;font-weight:800;letter-spacing:.5px;text-align:center;padding:6px 0;-moz-appearance:textfield}
 .fxrm-inp::-webkit-outer-spin-button,.fxrm-inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.fxrm-unit{font-size:15px;font-weight:900;color:var(--dim);letter-spacing:.5px}
+.fxrm-utog{display:inline-flex;flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.fxrm-utog button{border:none;background:transparent;color:var(--dim);font-size:11px;font-weight:800;padding:5px 8px;border-radius:7px;cursor:pointer;touch-action:manipulation}
+.fxrm-utog button.on{background:var(--ink);color:var(--bg)}
+.fxrm-conv{text-align:center;font-size:11.5px;font-weight:700;color:var(--dim);margin:-4px 0 10px}
 .fxrm-info{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(245,179,66,.07);border:1px solid rgba(245,179,66,.22);margin-bottom:12px;font-size:12px}
 .fxrm-info .col{display:flex;flex-direction:column;gap:2px}
 .fxrm-info .col.rt{text-align:right}
@@ -2534,11 +2537,26 @@ function renderFocus(){
       rmInp.type = "number"; rmInp.inputMode = "decimal"; rmInp.step = "0.5";
       rmInp.className = "fxrm-inp";
       rmInp.placeholder = "0";
-      var curW = (it && it.w !== null && it.w !== undefined) ? it.w : (moveState(id).rm || w);
-      rmInp.value = (curW !== null && curW !== undefined && curW > 0) ? fmtN(disp(curW)) : "";
+      var curW = (n > 0 && it && it.w > 0) ? it.w : (window._rmDraft && window._rmDraft[id] > 0 ? window._rmDraft[id] : null);
+      rmInp.value = (curW !== null && curW > 0) ? fmtN(disp(curW)) : "0";
       rmInp.setAttribute("aria-label", L.name + " 측정 1RM 무게");
-      rmInp.addEventListener("input", function(){
+      var convEl = el("div","fxrm-conv","");
+      var updConv = function(){
         var kg = kgOf(rmInp.value);
+        if(kg !== null && kg > 0){
+          convEl.textContent = S.unit === "lb" ? ("≈ " + fmtN(round1(kg)) + "kg") : ("≈ " + fmtN(Math.round(kg * 2.20462 * 10) / 10) + "lb");
+        } else {
+          convEl.textContent = "무게를 입력하면 " + (S.unit === "lb" ? "kg" : "lb") + "로 환산됩니다";
+        }
+      };
+      updConv();
+      rmInp.addEventListener("focus", function(){ if(rmInp.value === "0") rmInp.value = ""; });
+      rmInp.addEventListener("blur", function(){ if(rmInp.value === "") rmInp.value = "0"; updConv(); });
+      rmInp.addEventListener("input", function(){
+        updConv();
+        var kg = kgOf(rmInp.value);
+        window._rmDraft = window._rmDraft || {};
+        window._rmDraft[id] = (kg !== null && kg > 0) ? kg : 0;
         if(kg !== null && kg > 0){
           var l2 = ensureLog();
           var it2 = itemFor(l2, id);
@@ -2547,8 +2565,24 @@ function renderFocus(){
         }
       });
       rmInpWrap.appendChild(rmInp);
-      rmInpWrap.appendChild(el("span","fxrm-unit", S.unit.toUpperCase()));
+      var utog = el("div","fxrm-utog");
+      [["kg","KG"],["lb","LB"]].forEach(function(up){
+        var ub = el("button", S.unit === up[0] ? "on" : "", up[1]);
+        ub.type = "button";
+        ub.onclick = function(){
+          if(S.unit === up[0]) return;
+          var curKg = kgOf(rmInp.value);
+          window._rmDraft = window._rmDraft || {};
+          window._rmDraft[id] = (curKg !== null && curKg > 0) ? curKg : 0;
+          S.unit = up[0];
+          put(K.unit, S.unit);
+          render();
+        };
+        utog.appendChild(ub);
+      });
+      rmInpWrap.appendChild(utog);
       card.appendChild(rmInpWrap);
+      card.appendChild(convEl);
 
       var prevRmVal = moveState(id).rm;
       var goalRmVal = target1RM(id);
