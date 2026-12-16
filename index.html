@@ -1510,7 +1510,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.1.6"
+  ver:  "1.1.7"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -2371,7 +2371,10 @@ function upcomingDays(n){
     var d = (dw0 + i) % 7, names = [];
     sesList().forEach(function(id){
       var L = liftById(id);
-      if(L && liftOnDay(L, d)) names.push(L.name);
+      if(L && liftOnDay(L, d)){
+        var nx = (S.next && S.next[L.id] && S.next[L.id].w !== null && S.next[L.id].w !== undefined) ? S.next[L.id].w : null;
+        names.push(L.name + (nx !== null ? (" " + fmtW(nx)) : ""));
+      }
     });
     if(names.length) out.push({ gap:i, dow:d, names:names });
   }
@@ -3216,6 +3219,17 @@ function renderLifts(){
 }
 function nextSetToday(){ return S.nextdone === todayIso(); }
 function closeNextCard(){
+  if(!S.next) S.next = {};
+  var changed = false;
+  todayLiftsByDay().forEach(function(L){
+    if(S.next[L.id] && S.next[L.id].w !== null && S.next[L.id].w !== undefined) return;
+    var w0 = nextWeightFor(L.id);
+    if(w0 !== null && w0 !== undefined){
+      S.next[L.id] = { w: round1(w0), d: todayIso() };
+      changed = true;
+    }
+  });
+  if(changed) put(K.next, S.next);
   S.nextdone = todayIso();
   put(K.nextdone, S.nextdone);
   render();
@@ -3981,11 +3995,17 @@ function renderCal(){
       plannedLiftsOn(calSel).forEach(function(L){
         var m2 = moveState(L.id), wt = null;
         var nx = (S.next && S.next[L.id]) ? S.next[L.id] : null;
-        if(wkSel === 5) wt = dlTarget(L.id);
-        else if(nx && nx.w !== null && nx.w !== undefined && calSel >= (nx.d || todayIso())) wt = nx.w;
-        else if(m2.rm) wt = snapToStep(m2.rm * rmPct() / 100, stepOf(moveDef(L.id)));
-        else if(isBeginner() && S.cyc && S.cyc.week === wkSel) wt = planTarget(L.id);
-        lines2.push(L.name + ((wt === null || wt === undefined) ? "" : " " + fmtW(wt)));
+        if(wkSel === 5){
+          wt = dlTarget(L.id);
+          lines2.push(L.name + ((wt === null || wt === undefined) ? "" : " " + fmtW(wt)));
+        } else if(wkSel === 6){
+          lines2.push(L.name + (m2.rm ? (" 1RM 측정 (기존 " + fmtW(m2.rm) + ")") : " 1RM 측정"));
+        } else {
+          if(nx && nx.w !== null && nx.w !== undefined && calSel >= (nx.d || todayIso())) wt = nx.w;
+          else if(m2.rm) wt = snapToStep(m2.rm * rmPct() / 100, stepOf(moveDef(L.id)));
+          else if(isBeginner() && S.cyc && S.cyc.week === wkSel) wt = planTarget(L.id);
+          lines2.push(L.name + ((wt === null || wt === undefined) ? "" : " " + fmtW(wt)));
+        }
       });
       if(lines2.length){
         var pn = el("div","cal-rest-note");
