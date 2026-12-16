@@ -1167,6 +1167,17 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
 .scard-in.rm6 .sc-meta{color:#E5A93B}
 .sc-l-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .sc-pr{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#F5B342,#D98A16);color:#0F1013;font-size:10px;font-weight:900;letter-spacing:.4px;line-height:1.2}
+.fxrm-box{display:flex;align-items:center;gap:10px;margin:12px 0 10px;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:8px 14px}
+.fxrm-box:focus-within{border-color:#E5A93B}
+.fxrm-inp{flex:1 1 auto;min-width:0;width:100%;background:transparent;border:none;outline:none;color:var(--ink);font-family:"Barlow Condensed",var(--sans);font-size:36px;font-weight:800;letter-spacing:.5px;text-align:center;padding:6px 0;-moz-appearance:textfield}
+.fxrm-inp::-webkit-outer-spin-button,.fxrm-inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.fxrm-unit{font-size:15px;font-weight:900;color:var(--dim);letter-spacing:.5px}
+.fxrm-info{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(245,179,66,.07);border:1px solid rgba(245,179,66,.22);margin-bottom:12px;font-size:12px}
+.fxrm-info .col{display:flex;flex-direction:column;gap:2px}
+.fxrm-info .col.rt{text-align:right}
+.fxrm-info span{font-size:10.5px;font-weight:700;color:var(--dim2)}
+.fxrm-info b{font-size:14.5px;font-weight:900;color:var(--ink)}
+.fxrm-info .col.rt b{color:#F5B342}
 .sc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .sc-logo{width:80px;height:auto;display:block}
 .sc-date{font-family:"Barlow Condensed",var(--sans);font-size:13px;letter-spacing:2.6px;color:var(--dim);font-weight:700;padding-top:6px;text-transform:uppercase}
@@ -1644,6 +1655,24 @@ function stepOf(def){ return (def && def.step) ? def.step : 2.5; }
 function rmPct(){ var n = Number(S.rmpct); return (n === 70 || n === 75) ? n : 75; }
 function isDeload(){ return !!(S.cyc && S.cyc.week === 5); }
 function isRmWeek(){ return !!(S.cyc && S.cyc.week === 6 && !isBeginner()); }
+function target1RM(id){
+  var isF = (S.profile && S.profile.gender) === "f";
+  var bw = (S.bw && S.bw > 0) ? S.bw : (isF ? 58 : 75);
+  var age = (S.profile && S.profile.age) ? Number(S.profile.age) : 32;
+  var hcm = (S.profile && S.profile.height) ? Number(S.profile.height) : (isF ? 162 : 175);
+  var ratios = isF ? { sq:1.10, bp:0.70, ohp:0.45, dl:1.30 } : { sq:1.50, bp:1.10, ohp:0.70, dl:1.80 };
+  var r = ratios[id] || (isF ? 0.90 : 1.25);
+  var ageF = age < 20 ? 0.92 : (age <= 35 ? 1.0 : (age <= 45 ? 0.95 : (age <= 55 ? 0.88 : 0.80)));
+  var refH = isF ? 162 : 175;
+  var hF = Math.max(0.90, Math.min(1.06, 1 - (hcm - refH) * 0.003));
+  var step = stepOf(moveDef(id));
+  var stdKg = snapToStep(bw * r * ageF * hF, step);
+  var curRm = (moveState(id).rm || 0);
+  if(curRm > 0 && stdKg <= curRm){
+    return snapToStep(curRm * 1.05, step);
+  }
+  return stdKg;
+}
 function rmWeightFor(id){
   var m = moveState(id);
   if(!m.rm) return null;
@@ -2496,8 +2525,85 @@ function renderFocus(){
 
     var ln = el("div","fxln");
     ln.appendChild(el("b", null, L.name));
-    ln.appendChild(el("em", null, setsFor(L) + "세트 × " + goal + "회"));
+    ln.appendChild(el("em", null, isRmWeek() ? "1RM 측정" : (setsFor(L) + "세트 × " + goal + "회")));
     card.appendChild(ln);
+
+    if(isRmWeek()){
+      var rmInpWrap = el("div","fxrm-box");
+      var rmInp = document.createElement("input");
+      rmInp.type = "number"; rmInp.inputMode = "decimal"; rmInp.step = "0.5";
+      rmInp.className = "fxrm-inp";
+      rmInp.placeholder = "0";
+      var curW = (it && it.w !== null && it.w !== undefined) ? it.w : (moveState(id).rm || w);
+      rmInp.value = (curW !== null && curW !== undefined && curW > 0) ? fmtN(disp(curW)) : "";
+      rmInp.setAttribute("aria-label", L.name + " 측정 1RM 무게");
+      rmInp.addEventListener("input", function(){
+        var kg = kgOf(rmInp.value);
+        if(kg !== null && kg > 0){
+          var l2 = ensureLog();
+          var it2 = itemFor(l2, id);
+          it2.w = kg;
+          saveLog(l2);
+        }
+      });
+      rmInpWrap.appendChild(rmInp);
+      rmInpWrap.appendChild(el("span","fxrm-unit", S.unit.toUpperCase()));
+      card.appendChild(rmInpWrap);
+
+      var prevRmVal = moveState(id).rm;
+      var goalRmVal = target1RM(id);
+      var info = el("div","fxrm-info");
+      var c1 = el("div","col");
+      c1.appendChild(el("span",null,"이전 1RM"));
+      c1.appendChild(el("b",null, (prevRmVal && prevRmVal > 0) ? fmtW(prevRmVal) : "미기록"));
+      var c2 = el("div","col rt");
+      c2.appendChild(el("span",null,"목표 1RM (맞춤 기준)"));
+      c2.appendChild(el("b",null, (goalRmVal && goalRmVal > 0) ? fmtW(goalRmVal) : "–"));
+      info.appendChild(c1);
+      info.appendChild(c2);
+      card.appendChild(info);
+
+      if(n > 0){
+        var fub6 = el("button","fxundo", "");
+        fub6.appendChild(el("span", null, "↩"));
+        fub6.appendChild(document.createTextNode("측정 취소하기"));
+        fub6.onclick = function(){ undoLastSet(id); };
+        card.appendChild(fub6);
+      }
+
+      var go6 = el("button","fxgo" + (n >= setsFor(L) ? " dim" : ""), n >= setsFor(L) ? "다음 운동으로" : "측정 완료");
+      go6.onclick = function(){
+        if(n >= setsFor(L)){
+          var nx6 = null;
+          for(var j6=0;j6<list.length;j6++){
+            var LL6 = list[j6];
+            if(LL6.id !== id && doneCount(todayItem(LL6.id)) < setsFor(LL6)){ nx6 = LL6; break; }
+          }
+          if(nx6){
+            var card6 = box.querySelector('[data-fxid="' + nx6.id + '"]');
+            if(card6 && card6.scrollIntoView) card6.scrollIntoView({behavior:"smooth", block:"center"});
+          } else {
+            toast("오늘 1RM 측정이 모두 끝났습니다.");
+          }
+          return;
+        }
+        var entered = kgOf(rmInp.value);
+        if(entered === null || entered <= 0){
+          toast("측정한 무게를 입력해 주세요.");
+          try{ rmInp.focus(); }catch(e){}
+          return;
+        }
+        var l3 = ensureLog();
+        var it3 = itemFor(l3, id);
+        it3.w = entered;
+        saveLog(l3);
+        toggleSet(id, 0);
+      };
+      card.appendChild(go6);
+      card.setAttribute("data-fxid", id);
+      box.appendChild(card);
+      return;
+    }
 
     var wr = el("div","fxwr");
     var wl = el("button","fxw fxwbtn");
