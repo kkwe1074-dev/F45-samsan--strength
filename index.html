@@ -1741,7 +1741,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.4.1"
+  ver:  "1.4.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -2582,29 +2582,47 @@ function renderCycle(){
 
   var td = new Date().getDay();
   var names = todayLiftsByDay().map(function(L){ return L.name; });
-  var list = el("div","cq-list");
-  var r1 = el("div","cq-row");
-  r1.appendChild(el("span","cq-chip on","오늘 " + DOW[td]));
-  r1.appendChild(el("span","cq-nm", isPaused() ? "휴식 중" : (names.length ? names.join(" · ") : "휴식")));
-  list.appendChild(r1);
-
-  upcomingDays(2).forEach(function(u){
-    var r = el("div","cq-row");
-    r.appendChild(el("span","cq-chip", u.gap === 1 ? "내일 " + DOW[u.dow] : u.gap + "일 뒤 " + DOW[u.dow]));
-    r.appendChild(el("span","cq-nm", u.names.join(" · ")));
-    list.appendChild(r);
-  });
-  box.appendChild(list);
+  var nld = (!names.length && !isPaused()) ? nextLiftDay() : null;
+  var upList = upcomingDays(2).filter(function(u){ return !(nld && u.gap === nld.gap); });
+  if(names.length || isPaused() || upList.length){
+    var list = el("div","cq-list");
+    if(names.length || isPaused()){
+      var r1 = el("div","cq-row");
+      r1.appendChild(el("span","cq-chip on","오늘 " + DOW[td]));
+      r1.appendChild(el("span","cq-nm", isPaused() ? "휴식 중" : names.join(" · ")));
+      list.appendChild(r1);
+    }
+    upList.forEach(function(u){
+      var r = el("div","cq-row");
+      r.appendChild(el("span","cq-chip", u.gap === 1 ? "내일 " + DOW[u.dow] : u.gap + "일 뒤 " + DOW[u.dow]));
+      r.appendChild(el("span","cq-nm", u.names.join(" · ")));
+      list.appendChild(r);
+    });
+    box.appendChild(list);
+  }
 }
 function upcomingDays(n){
-  var out = [], dw0 = new Date().getDay();
+  var out = [], dw0 = new Date().getDay(), tdIso = todayIso();
+  var total = cycleWeeks(), curW = S.cyc ? S.cyc.week : 1;
+  var curEnd = weekStartIso(curW) ? addDaysIso(weekStartIso(curW), 6) : "";
   for(var i=1; i<=7 && out.length < n; i++){
+    var nextIso = addDaysIso(tdIso, i);
     var d = (dw0 + i) % 7, names = [];
+    var overWeek = curEnd && nextIso > curEnd;
+    var nextW = overWeek ? (curW >= total ? 1 : curW + 1) : curW;
+    var isNewCyc = overWeek && curW >= total;
+    var isNextRm = (nextW === 6 && !isBeginner());
     sesList().forEach(function(id){
       var L = liftById(id);
       if(L && liftOnDay(L, d)){
-        var nx = (S.next && S.next[L.id] && S.next[L.id].w !== null && S.next[L.id].w !== undefined) ? S.next[L.id].w : null;
-        names.push(L.name + (nx !== null ? (" " + fmtW(nx)) : ""));
+        if(isNewCyc){
+          names.push(L.name + " · 새 사이클 1주차");
+        } else if(isNextRm){
+          names.push(L.name + " · 1RM 측정");
+        } else {
+          var nx = (S.next && S.next[L.id] && S.next[L.id].w !== null && S.next[L.id].w !== undefined) ? S.next[L.id].w : null;
+          names.push(L.name + (nx !== null ? (" " + fmtW(nx)) : ""));
+        }
       }
     });
     if(names.length) out.push({ gap:i, dow:d, names:names });
@@ -3526,7 +3544,7 @@ function renderLifts(){
   var mc1 = missedCard();
   if(mc1) box.appendChild(mc1);
   var tp = $("todayProg");
-  if(tp){
+  if(tp && (!isRmWeek() || allTodayDone())){
     clearNode(tp);
     var doneL = 0, totS = 0, doneS = 0;
     todayL.forEach(function(L){
@@ -3925,9 +3943,6 @@ function liftCard(L){
       hint.appendChild(document.createTextNode(" · 추천 "));
       hint.appendChild(el("b",null, fmtW(dl)));
       hint.appendChild(document.createTextNode(" (" + (moveState(id).rm ? "1RM의 55%" : "지금 무게의 70%") + ")"));
-      var useBtn = el("button","bump","이 무게로");
-      useBtn.onclick = function(){ setWeight(id, dl); };
-      hint.appendChild(useBtn);
     }
     var h2 = el("div","dlhint");
     h2.textContent = "무게보다 자세와 회복이 목적입니다. 10회가 힘들면 조금 더 가볍게 하십시오.";
