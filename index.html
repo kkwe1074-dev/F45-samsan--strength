@@ -2642,7 +2642,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.2.8"
+  ver:  "2.2.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -5182,6 +5182,18 @@ function renderNut(){
   var kcal = Math.round(p*4 + c*4 + f*9);
   var waterL = w * (isF ? 0.038 : (isM ? 0.042 : 0.040)) + (isTr ? 0.9 : 0.4);
   var water = (Math.round(waterL * 2) / 2).toFixed(1);
+
+  var modeNut = el("div");
+  if(adv){
+    modeNut.style.cssText = "padding:12px 13px;border-radius:14px;background:rgba(224,169,79,.12);border:1.5px solid rgba(224,169,79,.45);margin-bottom:12px";
+    modeNut.innerHTML = '<div style="font-size:13px;font-weight:900;color:#E0A94F;margin-bottom:4px">🔥 F45 본 운동 + 5×5 스트렝스 병행 회복</div>'
+      + '<div style="font-size:12px;line-height:1.55;color:var(--ink)">F45 본 수업에 고중량 5×5를 함께 소화하는 중입니다. 피로가 겹치지 않게 <b>탄수화물·단백질 회복량</b>을 넉넉히 챙기고, 본 수업 강도가 높은 날은 무리한 증량보다 <b>수분·수면 회복</b>을 우선하세요.</div>';
+  } else {
+    modeNut.style.cssText = "padding:12px 13px;border-radius:14px;background:rgba(96,165,250,.12);border:1.5px solid rgba(96,165,250,.45);margin-bottom:12px";
+    modeNut.innerHTML = '<div style="font-size:13px;font-weight:900;color:#60a5fa;margin-bottom:4px">🌿 F45 본 운동 + 기본 근력 영양</div>'
+      + '<div style="font-size:12px;line-height:1.55;color:var(--ink)">F45 본 수업에 스쿼트 기본기만 가볍게 더하는 단계입니다. 무리한 증량 식단보다 <b>수분·단백질 기본량과 충분한 수면</b>으로 컨디션을 유지하세요.</div>';
+  }
+  box.appendChild(modeNut);
 
   var hd = el("div","nut-hd");
   hd.appendChild(el("b",null,"체중 " + fmtN(round1(w)) + " kg 기준"));
