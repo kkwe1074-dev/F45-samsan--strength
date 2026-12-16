@@ -1564,7 +1564,9 @@ window.F45Allow = {
       rows.push({
         email: v.email || d.id,
         name: String(v.name || "").trim(),
+        phone: String(v.phone || "").trim(),
         ignoredName: String(v.ignoredName || "").trim(),
+        ignoredPhone: String(v.ignoredPhone || "").trim(),
         paused: !!v.paused
       });
     });
@@ -1586,36 +1588,45 @@ window.F45Allow = {
         try {
           const pf = JSON.parse(raw.st55_profile);
           const nm = String((pf && pf.name) || "").trim();
-          if (nm) out[em] = nm;
+          const ph = String((pf && pf.phone) || "").trim();
+          if (nm || ph) out[em] = { name: nm, phone: ph };
         } catch(_) {}
       });
     } catch(_) {}
     return out;
   },
-  ignoreNameSync: async function(email, name){
+  ignoreNameSync: async function(email, name, phone){
     const e = String(email || "").trim().toLowerCase();
     if (!e) return;
-    await updateDoc(doc(db, COLL, e), { ignoredName: String(name || "").trim() });
+    const upd = {};
+    if (name !== undefined) upd.ignoredName = String(name || "").trim();
+    if (phone !== undefined) upd.ignoredPhone = String(phone || "").trim();
+    await updateDoc(doc(db, COLL, e), upd);
   },
-  add: async function(email, name){
+  add: async function(email, name, phone){
     const e = String(email || "").trim().toLowerCase();
     const n = String(name || "").trim();
+    const p = String(phone || "").trim();
     if (!e || e.indexOf("@") < 0) throw new Error("bad-email");
     const data = { email: e, addedAt: Date.now() };
     if (n) data.name = n;
+    if (p) data.phone = p;
     await setDoc(doc(db, COLL, e), data);
-    return { email: e, name: n };
+    return { email: e, name: n, phone: p };
   },
-  update: async function(oldEmail, newEmail, newName){
+  update: async function(oldEmail, newEmail, newName, newPhone){
     const oe = String(oldEmail || "").trim().toLowerCase();
     const ne = String(newEmail || "").trim().toLowerCase();
     const nn = String(newName || "").trim();
+    const np = String(newPhone || "").trim();
     if (!ne || ne.indexOf("@") < 0) throw new Error("bad-email");
-    await setDoc(doc(db, COLL, ne), { email: ne, name: nn, updatedAt: Date.now() }, { merge: true });
+    const upd = { email: ne, name: nn, updatedAt: Date.now() };
+    if (newPhone !== undefined) upd.phone = np;
+    await setDoc(doc(db, COLL, ne), upd, { merge: true });
     if (oe && oe !== ne) {
       await deleteDoc(doc(db, COLL, oe));
     }
-    return { email: ne, name: nn };
+    return { email: ne, name: nn, phone: np };
   },
   setPaused: async function(email, paused){
     const e = String(email || "").trim().toLowerCase();
@@ -2172,16 +2183,18 @@ async function handleAuthUser(user){
       if (isPausedAcc) {
         lock("");
         showAuthPopup("멤버십 확인 필요", "F45 삼산 멤버십이 활성화되어 있어야 앱 사용이 가능합니다.\n\n휴회·만료 등 이용이 일시 중지된 상태라면 이코치에게 문의해 주세요.", function(){
-          window.location.href = "tel:010-2852-5572";
-        }, "문의하기", "확인");
+          openPausedInquiryModal(deniedEmail);
+        }, "문의하기", "확인", function(){
+          try { signOut(auth); } catch(e) {}
+        });
       } else {
         var denyMsg = deniedEmail + " 계정은 허용 명단에 없습니다. 이코치에게 말씀해 주세요.";
         lock("");
         showAuthPopup("허용 명단 확인 필요", denyMsg, function(){
           openReqModal(deniedEmail);
         }, "등록 요청하기", "닫기");
+        try { await signOut(auth); } catch(e) {}
       }
-      try { await signOut(auth); } catch(e) {}
     }
   } finally {
     _authBusy = false;
@@ -2322,6 +2335,42 @@ function showAuthPopup(title, body, onConfirm, confirmLabel, cancelLabel, onCanc
     }
     dm.style.display = "flex";
   } catch(_){}
+}
+function openPausedInquiryModal(email){
+  var m = document.getElementById("agInqModal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "agInqModal";
+    m.style.cssText = "position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:24px";
+    m.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px">💬 멤버십 이용 문의</div><p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#cfd3dc">성함과 문의 내용을 남겨 주시면 이코치 오류·문의함으로 바로 전달됩니다.</p><input id="agInqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13.5px;margin-bottom:8px"><textarea id="agInqMsg" rows="3" placeholder="예: 멤버십 재등록/연장 확인 부탁드립니다." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13.5px;line-height:1.5;resize:vertical"></textarea><div id="agInqErr" style="font-size:12px;color:#fca5a5;min-height:16px;margin-top:6px"></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="agInqCancel" style="flex:1;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="agInqSend" style="flex:1.2;height:42px;border-radius:10px;border:0;background:#e63946;color:#fff;font-size:14px;font-weight:800;cursor:pointer">문의 보내기</button></div></div>';
+    document.body.appendChild(m);
+  }
+  var nEl = document.getElementById("agInqName");
+  var tEl = document.getElementById("agInqMsg");
+  var eEl = document.getElementById("agInqErr");
+  var cEl = document.getElementById("agInqCancel");
+  var sEl = document.getElementById("agInqSend");
+  if (nEl) nEl.value = "";
+  if (tEl) tEl.value = "";
+  if (eEl) eEl.textContent = "";
+  m.style.display = "flex";
+  cEl.onclick = function(){ m.style.display = "none"; try { signOut(auth); } catch(e) {} };
+  sEl.onclick = async function(){
+    var nm = String((nEl && nEl.value) || "").trim();
+    var tx = String((tEl && tEl.value) || "").trim();
+    if (!tx) { eEl.textContent = "문의 내용을 입력해 주세요."; return; }
+    sEl.disabled = true; sEl.textContent = "보내는 중…";
+    try {
+      await window.F45Report.submit({ category: "멤버십 문의", name: nm, message: tx, ver: (window.BRAND && window.BRAND.ver) || "" });
+      m.style.display = "none";
+      sEl.disabled = false; sEl.textContent = "문의 보내기";
+      try { await signOut(auth); } catch(e) {}
+      showAuthPopup("접수 완료", "문의 내용이 이코치에게 전달되었습니다. 확인 후 안내해 드릴게요.");
+    } catch (err) {
+      sEl.disabled = false; sEl.textContent = "문의 보내기";
+      eEl.textContent = "전송하지 못했습니다 (" + ((err && err.code) || "오류") + ")";
+    }
+  };
 }
 rbtn && rbtn.addEventListener("click", function(){
   const email = String((ein && ein.value) || "").trim().toLowerCase();
@@ -2586,7 +2635,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.2.3"
+  ver:  "2.2.4"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6365,24 +6414,32 @@ function renderPrBanner(){
 function maybePromptUserName(){
   try{
     if(window._namePromptShown || !S.onboarded) return;
-    var cur = String((S.profile && S.profile.name) || "").trim();
-    if(cur) return;
+    var curN = String((S.profile && S.profile.name) || "").trim();
+    var curP = String((S.profile && S.profile.phone) || "").trim();
+    if(curN && curP) return;
     var gate = document.getElementById("authGate");
     if(gate && gate.style.display !== "none" && !gate.hidden) return;
     window._namePromptShown = true;
     var ov = el("div","modal");
     ov.style.zIndex = "950";
     var box = el("div","modalbox");
-    box.appendChild(el("div","modalh","👋 이름을 알려주세요"));
-    box.appendChild(el("div","modalp","팀보드와 PR 전광판에 표시될 이름이에요. 입력하시면 내 정보에 바로 저장됩니다."));
+    box.appendChild(el("div","modalh","👋 기본 정보를 알려주세요"));
+    box.appendChild(el("div","modalp","회원 확인과 안내를 위해 이름과 전화번호를 확인해 주세요. 입력하시면 내 정보에 바로 저장됩니다."));
     var inp = document.createElement("input");
     inp.className = "agin";
     inp.type = "text";
-    inp.placeholder = "예: 김지윤";
+    inp.placeholder = "이름 (예: 김지윤)";
     inp.style.marginTop = "10px";
-    var pre = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "";
+    var pre = curN || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "";
     inp.value = pre;
     box.appendChild(inp);
+    var pInp = document.createElement("input");
+    pInp.className = "agin";
+    pInp.type = "tel";
+    pInp.placeholder = "전화번호 (예: 010-1234-5678)";
+    pInp.style.marginTop = "8px";
+    pInp.value = curP;
+    box.appendChild(pInp);
     var row = el("div");
     row.style.cssText = "display:flex;gap:8px;margin-top:12px";
     var bLater = el("button","btn","나중에"); bLater.type = "button"; bLater.style.flex = "1";
@@ -6392,13 +6449,16 @@ function maybePromptUserName(){
     var bSave = el("button","btn pri","저장하기"); bSave.type = "button"; bSave.style.flex = "1.2";
     bSave.onclick = function(){
       var v = String(inp.value || "").trim().slice(0,20);
+      var pv = String(pInp.value || "").trim().slice(0,24);
       if(!v){ toast("이름을 입력해 주세요."); inp.focus(); return; }
+      if(!pv){ toast("전화번호를 입력해 주세요."); pInp.focus(); return; }
       S.profile.name = v;
+      S.profile.phone = pv;
       put(K.profile, S.profile);
       ov.remove();
       renderHead();
       if(typeof refreshTeamBar === "function") refreshTeamBar();
-      toast(v + "님으로 저장되었습니다.");
+      toast(v + "님 정보가 저장되었습니다.");
     };
     row.appendChild(bLater); row.appendChild(bInfo); row.appendChild(bSave);
     box.appendChild(row);
@@ -7559,6 +7619,15 @@ function renderOnboard(){
     f1.appendChild(nInp);
     wrap.appendChild(f1);
 
+    var f1p = el("div","field");
+    f1p.appendChild(el("label",null,"전화번호"));
+    var pInpOb = document.createElement("input");
+    pInpOb.className = "inp"; pInpOb.type = "tel"; pInpOb.placeholder = "예: 010-1234-5678";
+    pInpOb.value = ob.phone || "";
+    pInpOb.addEventListener("input", function(){ ob.phone = pInpOb.value; });
+    f1p.appendChild(pInpOb);
+    wrap.appendChild(f1p);
+
     var f2 = el("div","field");
     var l2 = el("label"); l2.appendChild(document.createTextNode("성별 ")); l2.appendChild(el("em",null,"선택"));
     f2.appendChild(l2);
@@ -7834,6 +7903,7 @@ function finishOnboard(){
   S.unit = ob.unit || "kg";
   S.profile = {
     name: String(ob.name).replace(/\s+/g," ").slice(0,20),
+    phone: String(ob.phone || "").trim().slice(0,24),
     gender: ob.gender,
     age: (function(){ var n = Number(ob.age); return (isFinite(n) && n > 10 && n < 100) ? Math.round(n) : null; })(),
     height: ob.height ? Number(ob.height) : null,
@@ -9438,6 +9508,9 @@ function renderSettings(){
   });
   nameRow.appendChild(gseg);
   c1.appendChild(nameRow);
+  c1.appendChild(setRow("전화번호", textInput(S.profile.phone || "", "tel", function(v){
+    S.profile.phone = String(v).trim().slice(0,24); put(K.profile, S.profile);
+  }, undefined, "tel")));
   function unitWrap(node, u){
     var w = el("div","unitwrap");
     w.appendChild(node);
@@ -10061,6 +10134,10 @@ function renderSettings(){
     ai.type = "email"; ai.inputMode = "email"; ai.autocomplete = "email";
     ai.className = "agin"; ai.placeholder = "이메일 (member@example.com)";
     ac.appendChild(ai);
+    var ap = document.createElement("input");
+    ap.type = "tel"; ap.autocomplete = "tel";
+    ap.className = "agin"; ap.placeholder = "전화번호 (선택 · 010-0000-0000)";
+    ac.appendChild(ap);
     var awrap = el("div"); awrap.style.padding = "0 0 6px";
     var ab = el("button","btn wide","명단에 추가");
     awrap.appendChild(ab);
@@ -10091,42 +10168,53 @@ function renderSettings(){
       clearNode(alist);
       var q = String(asearch.value || "").trim().toLowerCase();
       var filt = q ? allowRows.filter(function(it){
-        var un = userNamesMap[String(it.email || "").toLowerCase()] || "";
-        return (it.name || "").toLowerCase().indexOf(q) >= 0 || (it.email || "").toLowerCase().indexOf(q) >= 0 || un.toLowerCase().indexOf(q) >= 0;
+        var up = userNamesMap[String(it.email || "").toLowerCase()] || {};
+        var un = up.name || "";
+        var uph = up.phone || "";
+        return (it.name || "").toLowerCase().indexOf(q) >= 0 || (it.email || "").toLowerCase().indexOf(q) >= 0 || (it.phone || "").toLowerCase().indexOf(q) >= 0 || un.toLowerCase().indexOf(q) >= 0 || uph.toLowerCase().indexOf(q) >= 0;
       }) : allowRows;
       if(!allowRows.length){ alist.appendChild(el("div","hintline","아직 등록된 이메일이 없습니다.")); return; }
       if(!filt.length){ alist.appendChild(el("div","hintline","검색 결과가 없습니다.")); return; }
       filt.forEach(function(item){
         var mail = item.email;
         var name = item.name;
-        var uSetName = userNamesMap[String(mail || "").toLowerCase()] || "";
+        var phone = item.phone || "";
+        var upObj = userNamesMap[String(mail || "").toLowerCase()] || {};
+        var uSetName = upObj.name || "";
+        var uSetPhone = upObj.phone || "";
         var hasDiffName = !!(uSetName && uSetName !== (name || "") && uSetName !== (item.ignoredName || ""));
+        var hasDiffPhone = !!(uSetPhone && uSetPhone !== (phone || "") && uSetPhone !== (item.ignoredPhone || ""));
         var row = el("div","allowrow");
         if(item.paused) row.style.opacity = ".72";
         var info = el("div","allowinfo");
         var nmRow = el("div","allowname", (name || mail) + (item.paused ? " 🔒 일시잠금" : ""));
         if(item.paused) nmRow.style.color = "#fca5a5";
         if(name || item.paused) info.appendChild(nmRow);
-        info.appendChild(el("div","allowmail", mail));
-        if(hasDiffName){
+        info.appendChild(el("div","allowmail", mail + (phone ? (" · " + phone) : "")));
+        if(hasDiffName || hasDiffPhone){
           var syncBox = el("div");
           syncBox.style.cssText = "margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.32);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap";
-          var sTxt = el("span",null,"📝 회원 입력: " + uSetName);
+          var diffParts = [];
+          if(hasDiffName) diffParts.push(uSetName);
+          if(hasDiffPhone) diffParts.push(uSetPhone);
+          var sTxt = el("span",null,"📝 회원 입력: " + diffParts.join(" · "));
           sTxt.style.cssText = "font-size:11.5px;font-weight:700;color:#fcd34d";
           var sBtns = el("div"); sBtns.style.cssText = "display:flex;gap:5px";
           var bApply = el("button","allowdel","적용"); bApply.type = "button";
           bApply.style.cssText = "color:#fcd34d;border-color:rgba(251,191,36,.45)";
           bApply.onclick = function(){
             bApply.disabled = true;
-            window.F45Allow.update(mail, mail, uSetName).then(function(){
-              toast(uSetName + " 이름으로 명단을 동기화했습니다.");
+            var applyN = hasDiffName ? uSetName : name;
+            var applyP = hasDiffPhone ? uSetPhone : phone;
+            window.F45Allow.update(mail, mail, applyN, applyP).then(function(){
+              toast("회원 정보로 명단을 동기화했습니다.");
               drawAllow();
             }).catch(function(){ bApply.disabled = false; toast("적용 실패"); });
           };
           var bIgn = el("button","allowdel","무시"); bIgn.type = "button";
           bIgn.onclick = function(){
             bIgn.disabled = true;
-            window.F45Allow.ignoreNameSync(mail, uSetName).then(function(){
+            window.F45Allow.ignoreNameSync(mail, hasDiffName ? uSetName : undefined, hasDiffPhone ? uSetPhone : undefined).then(function(){
               toast("변경 요청을 무시했습니다.");
               drawAllow();
             }).catch(function(){ bIgn.disabled = false; toast("처리 실패"); });
@@ -10147,12 +10235,13 @@ function renderSettings(){
           row.style.gap = "8px";
           var inN = document.createElement("input"); inN.className = "agin"; inN.placeholder = "회원 이름"; inN.value = name || "";
           var inE = document.createElement("input"); inE.className = "agin"; inE.placeholder = "이메일 주소"; inE.value = mail || "";
+          var inP = document.createElement("input"); inP.className = "agin"; inP.type = "tel"; inP.placeholder = "전화번호 (선택)"; inP.value = phone || "";
           var act = el("div"); act.style.display = "flex"; act.style.gap = "8px";
           var bSave = el("button","btn","저장"); bSave.type = "button"; bSave.style.flex = "1";
           var bCan = el("button","allowdel","취소"); bCan.type = "button"; bCan.style.flex = "1";
           bSave.onclick = function(){
             bSave.disabled = true;
-            window.F45Allow.update(mail, inE.value, inN.value).then(function(){
+            window.F45Allow.update(mail, inE.value, inN.value, inP.value).then(function(){
               toast("명단을 수정했습니다.");
               drawAllow();
             }).catch(function(e){
@@ -10162,7 +10251,7 @@ function renderSettings(){
           };
           bCan.onclick = function(){ renderAllowRows(); };
           act.appendChild(bCan); act.appendChild(bSave);
-          row.appendChild(inN); row.appendChild(inE); row.appendChild(act);
+          row.appendChild(inN); row.appendChild(inE); row.appendChild(inP); row.appendChild(act);
         };
         var lk = el("button","allowdel", item.paused ? "해제" : "잠금");
         lk.type = "button";
@@ -10289,11 +10378,13 @@ function renderSettings(){
     ab.onclick = function(){
       var n = String(an.value || "").trim();
       var v = String(ai.value || "").trim().toLowerCase();
+      var p = String(ap.value || "").trim();
       if(!v || v.indexOf("@") < 0){ toast("이메일 주소를 정확히 적어 주세요."); return; }
       ab.textContent = "추가 중…";
-      window.F45Allow.add(v, n).then(function(added){
+      window.F45Allow.add(v, n, p).then(function(added){
         an.value = "";
         ai.value = "";
+        ap.value = "";
         ab.textContent = "명단에 추가";
         toast((added.name ? added.name + " (" + added.email + ")" : added.email) + " 을 명단에 넣었습니다.");
         drawAllow();
