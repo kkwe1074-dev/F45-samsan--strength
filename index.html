@@ -1506,6 +1506,9 @@ const unlock = function(user){
   const email = String((user && user.email) || "").toLowerCase();
   window.F45AUTH.email = email;
   window.F45AUTH.admin = (email === ADMIN);
+  if (typeof window.maybePromptUserName === "function") {
+    setTimeout(window.maybePromptUserName, 350);
+  }
   if (acct) {
     acct.innerHTML = "";
     acct.appendChild(document.createTextNode(email + "  "));
@@ -2635,7 +2638,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.2.4"
+  ver:  "2.2.5"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6418,7 +6421,7 @@ function maybePromptUserName(){
     var curP = String((S.profile && S.profile.phone) || "").trim();
     if(curN && curP) return;
     var gate = document.getElementById("authGate");
-    if(gate && gate.style.display !== "none" && !gate.hidden) return;
+    if(gate && gate.classList.contains("on")) return;
     window._namePromptShown = true;
     var ov = el("div","modal");
     ov.style.zIndex = "950";
