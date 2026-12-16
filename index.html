@@ -1510,7 +1510,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.1.4"
+  ver:  "1.1.5"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -4638,6 +4638,16 @@ function prevBestRmBefore(id, dIso){
   }
   return best;
 }
+function prevLiftWeightBefore(id, cd){
+  for(var i=1; i<=90; i++){
+    var k = addDaysIso(cd, -i);
+    var l = getLog(k);
+    if(!l || !l.items || !l.items[id]) continue;
+    var it = l.items[id];
+    if(doneCountOf(it) > 0 && Number(it.w) > 0) return Number(it.w);
+  }
+  return 0;
+}
 function cardRows(dIso){
   var cd = dIso || cardDayIso();
   var l = getLog(cd) || {};
@@ -4648,8 +4658,10 @@ function cardRows(dIso){
     if(n <= 0) return;
     var L = liftById(id);
     var pb = prevBestRmBefore(id, cd);
+    var pw = prevLiftWeightBefore(id, cd);
     var isPr = !!(it.pr || (pb > 0 && Number(it.w) > pb));
-    rows.push({ name: it.moveName || (L ? L.name : id), w: it.w, goal: L ? goalRepsFor(L) : 5, reps: (it.reps || []).slice(0, n), pr: isPr });
+    var delta = (pw > 0 && Number(it.w) > 0) ? round1(Number(it.w) - pw) : 0;
+    rows.push({ name: it.moveName || (L ? L.name : id), w: it.w, goal: L ? goalRepsFor(L) : 5, reps: (it.reps || []).slice(0, n), pr: isPr, delta: delta });
   });
   return { log: l, rows: rows };
 }
@@ -4719,7 +4731,7 @@ function openShareCard(dIso){
   box.appendChild(el("div","sc-rule"));
 
   var list = el("div","sc-list");
-  var sets = 0, vol = 0;
+  var sets = 0, vol = 0, maxRm = 0, prCnt = 0;
   d.rows.forEach(function(r){
     var row = el("div","sc-row");
     var lf = el("div","sc-l");
@@ -4727,9 +4739,10 @@ function openShareCard(dIso){
     lifts.forEach(function(x){ if(x.id && (x.name === r.name || x.name === String(r.name))) L = x; });
     var ltop = el("div","sc-l-top");
     ltop.appendChild(el("b",null, r.name));
-    if(r.pr) ltop.appendChild(el("span","sc-pr","★ PR"));
+    if(r.pr){ ltop.appendChild(el("span","sc-pr","★ PR")); prCnt++; }
     lf.appendChild(ltop);
-    lf.appendChild(el("i",null, r.reps.length + "세트"));
+    var dTxt = r.delta ? (" · " + (r.delta > 0 ? "▲ +" : "▼ ") + fmtN(round1(disp(Math.abs(r.delta)))) + S.unit) : "";
+    lf.appendChild(el("i",null, r.reps.length + "세트" + dTxt));
     var rt = el("div","sc-r");
     rt.appendChild(el("b",null, fmtW(r.w)));
     var rp = el("div","sc-reps");
@@ -4744,13 +4757,17 @@ function openShareCard(dIso){
     row.appendChild(lf); row.appendChild(rt);
     list.appendChild(row);
     sets += r.reps.length;
+    if(Number(r.w) > maxRm) maxRm = Number(r.w);
     vol += disp(Number(r.w) || 0) * r.reps.reduce(function(a,b){ return a + (Number(b)||0); }, 0);
   });
   if(d.rows.length) box.appendChild(list);
   else box.appendChild(el("div","sc-none","아직 기록이 없습니다."));
 
   var stats = el("div","sc-stats");
-  [["종목", d.rows.length + "개"], ["세트", sets + "세트"], ["총 볼륨", fmtN(round1(vol)) + S.unit]]
+  var statItems = isRm6
+    ? [["종목", d.rows.length + "개"], ["최고 1RM", maxRm ? fmtW(maxRm) : "-"], ["PR", prCnt + "개"]]
+    : [["종목", d.rows.length + "개"], ["세트", sets + "세트"], ["총 볼륨", fmtN(round1(vol)) + S.unit]];
+  statItems
     .forEach(function(p){
       var st = el("div","sc-stat");
       st.appendChild(el("span",null,p[0]));
@@ -4831,17 +4848,19 @@ function buildCardCanvas(noLogo){
 
   ctx.fillStyle = C.line; ctx.fillRect(PAD, PAD + 412, W - PAD * 2, 2);
 
-  var y = rowsStart, sets = 0, vol = 0;
+  var y = rowsStart, sets = 0, vol = 0, maxRm = 0, prCnt = 0;
   d.rows.forEach(function(r){
     tx(ctx, String(r.name), PAD, y + 46, '900 44px Pretendard', C.ink);
     if(r.pr){
+      prCnt++;
       ctx.font = '900 44px Pretendard';
       var nw = ctx.measureText(String(r.name)).width;
       var px = PAD + nw + 18, py = y + 14, pw = 96, ph = 38;
       ctx.fillStyle = "#E5A93B"; rr(ctx, px, py, pw, ph, 19); ctx.fill();
       tx(ctx, "★ PR", px + pw/2, py + 27, '900 22px Pretendard', "#0F1013", "center");
     }
-    tx(ctx, r.reps.length + "세트", PAD, y + 84, '700 27px Pretendard', C.dim2);
+    var dTxt = r.delta ? ("  ·  " + (r.delta > 0 ? "▲ +" : "▼ ") + fmtN(round1(disp(Math.abs(r.delta)))) + S.unit) : "";
+    tx(ctx, r.reps.length + "세트" + dTxt, PAD, y + 84, '700 27px Pretendard', r.delta > 0 ? C.done : C.dim2);
     tx(ctx, fmtW(r.w), W - PAD, y + 50, '700 56px "Barlow Condensed", Pretendard', C.ink, "right");
     var dotR = 11, gap = 30, dx = W - PAD;
     for(var i = r.reps.length - 1; i >= 0; i--){
@@ -4855,12 +4874,16 @@ function buildCardCanvas(noLogo){
     ctx.fillStyle = C.line; ctx.fillRect(PAD, y + rowH - 2, W - PAD * 2, 2);
     y += rowH;
     sets += r.reps.length;
+    if(Number(r.w) > maxRm) maxRm = Number(r.w);
     vol += disp(Number(r.w) || 0) * r.reps.reduce(function(a, b){ return a + (Number(b) || 0); }, 0);
   });
   if(!d.rows.length) tx(ctx, "아직 기록이 없습니다.", PAD, rowsStart + 40, '700 34px Pretendard', C.dim);
 
   var sy = y + 64, bw = (W - PAD * 2 - 24) / 3;
-  [["종목", d.rows.length + "개"], ["세트", sets + "세트"], ["총 볼륨", fmtN(round1(vol)) + S.unit]]
+  var statItemsC = isRm6
+    ? [["종목", d.rows.length + "개"], ["최고 1RM", maxRm ? fmtW(maxRm) : "-"], ["PR", prCnt + "개"]]
+    : [["종목", d.rows.length + "개"], ["세트", sets + "세트"], ["총 볼륨", fmtN(round1(vol)) + S.unit]];
+  statItemsC
     .forEach(function(p, i){
       var bx = PAD + i * (bw + 12);
       ctx.fillStyle = C.card2; rr(ctx, bx, sy, bw, 132, 18); ctx.fill();
