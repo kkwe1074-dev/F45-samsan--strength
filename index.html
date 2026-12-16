@@ -1680,18 +1680,27 @@ window.F45PRs = {
 
 window.F45AUTH_READY = true;
 
+let _authBusy = false;
 async function handleAuthUser(user){
-  if (!user) return;
-  if (!gate || gate.classList.contains("on")) say("확인 중…");
-  if (await isAllowed(user)) {
-    unlock(user);
-    if (window.onF45CloudReady) window.onF45CloudReady();
-  } else {
-    try { localStorage.removeItem(KEY); } catch(e) {}
-    var denyMsg = (user.email || "") + " 계정은 허용 명단에 없습니다. 이코치에게 말씀해 주세요.";
-    lock("");
-    showAuthPopup("허용 명단 확인 필요", denyMsg);
-    try { await signOut(auth); } catch(e) {}
+  if (!user || _authBusy) return;
+  _authBusy = true;
+  try {
+    if (!gate || gate.classList.contains("on")) say("확인 중…");
+    if (await isAllowed(user)) {
+      unlock(user);
+      if (window.onF45CloudReady) window.onF45CloudReady();
+    } else {
+      const deniedEmail = String(user.email || "").toLowerCase();
+      try { localStorage.removeItem(KEY); } catch(e) {}
+      var denyMsg = deniedEmail + " 계정은 허용 명단에 없습니다. 이코치에게 말씀해 주세요.";
+      lock("");
+      showAuthPopup("허용 명단 확인 필요", denyMsg, function(){
+        openReqModal(deniedEmail);
+      }, "등록 요청하기", "닫기");
+      try { await signOut(auth); } catch(e) {}
+    }
+  } finally {
+    _authBusy = false;
   }
 }
 
@@ -1725,7 +1734,7 @@ async function doGoogleLogin(){
     say("로그인에 실패했습니다 (" + code + ")");
   }
 }
-function openReqModal(){
+function openReqModal(prefillEmail){
   try {
     var rm = document.getElementById("agReqModal");
     if (!rm) {
@@ -1754,13 +1763,13 @@ function openReqModal(){
         }
       };
     }
-    var curEmail = String((ein && ein.value) || "").trim();
+    var curEmail = String(prefillEmail || (ein && ein.value) || "").trim();
     if (curEmail) document.getElementById("agReqEmail").value = curEmail;
     rm.style.display = "flex";
   } catch(_){}
 }
 var reqOpenBtn = document.getElementById("agReqOpen");
-reqOpenBtn && reqOpenBtn.addEventListener("click", openReqModal);
+reqOpenBtn && reqOpenBtn.addEventListener("click", function(){ openReqModal(""); });
 
 gbtn && gbtn.addEventListener("click", function(){
   showAuthPopup("이메일 사전 등록 확인", "Google 이메일 주소를 미리 등록하셨나요?", doGoogleLogin, "네, 등록했어요", "아직이요", function(){
@@ -1808,7 +1817,7 @@ function showAuthPopup(title, body, onConfirm, confirmLabel, cancelLabel, onCanc
     if (!dm) {
       dm = document.createElement("div");
       dm.id = "agDenyModal";
-      dm.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px";
+      dm.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px";
       dm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;text-align:center;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div id="agDenyTitle" style="font-size:16px;font-weight:800;margin-bottom:8px"></div><p id="agDenyTxt" style="margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#cfd3dc"></p><div style="display:flex;gap:8px"><button type="button" id="agDenyCancel" style="flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer;display:none">취소</button><button type="button" id="agDenyOk" style="flex:1;height:44px;border-radius:10px;border:0;background:#e63946;color:#fff;font-size:14px;font-weight:800;cursor:pointer">확인</button></div></div>';
       document.body.appendChild(dm);
     }
@@ -2088,7 +2097,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.8.9"
+  ver:  "1.9.0"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -8078,6 +8087,19 @@ function renderSettings(){
       addSec("관리자");
       addMenu("allow", "명단 · 등록 요청 관리", "등록 요청 승인/거절 및 허용 명단 관리");
       addMenu("reports", "오류 제보함", "회원 오류 제보 확인 · 처리");
+      try{
+        if(window.F45Requests){
+          window.F45Requests.listPending().then(function(rows){
+            if(!rows || !rows.length) return;
+            var subSpans = mcard.querySelectorAll(".setmenu-l span");
+            subSpans.forEach(function(sp){
+              if(sp.textContent && sp.textContent.indexOf("등록 요청 승인/거절") >= 0){
+                sp.innerHTML = '<b style="color:#f5b342">대기 요청 ' + rows.length + '건</b> · 승인/거절 및 명단 관리';
+              }
+            });
+          }).catch(function(){});
+        }
+      }catch(e){}
     }
     box.appendChild(mcard);
 
