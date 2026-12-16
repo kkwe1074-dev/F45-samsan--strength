@@ -2524,7 +2524,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.1.4"
+  ver:  "2.1.5"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6283,10 +6283,22 @@ function refreshTeamBar(){
   bar.hidden = false;
   bar.onclick = openTeamBoard;
   if(!window.F45Team) return;
-  window.F45Team.listPresence(todayIso()).then(function(rows){
+  syncMySchedToTeam();
+  var ti = todayIso();
+  var myTodayOn = mySchedSummary().todayOn;
+  var isAdm = !!(window.F45AUTH && window.F45AUTH.admin);
+  Promise.all([
+    window.F45Team.listPresence(ti),
+    window.F45Team.countScheduledToday(ti, myTodayOn, isAdm).catch(function(){ return null; })
+  ]).then(function(res){
     if(!txt) return;
-    if(rows && rows.length){
-      txt.innerHTML = '오늘 <b>' + rows.length + '명</b> 훈련 중 <em>· F45 SAMSAN 팀보드</em>';
+    var rows = res[0] || [];
+    var schedCnt = res[1];
+    var doneCnt = rows.length;
+    if(typeof schedCnt === "number"){
+      txt.innerHTML = '오늘 예정 <b>' + schedCnt + '명</b> · 훈련 <b>' + doneCnt + '명</b> <em>· 팀보드</em>';
+    } else if(doneCnt){
+      txt.innerHTML = '오늘 <b>' + doneCnt + '명</b> 훈련 중 <em>· F45 SAMSAN 팀보드</em>';
     } else {
       txt.innerHTML = 'F45 SAMSAN 팀보드 <em>· 챌린지 · 티어 · Q&A</em>';
     }
