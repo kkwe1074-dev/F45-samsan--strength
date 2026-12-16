@@ -4381,8 +4381,21 @@ function memoMiniCard(){
   return c;
 }
 
+function cycleMetaForDate(iso){
+  if(!S.cyc) return "";
+  if(!S.cyc.start) return S.cyc.num + "번째 사이클 · " + (weekTag(S.cyc.week).txt || "");
+  var wlen = cycleWeeks();
+  var span = wlen * 7;
+  var dDays = diffDays(S.cyc.start, iso);
+  var offset = Math.floor(dDays / span);
+  var cycNum = (Number(S.cyc.num) || 1) + offset;
+  if(cycNum < 1) return "이전 기록";
+  var rem = dDays - offset * span;
+  var wk = Math.max(1, Math.min(wlen, Math.floor(rem / 7) + 1));
+  return cycNum + "번째 사이클 · " + (weekTag(wk).txt || "");
+}
 function openShareCard(dIso){
-  cardDay = dIso || todayIso();
+  cardDay = (typeof dIso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dIso)) ? dIso : todayIso();
   var box = $("scardIn");
   var sc = $("scard");
   if(!box || !sc) return;
@@ -4400,7 +4413,8 @@ function openShareCard(dIso){
   var nm = (S.profile && S.profile.name) ? S.profile.name : "회원";
   box.appendChild(el("div","sc-name", nm));
   var meta = [];
-  if(S.cyc){ meta.push(S.cyc.num + "번째 사이클 · " + (weekTag(S.cyc.week).txt || "")); }
+  var cm = cycleMetaForDate(cd);
+  if(cm){ meta.push(cm); }
   box.appendChild(el("div","sc-meta", meta.join("  ·  ")));
   box.appendChild(el("div","sc-rule"));
 
@@ -4500,7 +4514,8 @@ function buildCardCanvas(noLogo){
   var nm = (S.profile && S.profile.name) ? S.profile.name : "회원";
   tx(ctx, nm, PAD, PAD + 300, '900 94px Pretendard', C.ink);
   var meta = [];
-  if(S.cyc){ meta.push(S.cyc.num + "번째 사이클 · " + (weekTag(S.cyc.week).txt || "")); }
+  var cm = cycleMetaForDate(cardDayIso());
+  if(cm){ meta.push(cm); }
   if(meta.length) tx(ctx, meta.join("   ·   "), PAD, PAD + 364, '800 31px Pretendard', C.dim);
 
   ctx.fillStyle = C.line; ctx.fillRect(PAD, PAD + 412, W - PAD * 2, 2);
