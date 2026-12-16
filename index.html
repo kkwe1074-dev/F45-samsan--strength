@@ -2565,7 +2565,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.1.9"
+  ver:  "2.2.0"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -4421,7 +4421,7 @@ function toggleSet(id, idx){
               }
             });
           }
-          var dRegName = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || (S.prof && S.prof.name) || "회원";
+          var dRegName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
           window.F45Team.syncPresence(todayIso(), dRegName, dLifts, dVol, dLiftVols, true)
             .then(function(){ if(typeof refreshTeamBar === "function") refreshTeamBar(); })
             .catch(function(){});
@@ -6475,7 +6475,7 @@ function tierForRatio(lid, r){
   return { lbl:"입문", cls:"tb-tier-n" };
 }
 function myTierRatios(){
-  var bw = Number((S.prof && S.prof.bw) || 0);
+  var bw = Number(S.bw || (S.profile && S.profile.bw) || 0);
   if(!(bw > 0)) return {};
   var out = {};
   ["squat","dead","bench","ohp"].forEach(function(id){
@@ -6871,7 +6871,7 @@ function renderTeamBoard(){
         var qtxt = String(qi.value || "").trim();
         if(!qtxt){ toast("질문을 입력해 주세요."); return; }
         qb.disabled = true;
-        var qName = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || (S.prof && S.prof.name) || "회원";
+        var qName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
         window.F45Team.askQna(qName, qtxt).then(function(){
           toast("질문이 등록되었습니다."); renderTeamBoard();
         }).catch(function(){ qb.disabled = false; toast("등록 실패"); });
