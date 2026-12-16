@@ -2642,7 +2642,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.2.7"
+  ver:  "2.2.8"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3422,6 +3422,9 @@ function renderHead(){
   if(bn){
     bn.textContent = beg ? "BASIC" : "STRENGTH";
     bn.className = "btx " + (beg ? "mode-basic" : "mode-strength");
+    bn.style.cursor = "pointer";
+    bn.title = "눌러서 훈련 모드 변경";
+    bn.onclick = function(){ setSub = "mode"; openSettings(); };
   }
   fitBrand();
   var d = new Date();
@@ -3433,10 +3436,7 @@ function renderHead(){
   if(tl) tl.textContent = line;
   var mb = $("modeBadge");
   if(mb){
-    var beg = isBeginner();
-    mb.textContent = beg ? "베이직 모드" : "5×5 STRENGTH";
-    mb.className = "modebadge" + (beg ? "" : " exp") + (isPaused() ? " rest" : "");
-    mb.title = beg ? "베이직 모드로 진행 중입니다" : "5×5 Strength 모드로 진행 중입니다";
+    mb.style.display = "none";
   }
   var us = $("mainUnitSlot");
   if(us){
