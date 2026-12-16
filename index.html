@@ -1926,7 +1926,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.6.9"
+  ver:  "1.7.0"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -7256,6 +7256,17 @@ function renderColl(){
   var order = ["세션", "세트", "스쿼트 1RM", "벤치 1RM", "프레스 1RM", "데드 1RM", "PR", "사이클"];
   var pendingCells = [];
   order.forEach(function(g){
+    if(g === "스쿼트 1RM"){
+      var rmNote = el("div", "rm-badge-note");
+      rmNote.style.cssText = "margin:14px 0 10px;padding:12px 14px;border-radius:13px;border:1px solid rgba(230,57,70,.42);background:rgba(230,57,70,.1);line-height:1.55";
+      var rmT = el("div", null, "🎯 내 몸에 맞춘 개인 1RM 배지 기준");
+      rmT.style.cssText = "font-size:12.5px;font-weight:900;color:var(--accent);margin-bottom:4px";
+      var rmD = el("div", null, "회원님의 성별·나이·키·체중을 기준으로 개인별 무게가 자동 세팅되었습니다. 누구나 꾸준히 훈련하면 마지막 배지까지 도달할 수 있도록 현실적인 목표로 설정되어 있습니다.");
+      rmD.style.cssText = "font-size:12px;color:var(--ink);opacity:.92";
+      rmNote.appendChild(rmT);
+      rmNote.appendChild(rmD);
+      box.appendChild(rmNote);
+    }
     var list = all.filter(function(b){ return b.g === g; });
     if(!list.length) return;
     var grp = el("div","cgrp");
