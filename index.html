@@ -1620,6 +1620,22 @@ window.F45PRs = {
     const nc = Number(x.claps || 0) + 1;
     await updateDoc(ref, { claps: nc, clappers: arr });
     return { claps: nc, clapped: true };
+  },
+  hideMine: async function(d, lid){
+    const u = auth.currentUser;
+    const email = (u && u.email) ? String(u.email).trim().toLowerCase() : (window.F45AUTH && window.F45AUTH.email ? String(window.F45AUTH.email).toLowerCase() : "");
+    if(!email || !d || !lid) return false;
+    const key = d + "_" + email.replace(/[^a-z0-9]/g, "_") + "_" + lid;
+    const ref = doc(db, "strength_prs", key);
+    const snap = await getDoc(ref);
+    if(!snap.exists()) return false;
+    await updateDoc(ref, { createdAt: 0 });
+    return true;
+  },
+  remove: async function(id){
+    if(!id) return false;
+    await deleteDoc(doc(db, "strength_prs", id));
+    return true;
   }
 };
 
@@ -1908,7 +1924,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.6.7"
+  ver:  "1.6.8"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3649,6 +3665,8 @@ function toggleSet(id, idx){
     } else {
       toast((idx+1) + "세트 완료 · " + fmtSec(sessElapsedSec()));
     }
+  } else if(doneCountOf(it) === 0 && window.F45PRs && window.F45PRs.hideMine){
+    window.F45PRs.hideMine(todayIso(), id).then(function(){ if(typeof refreshPrBanner === "function") refreshPrBanner(); }).catch(function(){});
   }
   badgeCheck();
   render();
@@ -5421,6 +5439,17 @@ function renderPrBanner(){
       }).catch(function(){});
     };
     hd.appendChild(cb);
+    if(window.F45AUTH && window.F45AUTH.admin){
+      var del1 = el("button", "prban-clap", "×");
+      del1.type = "button";
+      del1.title = "PR 배너에서 지우기";
+      del1.style.marginLeft = "4px";
+      del1.onclick = function(ev){
+        ev.stopPropagation();
+        window.F45PRs.remove(one.id).then(function(){ refreshPrBanner(); }).catch(function(){});
+      };
+      hd.appendChild(del1);
+    }
   } else {
     var txt = prBannerItems.map(function(x){ return x.name + "님 " + x.liftName + " " + x.weightText; }).join("  ·  ");
     var mq = el("div", "prban-marquee");
@@ -5449,6 +5478,16 @@ function renderPrBanner(){
         }).catch(function(){});
       };
       row.appendChild(btn);
+      if(window.F45AUTH && window.F45AUTH.admin){
+        var delBtn = el("button", "prban-clap", "삭제");
+        delBtn.type = "button";
+        delBtn.style.marginLeft = "4px";
+        delBtn.onclick = function(ev){
+          ev.stopPropagation();
+          window.F45PRs.remove(item.id).then(function(){ refreshPrBanner(); }).catch(function(){});
+        };
+        row.appendChild(delBtn);
+      }
       body.appendChild(row);
     });
     wrap.appendChild(hd);

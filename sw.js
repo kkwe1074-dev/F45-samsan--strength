@@ -2,7 +2,7 @@
    - 열 때는 먼저 인터넷에서 새 화면을 받아 옵니다(고친 화면이 바로 보이도록).
    - 인터넷이 없으면 담아 둔 화면으로 엽니다.
    - 기록(localStorage)은 이 파일과 상관없이 기기에 그대로 남습니다. */
-var CACHE = "f45-samsan-strength-v86";
+var CACHE = "f45-samsan-strength-v87";
 var ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
