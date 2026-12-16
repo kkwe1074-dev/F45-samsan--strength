@@ -1580,21 +1580,40 @@ window.F45Requests = {
   },
   listPending: async function(){
     const snap = await getDocs(collection(db, "strength_requests"));
-    const rows = [];
+    const byEmail = {};
     snap.forEach(function(d){
       const data = d.data() || {};
       if ((data.status || "pending") !== "pending") return;
-      rows.push({ id: d.id, name: data.name || "", email: data.email || "", createdAt: data.createdAt || 0 });
+      const em = String(data.email || "").trim().toLowerCase();
+      if (!em) return;
+      const ts = data.createdAt || 0;
+      if (!byEmail[em]) {
+        byEmail[em] = { id: d.id, ids: [d.id], name: data.name || "", email: em, createdAt: ts };
+      } else {
+        byEmail[em].ids.push(d.id);
+        if (ts >= byEmail[em].createdAt) {
+          byEmail[em].id = d.id;
+          byEmail[em].name = data.name || byEmail[em].name;
+          byEmail[em].createdAt = ts;
+        }
+      }
     });
+    const rows = Object.keys(byEmail).map(function(k){ return byEmail[k]; });
     rows.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
     return rows;
   },
-  approve: async function(id, email, name){
+  approve: async function(idOrIds, email, name){
     await window.F45Allow.add(email, name);
-    await updateDoc(doc(db, "strength_requests", id), { status: "approved", handledAt: Date.now() });
+    const ids = Array.isArray(idOrIds) ? idOrIds : [idOrIds];
+    for (var i = 0; i < ids.length; i++) {
+      await updateDoc(doc(db, "strength_requests", ids[i]), { status: "approved", handledAt: Date.now() });
+    }
   },
-  reject: async function(id){
-    await updateDoc(doc(db, "strength_requests", id), { status: "rejected", handledAt: Date.now() });
+  reject: async function(idOrIds){
+    const ids = Array.isArray(idOrIds) ? idOrIds : [idOrIds];
+    for (var i = 0; i < ids.length; i++) {
+      await updateDoc(doc(db, "strength_requests", ids[i]), { status: "rejected", handledAt: Date.now() });
+    }
   }
 };
 
@@ -2097,7 +2116,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.9.0"
+  ver:  "1.9.1"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -8874,7 +8893,7 @@ function renderSettings(){
           okb.onclick = async function(){
             okb.disabled = true; nob.disabled = true; okb.textContent = "처리 중";
             try{
-              await window.F45Requests.approve(item.id, item.email, item.name);
+              await window.F45Requests.approve(item.ids || item.id, item.email, item.name);
               toast((item.name || item.email) + " 승인 완료");
               drawRequests();
               drawAllow();
@@ -8886,7 +8905,7 @@ function renderSettings(){
           nob.onclick = async function(){
             okb.disabled = true; nob.disabled = true; nob.textContent = "처리 중";
             try{
-              await window.F45Requests.reject(item.id);
+              await window.F45Requests.reject(item.ids || item.id);
               toast("요청을 거절했습니다.");
               drawRequests();
             }catch(e){
