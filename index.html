@@ -1400,7 +1400,8 @@ function helpBody(txt){
     <input class="agin" id="agPass" type="password" placeholder="앱 전용 비밀번호 (6자 이상)" autocomplete="current-password" style="margin-top:8px">
     <p style="margin:6px 0 10px;font-size:11px;line-height:1.4;color:#f5b342;font-weight:700;text-align:center">※ 메일 비번이 아닌, 이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</p>
     <button class="agbtn" id="agSend" type="button">이메일로 시작 / 로그인</button>
-    <button type="button" id="agReset" style="width:100%;margin-top:2px;padding:10px 16px;background:transparent;border:0;color:#9a958d;font-size:12px;cursor:pointer;text-decoration:underline;touch-action:manipulation">비밀번호를 잊으셨나요?</button>
+    <button type="button" id="agReset" style="width:100%;margin-top:2px;padding:8px 16px;background:transparent;border:0;color:#9a958d;font-size:12px;cursor:pointer;text-decoration:underline;touch-action:manipulation">비밀번호를 잊으셨나요?</button>
+    <button type="button" id="agReqOpen" style="width:100%;margin-top:2px;padding:8px 16px;background:transparent;border:0;color:#e5e7eb;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;touch-action:manipulation">명단 등록 요청하기</button>
     <p class="agmsg" id="agMsg" style="margin:4px 0 0;min-height:16px"></p>
     <p class="agnote">입력하신 이메일은 회원 확인 및 무단 배포 방지 용도로만 사용되며, 그 외 다른 용도로는 절대 사용하지 않습니다.</p>
     <p class="agacct" id="agAcct"></p>
@@ -1567,6 +1568,35 @@ window.F45Report = {
   }
 };
 
+window.F45Requests = {
+  submit: async function(name, email){
+    const nm = String(name || "").trim();
+    const em = String(email || "").trim().toLowerCase();
+    if (!nm || !em || em.indexOf("@") < 0) throw new Error("invalid");
+    await addDoc(collection(db, "strength_requests"), {
+      name: nm, email: em, status: "pending", createdAt: Date.now()
+    });
+  },
+  listPending: async function(){
+    const snap = await getDocs(collection(db, "strength_requests"));
+    const rows = [];
+    snap.forEach(function(d){
+      const data = d.data() || {};
+      if ((data.status || "pending") !== "pending") return;
+      rows.push({ id: d.id, name: data.name || "", email: data.email || "", createdAt: data.createdAt || 0 });
+    });
+    rows.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+    return rows;
+  },
+  approve: async function(id, email, name){
+    await window.F45Allow.add(email, name);
+    await updateDoc(doc(db, "strength_requests", id), { status: "approved", handledAt: Date.now() });
+  },
+  reject: async function(id){
+    await updateDoc(doc(db, "strength_requests", id), { status: "rejected", handledAt: Date.now() });
+  }
+};
+
 window.F45PRs = {
   publish: async function(p){
     const u = auth.currentUser;
@@ -1694,9 +1724,46 @@ async function doGoogleLogin(){
     say("로그인에 실패했습니다 (" + code + ")");
   }
 }
+function openReqModal(){
+  try {
+    var rm = document.getElementById("agReqModal");
+    if (!rm) {
+      rm = document.createElement("div");
+      rm.id = "agReqModal";
+      rm.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:24px";
+      rm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px;text-align:center">명단 등록 요청</div><p style="margin:0 0 14px;font-size:12.5px;line-height:1.5;color:#b8bec9;text-align:center">성함과 로그인하실 이메일을 입력해 주세요.<br>확인 후 승인되면 바로 로그인하실 수 있어요.</p><input id="agReqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:8px"><input id="agReqEmail" type="email" inputmode="email" placeholder="이메일 주소 (예: name@gmail.com)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:12px"><div style="display:flex;gap:8px"><button type="button" id="agReqCancel" style="flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="agReqSend" style="flex:1;height:44px;border-radius:10px;border:0;background:#e63946;color:#fff;font-size:14px;font-weight:800;cursor:pointer">요청 보내기</button></div></div>';
+      document.body.appendChild(rm);
+      document.getElementById("agReqCancel").onclick = function(){ rm.style.display = "none"; };
+      document.getElementById("agReqSend").onclick = async function(){
+        var nm = String(document.getElementById("agReqName").value || "").trim();
+        var em = String(document.getElementById("agReqEmail").value || "").trim().toLowerCase();
+        if (!nm) { showAuthPopup("성함 입력 필요", "성함을 입력해 주세요."); return; }
+        if (!em || em.indexOf("@") < 0) { showAuthPopup("이메일 입력 필요", "이메일 주소를 정확히 입력해 주세요."); return; }
+        var sb = document.getElementById("agReqSend");
+        sb.disabled = true; sb.textContent = "전송 중…";
+        try {
+          await window.F45Requests.submit(nm, em);
+          rm.style.display = "none";
+          document.getElementById("agReqName").value = "";
+          showAuthPopup("요청 완료", em + " 계정으로 명단 등록 요청을 보냈습니다. 승인 후 바로 로그인하실 수 있어요.");
+        } catch (e) {
+          showAuthPopup("전송 실패", "요청을 보내지 못했습니다 (" + ((e && e.code) || "") + ")");
+        } finally {
+          sb.disabled = false; sb.textContent = "요청 보내기";
+        }
+      };
+    }
+    var curEmail = String((ein && ein.value) || "").trim();
+    if (curEmail) document.getElementById("agReqEmail").value = curEmail;
+    rm.style.display = "flex";
+  } catch(_){}
+}
+var reqOpenBtn = document.getElementById("agReqOpen");
+reqOpenBtn && reqOpenBtn.addEventListener("click", openReqModal);
+
 gbtn && gbtn.addEventListener("click", function(){
-  showAuthPopup("이메일 사전 등록 확인", "이코치에게 Google 이메일 주소를 미리 등록하셨나요?", doGoogleLogin, "네, 등록했어요", "아직이요", function(){
-    say("이코치에게 이메일 등록 후 이용해 주세요.");
+  showAuthPopup("이메일 사전 등록 확인", "Google 이메일 주소를 미리 등록하셨나요?", doGoogleLogin, "네, 등록했어요", "아직이요", function(){
+    openReqModal();
   });
 });
 
@@ -2020,7 +2087,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.8.5"
+  ver:  "1.8.6"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -8673,6 +8740,14 @@ function renderSettings(){
     box.appendChild(el("div","settitle","허용 명단"));
     box.appendChild(el("div","hintline","여기 적힌 이메일로 로그인한 사람만 이 앱을 열 수 있습니다. 이름과 이메일을 적어 추가하면 바로 저장됩니다."));
     var ac = el("div","setcard");
+    var rtitle = el("div","allowname","대기 중인 등록 요청");
+    rtitle.style.marginBottom = "8px";
+    ac.appendChild(rtitle);
+    var rlist = el("div");
+    ac.appendChild(rlist);
+    var rdiv = el("div");
+    rdiv.style.cssText = "height:1px;background:var(--line);margin:12px 0";
+    ac.appendChild(rdiv);
     var an = document.createElement("input");
     an.type = "text"; an.autocomplete = "name";
     an.className = "agin"; an.placeholder = "이름 (예: 홍길동)";
@@ -8752,6 +8827,58 @@ function renderSettings(){
       if(okN > 0){ bulk.value = ""; toast(okN + "명 추가 완료" + (failN ? " (" + failN + "건 건너뜀)" : "")); drawAllow(); }
       else toast("추가하지 못했습니다.");
     };
+
+    function drawRequests(){
+      clearNode(rlist);
+      if(!window.F45Requests){ rlist.appendChild(el("div","hintline","불러오는 중…")); return; }
+      window.F45Requests.listPending().then(function(rows){
+        clearNode(rlist);
+        if(!rows.length){ rlist.appendChild(el("div","hintline","대기 중인 요청이 없습니다.")); return; }
+        rows.forEach(function(item){
+          var row = el("div","allowrow");
+          var info = el("div","allowinfo");
+          if(item.name) info.appendChild(el("div","allowname", item.name));
+          info.appendChild(el("div","allowmail", item.email));
+          row.appendChild(info);
+          var btns = el("div");
+          btns.style.cssText = "display:flex;gap:6px;flex-shrink:0";
+          var okb = el("button","allowdel","승인");
+          okb.style.cssText = "background:#e63946;color:#fff;border-color:#e63946";
+          var nob = el("button","allowdel","거절");
+          okb.onclick = async function(){
+            okb.disabled = true; nob.disabled = true; okb.textContent = "처리 중";
+            try{
+              await window.F45Requests.approve(item.id, item.email, item.name);
+              toast((item.name || item.email) + " 승인 완료");
+              drawRequests();
+              drawAllow();
+            }catch(e){
+              toast("승인 실패 (" + ((e && e.code) || "") + ")");
+              okb.disabled = false; nob.disabled = false; okb.textContent = "승인";
+            }
+          };
+          nob.onclick = async function(){
+            okb.disabled = true; nob.disabled = true; nob.textContent = "처리 중";
+            try{
+              await window.F45Requests.reject(item.id);
+              toast("요청을 거절했습니다.");
+              drawRequests();
+            }catch(e){
+              toast("처리 실패 (" + ((e && e.code) || "") + ")");
+              okb.disabled = false; nob.disabled = false; nob.textContent = "거절";
+            }
+          };
+          btns.appendChild(okb);
+          btns.appendChild(nob);
+          row.appendChild(btns);
+          rlist.appendChild(row);
+        });
+      }).catch(function(e){
+        clearNode(rlist);
+        rlist.appendChild(el("div","hintline","요청을 불러오지 못했습니다 (" + ((e && e.code) || "") + ")"));
+      });
+    }
+    drawRequests();
 
     function drawAllow(){
       clearNode(alist);
