@@ -1344,7 +1344,7 @@ function helpBody(txt){
 .agbrand{font-family:'BadgeDisplay',sans-serif;font-size:30px;letter-spacing:.14em;color:var(--ink)}
 .agsub{margin:12px 0 22px;font-size:13px;line-height:1.65;color:var(--dim)}
 .agbtn{display:block;width:100%;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:var(--sans);font-size:15px;font-weight:700;cursor:pointer}
-.agbtn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.agbtn.primary{background:#23252b;color:#f4f4f6;border-color:rgba(255,255,255,.16)}
 .agor{margin:16px 0 12px;font-size:11.5px;letter-spacing:.1em;color:var(--dim2)}
 .agin{width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-family:var(--sans);margin-bottom:8px}
 .agmsg{min-height:18px;margin:12px 2px 0;font-size:12px;color:var(--dim);line-height:1.55}
@@ -1679,7 +1679,7 @@ onAuthStateChanged(auth, async function(user){
 getRedirectResult(auth).catch(function(){});
 
 const gbtn = document.getElementById("agGoogle");
-gbtn && gbtn.addEventListener("click", async function(){
+async function doGoogleLogin(){
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   say("로그인 창을 여는 중…");
@@ -1693,6 +1693,11 @@ gbtn && gbtn.addEventListener("click", async function(){
     if (code === "auth/popup-closed-by-user") { say(""); return; }
     say("로그인에 실패했습니다 (" + code + ")");
   }
+}
+gbtn && gbtn.addEventListener("click", function(){
+  showAuthPopup("이메일 사전 등록 확인", "이코치에게 Google 이메일 주소를 미리 등록하셨나요?", doGoogleLogin, "네, 등록했어요", "아직이요", function(){
+    say("이코치에게 이메일 등록 후 이용해 주세요.");
+  });
 });
 
 const ein = document.getElementById("agEmail");
@@ -1729,7 +1734,7 @@ sbtn && sbtn.addEventListener("click", async function(){
     say("로그인에 실패했습니다 (" + code + ")");
   }
 });
-function showAuthPopup(title, body, onConfirm){
+function showAuthPopup(title, body, onConfirm, confirmLabel, cancelLabel, onCancel){
   try {
     var dm = document.getElementById("agDenyModal");
     if (!dm) {
@@ -1745,8 +1750,9 @@ function showAuthPopup(title, body, onConfirm){
     document.getElementById("agDenyTxt").textContent = body || "";
     if (onConfirm) {
       cb.style.display = "block";
-      ob.textContent = "보내기";
-      cb.onclick = function(){ dm.style.display = "none"; };
+      cb.textContent = cancelLabel || "취소";
+      ob.textContent = confirmLabel || "보내기";
+      cb.onclick = function(){ dm.style.display = "none"; if (onCancel) onCancel(); };
       ob.onclick = function(){ dm.style.display = "none"; onConfirm(); };
     } else {
       cb.style.display = "none";
@@ -2014,7 +2020,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.8.4"
+  ver:  "1.8.5"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
