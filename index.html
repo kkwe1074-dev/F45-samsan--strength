@@ -1830,15 +1830,17 @@ rbtn && rbtn.addEventListener("click", async function(){
     </div>
     <div class="menupanel" id="panel-hist">
       <div id="history"></div>
-      <div class="note">
-        <div class="nhead">
-          <div class="nlabel">MEMO · TODAY</div>
+      <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+        <div class="note">
+          <div class="nhead">
+            <div class="nlabel">MEMO · TODAY</div>
+          </div>
+          <textarea id="memo" placeholder="컨디션, 통증, 자세 체크..."></textarea>
         </div>
-        <textarea id="memo" placeholder="컨디션, 통증, 자세 체크..."></textarea>
-      </div>
-      <div class="memo-fold-wrap" style="margin-top:12px">
-        <button id="memoAll" class="nall" type="button" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)">지난 메모 보기 ▾</button>
-        <div id="memoInlineBox" style="display:none;margin-top:8px"></div>
+        <div class="memo-fold-wrap" style="margin-top:12px">
+          <button id="memoAll" class="nall" type="button" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)">지난 메모 보기 ▾</button>
+          <div id="memoInlineBox" style="display:none;margin-top:8px"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1961,7 +1963,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.7.5"
+  ver:  "1.7.6"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -4785,7 +4787,11 @@ function renderHistory(){
   bar.appendChild(tbtn);
   box.appendChild(bar);
 
-  rows.forEach(function(item){
+  if(typeof window._histFold === "undefined") window._histFold = true;
+  var canFold = rows.length >= 3 && !histEditMode;
+  var showRows = (canFold && window._histFold) ? rows.slice(0, 2) : rows;
+
+  showRows.forEach(function(item){
     var k = item.k, l = item.l, ids = item.ids;
     var card = el("div","hist");
     var hd = el("div","hd");
@@ -4829,6 +4835,13 @@ function renderHistory(){
     });
     box.appendChild(card);
   });
+  if(canFold){
+    var fbtn = el("button","nall", window._histFold ? ("지난 기록 더 보기 (+" + (rows.length - 2) + "개) ▾") : "기록 접기 ▴");
+    fbtn.type = "button";
+    fbtn.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)";
+    fbtn.onclick = function(){ window._histFold = !window._histFold; renderHistory(); };
+    box.appendChild(fbtn);
+  }
 }
 
 function renderMemo(){
