@@ -1833,9 +1833,12 @@ rbtn && rbtn.addEventListener("click", async function(){
       <div class="note">
         <div class="nhead">
           <div class="nlabel">MEMO · TODAY</div>
-          <button id="memoAll" class="nall">지난 메모 보기 ›</button>
         </div>
         <textarea id="memo" placeholder="컨디션, 통증, 자세 체크..."></textarea>
+      </div>
+      <div class="memo-fold-wrap" style="margin-top:12px">
+        <button id="memoAll" class="nall" type="button" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)">지난 메모 보기 ▾</button>
+        <div id="memoInlineBox" style="display:none;margin-top:8px"></div>
       </div>
     </div>
   </div>
@@ -1958,7 +1961,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.7.3"
+  ver:  "1.7.4"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -7557,13 +7560,13 @@ function closeMemoArchive(){
   var sh = $("memoSheet");
   if(sh) sh.className = "msheet";
 }
-function renderMemoSheet(){
-  var body = $("msBody");
+function renderMemoSheet(targetEl){
+  var body = targetEl || $("msBody");
   if(!body) return;
   clearNode(body);
   var memos = collectMemos();
   if(!memos.length){
-    body.appendChild(el("div","memohint","아직 적어 둔 메모가 없습니다. 메인 화면 MEMO 칸에 적으면 날짜별로 쌓입니다."));
+    body.appendChild(el("div","memohint","아직 적어 둔 메모가 없습니다. MEMO 칸에 적으면 날짜별로 쌓입니다."));
     return;
   }
   memos.forEach(function(m){
@@ -7584,7 +7587,9 @@ function renderMemoSheet(){
         var ta = $("memo");
         if(ta) ta.value = "";
       }
-      renderMemoSheet();
+      renderMemoSheet(body);
+      var ib = $("memoInlineBox");
+      if(ib && ib !== body && ib.style.display !== "none") renderMemoSheet(ib);
       toast("메모를 지웠습니다.");
     };
     row.appendChild(delB);
@@ -9130,7 +9135,19 @@ function boot(){
   };
   $("footSettings").onclick = openSettings;
   var ma = $("memoAll");
-  if(ma) ma.onclick = openMemoArchive;
+  if(ma) ma.onclick = function(){
+    var ib = $("memoInlineBox");
+    if(!ib){ openMemoArchive(); return; }
+    var open = ib.style.display !== "none";
+    if(open){
+      ib.style.display = "none";
+      ma.textContent = "지난 메모 보기 ▾";
+    } else {
+      renderMemoSheet(ib);
+      ib.style.display = "block";
+      ma.textContent = "지난 메모 접기 ▴";
+    }
+  };
   var cc = $("collClose");
   if(cc) cc.onclick = closeColl;
   var mc = $("msClose");
