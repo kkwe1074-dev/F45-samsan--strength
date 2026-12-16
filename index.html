@@ -1329,6 +1329,7 @@ function helpBody(txt){
 .agor{margin:16px 0 12px;font-size:11.5px;letter-spacing:.1em;color:var(--dim2)}
 .agin{width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-family:var(--sans);margin-bottom:8px}
 .agmsg{min-height:18px;margin:12px 2px 0;font-size:12px;color:var(--dim);line-height:1.55}
+.agnote{margin:14px 4px 0;font-size:11.5px;line-height:1.6;color:var(--dim2);word-break:keep-all}
 .agacct{margin:18px 0 0;font-size:12px;color:var(--dim2)}
 .agacct a{color:var(--dim);text-decoration:underline;cursor:pointer}
 .allowrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -1344,12 +1345,13 @@ function helpBody(txt){
 <div id="authGate" class="on">
   <div class="agcard">
     <div class="agbrand">F45 SAMSAN</div>
-    <p class="agsub">F45 삼산 회원 전용 앱입니다.<br>허용된 계정으로 로그인해 주세요.</p>
+    <p class="agsub">F45 삼산 회원 전용 앱입니다.<br>이코치에게 이메일 등록 후 로그인해 주세요.</p>
     <button class="agbtn primary" id="agGoogle" type="button">Google 계정으로 시작하기</button>
     <div class="agor">또는</div>
     <input class="agin" id="agEmail" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
     <button class="agbtn" id="agSend" type="button">이메일로 로그인 링크 받기</button>
     <p class="agmsg" id="agMsg"></p>
+    <p class="agnote">입력하신 이메일은 회원 확인 및 무단 배포 방지 용도로만 사용되며, 그 외 다른 용도로는 절대 사용하지 않습니다.</p>
     <p class="agacct" id="agAcct"></p>
   </div>
 </div>
@@ -1739,7 +1741,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.3.7"
+  ver:  "1.3.8"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
