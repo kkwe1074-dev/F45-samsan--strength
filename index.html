@@ -905,6 +905,19 @@ html[data-theme="light"] .seg button.on.mexp small{color:#8A5C18}
 .days button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .onb-note{font-size:11px;color:var(--dim2);line-height:1.6;margin-top:9px}
 .onb-foot{margin-top:22px}
+.cp-box .cp-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin-bottom:7px}
+.cp-box .cp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.cp-box .cp-row .k{font-size:13.5px;font-weight:800;color:var(--ink)}
+.cp-box .cp-btn{flex:0 0 auto;min-width:68px;padding:6px 12px;border-radius:9px;font-size:12px;font-weight:800;border:1px solid var(--line2);background:var(--card2);color:var(--dim)}
+.cp-box .cp-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cp-box .dchips{gap:4px}
+.cp-box .dchip{padding:5px 0;font-size:11.5px;border-radius:7px}
+.cp-box .cp-note{font-size:11px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;line-height:1.45;margin:4px 0 10px}
+.onb-in.cp-mode{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.onb-in.cp-mode .onb-bar{margin:8px 0 12px}
+.onb-in.cp-mode .onb-h{font-size:21px;margin:0 0 4px}
+.onb-in.cp-mode .onb-p{font-size:12px;margin:0 0 10px;line-height:1.45}
+.onb-in.cp-mode .onb-foot{margin-top:8px}
 .onb-err{color:var(--accent);font-size:12px;margin-top:9px;min-height:17px;font-weight:800}
 .unitpick{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;margin-left:8px;vertical-align:middle}
 .unitpick button{padding:9px 16px;border-radius:8px;font-size:12px;font-weight:900;color:var(--dim)}
@@ -1741,7 +1754,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.4.5"
+  ver:  "1.4.6"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -5602,15 +5615,13 @@ var cpSel = null, cpHost = null;
 /* 6주 종목 선택 본문 */
 function cpIds(){ return cpSel.ids || (cpSel.ids = []); }
 function cyclePickBody(rerender){
-  var box = el("div");
+  var box = el("div","cp-box");
   lifts.forEach(function(L){
-    var card = el("div","setcard");
-    var r = el("div","setrow");
+    var card = el("div","cp-card");
+    var r = el("div","cp-row");
     r.appendChild(el("span","k", L.name));
     var on = has(cpIds(), L.id);
-    var b = el("button", on ? "btn pri" : "btn", on ? "선택됨" : "선택");
-    b.style.marginLeft = "auto";
-    b.style.minWidth = "86px";
+    var b = el("button", on ? "cp-btn on" : "cp-btn", on ? "선택됨" : "해제됨");
     b.onclick = function(){
       if(on) cpSel.ids = cpIds().filter(function(x){ return x !== L.id; });
       else cpSel.ids = cpIds().concat([L.id]);
@@ -5619,8 +5630,6 @@ function cyclePickBody(rerender){
     r.appendChild(b);
     card.appendChild(r);
     /* 종목별 요일 */
-    var drow = el("div");
-    drow.style.padding = "0 0 12px";
     var dch = el("div","dchips");
     dch.style.gridTemplateColumns = "repeat(7,1fr)";
     [1,2,3,4,5,6,0].forEach(function(d){
@@ -5633,11 +5642,10 @@ function cyclePickBody(rerender){
       };
       dch.appendChild(db);
     });
-    drow.appendChild(dch);
-    card.appendChild(drow);
+    card.appendChild(dch);
     box.appendChild(card);
   });
-  var note = el("div","infobox");
+  var note = el("div","cp-note");
   note.textContent = "종목마다 요일을 하나씩 골라 주십시오. 그 요일에만 이번 사이클 기록지에 나옵니다.";
   box.appendChild(note);
   return box;
@@ -5669,7 +5677,7 @@ function openCyclePick(){
 }
 function drawCyclePick(){
   clearNode(cpHost);
-  var wrap = el("div","onb-in");
+  var wrap = el("div","onb-in cp-mode");
   wrap.appendChild(el("div","onb-step","사이클 " + ((S.cyc && S.cyc.num) || 1) + " · 이번 사이클 종목"));
   wrap.appendChild(el("h1","onb-h","이번 사이클 동안 할 종목"));
   wrap.appendChild(el("p","onb-p","고른 종목으로 이번 사이클을 진행합니다. 사이클마다 다시 고를 수 있습니다."));
@@ -5793,6 +5801,7 @@ function renderOnboard(){
   }
 
   if(ob.step === 4){
+    wrap.classList.add("cp-mode");
     if(!cpSel) cpSel = { ids: sesList().slice() };
     wrap.appendChild(el("h1","onb-h","이번 사이클 동안 할 종목"));
     wrap.appendChild(el("p","onb-p","고른 종목으로 이번 사이클을 진행합니다. 사이클마다 다시 고를 수 있습니다."));
@@ -7516,6 +7525,30 @@ function renderSettings(){
   }
 
   c3.appendChild(grp);
+
+  var cycNumRow = el("div","setrow");
+  cycNumRow.appendChild(el("span","k","현재 진행 사이클"));
+  var cycCtrl = el("div","seg2");
+  cycCtrl.style.marginLeft = "auto";
+  var cm = el("button",null,"−");
+  cm.type = "button"; cm.style.minWidth = "34px";
+  var cv = el("span",null, ((S.cyc && S.cyc.num) || 1) + "번째");
+  cv.style.padding = "0 10px"; cv.style.fontWeight = "800"; cv.style.fontSize = "13px"; cv.style.display = "inline-flex"; cv.style.alignItems = "center";
+  var cp = el("button",null,"+");
+  cp.type = "button"; cp.style.minWidth = "34px";
+  cm.onclick = function(){
+    var n = Math.max(1, ((S.cyc && S.cyc.num) || 1) - 1);
+    S.cyc.num = n; saveCycle(); render(); renderSettings();
+    toast("현재 진행 사이클을 " + n + "번째로 맞췄습니다.");
+  };
+  cp.onclick = function(){
+    var n = ((S.cyc && S.cyc.num) || 1) + 1;
+    S.cyc.num = n; saveCycle(); render(); renderSettings();
+    toast("현재 진행 사이클을 " + n + "번째로 맞췄습니다.");
+  };
+  cycCtrl.appendChild(cm); cycCtrl.appendChild(cv); cycCtrl.appendChild(cp);
+  cycNumRow.appendChild(cycCtrl);
+  c3.appendChild(cycNumRow);
 
   var wkWrap = el("div","rowbox");
   var wkHead = el("div","setrow");
