@@ -1754,7 +1754,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.4.9"
+  ver:  "1.5.0"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -5609,7 +5609,7 @@ function toast(msg){
 }
 
 /* ---------- 온보딩 ---------- */
-var ob = { step:1, name:"", gender:"", height:"", weight:"", unit:"kg", mode:"beginner", days:[1,3,5], err:"" };
+var ob = { step:1, kind:"new", name:"", gender:"", height:"", weight:"", unit:"kg", mode:"beginner", days:[1,3,5], cycNum:1, cycWeek:1, cycStart:"", rms:{}, err:"" };
 var cpSel = null, cpHost = null;
 
 /* 6주 종목 선택 본문 */
@@ -5714,14 +5714,36 @@ function renderOnboard(){
   wrap.appendChild(lw);
   wrap.appendChild(lb);
 
+  var totalSteps = 5;
   var bar = el("div","onb-bar");
-  for(var i=0;i<4;i++) bar.appendChild(el("i", i < ob.step ? "on" : ""));
-  wrap.appendChild(el("div","onb-step","F45 삼산 스트랭스 · 시작하기 " + ob.step + "/4"));
+  for(var i=0;i<totalSteps;i++) bar.appendChild(el("i", i < ob.step ? "on" : ""));
+  wrap.appendChild(el("div","onb-step","F45 삼산 스트랭스 · 시작하기 " + ob.step + "/" + totalSteps));
   wrap.appendChild(bar);
 
   if(ob.step === 1){
-    wrap.appendChild(el("h1","onb-h","어떻게 불러 드리면 됩니까?"));
-    wrap.appendChild(el("p","onb-p","이름은 기록지에만 쓰입니다. 언제든 설정에서 바꿀 수 있습니다."));
+    wrap.appendChild(el("h1","onb-h","현재 어디쯤 계신가요?"));
+    wrap.appendChild(el("p","onb-p","진행 상태에 맞춰 필요한 설정만 빠르게 도와드립니다."));
+    var fk = el("div","field");
+    var segk = el("div","seg");
+    segk.style.gridTemplateColumns = "1fr";
+    [
+      ["new","이제 시작하려 해요","새로 시작 · 내 정보, 종목, 시작일 세팅"],
+      ["ongoing","현재 프로그램 진행 중이에요","기존 진행 · 사이클·주차, 1RM(선택) 바로 연결"]
+    ].forEach(function(p){
+      var b = el("button", (ob.kind === p[0] ? "on " : "") + (p[0] === "new" ? "mbeg" : "mexp"));
+      b.style.textAlign = "left"; b.style.padding = "16px 15px";
+      b.appendChild(document.createTextNode(p[1]));
+      b.appendChild(el("small",null,p[2]));
+      b.onclick = function(){ ob.kind = p[0]; renderOnboard(); };
+      segk.appendChild(b);
+    });
+    fk.appendChild(segk);
+    wrap.appendChild(fk);
+  }
+
+  if(ob.step === 2){
+    wrap.appendChild(el("h1","onb-h","기본 정보를 알려 주십시오"));
+    wrap.appendChild(el("p","onb-p","기록지 이름과 체중 기반 시작 무게·영양 목표 계산에만 쓰입니다."));
     var f1 = el("div","field");
     f1.appendChild(el("label",null,"이름 또는 닉네임"));
     var nInp = document.createElement("input");
@@ -5743,49 +5765,42 @@ function renderOnboard(){
     f2.appendChild(seg);
     wrap.appendChild(f2);
 
-    var f3 = el("div","field");
-    var l3 = el("label"); l3.appendChild(document.createTextNode("나이 ")); l3.appendChild(el("em",null,"선택 · 세"));
-    f3.appendChild(l3);
-    var ageInp = document.createElement("input");
-    ageInp.className = "inp"; ageInp.type = "number"; ageInp.inputMode = "numeric"; ageInp.step = "1";
-    ageInp.placeholder = "예: 32";
-    ageInp.value = ob.age || "";
-    ageInp.addEventListener("input", function(){ ob.age = ageInp.value; });
-    f3.appendChild(ageInp);
-    wrap.appendChild(f3);
-  }
-
-  if(ob.step === 2){
-    wrap.appendChild(el("h1","onb-h","몸무게와 키를 알려 주십시오"));
-    wrap.appendChild(el("p","onb-p","체중에 맞춰 시작 무게와 영양 목표를 계산합니다. 나중에 언제든 바꿀 수 있습니다."));
-    var fw = el("div","field");
-    var lw = el("label"); lw.appendChild(document.createTextNode("체중 "));
-    lw.appendChild(el("em",null,"kg"));
-    ob.unit = "kg";
-    fw.appendChild(lw);
+    var g3 = el("div","field");
+    g3.style.display = "grid"; g3.style.gridTemplateColumns = "1fr 1fr 1fr"; g3.style.gap = "8px";
+    var cW = el("div");
+    var lw2 = el("label"); lw2.appendChild(document.createTextNode("체중 ")); lw2.appendChild(el("em",null,"kg"));
+    cW.appendChild(lw2);
     var wInp = document.createElement("input");
     wInp.className = "inp"; wInp.type = "number"; wInp.inputMode = "decimal"; wInp.step = "0.1";
-    wInp.placeholder = "예: 70";
-    wInp.value = ob.weight;
+    wInp.placeholder = "70"; wInp.value = ob.weight;
     wInp.addEventListener("input", function(){ ob.weight = wInp.value; });
-    fw.appendChild(wInp);
-    wrap.appendChild(fw);
+    cW.appendChild(wInp);
 
-    var fh = el("div","field");
-    var lh = el("label"); lh.appendChild(document.createTextNode("키 ")); lh.appendChild(el("em",null,"선택 · cm"));
-    fh.appendChild(lh);
+    var cH = el("div");
+    var lh2 = el("label"); lh2.appendChild(document.createTextNode("키 ")); lh2.appendChild(el("em",null,"cm"));
+    cH.appendChild(lh2);
     var hInp = document.createElement("input");
     hInp.className = "inp"; hInp.type = "number"; hInp.inputMode = "numeric"; hInp.step = "1";
-    hInp.placeholder = "예: 175";
-    hInp.value = ob.height;
+    hInp.placeholder = "175"; hInp.value = ob.height;
     hInp.addEventListener("input", function(){ ob.height = hInp.value; });
-    fh.appendChild(hInp);
-    wrap.appendChild(fh);
+    cH.appendChild(hInp);
+
+    var cA = el("div");
+    var la2 = el("label"); la2.appendChild(document.createTextNode("나이 ")); la2.appendChild(el("em",null,"세"));
+    cA.appendChild(la2);
+    var ageInp = document.createElement("input");
+    ageInp.className = "inp"; ageInp.type = "number"; ageInp.inputMode = "numeric"; ageInp.step = "1";
+    ageInp.placeholder = "32"; ageInp.value = ob.age || "";
+    ageInp.addEventListener("input", function(){ ob.age = ageInp.value; });
+    cA.appendChild(ageInp);
+
+    g3.appendChild(cW); g3.appendChild(cH); g3.appendChild(cA);
+    wrap.appendChild(g3);
   }
 
   if(ob.step === 3){
-    wrap.appendChild(el("h1","onb-h","어떤 모드로 시작할까요?"));
-    wrap.appendChild(el("p","onb-p","베이직은 시작 무게를 자동으로 잡아 드리고, 5×5 Strength는 직접 정하거나 지난 기록을 이어 갑니다."));
+    wrap.appendChild(el("h1","onb-h","어떤 모드로 진행할까요?"));
+    wrap.appendChild(el("p","onb-p","베이직은 시작 무게를 자동으로 잡아 드리고, 5×5 Strength는 1RM 기준으로 증량합니다."));
     var fs = el("div","field");
     var seg2 = el("div","seg");
     [["beginner","베이직","근력 운동이 처음"],["experienced","5×5 Strength","바벨 운동이 익숙"]].forEach(function(p){
@@ -5797,15 +5812,101 @@ function renderOnboard(){
     });
     fs.appendChild(seg2);
     wrap.appendChild(fs);
-    wrap.appendChild(el("p","onb-p","운동 요일은 시작한 뒤 설정에서 종목별로 정하시면 됩니다."));
   }
 
-  if(ob.step === 4){
+  if(ob.step === 4 && ob.kind === "new"){
     wrap.classList.add("cp-mode");
     if(!cpSel) cpSel = { ids: sesList().slice() };
     wrap.appendChild(el("h1","onb-h","이번 사이클 동안 할 종목"));
     wrap.appendChild(el("p","onb-p","고른 종목으로 이번 사이클을 진행합니다. 사이클마다 다시 고를 수 있습니다."));
     wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }));
+  }
+
+  if(ob.step === 4 && ob.kind === "ongoing"){
+    wrap.appendChild(el("h1","onb-h","몇 번째 사이클, 몇 주차인가요?"));
+    wrap.appendChild(el("p","onb-p","지금 진행 중인 사이클과 주차를 고르면 거기에 맞춰 바로 이어집니다."));
+    var cycBox = el("div","setcard");
+    var cr = el("div","setrow");
+    cr.appendChild(el("span","k","현재 진행 사이클"));
+    var cCtrl = el("div","seg2"); cCtrl.style.marginLeft = "auto";
+    var cm = el("button",null,"−"); cm.type = "button"; cm.style.minWidth = "34px";
+    var cv = el("span",null, (ob.cycNum || 1) + "번째");
+    cv.style.padding = "0 10px"; cv.style.fontWeight = "800"; cv.style.fontSize = "13px"; cv.style.display = "inline-flex"; cv.style.alignItems = "center";
+    var cp = el("button",null,"+"); cp.type = "button"; cp.style.minWidth = "34px";
+    cm.onclick = function(){ ob.cycNum = Math.max(1, (ob.cycNum || 1) - 1); renderOnboard(); };
+    cp.onclick = function(){ ob.cycNum = (ob.cycNum || 1) + 1; renderOnboard(); };
+    cCtrl.appendChild(cm); cCtrl.appendChild(cv); cCtrl.appendChild(cp);
+    cr.appendChild(cCtrl);
+    cycBox.appendChild(cr);
+
+    var wkWrap2 = el("div","rowbox");
+    wkWrap2.style.marginTop = "10px"; wkWrap2.style.paddingBottom = "8px";
+    var wkHead2 = el("div","setrow");
+    wkHead2.appendChild(el("span","k","현재 진행 주차"));
+    var maxW = (ob.mode === "beginner") ? 5 : 6;
+    if(ob.cycWeek > maxW) ob.cycWeek = maxW;
+    wkHead2.appendChild(el("span","v", (ob.cycWeek || 1) + "주차"));
+    wkWrap2.appendChild(wkHead2);
+    var wkGrid2 = el("div","cyc-wks");
+    wkGrid2.style.marginTop = "10px";
+    for(var wi=1; wi<=maxW; wi++){
+      (function(wk){
+        var wb = el("button","cyc-wk" + (wk===5?" dl":"") + ((ob.cycWeek||1)===wk?" on":""));
+        wb.type = "button";
+        wb.appendChild(document.createTextNode(wk + "주"));
+        wb.appendChild(el("span",null, wk===5 ? "디로드" : wk===6 ? "1RM" : "증량"));
+        wb.onclick = function(){ ob.cycWeek = wk; renderOnboard(); };
+        wkGrid2.appendChild(wb);
+      })(wi);
+    }
+    wkWrap2.appendChild(wkGrid2);
+    cycBox.appendChild(wkWrap2);
+    wrap.appendChild(cycBox);
+  }
+
+  if(ob.step === 5 && ob.kind === "new"){
+    if(!ob.cycStart) ob.cycStart = todayIso();
+    wrap.appendChild(el("h1","onb-h","언제부터 시작할까요?"));
+    wrap.appendChild(el("p","onb-p","사이클 시작일을 정하면 주차와 요일 일정이 자동으로 잡힙니다."));
+    var sc = el("div","setcard");
+    var sr = el("div","setrow");
+    sr.appendChild(el("span","k","사이클 시작일"));
+    var sIn = document.createElement("input");
+    sIn.className = "cycdate"; sIn.type = "date"; sIn.value = ob.cycStart;
+    sIn.setAttribute("aria-label","사이클 시작일");
+    sIn.onchange = function(){ if(sIn.value) ob.cycStart = sIn.value; renderOnboard(); };
+    sr.appendChild(sIn);
+    sc.appendChild(sr);
+    wrap.appendChild(sc);
+    wrap.appendChild(el("div","infobox","오늘 날짜 그대로 두고 바로 시작하거나, 이번 주 월요일 등 원하는 시작일로 맞출 수 있습니다."));
+  }
+
+  if(ob.step === 5 && ob.kind === "ongoing"){
+    wrap.appendChild(el("h1","onb-h","1RM 기록 (선택)"));
+    wrap.appendChild(el("p","onb-p","알고 계신 1RM이 있으면 적어 주시고, 없으면 비워 두고 바로 넘어가셔도 됩니다. 나중에 설정 › 1RM · 기록에서 언제든 입력할 수 있습니다."));
+    var rc = el("div","setcard");
+    rc.appendChild(segRow("무게 단위", [["kg","KG"],["lb","LB"]], ob.unit || "kg", function(u){
+      ob.unit = u; renderOnboard();
+    }));
+    lifts.forEach(function(L){
+      if(!varList(L.id).length) return;
+      var r = el("div","setrow");
+      r.appendChild(el("span","k", L.name));
+      var w = el("div");
+      w.style.marginLeft = "auto"; w.style.display = "flex"; w.style.alignItems = "center"; w.style.gap = "6px";
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.inputMode = "decimal"; inp.step = "0.5";
+      inp.placeholder = "미입력";
+      inp.value = (ob.rms && ob.rms[L.id]) ? ob.rms[L.id] : "";
+      inp.setAttribute("aria-label", L.name + " 1RM");
+      inp.addEventListener("input", function(){ if(!ob.rms) ob.rms = {}; ob.rms[L.id] = inp.value; });
+      w.appendChild(inp);
+      w.appendChild(el("em","rmunit", ob.unit || "kg"));
+      r.appendChild(w);
+      rc.appendChild(r);
+    });
+    wrap.appendChild(rc);
+    wrap.appendChild(el("div","infobox","지난 훈련 기록은 시작 후 설정 › 지난 훈련 입력에서 날짜별로 직접 적을 수 있습니다."));
   }
 
   var err = el("div","onb-err", ob.err || "");
@@ -5818,7 +5919,7 @@ function renderOnboard(){
     back.onclick = function(){ ob.step--; ob.err = ""; renderOnboard(); };
     row.appendChild(back);
   }
-  var next = el("button","btn pri", ob.step < 4 ? "다음" : "시작하기");
+  var next = el("button","btn pri", ob.step < totalSteps ? "다음" : "시작하기");
   next.onclick = function(){ obNext(); };
   row.appendChild(next);
   foot.appendChild(row);
@@ -5831,23 +5932,32 @@ function renderOnboard(){
 function obNext(){
   ob.err = "";
   if(ob.step === 1){
-    if(!ob.name.replace(/\s+/g,"")){ ob.err = "이름이나 닉네임을 적어 주십시오."; renderOnboard(); return; }
     ob.step = 2; renderOnboard(); return;
   }
   if(ob.step === 2){
-    var kg = (ob.unit === "lb") ? Number(ob.weight) / LB : Number(ob.weight);
+    if(!ob.name.replace(/\s+/g,"")){ ob.err = "이름이나 닉네임을 적어 주십시오."; renderOnboard(); return; }
+    var kg = Number(ob.weight);
     if(!ob.weight || !isFinite(kg) || kg <= 0){ ob.err = "체중을 숫자로 적어 주십시오."; renderOnboard(); return; }
     ob.step = 3; renderOnboard(); return;
   }
-  if(ob.step === 3){ ob.step = 4; if(!cpSel) cpSel = { A:(ses.A||[]).slice(), B:(ses.B||[]).slice() }; renderOnboard(); return; }
-  if(!cpSel || !cpSel.ids || !cpSel.ids.length){ ob.err = "종목을 하나 이상 골라 주십시오."; renderOnboard(); return; }
+  if(ob.step === 3){
+    ob.step = 4;
+    if(ob.kind === "new" && !cpSel) cpSel = { ids: sesList().slice() };
+    renderOnboard(); return;
+  }
+  if(ob.step === 4){
+    if(ob.kind === "new" && (!cpSel || !cpSel.ids || !cpSel.ids.length)){
+      ob.err = "종목을 하나 이상 골라 주십시오."; renderOnboard(); return;
+    }
+    ob.step = 5; renderOnboard(); return;
+  }
   finishOnboard();
 }
 
 function finishOnboard(){
-  var kg = (ob.unit === "lb") ? Number(ob.weight)/LB : Number(ob.weight);
+  var kg = Number(ob.weight);
   S.bw = Math.round(kg*10)/10;
-  S.unit = ob.unit;
+  S.unit = ob.unit || "kg";
   S.profile = {
     name: String(ob.name).replace(/\s+/g," ").slice(0,20),
     gender: ob.gender,
@@ -5860,9 +5970,20 @@ function finishOnboard(){
   put(K.profile, S.profile);
   put(K.bw, S.bw);
   put(K.unit, S.unit);
-  S.cyc = { num:1, week:1, start: todayIso() };
-  put(K.cyc, S.cyc);
-  if(cpSel && cpSel.ids){ cpApply(); }
+  if(ob.kind === "ongoing"){
+    var cNum = Math.max(1, Number(ob.cycNum) || 1);
+    var cWk = Math.max(1, Math.min(cycleWeeks(), Number(ob.cycWeek) || 1));
+    var cStart = addDaysIso(todayIso(), -(cWk - 1) * 7);
+    var cOrigin = addDaysIso(cStart, -(cNum - 1) * cycleSpan());
+    S.cyc = { num: cNum, week: cWk, start: cStart, origin: cOrigin };
+    put(K.cyc, S.cyc);
+  } else {
+    var sIso = ob.cycStart || todayIso();
+    S.cyc = { num: 1, week: 1, start: sIso, origin: sIso };
+    syncCycleFromOrigin();
+    put(K.cyc, S.cyc);
+    if(cpSel && cpSel.ids){ cpApply(); }
+  }
 
   lifts.forEach(function(L){
     if(!MOVES[L.id]) return;
@@ -5874,6 +5995,13 @@ function finishOnboard(){
       m.base = null;
       m.w = null;
     }
+    if(ob.kind === "ongoing" && ob.rms && ob.rms[L.id]){
+      var rv = Number(ob.rms[L.id]);
+      if(isFinite(rv) && rv > 0){
+        var rkg = (S.unit === "lb") ? rv / LB : rv;
+        m.rm = Math.round(rkg * 10) / 10;
+      }
+    }
   });
   saveMoves();
 
@@ -5882,9 +6010,11 @@ function finishOnboard(){
   $("onboard").className = "onb";
   cur = "A";
   render();
-  toast(ob.mode === "experienced"
-    ? "준비 끝! 설정 → 1RM에 최고 무게를 넣으면 무게를 자동으로 잡아 드립니다."
-    : "준비 끝! 오늘 운동을 시작해 보십시오.");
+  toast(ob.kind === "ongoing"
+    ? "세팅 완료! 지난 기록은 설정 › 지난 훈련 입력에서 적을 수 있습니다."
+    : (ob.mode === "experienced"
+      ? "준비 끝! 설정 › 1RM · 기록에서 최고 무게를 넣으면 무게를 자동으로 잡아 드립니다."
+      : "준비 끝! 오늘 운동을 시작해 보십시오."));
 }
 
 /* ---------- 백업 / 복구 ---------- */
