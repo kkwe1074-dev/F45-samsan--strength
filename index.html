@@ -3010,6 +3010,14 @@ function toggleSet(id, idx){
   it.moveName = moveDef(id).name;
   var prevRm = (moveState(id).rm || 0);
   if(!was && isRmWeek() && it.w > 0){
+    var hs0 = (S.rmhist && S.rmhist[id]) ? S.rmhist[id] : [];
+    var prevToday = null;
+    for(var hi=0;hi<hs0.length;hi++){
+      if(hs0[hi] && hs0[hi].d === todayIso()){ prevToday = hs0[hi].v; break; }
+    }
+    it.rmSavedPrev = prevRm > 0 ? prevRm : 0;
+    it.rmHistPrevToday = prevToday;
+    it.rmUpdated = true;
     if(prevRm > 0 && it.w > prevRm){ it.pr = true; it.prevRm = prevRm; }
     else delete it.pr;
   }
@@ -3072,6 +3080,38 @@ function lastFilledIdx(it){
   for(var i=it.reps.length-1;i>=0;i--){ if(Number(it.reps[i]) > 0) return i; }
   return -1;
 }
+function rollbackRmUndo(id, it){
+  if(!it || !it.rmUpdated) return;
+  try{
+    S.rmhist = S.rmhist || {};
+    var hs = S.rmhist[id] || [];
+    var td = todayIso();
+    if(it.rmHistPrevToday !== null && it.rmHistPrevToday !== undefined){
+      for(var i=hs.length-1;i>=0;i--){
+        if(hs[i] && hs[i].d === td){ hs[i].v = it.rmHistPrevToday; break; }
+      }
+    } else {
+      hs = hs.filter(function(x){ return x && x.d !== td; });
+    }
+    S.rmhist[id] = hs;
+    put(K.rmhist, S.rmhist);
+    var m = moveState(id);
+    var prevR = (it.rmSavedPrev && it.rmSavedPrev > 0) ? it.rmSavedPrev : (hs.length ? Number(hs[hs.length-1].v) : 0);
+    if(prevR > 0){
+      m.rm = prevR;
+      var base = snapToStep(prevR * rmPct() / 100, stepOf(moveDef(id)));
+      if(base && base > 0){ m.base = base; m.w = isBeginner() ? planTarget(id) : m.base; }
+    } else {
+      m.rm = null; m.base = null; m.w = null;
+    }
+    saveMoves();
+  }catch(e){}
+  delete it.pr;
+  delete it.prevRm;
+  delete it.rmUpdated;
+  delete it.rmSavedPrev;
+  delete it.rmHistPrevToday;
+}
 function undoLastSet(byId){
   if(byId){
     var l0 = getLog(todayIso());
@@ -3080,13 +3120,15 @@ function undoLastSet(byId){
     if(ix < 0){ toast("되돌릴 세트가 없습니다."); return; }
     it0.reps[ix] = 0;
     if(it0.skip) it0.skip = false;
+    var wasRm = !!it0.rmUpdated;
+    rollbackRmUndo(byId, it0);
     saveLog(l0);
     lastSetDone = null;
     del(K.lastSet);
     stopTimer();
     render();
     if(focusOn){ renderFocus(); renderTimer(); }
-    toast((ix+1) + "세트를 지웠습니다.");
+    toast(wasRm ? "측정 기록과 1RM을 이전 상태로 되돌렸습니다." : ((ix+1) + "세트를 지웠습니다."));
     return;
   }
   if(!lastSetDone){
@@ -3098,6 +3140,7 @@ function undoLastSet(byId){
   if(!l || !l.items || !l.items[lastSetDone.id]){ toast("되돌릴 세트가 없습니다."); return; }
   var it = l.items[lastSetDone.id];
   if(it.reps && it.reps[lastSetDone.idx] !== undefined) it.reps[lastSetDone.idx] = 0;
+  rollbackRmUndo(lastSetDone.id, it);
   saveLog(l);
   lastSetDone = null;
   del(K.lastSet);
