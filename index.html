@@ -6270,10 +6270,9 @@ function manLastWeight(id, dateIso){
 }
 function manBuild(dateIso){
   var sel = {}, dow = dowOf(dateIso);
-  sesList().forEach(function(id){
-    var L = liftById(id);
-    if(!L) return;
-    var on = liftOnDay(L, dow);
+  lifts.forEach(function(L){
+    var id = L.id;
+    var on = has(sesList(), id) && liftOnDay(L, dow);
     sel[id] = { on:on, w: on ? manLastWeight(id, dateIso) : null, sets: setsFor(L) || 5 };
   });
   return sel;
@@ -6282,10 +6281,10 @@ function manSave(){
   if(!manDate || !manSel){ toast("먼저 날짜를 골라 주세요."); return; }
   var items = {};
   var cnt = 0;
-  sesList().forEach(function(id){
+  lifts.forEach(function(L){
+    var id = L.id;
     var st = manSel[id];
-    var L = liftById(id);
-    if(!st || !st.on || !L) return;
+    if(!st || !st.on) return;
     var n = Math.max(0, Math.min(10, Number(st.sets) || 0));
     if(!n) return;
     var reps = [];
@@ -7015,14 +7014,16 @@ function renderSettings(){
   var pickRow = el("div");
   pickRow.appendChild(el("div","setnote","한 종목씩 눌러 고르고, 무게와 세트 수를 적어 주세요."));
   var chips = el("div","manchips");
-  sesList().forEach(function(id){
-    var L = liftById(id);
-    if(!L) return;
+  lifts.forEach(function(L){
+    var id = L.id;
     var st = manSel[id];
     var b = el("button", "manchip" + (st && st.on ? " on" : ""), L.name);
     b.onclick = function(){
       if(!manSel[id]) manSel[id] = { on:false, w:null, sets: setsFor(L) };
       manSel[id].on = !manSel[id].on;
+      if(manSel[id].on && (manSel[id].w === null || manSel[id].w === undefined)){
+        manSel[id].w = manLastWeight(id, manDate);
+      }
       renderSettings();
     };
     chips.appendChild(b);
@@ -7031,10 +7032,10 @@ function renderSettings(){
   mcard2.appendChild(pickRow);
 
   var anyPick = false;
-  sesList().forEach(function(id){
-    var L = liftById(id);
+  lifts.forEach(function(L){
+    var id = L.id;
     var st = manSel[id];
-    if(!L || !st || !st.on) return;
+    if(!st || !st.on) return;
     anyPick = true;
     var r = el("div","manrow2");
     r.appendChild(el("span","nm", L.name));
