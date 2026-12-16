@@ -1567,6 +1567,17 @@ window.F45Allow = {
     await setDoc(doc(db, COLL, e), data);
     return { email: e, name: n };
   },
+  update: async function(oldEmail, newEmail, newName){
+    const oe = String(oldEmail || "").trim().toLowerCase();
+    const ne = String(newEmail || "").trim().toLowerCase();
+    const nn = String(newName || "").trim();
+    if (!ne || ne.indexOf("@") < 0) throw new Error("bad-email");
+    await setDoc(doc(db, COLL, ne), { email: ne, name: nn, updatedAt: Date.now() }, { merge: true });
+    if (oe && oe !== ne) {
+      await deleteDoc(doc(db, COLL, oe));
+    }
+    return { email: ne, name: nn };
+  },
   remove: async function(email){
     await deleteDoc(doc(db, COLL, String(email || "").toLowerCase()));
   }
@@ -2346,7 +2357,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.9.9"
+  ver:  "2.0.0"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -9389,14 +9400,45 @@ function renderSettings(){
         if(name) info.appendChild(el("div","allowname", name));
         info.appendChild(el("div","allowmail", mail));
         row.appendChild(info);
+        var btns = el("div");
+        btns.style.display = "flex"; btns.style.gap = "6px"; btns.style.flexShrink = "0";
+        var ed = el("button","allowdel","수정");
+        ed.type = "button";
+        ed.onclick = function(){
+          clearNode(row);
+          row.style.flexDirection = "column";
+          row.style.alignItems = "stretch";
+          row.style.gap = "8px";
+          var inN = document.createElement("input"); inN.className = "agin"; inN.placeholder = "회원 이름"; inN.value = name || "";
+          var inE = document.createElement("input"); inE.className = "agin"; inE.placeholder = "이메일 주소"; inE.value = mail || "";
+          var act = el("div"); act.style.display = "flex"; act.style.gap = "8px";
+          var bSave = el("button","btn","저장"); bSave.type = "button"; bSave.style.flex = "1";
+          var bCan = el("button","allowdel","취소"); bCan.type = "button"; bCan.style.flex = "1";
+          bSave.onclick = function(){
+            bSave.disabled = true;
+            window.F45Allow.update(mail, inE.value, inN.value).then(function(){
+              toast("명단을 수정했습니다.");
+              drawAllow();
+            }).catch(function(e){
+              bSave.disabled = false;
+              toast(e && e.message === "bad-email" ? "올바른 이메일을 입력해 주세요." : "수정 실패");
+            });
+          };
+          bCan.onclick = function(){ renderAllowRows(); };
+          act.appendChild(bCan); act.appendChild(bSave);
+          row.appendChild(inN); row.appendChild(inE); row.appendChild(act);
+        };
         var x = el("button","allowdel","삭제");
+        x.type = "button";
         x.onclick = function(){
           x.textContent = "확인";
           x.onclick = function(){
             window.F45Allow.remove(mail).then(function(){ toast("명단에서 지웠습니다."); drawAllow(); }).catch(function(e){ toast("지우지 못했습니다 (" + ((e && e.code) || "") + ")"); });
           };
         };
-        row.appendChild(x);
+        btns.appendChild(ed);
+        btns.appendChild(x);
+        row.appendChild(btns);
         alist.appendChild(row);
       });
     }
