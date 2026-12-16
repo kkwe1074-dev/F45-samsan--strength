@@ -88,6 +88,9 @@ html[data-theme="light"] .logo-b{display:block}
 .tprog-bar i{display:block;height:100%;background:var(--accent,var(--ink));transition:width .25s ease}
 .fhint{margin:4px 0 10px;padding:8px 11px;border-radius:6px;background:rgba(217,170,74,.10);border:1px solid rgba(217,170,74,.32);font:500 11.5px/1.45 var(--sans);color:var(--muted)}
 .set-flogo{display:block;margin:10px auto 0;height:18px;width:auto;opacity:.26;pointer-events:none}
+.hist-acts{display:flex;gap:6px;align-items:center}
+.hsc.del{color:var(--accent);border-color:rgba(224,54,74,.38)}
+.hsc.del.arm{background:var(--accent);color:#fff;border-color:var(--accent)}
 html[data-theme="light"] .set-flogo-w{display:none}
 html:not([data-theme="light"]) .set-flogo-b{display:none}
 .memomini{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 8px}
@@ -1510,7 +1513,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.1.8"
+  ver:  "1.1.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -4018,6 +4021,35 @@ function renderCal(){
   }
 }
 
+function editHistoryDay(dIso){
+  var l = getLog(dIso);
+  manDate = dIso;
+  var dc = manDefaultCyc(dIso);
+  manCycNum = dc.num; manCycWeek = dc.week;
+  manSel = {};
+  if(l && l.items){
+    Object.keys(l.items).forEach(function(id){
+      var it = l.items[id];
+      if(doneCountOf(it) <= 0) return;
+      var rp = (it.reps || []).slice(0, 5);
+      var stCnt = Math.max(1, Math.min(5, rp.length));
+      while(rp.length < 5) rp.push(0);
+      manSel[id] = { on:true, w: (it.w !== null && it.w !== undefined) ? Number(it.w) : null, sets: stCnt, reps: rp };
+    });
+  }
+  if($("menuSheet")) $("menuSheet").className = "msheet";
+  setSub = "manual";
+  document.body.classList.add("settings-open");
+  renderSettings();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function deleteHistoryDay(dIso){
+  try{ localStorage.removeItem(K.log(dIso)); }catch(e){}
+  if(typeof logCache === "object" && logCache) delete logCache[dIso];
+  render();
+  renderHistory();
+  toast("기록을 삭제했습니다.");
+}
 /* ---------- 최근 기록 ---------- */
 function renderHistory(){
   var box = $("history");
@@ -4035,11 +4067,31 @@ function renderHistory(){
     hd.appendChild(document.createTextNode(i === 0 ? "오늘" : k.slice(5).replace("-","/")));
     var durSec = Number(l.dur) || Number(l.acc) || 0;
     hd.appendChild(el("span",null, ids.length + "종목" + (durSec ? " · 운동 " + fmtDur(durSec) : "")));
-    if(i === 0){
-      var scb = el("button","hsc","카드로 보기");
-      scb.onclick = openShareCard;
-      hd.appendChild(scb);
-    }
+    var acts = el("div","hist-acts");
+    (function(dayKey, isToday){
+      if(isToday){
+        var scb = el("button","hsc","카드");
+        scb.onclick = function(){ openShareCard(dayKey); };
+        acts.appendChild(scb);
+      }
+      var eb = el("button","hsc","수정");
+      eb.onclick = function(){ editHistoryDay(dayKey); };
+      acts.appendChild(eb);
+      var db = el("button","hsc del","삭제");
+      db.onclick = function(){
+        if(db.classList.contains("arm")){
+          deleteHistoryDay(dayKey);
+        } else {
+          db.classList.add("arm");
+          db.textContent = "확인";
+          setTimeout(function(){
+            if(db && db.parentNode){ db.classList.remove("arm"); db.textContent = "삭제"; }
+          }, 3000);
+        }
+      };
+      acts.appendChild(db);
+    })(k, i === 0);
+    hd.appendChild(acts);
     card.appendChild(hd);
     ids.forEach(function(id){
       var it = l.items[id];
