@@ -1737,7 +1737,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.3.5"
+  ver:  "1.3.6"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3630,16 +3630,17 @@ function restCard(){
 function missedCard(){
   var missed = missedWeekLifts();
   if(!missed.length) return null;
+  var wk = (S.cyc && S.cyc.week) || 1;
   var c = el("div","misscard");
-  c.appendChild(el("div","mc-k","CATCH UP · 이번 주 보충"));
-  c.appendChild(el("div","mc-t","이번 주 못 한 운동이 있습니다"));
+  c.appendChild(el("div","mc-k", wk + "주차 · 못 한 운동"));
+  c.appendChild(el("div","mc-t", wk + "주차에 아직 못 한 운동이 있습니다"));
   c.appendChild(el("div","mc-s","오늘 바로 진행하면 세트 타이머와 다음 무게 기록까지 그대로 이어집니다."));
   var list = el("div","misslist");
   missed.forEach(function(m){
     var row = el("div","missrow");
     var info = el("div","missinfo");
     info.appendChild(el("div","missname", m.lift.name));
-    info.appendChild(el("div","missdow", DOW[m.dow] + "요일 예정"));
+    info.appendChild(el("div","missdow", wk + "주차 " + DOW[m.dow] + "요일에 못 한 운동"));
     var btn = el("button","missbtn","오늘 바로 하기");
     btn.onclick = function(){ pullLiftToday(m.lift.id); };
     row.appendChild(info);
@@ -3692,8 +3693,9 @@ function liftCard(L){
 
   if(isPulledToday(id) && !liftOnDay(L, new Date().getDay())){
     var pt = el("div","pulltag");
+    var wk = (S.cyc && S.cyc.week) || 1;
     var d0 = liftDays(L)[0];
-    pt.appendChild(document.createTextNode("보충 운동 · " + (d0 !== undefined ? DOW[d0] + "요일 예정" : "이번 주 밀린 종목")));
+    pt.appendChild(document.createTextNode(d0 !== undefined ? (wk + "주차 " + DOW[d0] + "요일에 못 한 운동") : (wk + "주차에 못 한 운동")));
     if(doneN === 0){
       var rm = el("button","pullrm","빼기");
       rm.onclick = function(){ unpullLiftToday(id); };
