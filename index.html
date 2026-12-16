@@ -1163,6 +1163,10 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
 .scard{position:fixed;inset:0;z-index:140;display:none;background:var(--bg)}
 .scard.on{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .scard-in{min-height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 26px) 22px calc(env(safe-area-inset-bottom) + 92px)}
+.scard-in.rm6{border:1.5px solid rgba(229,169,59,.65);border-radius:18px;box-shadow:0 0 0 1px rgba(229,169,59,.18),0 18px 42px rgba(229,169,59,.14)}
+.scard-in.rm6 .sc-meta{color:#E5A93B}
+.sc-l-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sc-pr{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#F5B342,#D98A16);color:#0F1013;font-size:10px;font-weight:900;letter-spacing:.4px;line-height:1.2}
 .sc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .sc-logo{width:80px;height:auto;display:block}
 .sc-date{font-family:"Barlow Condensed",var(--sans);font-size:13px;letter-spacing:2.6px;color:var(--dim);font-weight:700;padding-top:6px;text-transform:uppercase}
@@ -1639,6 +1643,7 @@ function convTxt(kg){
 function stepOf(def){ return (def && def.step) ? def.step : 2.5; }
 function rmPct(){ var n = Number(S.rmpct); return (n === 70 || n === 75) ? n : 75; }
 function isDeload(){ return !!(S.cyc && S.cyc.week === 5); }
+function isRmWeek(){ return !!(S.cyc && S.cyc.week === 6 && !isBeginner()); }
 function rmWeightFor(id){
   var m = moveState(id);
   if(!m.rm) return null;
@@ -1739,8 +1744,8 @@ function setCycleStart(iso){
 }
 function cycleSpan(){ return cycleWeeks() * 7; }
 function dlReps(){ return 10; }
-function setsFor(L){ return isBeginner() ? 5 : ((L && L.sets) || 5); }
-function goalRepsFor(L){ return isBeginner() ? 10 : (isDeload() ? dlReps() : ((L && L.reps) || 5)); }
+function setsFor(L){ return isBeginner() ? 5 : (isRmWeek() ? 1 : ((L && L.sets) || 5)); }
+function goalRepsFor(L){ return isBeginner() ? 10 : (isDeload() ? dlReps() : (isRmWeek() ? 1 : ((L && L.reps) || 5))); }
 function dlTarget(id){
   var m = moveState(id);
   var step = stepOf(moveDef(id));
@@ -2584,7 +2589,7 @@ function renderFocus(){
     box.appendChild(el("div","fxall","오늘 운동 완료. 수고하셨습니다."));
   }
 
-  if(!isBeginner()){
+  if(!isBeginner() && !isRmWeek()){
     var stm = el("div","fxtimer");
     var str = el("div","fxtr");
     var sclk = el("div","fxclk" + (sessRunning() ? " run" : ""), fmtSec(sessElapsedSec()));
@@ -2863,13 +2868,23 @@ function toggleSet(id, idx){
   if(it.skip && arr[idx] > 0) it.skip = false;
   it.move = varIdOf(id);
   it.moveName = moveDef(id).name;
+  var prevRm = (moveState(id).rm || 0);
+  if(!was && isRmWeek() && it.w > 0){
+    if(prevRm > 0 && it.w > prevRm){ it.pr = true; it.prevRm = prevRm; }
+    else delete it.pr;
+  }
   saveLog(l);
+  if(!was && isRmWeek() && it.w > 0){
+    setOneRM(id, it.w, true);
+  }
   if(!was){
     lastSetDone = { id:id, idx:idx, date:todayIso() };
     put(K.lastSet, JSON.stringify(lastSetDone));
     if(allTodayDone()){
       sessFinish();
-      if(!isBeginner()){
+      if(isRmWeek()){
+        toast(it.pr ? ("★ NEW PR! " + L.name + " " + fmtW(it.w) + " · 1RM 측정 완료") : "1RM 측정 완료! 수고하셨습니다.");
+      } else if(!isBeginner()){
         var l3 = getLog(todayIso());
         toast("오늘 운동 끝 · " + fmtDur(l3 && (l3.dur || l3.acc) || sessElapsedSec()));
       }
@@ -2886,6 +2901,8 @@ function toggleSet(id, idx){
         startTimer(restSecFor(id));
         toast((idx+1) + "세트 완료 · " + Math.round(tDur/60*10)/10 + "분 휴식");
       }
+    } else if(isRmWeek()){
+      toast(it.pr ? ("★ NEW PR! " + L.name + " " + fmtW(it.w)) : (L.name + " 1RM 기록 완료"));
     } else {
       toast((idx+1) + "세트 완료 · " + fmtSec(sessElapsedSec()));
     }
@@ -4390,15 +4407,27 @@ function flashScreen(){
 /* ---------- 오늘 기록 카드 ---------- */
 var cardDay = null;
 function cardDayIso(){ return cardDay || todayIso(); }
+function prevBestRmBefore(id, dIso){
+  var hs = (S.rmhist && S.rmhist[id]) ? S.rmhist[id] : [];
+  var best = 0;
+  for(var i=0;i<hs.length;i++){
+    var x = hs[i];
+    if(x && x.d && x.d < dIso && Number(x.v) > best) best = Number(x.v);
+  }
+  return best;
+}
 function cardRows(dIso){
-  var l = getLog(dIso || cardDayIso()) || {};
+  var cd = dIso || cardDayIso();
+  var l = getLog(cd) || {};
   var rows = [];
   Object.keys(l.items || {}).forEach(function(id){
     var it = l.items[id];
     var n = doneCountOf(it);
     if(n <= 0) return;
     var L = liftById(id);
-    rows.push({ name: it.moveName || (L ? L.name : id), w: it.w, goal: L ? goalRepsFor(L) : 5, reps: (it.reps || []).slice(0, n) });
+    var pb = prevBestRmBefore(id, cd);
+    var isPr = !!(it.pr || (pb > 0 && Number(it.w) > pb));
+    rows.push({ name: it.moveName || (L ? L.name : id), w: it.w, goal: L ? goalRepsFor(L) : 5, reps: (it.reps || []).slice(0, n), pr: isPr });
   });
   return { log: l, rows: rows };
 }
@@ -4460,7 +4489,10 @@ function openShareCard(dIso){
   box.appendChild(el("div","sc-name", nm));
   var meta = [];
   var cm = cycleMetaForDate(cd);
+  var isRm6 = cm.indexOf("6주차") >= 0;
+  box.classList.toggle("rm6", isRm6);
   if(cm){ meta.push(cm); }
+  if(isRm6){ meta.push("★ 1RM TEST"); }
   box.appendChild(el("div","sc-meta", meta.join("  ·  ")));
   box.appendChild(el("div","sc-rule"));
 
@@ -4471,7 +4503,10 @@ function openShareCard(dIso){
     var lf = el("div","sc-l");
     var L = null;
     lifts.forEach(function(x){ if(x.id && (x.name === r.name || x.name === String(r.name))) L = x; });
-    lf.appendChild(el("b",null, r.name));
+    var ltop = el("div","sc-l-top");
+    ltop.appendChild(el("b",null, r.name));
+    if(r.pr) ltop.appendChild(el("span","sc-pr","★ PR"));
+    lf.appendChild(ltop);
     lf.appendChild(el("i",null, r.reps.length + "세트"));
     var rt = el("div","sc-r");
     rt.appendChild(el("b",null, fmtW(r.w)));
@@ -4505,7 +4540,7 @@ function openShareCard(dIso){
   var foot = el("div","sc-foot");
   foot.appendChild(el("span",null,"F45 SAMSAN · STRENGTH"));
   var durSec = Number(d.log.dur) || Number(d.log.acc) || 0;
-  foot.appendChild(el("span",null, durSec ? "소요 시간 " + fmtDur(durSec) : "5×5 LOG"));
+  foot.appendChild(el("span",null, isRm6 ? "1RM TEST" : (durSec ? "소요 시간 " + fmtDur(durSec) : "5×5 LOG")));
   box.appendChild(foot);
 
   sc.classList.add("on");
@@ -4563,14 +4598,27 @@ function buildCardCanvas(noLogo){
   tx(ctx, nm, PAD, PAD + 300, '900 94px Pretendard', C.ink);
   var meta = [];
   var cm = cycleMetaForDate(cardDayIso());
+  var isRm6 = cm.indexOf("6주차") >= 0;
+  if(isRm6){
+    ctx.strokeStyle = "#E5A93B"; ctx.lineWidth = 4;
+    rr(ctx, 28, 28, W - 56, H - 56, 28); ctx.stroke();
+  }
   if(cm){ meta.push(cm); }
-  if(meta.length) tx(ctx, meta.join("   ·   "), PAD, PAD + 364, '800 31px Pretendard', C.dim);
+  if(isRm6){ meta.push("★ 1RM TEST"); }
+  if(meta.length) tx(ctx, meta.join("   ·   "), PAD, PAD + 364, '800 31px Pretendard', isRm6 ? "#E5A93B" : C.dim);
 
   ctx.fillStyle = C.line; ctx.fillRect(PAD, PAD + 412, W - PAD * 2, 2);
 
   var y = rowsStart, sets = 0, vol = 0;
   d.rows.forEach(function(r){
     tx(ctx, String(r.name), PAD, y + 46, '900 44px Pretendard', C.ink);
+    if(r.pr){
+      ctx.font = '900 44px Pretendard';
+      var nw = ctx.measureText(String(r.name)).width;
+      var px = PAD + nw + 18, py = y + 14, pw = 96, ph = 38;
+      ctx.fillStyle = "#E5A93B"; rr(ctx, px, py, pw, ph, 19); ctx.fill();
+      tx(ctx, "★ PR", px + pw/2, py + 27, '900 22px Pretendard', "#0F1013", "center");
+    }
     tx(ctx, r.reps.length + "세트", PAD, y + 84, '700 27px Pretendard', C.dim2);
     tx(ctx, fmtW(r.w), W - PAD, y + 50, '700 56px "Barlow Condensed", Pretendard', C.ink, "right");
     var dotR = 11, gap = 30, dx = W - PAD;
@@ -4601,7 +4649,7 @@ function buildCardCanvas(noLogo){
   var fy = H - 84;
   tx(ctx, "F45 SAMSAN · STRENGTH", PAD, fy, '800 24px Pretendard', C.dim2, "left", 3);
   var durSec = Number(d.log.dur) || Number(d.log.acc) || 0;
-  tx(ctx, durSec ? "소요 시간 " + fmtDur(durSec) : "5×5 LOG", W - PAD, fy, '800 24px Pretendard', C.dim2, "right", 3);
+  tx(ctx, isRm6 ? "1RM TEST" : (durSec ? "소요 시간 " + fmtDur(durSec) : "5×5 LOG"), W - PAD, fy, '800 24px Pretendard', isRm6 ? "#E5A93B" : C.dim2, "right", 3);
 
   return { canvas: cv, name: "F45-기록-" + nm + "-" + cardDayIso().replace(/-/g, "") + ".png" };
 }
@@ -4728,7 +4776,7 @@ function renderTimer(){
   var clk = $("tClock"), tog = $("tToggle"), msg = $("tMsg");
   if(!clk) return;
   var dock = $("timerDock");
-  if(dock) dock.className = "timer-dock" + ((isBeginner() && (tRunning || tUp) && !focusOn) ? " live" : "");
+  if(dock) dock.className = "timer-dock" + ((isBeginner() && !isRmWeek() && (tRunning || tUp) && !focusOn) ? " live" : "");
   try{ document.body.classList.toggle("timer-live", dock && dock.className.indexOf("live") >= 0); }catch(e){}
   clk.textContent = fmtSec(tLeft);
   var fc = $("fxClk");
@@ -7508,9 +7556,6 @@ function boot(){
     if(!todayLiftsByDay().length){
       toast("오늘은 휴식입니다.");
       return;
-    }
-    if(rmWeekNeeded() && !sessRunning()){
-      if(openRMWeek(function(){ openFocus(); })) return;
     }
     openFocus();
   };
