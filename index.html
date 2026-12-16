@@ -2459,7 +2459,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.0.8"
+  ver:  "2.0.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6429,11 +6429,20 @@ function renderTeamBoard(){
           var recRow = el("div"); recRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px";
           var recTxt = el("span","tb-csub","추천 목표 계산 중…"); recTxt.style.marginBottom = "0";
           var recBtn = el("button","tb-btn","🎯 추천값 채우기"); recBtn.type = "button";
+          function suggestTitleFor(goalVal){
+            var gTxt = Number(goalVal || 0).toLocaleString();
+            if(selMode === "sessions") return "이번 주 F45 삼산 " + gTxt + "세션 출석 도전!";
+            if(selMode === "lift") return "이번 주 " + (liftNames[selLift] || "종목") + " 합산 " + gTxt + "kg 도전!";
+            return "이번 주 F45 삼산 합산 " + gTxt + "kg 도전!";
+          }
           function applySuggest(forceFill){
             window.F45Team.getSuggestedGoal(selMode, selLift).then(function(sg){
               if(!sg) return;
               recTxt.textContent = "추천 " + sg.goal.toLocaleString() + (selMode === "sessions" ? "회" : "kg") + " (" + sg.basis + ")";
-              if(forceFill) gIn.value = sg.goal;
+              if(forceFill){
+                gIn.value = sg.goal;
+                tIn.value = suggestTitleFor(sg.goal);
+              }
             }).catch(function(){ recTxt.textContent = ""; });
           }
           recBtn.onclick = function(){ applySuggest(true); toast("추천 목표를 채웠어요."); };
