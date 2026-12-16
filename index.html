@@ -2357,7 +2357,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.0.0"
+  ver:  "2.0.1"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6124,15 +6124,22 @@ function renderTeamBoard(){
       stat.appendChild(el("span",null, vol.totalKg.toLocaleString() + " kg / " + goal.toLocaleString() + " kg"));
       stat.appendChild(el("span",null, pct + "%"));
       card.appendChild(stat);
+      var desc = el("div","tb-csub");
+      desc.style.marginTop = "10px";
+      desc.style.marginBottom = "0";
+      desc.textContent = "이번 주(월~일) 동안 F45 삼산 회원 전체가 완료한 운동의 총 볼륨(무게 × 횟수 × 세트)이 자동으로 합산돼요.";
+      card.appendChild(desc);
       if(isAdm){
         var box = el("div"); box.style.marginTop = "12px"; box.style.paddingTop = "12px"; box.style.borderTop = "1px solid var(--line)";
-        var tIn = document.createElement("input"); tIn.className = "agin"; tIn.value = ch.title || ""; tIn.placeholder = "챌린지 제목";
-        var gIn = document.createElement("input"); gIn.className = "agin"; gIn.type = "number"; gIn.value = goal; gIn.placeholder = "목표 볼륨 (kg)"; gIn.style.marginTop = "6px";
-        var sb = el("button","btn wide","챌린지 목표 저장"); sb.style.marginTop = "8px";
+        var l1 = el("div","tb-csub","챌린지 제목"); l1.style.marginBottom = "4px";
+        var tIn = document.createElement("input"); tIn.className = "agin"; tIn.value = ch.title || ""; tIn.placeholder = "예: 이번 주 50톤 돌파!";
+        var l2 = el("div","tb-csub","목표 볼륨 (kg)"); l2.style.marginTop = "8px"; l2.style.marginBottom = "4px";
+        var gIn = document.createElement("input"); gIn.className = "agin"; gIn.type = "number"; gIn.value = goal; gIn.placeholder = "목표 볼륨 (kg)";
+        var sb = el("button","btn wide","챌린지 목표 저장"); sb.style.marginTop = "10px";
         sb.onclick = function(){
           window.F45Team.setChallenge(tIn.value, gIn.value).then(function(){ toast("챌린지 저장됨"); renderTeamBoard(); }).catch(function(){ toast("저장 실패"); });
         };
-        box.appendChild(tIn); box.appendChild(gIn); box.appendChild(sb);
+        box.appendChild(l1); box.appendChild(tIn); box.appendChild(l2); box.appendChild(gIn); box.appendChild(sb);
         card.appendChild(box);
       }
       body.appendChild(card);
