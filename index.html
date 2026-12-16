@@ -2116,7 +2116,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.9.1"
+  ver:  "1.9.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -4122,10 +4122,36 @@ function nextCard(){
 
 function nextLiftDay(){
   var dw0 = new Date().getDay();
+  var curW = (S.cyc && S.cyc.week) || 1;
+  var total = totalWeeks();
+  var curEnd = weekEndIso();
   for(var i=1;i<=7;i++){
     var d = (dw0 + i) % 7;
+    var nextIso = addDays(todayIso(), i);
+    var overWeek = curEnd && nextIso > curEnd;
+    var wkNext = overWeek ? (curW >= total ? 1 : curW + 1) : curW;
     var names = [];
-    sesList().forEach(function(id){ var L = liftById(id); if(L && liftOnDay(L, d)) names.push(L.name); });
+    sesList().forEach(function(id){
+      var L = liftById(id);
+      if(!L || !liftOnDay(L, d)) return;
+      var m2 = moveState(L.id), wt = null;
+      var nx = (S.next && S.next[L.id]) ? S.next[L.id] : null;
+      if(wkNext === 6 && !isBeginner()){
+        names.push(L.name + " 1RM 측정");
+      } else if(wkNext === 5 && !isBeginner()){
+        wt = dlTarget(L.id);
+        names.push(L.name + ((wt === null || wt === undefined) ? "" : " " + fmtW(wt)));
+      } else {
+        if(nx && nx.w !== null && nx.w !== undefined && nextIso >= (nx.d || todayIso())) wt = nx.w;
+        else if(m2.rm && !isBeginner()){
+          var pct = (typeof WK_PCT !== "undefined" && WK_PCT[wkNext]) ? WK_PCT[wkNext] : rmPct();
+          wt = snapToStep(m2.rm * pct / 100, stepOf(moveDef(L.id)));
+        } else if(isBeginner()){
+          wt = planTarget(L.id);
+        }
+        names.push(L.name + ((wt === null || wt === undefined) ? "" : " " + fmtW(wt)));
+      }
+    });
     if(names.length) return { gap:i, dow:d, names:names };
   }
   return null;
