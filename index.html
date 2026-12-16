@@ -2156,21 +2156,58 @@ window.F45Team = {
     const key = "coachmsg_" + me.replace(/[^a-z0-9]/g, "_");
     try { await deleteDoc(doc(db, "strength_presence", key)); } catch(_) {}
   },
+  syncMyProg: async function(info){
+    const em = this._email();
+    if (!em || !info) return;
+    const sig = JSON.stringify(info);
+    if (window._lastProgSyncSig === sig) return;
+    window._lastProgSyncSig = sig;
+    const key = "prog_" + em.replace(/[^a-z0-9]/g, "_");
+    try {
+      await setDoc(doc(db, "strength_presence", key), Object.assign({
+        kind: "prog",
+        email: em,
+        updatedAt: Date.now()
+      }, info));
+    } catch(_) {}
+  },
   listMemberProgress: async function(todayStr){
     const allowSnap = await getDocs(collection(db, "strength_allowed"));
-    const userSnap = await getDocs(collection(db, "strength_userdata"));
+    const presSnap = await getDocs(collection(db, "strength_presence"));
+    const pMap = {};
+    presSnap.forEach(function(d){
+      const x = d.data() || {};
+      if (x.kind === "prog" && x.email) pMap[String(x.email).toLowerCase()] = x;
+    });
     const uMap = {};
-    userSnap.forEach(function(d){ uMap[String(d.id || "").toLowerCase()] = (d.data() && d.data().data) || {}; });
+    try {
+      const userSnap = await getDocs(collection(db, "strength_userdata"));
+      userSnap.forEach(function(d){ uMap[String(d.id || "").toLowerCase()] = (d.data() && d.data().data) || {}; });
+    } catch(_) {}
     const rows = [];
     const tMs = todayStr ? new Date(todayStr + "T00:00:00").getTime() : Date.now();
     allowSnap.forEach(function(d){
       const a = d.data() || {};
       const em = String(a.email || d.id || "").toLowerCase();
       if (!em) return;
+      const p = pMap[em] || null;
       const raw = uMap[em] || null;
       let mode = "unstarted", cycleNum = 0, week = 0, startIso = "", lastDone = "", sessions = 0;
       let profName = String(a.name || "").trim();
-      if (raw) {
+      if (p) {
+        if (p.name && !profName) profName = String(p.name).trim();
+        mode = (p.mode === "beginner") ? "beginner" : "strength";
+        cycleNum = Number(p.cycleNum || 1);
+        startIso = String(p.startIso || "");
+        if (startIso) {
+          const sMs = new Date(startIso + "T00:00:00").getTime();
+          week = Math.max(1, Math.min(6, Math.floor((tMs - sMs) / (7 * 86400000)) + 1));
+        } else {
+          week = Math.max(1, Math.min(6, Number(p.week || 1)));
+        }
+        sessions = Number(p.sessions || 0);
+        lastDone = String(p.lastDone || "");
+      } else if (raw) {
         try {
           const pr = raw.st55_profile ? JSON.parse(raw.st55_profile) : null;
           if (pr && pr.name && !profName) profName = String(pr.name).trim();
@@ -2764,7 +2801,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.4.6"
+  ver:  "2.4.7"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6715,6 +6752,18 @@ function refreshTeamBar(){
   bar.onclick = openTeamBoard;
   if(!window.F45Team) return;
   syncMySchedToTeam();
+  try{
+    var hKeys = Object.keys(S.hist || {}).filter(function(k){ return S.hist[k] && (S.hist[k].done || (S.hist[k].sets && S.hist[k].sets.length)); }).sort();
+    window.F45Team.syncMyProg({
+      name: (S.profile && S.profile.name) ? S.profile.name : "",
+      mode: isBeginner() ? "beginner" : "strength",
+      cycleNum: (S.cyc && S.cyc.num) ? S.cyc.num : 1,
+      week: cycleWeekOf(todayIso()) || (S.cyc && S.cyc.week) || 1,
+      startIso: (S.cyc && S.cyc.start) ? S.cyc.start : "",
+      sessions: hKeys.length,
+      lastDone: hKeys.length ? hKeys[hKeys.length - 1] : ""
+    });
+  }catch(_){}
   var ti = todayIso();
   var myTodayOn = mySchedSummary().todayOn;
   var isAdm = !!(window.F45AUTH && window.F45AUTH.admin);
