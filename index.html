@@ -2369,7 +2369,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.0.4"
+  ver:  "2.0.5"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6251,6 +6251,11 @@ function renderTeamBoard(){
       top.appendChild(hd);
       top.appendChild(el("div","tb-csub","절대 무게가 아니라 체중 대비 1RM 비율로 티어를 비교해요. 기본은 공개이며 원할 때 언제든 비공개로 끌 수 있습니다."));
       body.appendChild(top);
+      if(isBeginnerSafe()){
+        var begNote = el("div","tb-note");
+        begNote.innerHTML = '<b>🔥 지금은 기본기를 쌓는 베이직 모드예요</b><p>열심히 훈련해서 5×5 스트렝스 모드로 올라오면 내 체중 대비 티어도 함께 겨룰 수 있습니다. 조금만 더 쌓아 봅시다!</p>';
+        body.appendChild(begNote);
+      }
 
       var ltabs = el("div","tb-tabs");
       [["squat","스쿼트"],["dead","데드"],["bench","벤치"],["ohp","OHP"]].forEach(function(pair){
