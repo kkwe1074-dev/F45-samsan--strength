@@ -2638,7 +2638,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.2.5"
+  ver:  "2.2.6"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6423,16 +6423,17 @@ function maybePromptUserName(){
     var gate = document.getElementById("authGate");
     if(gate && gate.classList.contains("on")) return;
     window._namePromptShown = true;
-    var ov = el("div","modal");
+    var ov = el("div","modal on");
+    ov.style.display = "flex";
     ov.style.zIndex = "950";
-    var box = el("div","modalbox");
-    box.appendChild(el("div","modalh","👋 기본 정보를 알려주세요"));
-    box.appendChild(el("div","modalp","회원 확인과 안내를 위해 이름과 전화번호를 확인해 주세요. 입력하시면 내 정보에 바로 저장됩니다."));
+    var box = el("div","modal-box");
+    box.appendChild(el("div","modal-t","👋 기본 정보를 알려주세요"));
+    box.appendChild(el("div","modal-d","회원 확인과 안내를 위해 이름과 전화번호를 확인해 주세요. 입력하시면 내 정보에 바로 저장됩니다."));
     var inp = document.createElement("input");
     inp.className = "agin";
     inp.type = "text";
     inp.placeholder = "이름 (예: 김지윤)";
-    inp.style.marginTop = "10px";
+    inp.style.marginTop = "4px";
     var pre = curN || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "";
     inp.value = pre;
     box.appendChild(inp);
@@ -6443,13 +6444,13 @@ function maybePromptUserName(){
     pInp.style.marginTop = "8px";
     pInp.value = curP;
     box.appendChild(pInp);
-    var row = el("div");
-    row.style.cssText = "display:flex;gap:8px;margin-top:12px";
-    var bLater = el("button","btn","나중에"); bLater.type = "button"; bLater.style.flex = "1";
+    var row = el("div","modal-btns");
+    row.style.marginTop = "14px";
+    var bLater = el("button","modal-b","나중에"); bLater.type = "button";
     bLater.onclick = function(){ ov.remove(); };
-    var bInfo = el("button","btn","내 정보로"); bInfo.type = "button"; bInfo.style.flex = "1";
+    var bInfo = el("button","modal-b","내 정보로"); bInfo.type = "button";
     bInfo.onclick = function(){ ov.remove(); setSub = "info"; openSettings(); };
-    var bSave = el("button","btn pri","저장하기"); bSave.type = "button"; bSave.style.flex = "1.2";
+    var bSave = el("button","modal-b pri","저장하기"); bSave.type = "button";
     bSave.onclick = function(){
       var v = String(inp.value || "").trim().slice(0,20);
       var pv = String(pInp.value || "").trim().slice(0,24);
