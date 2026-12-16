@@ -1906,6 +1906,56 @@ window.F45Team = {
       updatedAt: Date.now()
     }, { merge: true });
   },
+  getSuggestedGoal: async function(mode, lift){
+    const m = mode || "volume";
+    const lf = lift || "sq";
+    const allowSnap = await getDocs(collection(db, COLL));
+    const memberCount = Math.max(1, allowSnap.size || 1);
+    const now = new Date();
+    const d14 = new Date(now.getTime() - 13 * 86400000);
+    const start14 = d14.getFullYear() + "-" + String(d14.getMonth() + 1).padStart(2, "0") + "-" + String(d14.getDate()).padStart(2, "0");
+    const presSnap = await getDocs(collection(db, "strength_presence"));
+    let sum14 = 0;
+    const activeUsers = {};
+    presSnap.forEach(function(d){
+      const x = d.data() || {};
+      if (!x.date || x.date < start14) return;
+      if (x.email) activeUsers[String(x.email).toLowerCase()] = true;
+      if (m === "sessions") sum14 += 1;
+      else if (m === "lift") sum14 += Number((x.liftVols && x.liftVols[lf]) || 0);
+      else sum14 += Number(x.volKg || 0);
+    });
+    const activeN = Object.keys(activeUsers).length;
+    const weeklyActual = sum14 / 2;
+    let rec = 0;
+    let basis = "";
+    if (m === "sessions") {
+      if (activeN >= 3 && weeklyActual > 0) {
+        rec = Math.max(Math.round(memberCount * 1.2), Math.round(weeklyActual * 1.15));
+        basis = "등록 " + memberCount + "명 · 최근 주간 평균 " + Math.round(weeklyActual) + "회 +15%";
+      } else {
+        rec = Math.max(5, Math.round(memberCount * 1.8));
+        basis = "등록 " + memberCount + "명 × 주 1.8회 기준";
+      }
+    } else if (m === "lift") {
+      if (activeN >= 3 && weeklyActual > 0) {
+        rec = Math.max(1000, Math.round((weeklyActual * 1.15) / 500) * 500);
+        basis = "등록 " + memberCount + "명 · 최근 종목 주간 평균 " + Math.round(weeklyActual).toLocaleString() + "kg +15%";
+      } else {
+        rec = Math.max(2000, Math.round((memberCount * 600) / 500) * 500);
+        basis = "등록 " + memberCount + "명 × 주 600kg 기준";
+      }
+    } else {
+      if (activeN >= 3 && weeklyActual > 0) {
+        rec = Math.max(2000, Math.round((weeklyActual * 1.15) / 1000) * 1000);
+        basis = "등록 " + memberCount + "명 · 최근 주간 평균 " + Math.round(weeklyActual).toLocaleString() + "kg +15%";
+      } else {
+        rec = Math.max(5000, Math.round((memberCount * 1500) / 1000) * 1000);
+        basis = "등록 " + memberCount + "명 × 주 1,500kg 기준";
+      }
+    }
+    return { goal: rec, basis: basis, memberCount: memberCount };
+  },
   getMyTier: async function(){
     const me = this._email();
     if (!me) return null;
@@ -2403,7 +2453,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.0.6"
+  ver:  "2.0.7"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6272,6 +6322,18 @@ function renderTeamBoard(){
           var tIn = document.createElement("input"); tIn.className = "agin"; tIn.value = ch.title || ""; tIn.placeholder = "예: 이번 주 50톤 돌파!";
           var l2 = el("div","tb-csub", selMode === "sessions" ? "목표 세션 수 (회)" : "목표 볼륨 (kg)"); l2.style.marginTop = "8px"; l2.style.marginBottom = "4px";
           var gIn = document.createElement("input"); gIn.className = "agin"; gIn.type = "number"; gIn.value = goal; gIn.placeholder = "목표 숫자";
+          var recRow = el("div"); recRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px";
+          var recTxt = el("span","tb-csub","추천 목표 계산 중…"); recTxt.style.marginBottom = "0";
+          var recBtn = el("button","tb-btn","🎯 추천값 채우기"); recBtn.type = "button";
+          function applySuggest(forceFill){
+            window.F45Team.getSuggestedGoal(selMode, selLift).then(function(sg){
+              if(!sg) return;
+              recTxt.textContent = "추천 " + sg.goal.toLocaleString() + (selMode === "sessions" ? "회" : "kg") + " (" + sg.basis + ")";
+              if(forceFill) gIn.value = sg.goal;
+            }).catch(function(){ recTxt.textContent = ""; });
+          }
+          recBtn.onclick = function(){ applySuggest(true); toast("추천 목표를 채웠어요."); };
+          recRow.appendChild(recTxt); recRow.appendChild(recBtn);
           [["volume","전체 볼륨"],["lift","종목 테마"],["sessions","출석(세션)"]].forEach(function(mp){
             var mb = el("button","tb-tab" + (selMode === mp[0] ? " on" : ""), mp[1]);
             mb.type = "button";
@@ -6280,8 +6342,7 @@ function renderTeamBoard(){
               mBtns.forEach(function(x){ x.classList.toggle("on", x === mb); });
               liftWrap.style.display = (selMode === "lift") ? "grid" : "none";
               l2.textContent = (selMode === "sessions") ? "목표 세션 수 (회)" : "목표 볼륨 (kg)";
-              if(selMode === "sessions" && Number(gIn.value) > 500) gIn.value = 50;
-              if(selMode !== "sessions" && Number(gIn.value) <= 500) gIn.value = (selMode === "lift" ? 20000 : 50000);
+              applySuggest(true);
             };
             mBtns.push(mb); mRow.appendChild(mb);
           });
@@ -6293,6 +6354,7 @@ function renderTeamBoard(){
             lb.onclick = function(){
               selLift = lp[0];
               lBtns.forEach(function(x){ x.classList.toggle("on", x === lb); });
+              applySuggest(true);
             };
             lBtns.push(lb); liftWrap.appendChild(lb);
           });
@@ -6316,8 +6378,9 @@ function renderTeamBoard(){
           sb.onclick = function(){
             window.F45Team.setChallenge(tIn.value, gIn.value, { mode: selMode, lift: selLift, showTop3: selTop3 }).then(function(){ toast("챌린지 설정 저장됨"); renderTeamBoard(); }).catch(function(){ toast("저장 실패"); });
           };
-          box.appendChild(l1); box.appendChild(tIn); box.appendChild(l2); box.appendChild(gIn); box.appendChild(sb);
+          box.appendChild(l1); box.appendChild(tIn); box.appendChild(l2); box.appendChild(gIn); box.appendChild(recRow); box.appendChild(sb);
           card.appendChild(box);
+          applySuggest(!chEnabled);
         }
         body.appendChild(card);
       });
