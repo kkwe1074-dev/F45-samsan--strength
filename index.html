@@ -2654,7 +2654,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.3.7"
+  ver:  "2.3.8"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3313,11 +3313,21 @@ function newItem(id, nx){
   if(nx && nx.w !== null && nx.w !== undefined && (!nx.d || todayIso() > nx.d)){ w = nx.w; manual = true; }
   return { move: def.id, moveName: def.name, w: w, manual: manual, reps: [] };
 }
+function nextObj(){
+  if(isBeginner()){ if(!S.begNext) S.begNext = {}; return S.begNext; }
+  if(!S.next) S.next = {};
+  return S.next;
+}
+function saveNextObj(){
+  if(isBeginner()) put(P + "begnext", S.begNext || {});
+  else put(K.next, S.next || {});
+}
 function itemFor(l, id){
   if(!l.items[id]){
     var isToday = (l === getLog(todayIso()));
-    l.items[id] = newItem(id, isToday ? (S.next ? S.next[id] : null) : null);
-    if(isToday && S.next && S.next[id]){ delete S.next[id]; put(K.next, S.next); }
+    var nxAll = nextObj();
+    l.items[id] = newItem(id, isToday ? (nxAll[id] || null) : null);
+    if(isToday && nxAll[id]){ delete nxAll[id]; saveNextObj(); }
   }
   var it = l.items[id];
   if(!it.reps) it.reps = [];
@@ -3596,7 +3606,8 @@ function upcomingDays(n){
         } else if(isNextRm){
           names.push(L.name + " · 1RM 측정");
         } else {
-          var nx = (S.next && S.next[L.id] && S.next[L.id].w !== null && S.next[L.id].w !== undefined) ? S.next[L.id].w : null;
+          var nxAll2 = nextObj();
+          var nx = (nxAll2[L.id] && nxAll2[L.id].w !== null && nxAll2[L.id].w !== undefined) ? nxAll2[L.id].w : null;
           names.push(L.name + (nx !== null ? (" " + fmtW(nx)) : ""));
         }
       }
@@ -4735,17 +4746,17 @@ function renderLifts(){
 }
 function nextSetToday(){ return S.nextdone === todayIso(); }
 function closeNextCard(){
-  if(!S.next) S.next = {};
+  var nxAll = nextObj();
   var changed = false;
   todayLiftsByDay().forEach(function(L){
-    if(S.next[L.id] && S.next[L.id].w !== null && S.next[L.id].w !== undefined) return;
+    if(nxAll[L.id] && nxAll[L.id].w !== null && nxAll[L.id].w !== undefined) return;
     var w0 = nextWeightFor(L.id);
     if(w0 !== null && w0 !== undefined){
-      S.next[L.id] = { w: round1(w0), d: todayIso() };
+      nxAll[L.id] = { w: round1(w0), d: todayIso() };
       changed = true;
     }
   });
-  if(changed) put(K.next, S.next);
+  if(changed) saveNextObj();
   S.nextdone = todayIso();
   put(K.nextdone, S.nextdone);
   render();
@@ -4761,7 +4772,8 @@ function nextDoneRow(){
   return w;
 }
 function nextWeightFor(id){
-  var nx = S.next ? S.next[id] : null;
+  var nxAll = nextObj();
+  var nx = nxAll[id] || null;
   if(nx && nx.w !== null && nx.w !== undefined) return nx.w;
   var it = todayItem(id);
   var w = (it && it.w !== null && it.w !== undefined) ? it.w : suggestWeight(id);
@@ -4772,10 +4784,10 @@ function nextWeightFor(id){
   return round1(w);
 }
 function setNextWeight(id, kg){
-  if(!S.next) S.next = {};
-  if(kg === null || kg === undefined){ delete S.next[id]; }
-  else S.next[id] = { w: round1(kg), d: todayIso() };
-  put(K.next, S.next);
+  var nxAll = nextObj();
+  if(kg === null || kg === undefined){ delete nxAll[id]; }
+  else nxAll[id] = { w: round1(kg), d: todayIso() };
+  saveNextObj();
   render();
 }
 function nextCard(){
@@ -4839,7 +4851,7 @@ function nextLiftDay(){
       var L = liftById(id);
       if(!L || !liftOnDay(L, d)) return;
       var m2 = moveState(L.id), wt = null;
-      var nx = (S.next && S.next[L.id]) ? S.next[L.id] : null;
+      var nx = nextObj()[L.id] || null;
       if(wkNext === 6 && !isBeginner()){
         names.push(L.name + " 1RM 측정");
       } else if(wkNext === 5 && !isBeginner()){
@@ -5620,15 +5632,15 @@ function renderCal(){
       var lines2 = [];
       plannedLiftsOn(calSel).forEach(function(L){
         var m2 = moveState(L.id), wt = null;
-        var nx = (S.next && S.next[L.id]) ? S.next[L.id] : null;
-        if(wkSel === 5){
+        var nx = nextObj()[L.id] || null;
+        if(wkSel === 5 && !isBeginner()){
           wt = dlTarget(L.id);
           lines2.push(L.name + ((wt === null || wt === undefined) ? "" : " " + fmtW(wt)));
-        } else if(wkSel === 6){
+        } else if(wkSel === 6 && !isBeginner()){
           lines2.push(L.name + (m2.rm ? (" 1RM 측정 (기존 " + fmtW(m2.rm) + ")") : " 1RM 측정"));
         } else {
           if(nx && nx.w !== null && nx.w !== undefined && calSel >= (nx.d || todayIso())) wt = nx.w;
-          else if(m2.rm) wt = snapToStep(m2.rm * rmPct() / 100, stepOf(moveDef(L.id)));
+          else if(m2.rm && !isBeginner()) wt = snapToStep(m2.rm * rmPct() / 100, stepOf(moveDef(L.id)));
           else if(isBeginner() && S.cyc && S.cyc.week === wkSel) wt = planTarget(L.id);
           lines2.push(L.name + ((wt === null || wt === undefined) ? "" : " " + fmtW(wt)));
         }
@@ -10904,6 +10916,7 @@ function loadState(){
   S.rmpct = Number(ls(K.rmpct, 75)) || 75;
   S.rmhist = ls(K.rmhist, {}) || {};
   S.next = ls(K.next, {}) || {};
+  S.begNext = ls(P + "begnext", {}) || {};
   S.nextdone = ls(K.nextdone, "");
   tLeft = tDur;
 
