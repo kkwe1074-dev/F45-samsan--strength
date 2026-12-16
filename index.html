@@ -931,6 +931,7 @@ html[data-theme="light"] .seg button.on.mexp small{color:#8A5C18}
 
 /* settings screen */
 #settings{display:none;max-width:600px;margin:0 auto;padding:env(safe-area-inset-top,0px) 15px calc(40px + env(safe-area-inset-bottom,0px))}
+body.settings-open,html:has(body.settings-open){overflow-y:auto!important}
 body.settings-open .wrap{display:none}
 body.settings-open .timer-dock{display:none}
 body.settings-open #settings{display:block}
@@ -2087,7 +2088,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.8.8"
+  ver:  "1.8.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -4876,6 +4877,7 @@ function editHistoryDay(dIso){
   if($("menuSheet")) $("menuSheet").className = "msheet";
   setSub = "manual";
   document.body.classList.add("settings-open");
+  syncScrollLock();
   renderSettings();
   try{ window.scrollTo(0,0); }catch(e){}
 }
