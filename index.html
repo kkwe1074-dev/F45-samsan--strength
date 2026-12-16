@@ -2113,6 +2113,70 @@ window.F45Team = {
     }
     return { goal: rec, basis: basis, memberCount: memberCount };
   },
+  listMemberProgress: async function(todayStr){
+    const allowSnap = await getDocs(collection(db, "strength_allowed"));
+    const userSnap = await getDocs(collection(db, "strength_userdata"));
+    const uMap = {};
+    userSnap.forEach(function(d){ uMap[String(d.id || "").toLowerCase()] = (d.data() && d.data().data) || {}; });
+    const rows = [];
+    const tMs = todayStr ? new Date(todayStr + "T00:00:00").getTime() : Date.now();
+    allowSnap.forEach(function(d){
+      const a = d.data() || {};
+      const em = String(a.email || d.id || "").toLowerCase();
+      if (!em) return;
+      const raw = uMap[em] || null;
+      let mode = "unstarted", cycleNum = 0, week = 0, startIso = "", lastDone = "", sessions = 0;
+      let profName = String(a.name || "").trim();
+      if (raw) {
+        try {
+          const pr = raw.st55_profile ? JSON.parse(raw.st55_profile) : null;
+          if (pr && pr.name && !profName) profName = String(pr.name).trim();
+        } catch(_) {}
+        try {
+          const m = raw.st55_mode ? JSON.parse(raw.st55_mode) : "strength";
+          mode = (m === "beginner") ? "beginner" : "strength";
+        } catch(_) { mode = "strength"; }
+        try {
+          const cyc = raw.st55_cyc ? JSON.parse(raw.st55_cyc) : null;
+          if (cyc) {
+            cycleNum = Number(cyc.num || 1);
+            startIso = String(cyc.start || "");
+            if (startIso) {
+              const sMs = new Date(startIso + "T00:00:00").getTime();
+              const diffW = Math.floor((tMs - sMs) / (7 * 86400000)) + 1;
+              week = Math.max(1, Math.min(6, diffW));
+            } else {
+              week = Math.max(1, Math.min(6, Number(cyc.week || 1)));
+            }
+          } else {
+            cycleNum = 1; week = 1;
+          }
+        } catch(_) { cycleNum = 1; week = 1; }
+        try {
+          const hist = raw.st55_hist ? JSON.parse(raw.st55_hist) : {};
+          const keys = Object.keys(hist || {}).filter(function(k){ return hist[k] && (hist[k].done || (hist[k].sets && hist[k].sets.length)); }).sort();
+          sessions = keys.length;
+          if (keys.length) lastDone = keys[keys.length - 1];
+        } catch(_) {}
+      }
+      rows.push({
+        email: em,
+        name: profName || em.split("@")[0],
+        paused: !!a.paused,
+        mode: mode,
+        cycleNum: cycleNum,
+        week: week,
+        startIso: startIso,
+        lastDone: lastDone,
+        sessions: sessions
+      });
+    });
+    rows.sort(function(x, y){
+      if (x.week !== y.week) return x.week - y.week;
+      return (x.name || "").localeCompare(y.name || "", "ko");
+    });
+    return rows;
+  },
   getMyTier: async function(){
     const me = this._email();
     if (!me) return null;
@@ -2657,7 +2721,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.4.4"
+  ver:  "2.4.5"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -9545,6 +9609,7 @@ function renderSettings(){
     display: "화면",
     data: "백업 · 휴식 · 초기화",
     allow: "허용 명단",
+    progress: "회원 진행 현황판",
     report: "오류 제보",
     reports: "오류 제보함"
   };
@@ -9623,6 +9688,7 @@ function renderSettings(){
     mcard.appendChild(guideRow);
     if(window.F45AUTH && window.F45AUTH.admin){
       addSec("관리자");
+      addMenu("progress", "📊 회원 진행 현황판", "스트렝스 1~6주차별 진행 현황 한눈에 보기");
       addMenu("allow", "명단 · 등록 요청 관리", "등록 요청 승인/거절 및 허용 명단 관리");
       addMenu("reports", "오류 제보함", "회원 오류 제보 확인 · 처리");
       try{
@@ -10831,6 +10897,115 @@ function renderSettings(){
     };
     rCard.appendChild(rBtn);
     box.appendChild(rCard);
+  }
+
+  if(setSub === "progress"){
+    box.appendChild(el("div","settitle","📊 회원 진행 현황판 (관리자)"));
+    box.appendChild(el("div","hintline","허용 명단 회원들의 현재 모드와 스트렝스 1~6주차 진행 위치를 한눈에 봅니다."));
+    var pRef = el("button","nrefresh","현황 새로고침");
+    pRef.type = "button";
+    box.appendChild(pRef);
+    var pWrap = el("div");
+    box.appendChild(pWrap);
+    var wkFilter = "all";
+    function drawProgress(){
+      clearNode(pWrap);
+      if(!window.F45Team || !window.F45Team.listMemberProgress){ pWrap.appendChild(el("div","hintline","불러올 수 없습니다.")); return; }
+      pWrap.appendChild(el("div","hintline","불러오는 중…"));
+      window.F45Team.listMemberProgress(todayIso()).then(function(rows){
+        clearNode(pWrap);
+        if(!rows || !rows.length){ pWrap.appendChild(el("div","hintline","등록된 회원이 없습니다.")); return; }
+        var strRows = rows.filter(function(r){ return r.mode === "strength"; });
+        var begRows = rows.filter(function(r){ return r.mode === "beginner"; });
+        var unRows  = rows.filter(function(r){ return r.mode === "unstarted"; });
+        var byWk = {1:[],2:[],3:[],4:[],5:[],6:[]};
+        strRows.forEach(function(r){
+          var w = Math.max(1, Math.min(6, r.week || 1));
+          byWk[w].push(r);
+        });
+
+        var chipBar = document.createElement("div");
+        chipBar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px";
+        function mkChip(key, label, cnt){
+          var b = document.createElement("button");
+          b.type = "button";
+          var on = (wkFilter === key);
+          b.style.cssText = "padding:6px 10px;border-radius:99px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid "
+            + (on ? "rgba(224,169,79,.65);background:rgba(224,169,79,.2);color:#E0A94F" : "var(--line);background:var(--card2);color:var(--dim)");
+          b.textContent = label + " " + cnt;
+          b.onclick = function(){ wkFilter = key; renderFiltered(); };
+          chipBar.appendChild(b);
+        }
+        mkChip("all", "전체", rows.length);
+        for(var w=1; w<=6; w++) mkChip("w"+w, w+"주", byWk[w].length);
+        mkChip("beg", "베이직", begRows.length);
+        if(unRows.length) mkChip("un", "미시작", unRows.length);
+        pWrap.appendChild(chipBar);
+
+        var listHost = el("div");
+        pWrap.appendChild(listHost);
+        function renderGroup(title, accent, items){
+          if(!items.length) return;
+          var card = el("div","setcard");
+          card.style.marginBottom = "10px";
+          var hd = document.createElement("div");
+          hd.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:6px";
+          hd.innerHTML = '<b style="font-size:13px;color:' + accent + '">' + esc(title) + '</b><span style="font-size:11.5px;font-weight:800;color:var(--dim)">' + items.length + '명</span>';
+          card.appendChild(hd);
+          items.forEach(function(m, idx){
+            var row = document.createElement("div");
+            row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;" + (idx < items.length-1 ? "border-bottom:1px solid rgba(255,255,255,.05)" : "");
+            var left = document.createElement("div");
+            left.style.cssText = "min-width:0";
+            var nm = esc(m.name) + (m.paused ? ' <span style="font-size:10px;color:#f87171">(잠금)</span>' : '');
+            var sub = m.mode === "unstarted"
+              ? "아직 앱 미접속"
+              : (m.mode === "beginner"
+                  ? ("베이직 · 완료 " + m.sessions + "회" + (m.lastDone ? " · 최근 " + m.lastDone.slice(5).replace("-",".") : ""))
+                  : (m.cycleNum + "사이클 " + m.week + "주차 · 완료 " + m.sessions + "회" + (m.lastDone ? " · 최근 " + m.lastDone.slice(5).replace("-",".") : "")));
+            left.innerHTML = '<div style="font-size:13px;font-weight:800;color:var(--ink)">' + nm + '</div><div style="font-size:11px;color:var(--dim);margin-top:2px">' + esc(sub) + '</div>';
+            var right = document.createElement("span");
+            right.style.cssText = "flex-shrink:0;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05);color:" + accent;
+            right.textContent = m.mode === "strength" ? (m.week + "주차") : (m.mode === "beginner" ? "베이직" : "대기");
+            row.appendChild(left);
+            row.appendChild(right);
+            card.appendChild(row);
+          });
+          listHost.appendChild(card);
+        }
+        function renderFiltered(){
+          clearNode(listHost);
+          chipBar.querySelectorAll("button").forEach(function(b, i){
+            var keys = ["all","w1","w2","w3","w4","w5","w6","beg"];
+            if(unRows.length) keys.push("un");
+            var on = (keys[i] === wkFilter);
+            b.style.borderColor = on ? "rgba(224,169,79,.65)" : "var(--line)";
+            b.style.background = on ? "rgba(224,169,79,.2)" : "var(--card2)";
+            b.style.color = on ? "#E0A94F" : "var(--dim)";
+          });
+          if(wkFilter === "all"){
+            for(var w=1; w<=6; w++) renderGroup("STRENGTH · " + w + "주차", "#E0A94F", byWk[w]);
+            renderGroup("BASIC 모드", "#60A5FA", begRows);
+            renderGroup("미시작 (등록 대기)", "var(--dim)", unRows);
+          } else if(wkFilter.indexOf("w") === 0){
+            var wNum = Number(wkFilter.slice(1));
+            renderGroup("STRENGTH · " + wNum + "주차", "#E0A94F", byWk[wNum] || []);
+            if(!(byWk[wNum] && byWk[wNum].length)) listHost.appendChild(el("div","hintline", wNum + "주차 진행 중인 회원이 없습니다."));
+          } else if(wkFilter === "beg"){
+            renderGroup("BASIC 모드", "#60A5FA", begRows);
+            if(!begRows.length) listHost.appendChild(el("div","hintline","베이직 모드 회원이 없습니다."));
+          } else {
+            renderGroup("미시작 (등록 대기)", "var(--dim)", unRows);
+          }
+        }
+        renderFiltered();
+      }).catch(function(err){
+        clearNode(pWrap);
+        pWrap.appendChild(el("div","hintline","불러오기 실패: " + ((err && err.message) || "오류")));
+      });
+    }
+    pRef.onclick = drawProgress;
+    drawProgress();
   }
 
   if(setSub === "reports"){
