@@ -1518,10 +1518,19 @@ const unlock = function(user){
 async function isAllowed(user){
   const email = String(user.email || "").toLowerCase();
   if (!email) return false;
-  if (email === ADMIN) { try { localStorage.setItem(KEY, email); } catch(e) {} return true; }
+  if (email === ADMIN) {
+    try { localStorage.setItem(KEY, email); localStorage.setItem("f45_allow_name", "이코치"); } catch(e) {}
+    if (window.F45AUTH) window.F45AUTH.name = "이코치";
+    return true;
+  }
   try {
     const snap = await getDoc(doc(db, COLL, email));
-    if (snap.exists()) { try { localStorage.setItem(KEY, email); } catch(e) {} return true; }
+    if (snap.exists()) {
+      const regName = String((snap.data() && snap.data().name) || "").trim();
+      try { localStorage.setItem(KEY, email); localStorage.setItem("f45_allow_name", regName); } catch(e) {}
+      if (window.F45AUTH) window.F45AUTH.name = regName;
+      return true;
+    }
     return false;
   } catch (e) {
     try { if (localStorage.getItem(KEY) === email) return true; } catch(e2) {}
@@ -1879,11 +1888,15 @@ window.F45Team = {
     });
   },
   listQna: async function(){
+    const me = this._email();
+    const isAdm = (me === ADMIN);
     const snap = await getDocs(collection(db, "strength_qna"));
     const rows = [];
     snap.forEach(function(d){
       const x = d.data() || {};
-      rows.push({ id: d.id, name: x.name || "회원", email: x.email || "", question: x.question || "", answer: x.answer || "", createdAt: Number(x.createdAt || 0) });
+      const em = String(x.email || "").toLowerCase();
+      if (!isAdm && em !== me) return;
+      rows.push({ id: d.id, name: x.name || "회원", email: em, question: x.question || "", answer: x.answer || "", createdAt: Number(x.createdAt || 0) });
     });
     rows.sort(function(a,b){ return b.createdAt - a.createdAt; });
     return rows;
@@ -2331,7 +2344,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.9.7"
+  ver:  "1.9.8"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6192,14 +6205,16 @@ function renderTeamBoard(){
       body.appendChild(nb);
 
       var askCard = el("div","tb-card");
-      askCard.appendChild(el("div","tb-ctitle","💬 이코치에게 짧은 질문 남기기"));
+      askCard.appendChild(el("div","tb-ctitle","💬 이코치에게 1:1 비공개 질문"));
+      askCard.appendChild(el("div","tb-csub","남긴 질문은 본인과 이코치님만 볼 수 있어요."));
       var qi = document.createElement("textarea"); qi.className = "agin"; qi.rows = 2; qi.placeholder = "운동 자세, 무게 조절 등 궁금한 점을 적어 주세요"; qi.style.marginTop = "6px";
       var qb = el("button","btn wide","질문 올리기"); qb.style.marginTop = "8px";
       qb.onclick = function(){
         var qtxt = String(qi.value || "").trim();
         if(!qtxt){ toast("질문을 입력해 주세요."); return; }
         qb.disabled = true;
-        window.F45Team.askQna((S.prof && S.prof.name) || "회원", qtxt).then(function(){
+        var qName = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || (S.prof && S.prof.name) || "회원";
+        window.F45Team.askQna(qName, qtxt).then(function(){
           toast("질문이 등록되었습니다."); renderTeamBoard();
         }).catch(function(){ qb.disabled = false; toast("등록 실패"); });
       };
