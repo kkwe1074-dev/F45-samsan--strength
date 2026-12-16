@@ -1754,7 +1754,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.4.8"
+  ver:  "1.4.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -7551,16 +7551,22 @@ function renderSettings(){
   };
   cycCtrl.appendChild(cm); cycCtrl.appendChild(cv); cycCtrl.appendChild(cp);
   cycNumRow.appendChild(cycCtrl);
-  c3.appendChild(cycNumRow);
+  var cnWrap = el("div","rowbox");
+  cnWrap.style.marginTop = "10px";
+  cnWrap.appendChild(cycNumRow);
+  c3.appendChild(cnWrap);
 
   var wkWrap = el("div","rowbox");
+  wkWrap.style.marginTop = "10px";
+  wkWrap.style.paddingBottom = "12px";
   var wkHead = el("div","setrow");
   wkHead.appendChild(el("span","k","현재 진행 주차"));
   var curW = cycleWeekOf(todayIso()) || S.cyc.week;
   wkHead.appendChild(el("span","v", curW + "주차 진행 중"));
   wkWrap.appendChild(wkHead);
   var wkGrid = el("div","cyc-wks");
-  wkGrid.style.marginTop = "8px";
+  wkGrid.style.marginTop = "10px";
+  wkGrid.style.marginBottom = "4px";
   for(var wi=1; wi<=cycleWeeks(); wi++){
     (function(wk){
       var wb = el("button","cyc-wk" + (wk===5?" dl":"") + (curW===wk?" on":""));
@@ -7579,6 +7585,7 @@ function renderSettings(){
   c3.appendChild(wkWrap);
 
   var csWrap = el("div","rowbox");
+  csWrap.style.marginTop = "10px";
   var cs = el("div","setrow");
   cs.appendChild(el("span","k","사이클 시작일"));
   var csIn = document.createElement("input");
