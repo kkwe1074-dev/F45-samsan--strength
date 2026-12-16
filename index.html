@@ -1400,7 +1400,7 @@ function helpBody(txt){
     <p style="margin:8px 0 4px;font-size:11.5px;line-height:1.45;color:#f5b342;font-weight:700;text-align:left">※ 실제 메일 비밀번호가 아닙니다! 이 앱에서 쓸 비밀번호를 새로(6자 이상) 정해 주세요.</p>
     <input class="agin" id="agPass" type="password" placeholder="앱 전용 비밀번호 설정 (6자 이상)" autocomplete="current-password">
     <button class="agbtn" id="agSend" type="button" style="margin-top:8px">이메일로 시작 / 로그인</button>
-    <button type="button" id="agReset" style="width:100%;margin-top:6px;background:transparent;border:0;color:#9a958d;font-size:11.5px;cursor:pointer;text-decoration:underline">비밀번호를 잊으셨나요?</button>
+    <button type="button" id="agReset" style="width:100%;margin-top:4px;padding:12px 16px;background:transparent;border:0;color:#b8b3aa;font-size:12.5px;cursor:pointer;text-decoration:underline;touch-action:manipulation">비밀번호를 잊으셨나요?</button>
     <p class="agmsg" id="agMsg"></p>
     <p class="agnote">입력하신 이메일은 회원 확인 및 무단 배포 방지 용도로만 사용되며, 그 외 다른 용도로는 절대 사용하지 않습니다.</p>
     <p class="agacct" id="agAcct"></p>
@@ -1733,14 +1733,40 @@ sbtn && sbtn.addEventListener("click", async function(){
     say("로그인에 실패했습니다 (" + code + ")");
   }
 });
+function showAuthPopup(title, body){
+  try {
+    var dm = document.getElementById("agDenyModal");
+    if (!dm) {
+      dm = document.createElement("div");
+      dm.id = "agDenyModal";
+      dm.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px";
+      dm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;text-align:center;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div id="agDenyTitle" style="font-size:16px;font-weight:800;margin-bottom:8px"></div><p id="agDenyTxt" style="margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#cfd3dc"></p><button type="button" id="agDenyOk" style="width:100%;height:44px;border-radius:10px;border:0;background:#e63946;color:#fff;font-size:14px;font-weight:800;cursor:pointer">확인</button></div>';
+      document.body.appendChild(dm);
+      document.getElementById("agDenyOk").onclick = function(){ dm.style.display = "none"; };
+    }
+    document.getElementById("agDenyTitle").textContent = title || "안내";
+    document.getElementById("agDenyTxt").textContent = body || "";
+    dm.style.display = "flex";
+  } catch(_){}
+}
 rbtn && rbtn.addEventListener("click", async function(){
   const email = String((ein && ein.value) || "").trim().toLowerCase();
-  if (!email || email.indexOf("@") < 0) { say("먼저 위 칸에 이메일 주소를 적어 주세요."); return; }
+  if (!email || email.indexOf("@") < 0) {
+    say("먼저 위 칸에 이메일 주소를 적어 주세요.");
+    showAuthPopup("이메일 입력 필요", "먼저 위 칸에 비밀번호를 재설정할 이메일 주소를 적어 주세요.");
+    try { ein && ein.focus(); } catch(_){}
+    return;
+  }
+  say("재설정 메일 보내는 중…");
   try {
     await sendPasswordResetEmail(auth, email);
-    say(email + " 메일함으로 비밀번호 재설정 링크를 보냈습니다.");
+    var okMsg = email + " 메일함으로 비밀번호 재설정 링크를 보냈습니다. (스팸함도 함께 확인해 주세요)";
+    say(okMsg);
+    showAuthPopup("재설정 메일 발송", okMsg);
   } catch (e) {
-    say("재설정 메일을 보내지 못했습니다 (" + ((e && e.code) || "") + ")");
+    var errMsg = "재설정 메일을 보내지 못했습니다 (" + ((e && e.code) || "") + ")";
+    say(errMsg);
+    showAuthPopup("발송 실패", errMsg);
   }
 });
 
@@ -1979,7 +2005,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.8.0"
+  ver:  "1.8.1"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
