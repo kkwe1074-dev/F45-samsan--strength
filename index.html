@@ -1554,7 +1554,11 @@ window.F45Allow = {
     const rows = [];
     snap.forEach(function(d){
       const v = d.data() || {};
-      rows.push({ email: v.email || d.id, name: String(v.name || "").trim() });
+      rows.push({
+        email: v.email || d.id,
+        name: String(v.name || "").trim(),
+        ignoredName: String(v.ignoredName || "").trim()
+      });
     });
     rows.sort(function(a, b){
       const ka = (a.name || a.email).toLowerCase();
@@ -1562,6 +1566,28 @@ window.F45Allow = {
       return ka.localeCompare(kb, "ko");
     });
     return rows;
+  },
+  listUserNames: async function(){
+    const out = {};
+    try {
+      const snap = await getDocs(collection(db, "strength_userdata"));
+      snap.forEach(function(d){
+        const em = String(d.id || "").toLowerCase();
+        const raw = (d.data() && d.data().data) || {};
+        if (!em || !raw.st55_profile) return;
+        try {
+          const pf = JSON.parse(raw.st55_profile);
+          const nm = String((pf && pf.name) || "").trim();
+          if (nm) out[em] = nm;
+        } catch(_) {}
+      });
+    } catch(_) {}
+    return out;
+  },
+  ignoreNameSync: async function(email, name){
+    const e = String(email || "").trim().toLowerCase();
+    if (!e) return;
+    await updateDoc(doc(db, COLL, e), { ignoredName: String(name || "").trim() });
   },
   add: async function(email, name){
     const e = String(email || "").trim().toLowerCase();
@@ -2539,7 +2565,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.1.8"
+  ver:  "2.1.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3269,6 +3295,7 @@ function render(){
   renderLifts();
   renderNut();
   renderCal();
+  maybePromptUserName();
   renderHistory();
   renderMemo();
   if(focusOn) renderFocus();
@@ -4440,7 +4467,7 @@ function toggleSet(id, idx){
           }
         });
       }
-      var pRegName = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || (S.prof && S.prof.name) || "회원";
+      var pRegName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
       window.F45Team.syncPresence(todayIso(), pRegName, pLifts, pVol, pLiftVols, allTodayDone())
         .then(function(){ if(typeof refreshTeamBar === "function") refreshTeamBar(); })
         .catch(function(){});
@@ -6314,6 +6341,51 @@ function renderPrBanner(){
   box.appendChild(wrap);
 }
 
+function maybePromptUserName(){
+  try{
+    if(window._namePromptShown || !S.onboarded) return;
+    var cur = String((S.profile && S.profile.name) || "").trim();
+    if(cur) return;
+    var gate = document.getElementById("authGate");
+    if(gate && gate.style.display !== "none" && !gate.hidden) return;
+    window._namePromptShown = true;
+    var ov = el("div","modal");
+    ov.style.zIndex = "950";
+    var box = el("div","modalbox");
+    box.appendChild(el("div","modalh","👋 이름을 알려주세요"));
+    box.appendChild(el("div","modalp","팀보드와 PR 전광판에 표시될 이름이에요. 입력하시면 내 정보에 바로 저장됩니다."));
+    var inp = document.createElement("input");
+    inp.className = "agin";
+    inp.type = "text";
+    inp.placeholder = "예: 김지윤";
+    inp.style.marginTop = "10px";
+    var pre = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "";
+    inp.value = pre;
+    box.appendChild(inp);
+    var row = el("div");
+    row.style.cssText = "display:flex;gap:8px;margin-top:12px";
+    var bLater = el("button","btn","나중에"); bLater.type = "button"; bLater.style.flex = "1";
+    bLater.onclick = function(){ ov.remove(); };
+    var bInfo = el("button","btn","내 정보로"); bInfo.type = "button"; bInfo.style.flex = "1";
+    bInfo.onclick = function(){ ov.remove(); setSub = "info"; openSettings(); };
+    var bSave = el("button","btn pri","저장하기"); bSave.type = "button"; bSave.style.flex = "1.2";
+    bSave.onclick = function(){
+      var v = String(inp.value || "").trim().slice(0,20);
+      if(!v){ toast("이름을 입력해 주세요."); inp.focus(); return; }
+      S.profile.name = v;
+      put(K.profile, S.profile);
+      ov.remove();
+      renderHead();
+      if(typeof refreshTeamBar === "function") refreshTeamBar();
+      toast(v + "님으로 저장되었습니다.");
+    };
+    row.appendChild(bLater); row.appendChild(bInfo); row.appendChild(bSave);
+    box.appendChild(row);
+    ov.appendChild(box);
+    ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+    document.body.appendChild(ov);
+  }catch(_){}
+}
 var _tbTab = "today";
 var _tbLift = "squat";
 function refreshTeamBar(){
@@ -6466,7 +6538,7 @@ function renderTeamBoard(){
       if(!rows.length){
         card.appendChild(el("div","hintline","아직 오늘 세트를 기록한 회원이 없어요. 첫 번째 주인공이 되어 보세요!"));
       } else {
-        var myRegName = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || (S.prof && S.prof.name) || "회원";
+        var myRegName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
         rows.forEach(function(it){
           var row = el("div","tb-row");
           var lf = el("div","tb-row-l");
@@ -6704,7 +6776,7 @@ function renderTeamBoard(){
       var pref = null;
       try{ pref = localStorage.getItem(P + "tierPublic"); }catch(e){}
       var ratios = myTierRatios();
-      var regName = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || (S.prof && S.prof.name) || "회원";
+      var regName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
       if(!mine && pref !== "0" && Object.keys(ratios).length){
         window.F45Team.setMyTier(true, regName, ratios).then(function(){ renderTeamBoard(); }).catch(function(){});
         return;
@@ -7451,6 +7523,10 @@ function renderOnboard(){
   }
 
   if(ob.step === 2){
+    if(!ob.name){
+      var allowNm0 = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })();
+      if(allowNm0) ob.name = allowNm0;
+    }
     wrap.appendChild(el("h1","onb-h","기본 정보를 알려 주십시오"));
     wrap.appendChild(el("p","onb-p","기록지 이름과 체중 기반 시작 무게·영양 목표 계산에만 쓰입니다."));
     var f1 = el("div","field");
@@ -9989,21 +10065,52 @@ function renderSettings(){
     box.appendChild(el("div","hintline","브루잉 가이드 앱의 명단과는 별개입니다."));
 
     var allowRows = [];
+    var userNamesMap = {};
     function renderAllowRows(){
       clearNode(alist);
       var q = String(asearch.value || "").trim().toLowerCase();
       var filt = q ? allowRows.filter(function(it){
-        return (it.name || "").toLowerCase().indexOf(q) >= 0 || (it.email || "").toLowerCase().indexOf(q) >= 0;
+        var un = userNamesMap[String(it.email || "").toLowerCase()] || "";
+        return (it.name || "").toLowerCase().indexOf(q) >= 0 || (it.email || "").toLowerCase().indexOf(q) >= 0 || un.toLowerCase().indexOf(q) >= 0;
       }) : allowRows;
       if(!allowRows.length){ alist.appendChild(el("div","hintline","아직 등록된 이메일이 없습니다.")); return; }
       if(!filt.length){ alist.appendChild(el("div","hintline","검색 결과가 없습니다.")); return; }
       filt.forEach(function(item){
         var mail = item.email;
         var name = item.name;
+        var uSetName = userNamesMap[String(mail || "").toLowerCase()] || "";
+        var hasDiffName = !!(uSetName && uSetName !== (name || "") && uSetName !== (item.ignoredName || ""));
         var row = el("div","allowrow");
         var info = el("div","allowinfo");
         if(name) info.appendChild(el("div","allowname", name));
         info.appendChild(el("div","allowmail", mail));
+        if(hasDiffName){
+          var syncBox = el("div");
+          syncBox.style.cssText = "margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.32);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap";
+          var sTxt = el("span",null,"📝 회원 입력: " + uSetName);
+          sTxt.style.cssText = "font-size:11.5px;font-weight:700;color:#fcd34d";
+          var sBtns = el("div"); sBtns.style.cssText = "display:flex;gap:5px";
+          var bApply = el("button","allowdel","적용"); bApply.type = "button";
+          bApply.style.cssText = "color:#fcd34d;border-color:rgba(251,191,36,.45)";
+          bApply.onclick = function(){
+            bApply.disabled = true;
+            window.F45Allow.update(mail, mail, uSetName).then(function(){
+              toast(uSetName + " 이름으로 명단을 동기화했습니다.");
+              drawAllow();
+            }).catch(function(){ bApply.disabled = false; toast("적용 실패"); });
+          };
+          var bIgn = el("button","allowdel","무시"); bIgn.type = "button";
+          bIgn.onclick = function(){
+            bIgn.disabled = true;
+            window.F45Allow.ignoreNameSync(mail, uSetName).then(function(){
+              toast("변경 요청을 무시했습니다.");
+              drawAllow();
+            }).catch(function(){ bIgn.disabled = false; toast("처리 실패"); });
+          };
+          sBtns.appendChild(bApply); sBtns.appendChild(bIgn);
+          syncBox.appendChild(sTxt); syncBox.appendChild(sBtns);
+          info.appendChild(syncBox);
+        }
         row.appendChild(info);
         var btns = el("div");
         btns.style.display = "flex"; btns.style.gap = "6px"; btns.style.flexShrink = "0";
@@ -10123,8 +10230,12 @@ function renderSettings(){
       clearNode(alist);
       if(!window.F45Allow){ alist.appendChild(el("div","hintline","연결을 확인하는 중입니다…")); return; }
       alist.appendChild(el("div","hintline","불러오는 중…"));
-      window.F45Allow.list().then(function(rows){
-        allowRows = rows || [];
+      Promise.all([
+        window.F45Allow.list(),
+        window.F45Allow.listUserNames ? window.F45Allow.listUserNames().catch(function(){ return {}; }) : Promise.resolve({})
+      ]).then(function(res){
+        allowRows = res[0] || [];
+        userNamesMap = res[1] || {};
         renderAllowRows();
       }).catch(function(e){
         clearNode(alist);
