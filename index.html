@@ -1304,10 +1304,191 @@ function helpBody(txt){
 .helpmsg{width:100%;min-height:96px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:11px;font-size:14px;font-family:var(--sans);line-height:1.6;resize:vertical}
 .helpbtn{display:block;width:100%;margin:9px 0 0;padding:14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;font-family:var(--sans);text-align:center;text-decoration:none}
 .helpbtn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* ---- 회원 전용 로그인 게이트 ---- */
+#authGate{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+#authGate.on{display:flex}
+.agcard{width:100%;max-width:360px;text-align:center}
+.agbrand{font-family:'BadgeDisplay',sans-serif;font-size:30px;letter-spacing:.14em;color:var(--ink)}
+.agsub{margin:12px 0 22px;font-size:13px;line-height:1.65;color:var(--dim)}
+.agbtn{display:block;width:100%;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:var(--sans);font-size:15px;font-weight:700;cursor:pointer}
+.agbtn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.agor{margin:16px 0 12px;font-size:11.5px;letter-spacing:.1em;color:var(--dim2)}
+.agin{width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-family:var(--sans);margin-bottom:8px}
+.agmsg{min-height:18px;margin:12px 2px 0;font-size:12px;color:var(--dim);line-height:1.55}
+.agacct{margin:18px 0 0;font-size:12px;color:var(--dim2)}
+.agacct a{color:var(--dim);text-decoration:underline;cursor:pointer}
+.allowrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.allowrow:last-child{border-bottom:0}
+.allowmail{flex:1;font-size:13.5px;color:var(--ink);word-break:break-all}
+.allowdel{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--dim);font-family:var(--sans);font-size:12.5px;cursor:pointer}
 </style>
-<!-- rev:30 -->
+<!-- rev:31 -->
 </head>
 <body>
+<div id="authGate" class="on">
+  <div class="agcard">
+    <div class="agbrand">F45 SAMSAN</div>
+    <p class="agsub">F45 삼산 회원 전용 앱입니다.<br>허용된 계정으로 로그인해 주세요.</p>
+    <button class="agbtn primary" id="agGoogle" type="button">Google 계정으로 시작하기</button>
+    <div class="agor">또는</div>
+    <input class="agin" id="agEmail" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
+    <button class="agbtn" id="agSend" type="button">이메일로 로그인 링크 받기</button>
+    <p class="agmsg" id="agMsg"></p>
+    <p class="agacct" id="agAcct"></p>
+  </div>
+</div>
+<script>
+/* 인터넷이 잠깐 끊겨 파이어베이스 모듈을 못 불러올 때,
+   전에 허용 확인을 받았던 기기는 그대로 쓰게 합니다. */
+(function(){
+  function fallback(){
+    if(window.F45AUTH_READY) return;
+    try{
+      if(localStorage.getItem("f45s.allow")){
+        var g = document.getElementById("authGate");
+        if(g) g.classList.remove("on");
+      }
+    }catch(e){}
+  }
+  setTimeout(fallback, 6000);
+  window.addEventListener("offline", function(){ setTimeout(fallback, 300); });
+})();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, isSignInWithEmailLink, sendSignInLinkToEmail, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const fbApp = initializeApp({
+  apiKey: "AIzaSyAtR9Rq5hj0zfRqEznNnppo1ceR8TsZawY",
+  authDomain: "brewing-guide.firebaseapp.com",
+  projectId: "brewing-guide",
+  storageBucket: "brewing-guide.firebasestorage.app",
+  messagingSenderId: "637618100784",
+  appId: "1:637618100784:web:3df86a6b211de48ffb6bf5"
+}, "f45-strength");
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+const COLL = "allowed_strength";
+const ADMIN = "kkwe1074@gmail.com";
+const KEY = "f45s.allow";
+const EMAILKEY = "f45s.emailForSignIn";
+
+const gate = document.getElementById("authGate");
+const msg = document.getElementById("agMsg");
+const acct = document.getElementById("agAcct");
+const say = function(t){ if (msg) msg.textContent = t || ""; };
+const lock = function(t){ if (gate) gate.classList.add("on"); say(t); };
+const unlock = function(user){
+  if (gate) gate.classList.remove("on");
+  say("");
+  const email = String((user && user.email) || "").toLowerCase();
+  window.F45AUTH.email = email;
+  window.F45AUTH.admin = (email === ADMIN);
+  if (acct) {
+    acct.innerHTML = "";
+    acct.appendChild(document.createTextNode(email + "  "));
+    const out = document.createElement("a");
+    out.textContent = "로그아웃";
+    out.onclick = function(){ signOut(auth).then(function(){ location.reload(); }).catch(function(){}); };
+    acct.appendChild(out);
+  }
+  if (typeof window.renderSettings === "function" && document.body.classList.contains("settings-open")) {
+    try { window.renderSettings(); } catch(e) {}
+  }
+};
+
+async function isAllowed(user){
+  const email = String(user.email || "").toLowerCase();
+  if (!email) return false;
+  try {
+    const snap = await getDoc(doc(db, COLL, email));
+    if (snap.exists()) { try { localStorage.setItem(KEY, email); } catch(e) {} return true; }
+    return false;
+  } catch (e) {
+    try { if (localStorage.getItem(KEY) === email) return true; } catch(e2) {}
+    return false;
+  }
+}
+
+window.F45AUTH = { email: "", admin: false };
+window.F45Allow = {
+  list: async function(){
+    const snap = await getDocs(collection(db, COLL));
+    const rows = [];
+    snap.forEach(function(d){ const v = d.data() || {}; rows.push(v.email || d.id); });
+    rows.sort();
+    return rows;
+  },
+  add: async function(email){
+    const e = String(email || "").trim().toLowerCase();
+    if (!e || e.indexOf("@") < 0) throw new Error("bad-email");
+    await setDoc(doc(db, COLL, e), { email: e, addedAt: Date.now() });
+    return e;
+  },
+  remove: async function(email){
+    await deleteDoc(doc(db, COLL, String(email || "").toLowerCase()));
+  }
+};
+
+window.F45AUTH_READY = true;
+
+onAuthStateChanged(auth, async function(user){
+  if (!user) { lock(""); return; }
+  say("확인 중…");
+  if (await isAllowed(user)) unlock(user);
+  else lock((user.email || "") + " 계정은 허용 명단에 없습니다. 이코치에게 말씀해 주세요.");
+});
+
+getRedirectResult(auth).catch(function(){});
+
+const gbtn = document.getElementById("agGoogle");
+gbtn && gbtn.addEventListener("click", async function(){
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  say("로그인 창을 여는 중…");
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    const code = (e && e.code) || "";
+    if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+      try { await signInWithRedirect(auth, provider); return; } catch(_) {}
+    }
+    if (code === "auth/popup-closed-by-user") { say(""); return; }
+    say("로그인에 실패했습니다 (" + code + ")");
+  }
+});
+
+const ein = document.getElementById("agEmail");
+const sbtn = document.getElementById("agSend");
+sbtn && sbtn.addEventListener("click", async function(){
+  const email = String((ein && ein.value) || "").trim().toLowerCase();
+  if (!email || email.indexOf("@") < 0) { say("이메일 주소를 정확히 적어 주세요."); return; }
+  say("로그인 링크를 보내는 중…");
+  try {
+    await sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname, handleCodeInApp: true });
+    try { localStorage.setItem(EMAILKEY, email); } catch(e) {}
+    say(email + " 으로 링크를 보냈습니다. 메일에서 링크를 눌러 주세요.");
+  } catch (e) {
+    say("링크 발송에 실패했습니다 (" + ((e && e.code) || "") + ")");
+  }
+});
+
+(function(){
+  if (!isSignInWithEmailLink(auth, window.location.href)) return;
+  let email = "";
+  try { email = localStorage.getItem(EMAILKEY) || ""; } catch(e) {}
+  if (!email) email = String(window.prompt("링크를 받은 이메일 주소를 적어 주세요") || "").trim().toLowerCase();
+  if (!email) return;
+  say("로그인 확인 중…");
+  signInWithEmailLink(auth, email, window.location.href).then(function(){
+    try { localStorage.removeItem(EMAILKEY); } catch(e) {}
+    history.replaceState(null, "", location.origin + location.pathname);
+  }).catch(function(e){
+    say("링크 확인에 실패했습니다 (" + ((e && e.code) || "") + ")");
+  });
+})();
+</script>
 <div class="wrap">
   <header>
     <div class="brandrow">
@@ -1515,7 +1696,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.2.0"
+  ver:  "1.3.0"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6832,7 +7013,8 @@ function renderSettings(){
     manual: "지난 훈련 입력",
     help: "문의 · 건의",
     display: "화면",
-    data: "백업 · 휴식 · 초기화"
+    data: "백업 · 휴식 · 초기화",
+    allow: "허용 명단"
   };
   var head = el("div","sethead");
   var back = el("button","back","‹");
@@ -6901,6 +7083,9 @@ function renderSettings(){
     addMenu("help", "문의 · 건의", "이코치에게 연락하기");
     addMenu("display", "화면", "테마 · " + (thMap[S.theme] || "다크"));
     addMenu("data", "백업 · 휴식 · 초기화", (isPaused() ? "일시 정지 중 · " : "") + "카톡 보내기 · 파일 백업/복구 · 기록 지우기");
+    if(window.F45AUTH && window.F45AUTH.admin){
+      addMenu("allow", "허용 명단", "이 앱을 열 수 있는 이메일 관리");
+    }
     var guideRow = el("button","setmenu-row");
     var gL = el("div","setmenu-l");
     gL.appendChild(el("b",null,"앱 사용 안내"));
@@ -7644,7 +7829,69 @@ function renderSettings(){
   c6.appendChild(db);
   box.appendChild(c6);
   }
+
+  if(setSub === "allow"){
+    box.appendChild(el("div","settitle","허용 명단"));
+    box.appendChild(el("div","hintline","여기 적힌 이메일로 로그인한 사람만 이 앱을 열 수 있습니다. 추가하거나 지우면 바로 저장됩니다."));
+    var ac = el("div","setcard");
+    var ai = document.createElement("input");
+    ai.type = "email"; ai.inputMode = "email"; ai.autocomplete = "email";
+    ai.className = "agin"; ai.placeholder = "member@example.com";
+    ac.appendChild(ai);
+    var awrap = el("div"); awrap.style.padding = "0 0 6px";
+    var ab = el("button","btn wide","명단에 추가");
+    awrap.appendChild(ab);
+    ac.appendChild(awrap);
+    var alist = el("div");
+    ac.appendChild(alist);
+    box.appendChild(ac);
+    box.appendChild(el("div","hintline","브루잉 가이드 앱의 명단과는 별개입니다."));
+
+    function drawAllow(){
+      clearNode(alist);
+      if(!window.F45Allow){ alist.appendChild(el("div","hintline","연결을 확인하는 중입니다…")); return; }
+      alist.appendChild(el("div","hintline","불러오는 중…"));
+      window.F45Allow.list().then(function(rows){
+        clearNode(alist);
+        if(!rows.length){ alist.appendChild(el("div","hintline","아직 등록된 이메일이 없습니다.")); return; }
+        rows.forEach(function(mail){
+          var row = el("div","allowrow");
+          row.appendChild(el("span","allowmail", mail));
+          var x = el("button","allowdel","삭제");
+          x.onclick = function(){
+            x.textContent = "확인";
+            x.onclick = function(){
+              window.F45Allow.remove(mail).then(function(){ toast("명단에서 지웠습니다."); drawAllow(); }).catch(function(e){ toast("지우지 못했습니다 (" + ((e && e.code) || "") + ")"); });
+            };
+          };
+          row.appendChild(x);
+          alist.appendChild(row);
+        });
+      }).catch(function(e){
+        clearNode(alist);
+        alist.appendChild(el("div","hintline","불러오지 못했습니다 (" + ((e && e.code) || "") + ")"));
+      });
+    }
+    drawAllow();
+
+    ab.onclick = function(){
+      var v = String(ai.value || "").trim().toLowerCase();
+      if(!v || v.indexOf("@") < 0){ toast("이메일 주소를 정확히 적어 주세요."); return; }
+      ab.textContent = "추가 중…";
+      window.F45Allow.add(v).then(function(added){
+        ai.value = "";
+        ab.textContent = "명단에 추가";
+        toast(added + " 을 명단에 넣었습니다.");
+        drawAllow();
+      }).catch(function(e){
+        ab.textContent = "명단에 추가";
+        toast("추가하지 못했습니다 (" + ((e && e.code) || "") + ")");
+      });
+    };
+  }
 }
+
+window.renderSettings = renderSettings;
 
 function setMode(mode){
   S.profile.mode = mode;
