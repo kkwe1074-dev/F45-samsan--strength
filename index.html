@@ -3,7 +3,8 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>html,body,button,a,input,select,textarea{touch-action:manipulation}</style>
 <title>F45삼산</title>
 <meta name="description" content="F45 삼산 스트랭스 · 5×5 근력 기록장. 기록은 이 기기에만 저장됩니다.">
 <meta name="theme-color" content="#0F1013" id="metaTheme">
@@ -1394,7 +1395,9 @@ function helpBody(txt){
     <button class="agbtn primary" id="agGoogle" type="button">Google 계정으로 시작하기</button>
     <div class="agor">또는</div>
     <input class="agin" id="agEmail" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
-    <button class="agbtn" id="agSend" type="button">이메일로 로그인 링크 받기</button>
+    <input class="agin" id="agPass" type="password" placeholder="비밀번호 (처음이면 원하는 6자 이상)" autocomplete="current-password" style="margin-top:8px">
+    <button class="agbtn" id="agSend" type="button" style="margin-top:8px">이메일로 시작 / 로그인</button>
+    <button type="button" id="agReset" style="width:100%;margin-top:6px;background:transparent;border:0;color:#9a958d;font-size:11.5px;cursor:pointer;text-decoration:underline">비밀번호를 잊으셨나요?</button>
     <p class="agmsg" id="agMsg"></p>
     <p class="agnote">입력하신 이메일은 회원 확인 및 무단 배포 방지 용도로만 사용되며, 그 외 다른 용도로는 절대 사용하지 않습니다.</p>
     <p class="agacct" id="agAcct"></p>
@@ -1414,7 +1417,7 @@ function helpBody(txt){
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, isSignInWithEmailLink, sendSignInLinkToEmail, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, isSignInWithEmailLink, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const fbApp = initializeApp({
@@ -1682,17 +1685,45 @@ gbtn && gbtn.addEventListener("click", async function(){
 });
 
 const ein = document.getElementById("agEmail");
+const pin = document.getElementById("agPass");
 const sbtn = document.getElementById("agSend");
+const rbtn = document.getElementById("agReset");
 sbtn && sbtn.addEventListener("click", async function(){
   const email = String((ein && ein.value) || "").trim().toLowerCase();
+  const pass = String((pin && pin.value) || "");
   if (!email || email.indexOf("@") < 0) { say("이메일 주소를 정확히 적어 주세요."); return; }
-  say("로그인 링크를 보내는 중…");
+  if (pass.length < 6) { say("비밀번호를 6자 이상 입력해 주세요."); return; }
+  say("로그인 확인 중…");
   try {
-    await sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname + "?em=" + encodeURIComponent(email), handleCodeInApp: true });
-    try { localStorage.setItem(EMAILKEY, email); } catch(e) {}
-    say(email + " 으로 링크를 보냈습니다. 메일에서 링크를 눌러 주세요.");
+    await signInWithEmailAndPassword(auth, email, pass);
   } catch (e) {
-    say("링크 발송에 실패했습니다 (" + ((e && e.code) || "") + ")");
+    const code = (e && e.code) || "";
+    if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/wrong-password") {
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        return;
+      } catch (ce) {
+        const cc = (ce && ce.code) || "";
+        if (cc === "auth/email-already-in-use") {
+          say("비밀번호가 맞지 않습니다. 다시 입력하거나 아래 '비밀번호를 잊으셨나요?'를 눌러 주세요.");
+          return;
+        }
+        if (cc === "auth/weak-password") { say("비밀번호는 6자 이상으로 입력해 주세요."); return; }
+        say("로그인에 실패했습니다 (" + cc + ")");
+        return;
+      }
+    }
+    say("로그인에 실패했습니다 (" + code + ")");
+  }
+});
+rbtn && rbtn.addEventListener("click", async function(){
+  const email = String((ein && ein.value) || "").trim().toLowerCase();
+  if (!email || email.indexOf("@") < 0) { say("먼저 위 칸에 이메일 주소를 적어 주세요."); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    say(email + " 메일함으로 비밀번호 재설정 링크를 보냈습니다.");
+  } catch (e) {
+    say("재설정 메일을 보내지 못했습니다 (" + ((e && e.code) || "") + ")");
   }
 });
 
@@ -1926,7 +1957,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.7.0"
+  ver:  "1.7.1"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
