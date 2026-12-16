@@ -87,6 +87,9 @@ html[data-theme="light"] .logo-b{display:block}
 .tprog-bar{height:4px;border-radius:999px;background:var(--line);overflow:hidden}
 .tprog-bar i{display:block;height:100%;background:var(--accent,var(--ink));transition:width .25s ease}
 .fhint{margin:4px 0 10px;padding:8px 11px;border-radius:6px;background:rgba(217,170,74,.10);border:1px solid rgba(217,170,74,.32);font:500 11.5px/1.45 var(--sans);color:var(--muted)}
+.set-flogo{display:block;margin:10px auto 0;height:18px;width:auto;opacity:.26;pointer-events:none}
+html[data-theme="light"] .set-flogo-w{display:none}
+html:not([data-theme="light"]) .set-flogo-b{display:none}
 .memomini{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 8px}
 .memomini .mk{display:flex;align-items:center;justify-content:space-between;gap:8px;
   font-size:9.5px;font-weight:900;letter-spacing:1.8px;color:var(--dim2)}
@@ -1514,7 +1517,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.1.1"
+  ver:  "1.1.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6804,6 +6807,9 @@ function renderSettings(){
     foot.appendChild(document.createTextNode(BRAND.name + " v" + BRAND.ver + " · 5×5 근력 기록"));
     foot.appendChild(document.createElement("br"));
     foot.appendChild(document.createTextNode("모든 기록은 이 기기의 브라우저 저장소에만 있습니다."));
+    var lw = document.createElement("img"); lw.src = "flogo-paper.png"; lw.alt = "F45 SAMSAN"; lw.className = "set-flogo set-flogo-w";
+    var lb = document.createElement("img"); lb.src = "flogo-ink.png"; lb.alt = "F45 SAMSAN"; lb.className = "set-flogo set-flogo-b";
+    foot.append(lw, lb);
     box.appendChild(foot);
     return;
   }
