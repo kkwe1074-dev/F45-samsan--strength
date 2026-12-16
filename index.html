@@ -1776,7 +1776,7 @@ window.F45Team = {
     const u = auth.currentUser;
     return (u && u.email) ? String(u.email).trim().toLowerCase() : (window.F45AUTH && window.F45AUTH.email ? String(window.F45AUTH.email).toLowerCase() : "");
   },
-  syncPresence: async function(dIso, name, lifts, volKg, liftVols){
+  syncPresence: async function(dIso, name, lifts, volKg, liftVols, completed){
     const email = this._email();
     if (!email || !dIso) return;
     const key = dIso + "_" + email.replace(/[^a-z0-9]/g, "_");
@@ -1785,13 +1785,15 @@ window.F45Team = {
       try { await deleteDoc(ref); } catch(_) {}
       return;
     }
-    let curCheers = 0, curCheerers = [];
+    let curCheers = 0, curCheerers = [], curCheererNames = [], curCoach = false;
     try {
       const ex = await getDoc(ref);
       if (ex.exists()) {
         const xd = ex.data() || {};
         curCheers = Number(xd.cheers || 0);
         curCheerers = Array.isArray(xd.cheerers) ? xd.cheerers : [];
+        curCheererNames = Array.isArray(xd.cheererNames) ? xd.cheererNames : [];
+        curCoach = !!xd.coachCheered;
       }
     } catch(_) {}
     await setDoc(ref, {
@@ -1801,8 +1803,11 @@ window.F45Team = {
       lifts: lifts,
       volKg: Math.round(Number(volKg || 0)),
       liftVols: liftVols || {},
+      completed: !!completed,
       cheers: curCheers,
       cheerers: curCheerers,
+      cheererNames: curCheererNames,
+      coachCheered: curCoach,
       updatedAt: Date.now()
     });
   },
@@ -1820,15 +1825,19 @@ window.F45Team = {
         email: x.email || "",
         lifts: Array.isArray(x.lifts) ? x.lifts : [],
         volKg: Number(x.volKg || 0),
+        completed: !!x.completed,
         cheers: Number(x.cheers || 0),
+        cheererNames: Array.isArray(x.cheererNames) ? x.cheererNames : [],
+        coachCheered: !!x.coachCheered,
         cheered: !!(me && arr.indexOf(me) >= 0),
+        isMe: !!(me && String(x.email || "").toLowerCase() === me),
         updatedAt: Number(x.updatedAt || 0)
       });
     });
     rows.sort(function(a,b){ return b.updatedAt - a.updatedAt; });
     return rows;
   },
-  cheer: async function(id){
+  cheer: async function(id, cheererName, isCoach){
     const me = this._email();
     if (!me || !id) return null;
     const ref = doc(db, "strength_presence", id);
@@ -1836,11 +1845,17 @@ window.F45Team = {
     if (!snap.exists()) return null;
     const x = snap.data() || {};
     const arr = Array.isArray(x.cheerers) ? x.cheerers.slice() : [];
-    if (arr.indexOf(me) >= 0) return { cheers: Number(x.cheers || 0), cheered: true };
+    const names = Array.isArray(x.cheererNames) ? x.cheererNames.slice() : [];
+    const coachFlag = !!x.coachCheered || !!isCoach;
+    if (arr.indexOf(me) >= 0) return { cheers: Number(x.cheers || 0), cheered: true, cheererNames: names, coachCheered: coachFlag };
     arr.push(me);
+    if (!isCoach) {
+      const nm = String(cheererName || "회원").trim() || "회원";
+      names.push(nm);
+    }
     const nc = Number(x.cheers || 0) + 1;
-    await updateDoc(ref, { cheers: nc, cheerers: arr });
-    return { cheers: nc, cheered: true };
+    await updateDoc(ref, { cheers: nc, cheerers: arr, cheererNames: names, coachCheered: coachFlag });
+    return { cheers: nc, cheered: true, cheererNames: names, coachCheered: coachFlag };
   },
   syncSched: async function(days, weekStart, skipped, added){
     const email = this._email();
@@ -2524,7 +2539,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.1.7"
+  ver:  "2.1.8"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -4360,6 +4375,31 @@ function toggleSet(id, idx){
         var l3 = getLog(todayIso());
         toast("오늘 운동 끝 · " + fmtDur(l3 && (l3.dur || l3.acc) || sessElapsedSec()));
       }
+      try {
+        if (window.F45Team && window.F45Team.syncPresence) {
+          var lDone = getLog(todayIso());
+          var dLifts = [], dVol = 0, dLiftVols = {};
+          if (lDone && lDone.items) {
+            Object.keys(lDone.items).forEach(function(k){
+              var xit = lDone.items[k];
+              var dc = doneCountOf(xit);
+              if (dc > 0) {
+                var xL = liftById(k);
+                if (xL) dLifts.push(xL.name);
+                var sumReps = 0;
+                (xit.reps || []).slice(0, dc).forEach(function(rv){ sumReps += Number(rv || 0); });
+                var lv = Number(xit.w || 0) * sumReps;
+                dVol += lv;
+                dLiftVols[k] = Math.round(lv);
+              }
+            });
+          }
+          var dRegName = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || (S.prof && S.prof.name) || "회원";
+          window.F45Team.syncPresence(todayIso(), dRegName, dLifts, dVol, dLiftVols, true)
+            .then(function(){ if(typeof refreshTeamBar === "function") refreshTeamBar(); })
+            .catch(function(){});
+        }
+      } catch(_){}
       dayDoneFx();
       badgeCheck();
       if(focusOn) closeFocus(); else render();
@@ -4401,7 +4441,7 @@ function toggleSet(id, idx){
         });
       }
       var pRegName = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || (S.prof && S.prof.name) || "회원";
-      window.F45Team.syncPresence(todayIso(), pRegName, pLifts, pVol, pLiftVols)
+      window.F45Team.syncPresence(todayIso(), pRegName, pLifts, pVol, pLiftVols, allTodayDone())
         .then(function(){ if(typeof refreshTeamBar === "function") refreshTeamBar(); })
         .catch(function(){});
     } catch(_){}
@@ -6296,7 +6336,32 @@ function refreshTeamBar(){
     var schedCnt = res[1];
     var doneCnt = rows.length;
     if(typeof schedCnt === "number"){
-      txt.innerHTML = '오늘 훈련예정 <b>' + schedCnt + '명</b> · 훈련완료 <b>' + doneCnt + '명</b>';
+      var cheerBadge = "";
+      var myRow = null;
+      for(var ri=0;ri<rows.length;ri++){ if(rows[ri].isMe){ myRow = rows[ri]; break; } }
+      if(myRow && myRow.cheers > 0){
+        cheerBadge = myRow.coachCheered
+          ? ' · <span style="color:#fcd34d;font-weight:800">🏅 이코치 응원</span>'
+          : ' · <span style="color:#fb923c;font-weight:800">🔥 응원 ' + myRow.cheers + '</span>';
+        try{
+          var seenKey = "f45_seen_cheer_" + ti;
+          var prevSeen = Number(localStorage.getItem(seenKey) || "0");
+          if(myRow.cheers > prevSeen){
+            localStorage.setItem(seenKey, String(myRow.cheers));
+            var cNames = (myRow.cheererNames && myRow.cheererNames.length) ? myRow.cheererNames : [];
+            var msg = "";
+            if(myRow.coachCheered){
+              msg = "🏅 이코치가 항상 응원하고 있습니다!" + (cNames.length ? (" (+회원 " + cNames.length + "명)") : "");
+            } else if(cNames.length){
+              msg = "🔥 " + cNames[cNames.length - 1] + "님" + (cNames.length > 1 ? (" 외 " + (cNames.length - 1) + "명") : "") + "이 오늘 훈련을 응원했어요!";
+            } else {
+              msg = "🔥 오늘 훈련에 응원 " + myRow.cheers + "개가 도착했어요!";
+            }
+            setTimeout(function(){ toast(msg); }, 400);
+          }
+        }catch(_){}
+      }
+      txt.innerHTML = '오늘 훈련예정 <b>' + schedCnt + '명</b> · 훈련완료 <b>' + doneCnt + '명</b>' + cheerBadge;
     } else if(doneCnt){
       txt.innerHTML = '오늘 <b>' + doneCnt + '명</b> 훈련 중 <em>· F45 SAMSAN 팀보드</em>';
     } else {
@@ -6396,19 +6461,31 @@ function renderTeamBoard(){
         body.appendChild(scCard);
       }
       var card = el("div","tb-card");
-      card.appendChild(el("div","tb-ctitle","🔥 오늘 함께 훈련 중인 회원 (" + rows.length + "명)"));
-      card.appendChild(el("div","tb-csub","오늘 1세트 이상 기록한 F45 삼산 회원분들이에요. 서로 🔥 응원을 눌러주세요!"));
+      card.appendChild(el("div","tb-ctitle","🔥 오늘 훈련 중 · 완료 회원 (" + rows.length + "명)"));
+      card.appendChild(el("div","tb-csub","오늘 1세트 이상 기록하거나 완료한 F45 삼산 회원분들이에요. 서로 🔥 응원을 눌러주세요!"));
       if(!rows.length){
-        card.appendChild(el("div","hintline","아직 오늘 세트를 완료한 회원이 없어요. 첫 번째 주인공이 되어 보세요!"));
+        card.appendChild(el("div","hintline","아직 오늘 세트를 기록한 회원이 없어요. 첫 번째 주인공이 되어 보세요!"));
       } else {
+        var myRegName = (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || (S.prof && S.prof.name) || "회원";
         rows.forEach(function(it){
           var row = el("div","tb-row");
           var lf = el("div","tb-row-l");
-          lf.appendChild(el("b",null, it.name + "님"));
+          var nmTxt = it.name + "님" + (it.completed ? " ✅ 완료" : " · 진행 중");
+          lf.appendChild(el("b",null, nmTxt));
           lf.appendChild(el("span",null, (it.lifts.join(" · ") || "스트랭스") + (it.volKg ? " · " + fmtW(it.volKg) + " 볼륨" : "")));
+          if(it.isMe && it.coachCheered){
+            var cBadge = el("div",null,"🏅 이코치가 항상 응원하고 있습니다!");
+            cBadge.style.cssText = "display:inline-block;margin-top:4px;padding:3px 8px;border-radius:8px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.38);color:#fcd34d;font-size:11.5px;font-weight:800;width:fit-content";
+            lf.appendChild(cBadge);
+          }
+          if(it.isMe && it.cheererNames && it.cheererNames.length){
+            var mCheer = el("span",null,"💬 " + it.cheererNames.map(function(n){ return n + "님"; }).join(", ") + " 응원");
+            mCheer.style.color = "#fb923c";
+            lf.appendChild(mCheer);
+          }
           var btn = el("button","tb-btn" + (it.cheered ? " on" : ""), "🔥 " + it.cheers);
           btn.onclick = function(){
-            window.F45Team.cheer(it.id).then(function(res){
+            window.F45Team.cheer(it.id, myRegName, isAdm).then(function(res){
               if(res){ btn.classList.add("on"); btn.textContent = "🔥 " + res.cheers; }
             }).catch(function(){});
           };
