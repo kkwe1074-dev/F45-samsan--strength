@@ -384,6 +384,8 @@ html[data-theme="light"] .restcard .rlogo .logo-b{display:block}
 .missname{font-size:13.5px;font-weight:900;color:var(--ink)}
 .missdow{font-size:11.5px;font-weight:700;color:var(--dim);margin-top:2px}
 .missbtn{flex-shrink:0;border:0;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:900;background:var(--accent);color:#fff;cursor:pointer}
+.missbtn:disabled{background:var(--card);color:var(--dim);border:1px solid var(--line);cursor:default}
+.missdow.cool{color:var(--warn)}
 .pulltag{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:10px;margin-bottom:10px}
 .pullrm{border:0;background:transparent;color:var(--dim);font-size:11px;font-weight:800;margin-left:auto;cursor:pointer;padding:2px 4px;text-decoration:underline;text-underline-offset:2px}
 .empty{padding:24px 8px;text-align:center;color:var(--dim);font-size:13px;line-height:1.8}
@@ -1737,7 +1739,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.3.6"
+  ver:  "1.3.7"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -2695,8 +2697,29 @@ function pulledTodayIds(){
   return p.ids.filter(function(id){ return !!liftById(id); });
 }
 function isPulledToday(id){ return has(pulledTodayIds(), id); }
+function lastTrainedLiftIso(id){
+  var td = todayIso(), dates = logDates();
+  for(var i = dates.length - 1; i >= 0; i--){
+    var d = dates[i];
+    if(d >= td) continue;
+    var lg = getLog(d);
+    if(lg && lg.items && lg.items[id] && doneCountOf(lg.items[id]) > 0) return d;
+  }
+  return "";
+}
+function liftRestRemain(id){
+  var last = lastTrainedLiftIso(id);
+  if(!last) return 0;
+  var elapsed = diffDays(last, todayIso());
+  return elapsed <= 2 ? (3 - elapsed) : 0;
+}
 function pullLiftToday(id){
   if(!liftById(id)) return;
+  var rem = liftRestRemain(id);
+  if(rem > 0){
+    toast(moveDef(id).name + " · 최소 2일 회복 후 진행할 수 있습니다 (" + rem + "일 뒤 가능)");
+    return;
+  }
   var ids = pulledTodayIds();
   if(!has(ids, id)) ids.push(id);
   put(K.pull, { date: todayIso(), ids: ids });
@@ -2709,9 +2732,9 @@ function unpullLiftToday(id){
   render();
   toast(moveDef(id).name + " · 오늘 목록에서 뺐습니다.");
 }
-function missedWeekLifts(){
+function weekFlexLifts(){
   if(isPaused()) return [];
-  var td = todayIso(), ws = weekStartOf(td), dwToday = new Date().getDay();
+  var td = todayIso(), ws = weekStartOf(td), we = addDaysIso(ws, 6), dwToday = new Date().getDay();
   var pulled = pulledTodayIds();
   var doneInWeek = {};
   for(var d = ws; d <= td; d = addDaysIso(d, 1)){
@@ -2731,12 +2754,31 @@ function missedWeekLifts(){
       var dw = dowOf(d);
       if(liftOnDay(L, dw)){
         seen[id] = true;
-        out.push({ lift: L, dow: dw, iso: d });
-        break;
+        out.push({ lift: L, dow: dw, iso: d, kind: "missed", restRemain: liftRestRemain(id) });
+        return;
+      }
+    }
+    for(var d2 = addDaysIso(td, 1); d2 <= we; d2 = addDaysIso(d2, 1)){
+      var dw2 = dowOf(d2);
+      if(liftOnDay(L, dw2)){
+        seen[id] = true;
+        out.push({ lift: L, dow: dw2, iso: d2, kind: "ahead", restRemain: liftRestRemain(id) });
+        return;
       }
     }
   });
   return out;
+}
+function pullLiftKind(L){
+  var td = todayIso(), ws = weekStartOf(td), we = addDaysIso(ws, 6);
+  for(var d = addDaysIso(td, -1); d >= ws; d = addDaysIso(d, -1)){
+    if(liftOnDay(L, dowOf(d))) return { kind: "missed", dow: dowOf(d) };
+  }
+  for(var d2 = addDaysIso(td, 1); d2 <= we; d2 = addDaysIso(d2, 1)){
+    if(liftOnDay(L, dowOf(d2))) return { kind: "ahead", dow: dowOf(d2) };
+  }
+  var d0 = liftDays(L)[0];
+  return { kind: "missed", dow: d0 };
 }
 function todayLiftsByDay(){
   var dw = new Date().getDay(), out = [], seen = {};
@@ -3628,21 +3670,29 @@ function restCard(){
   return c;
 }
 function missedCard(){
-  var missed = missedWeekLifts();
-  if(!missed.length) return null;
+  var items = weekFlexLifts();
+  if(!items.length) return null;
   var wk = (S.cyc && S.cyc.week) || 1;
+  var hasMissed = items.some(function(m){ return m.kind === "missed"; });
+  var hasAhead = items.some(function(m){ return m.kind === "ahead"; });
   var c = el("div","misscard");
-  c.appendChild(el("div","mc-k", wk + "주차 · 못 한 운동"));
-  c.appendChild(el("div","mc-t", wk + "주차에 아직 못 한 운동이 있습니다"));
-  c.appendChild(el("div","mc-s","오늘 바로 진행하면 세트 타이머와 다음 무게 기록까지 그대로 이어집니다."));
+  c.appendChild(el("div","mc-k", wk + "주차 · 요일 조정"));
+  c.appendChild(el("div","mc-t", hasMissed && hasAhead ? wk + "주차 못 한 운동 · 미리 당겨 하기" : (hasMissed ? wk + "주차에 아직 못 한 운동이 있습니다" : wk + "주차 예정 운동을 미리 당겨 할 수 있습니다")));
+  c.appendChild(el("div","mc-s","앞전 같은 종목 훈련일로부터 최소 2일 회복한 경우에만 오늘 바로 시작할 수 있습니다."));
   var list = el("div","misslist");
-  missed.forEach(function(m){
+  items.forEach(function(m){
     var row = el("div","missrow");
     var info = el("div","missinfo");
     info.appendChild(el("div","missname", m.lift.name));
-    info.appendChild(el("div","missdow", wk + "주차 " + DOW[m.dow] + "요일에 못 한 운동"));
-    var btn = el("button","missbtn","오늘 바로 하기");
-    btn.onclick = function(){ pullLiftToday(m.lift.id); };
+    var lbl = (m.kind === "missed") ? (wk + "주차 " + DOW[m.dow] + "요일에 못 한 운동") : (wk + "주차 " + DOW[m.dow] + "요일 운동 미리 당겨서");
+    if(m.restRemain > 0){
+      info.appendChild(el("div","missdow cool", lbl + " · 회복 중 (" + m.restRemain + "일 뒤 가능)"));
+    } else {
+      info.appendChild(el("div","missdow", lbl));
+    }
+    var btn = el("button","missbtn", m.restRemain > 0 ? "회복 중" : (m.kind === "missed" ? "오늘 바로 하기" : "미리 당겨 하기"));
+    if(m.restRemain > 0) btn.disabled = true;
+    else btn.onclick = function(){ pullLiftToday(m.lift.id); };
     row.appendChild(info);
     row.appendChild(btn);
     list.appendChild(row);
@@ -3694,8 +3744,11 @@ function liftCard(L){
   if(isPulledToday(id) && !liftOnDay(L, new Date().getDay())){
     var pt = el("div","pulltag");
     var wk = (S.cyc && S.cyc.week) || 1;
-    var d0 = liftDays(L)[0];
-    pt.appendChild(document.createTextNode(d0 !== undefined ? (wk + "주차 " + DOW[d0] + "요일에 못 한 운동") : (wk + "주차에 못 한 운동")));
+    var pk = pullLiftKind(L);
+    var pTxt = pk.dow !== undefined
+      ? (pk.kind === "ahead" ? (wk + "주차 " + DOW[pk.dow] + "요일 운동 미리 당겨서") : (wk + "주차 " + DOW[pk.dow] + "요일에 못 한 운동"))
+      : (wk + "주차에 못 한 운동");
+    pt.appendChild(document.createTextNode(pTxt));
     if(doneN === 0){
       var rm = el("button","pullrm","빼기");
       rm.onclick = function(){ unpullLiftToday(id); };
