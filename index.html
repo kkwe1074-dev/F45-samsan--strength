@@ -1440,6 +1440,9 @@ html[data-theme="light"] .tb-logo.logo-w,html[data-theme="dark"] .tb-logo.logo-b
 .tb-ans b{color:#f5c451;margin-right:4px}
 .allowbulk-ta::placeholder{color:var(--dim);opacity:.8}
 .modal-box{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.help-q{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:18px;border-radius:50%;border:1px solid var(--line);background:rgba(128,128,128,.16);color:var(--dim);font-size:11px;font-weight:800;line-height:1;cursor:pointer;vertical-align:middle;margin-left:5px;padding:0;transition:transform .12s,border-color .15s,color .15s}
+.help-q:active{transform:scale(.92)}
+.help-q:hover{border-color:var(--accent);color:var(--ink)}
 .modal-t{font-size:16px;font-weight:800;color:var(--ink);margin-bottom:8px}
 .modal-d{font-size:13.5px;color:var(--dim);line-height:1.55;white-space:pre-line;margin-bottom:16px}
 .modal-btns{display:flex;gap:8px}
@@ -2654,7 +2657,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.3.8"
+  ver:  "2.3.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3513,6 +3516,50 @@ function cycleWeekGrid(host){
   }
   host.appendChild(wks);
 }
+var HELP_TIPS = {
+  cycle: {
+    t: "📅 주차별 훈련 흐름",
+    d: "1~4주차는 점진적으로 무게나 강도를 올리는 시기이고, 5주차는 몸을 회복시키는 디로드(가벼운 주)입니다.\n\n스트렝스 모드는 6주차에 1RM(최대 무게)을 확인한 뒤 다음 사이클로 이어지며, 베이직 모드는 5주차 후 바로 새 사이클로 돌아갑니다."
+  },
+  next_wt: {
+    t: "⚖️ 다음 무게 미리 적기",
+    d: "오늘 5×5 세트를 끝낸 뒤 체감 강도에 따라 다음 훈련 날 시작할 무게를 미리 적어 두는 기능입니다.\n\n적어 두지 않아도 직전 기록과 주차에 맞춰 자동으로 무게를 잡아 주며, 직접 수정해 두면 다음 운동 때 그 무게로 열립니다."
+  },
+  rm_trend: {
+    t: "📈 추정 1RM과 상승 추이",
+    d: "실제로 들어 올린 무게와 반복 횟수를 바탕으로 계산한 '1회 최대 중량 추정치'입니다.\n\n운동 기록이 쌓이거나 설정에서 1RM을 입력하면 종목별 성장 흐름이 그래프로 그려지고, 훈련 무게도 이 값을 기준으로 자동 계산됩니다."
+  },
+  cal_rec: {
+    t: "💪 부위별 회복 권장일",
+    d: "최근 운동에서 다룬 무게가 내 체중 대비 얼마나 무거웠는지(고·중·저 강도)를 계산해 하체·가슴·어깨·등의 권장 휴식일(1~4일)을 표시합니다.\n\nF45 본 수업과 개인 근력 운동을 함께 병행할 때 무리하지 않도록 참고해 주세요."
+  }
+};
+function helpBtn(key){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "help-q";
+  b.textContent = "?";
+  b.setAttribute("aria-label", "설명 보기");
+  b.onclick = function(e){ e.stopPropagation(); openHelpTip(key); };
+  return b;
+}
+function openHelpTip(key){
+  var info = HELP_TIPS[key];
+  if(!info) return;
+  var old = document.getElementById("helpTipModal"); if(old) old.remove();
+  var m = el("div","modal on"); m.id = "helpTipModal"; m.style.zIndex = "980";
+  var card = el("div","modal-box");
+  card.style.cssText = "max-width:360px;width:90%;padding:20px 18px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line)";
+  card.appendChild(el("div","modal-t", info.t));
+  card.appendChild(el("div","modal-d", info.d));
+  var ok = el("button","mbtn ok","확인");
+  ok.style.width = "100%";
+  ok.onclick = function(){ m.remove(); };
+  card.appendChild(ok);
+  m.appendChild(card);
+  m.onclick = function(e){ if(e.target === m) m.remove(); };
+  document.body.appendChild(m);
+}
 function cycleStrip(host, withTop){
   var lastW = cycleWeeks();
   if(withTop){
@@ -3561,6 +3608,7 @@ function renderCycle(){
   hero.appendChild(numW);
   var meta = el("div","cq-meta");
   meta.appendChild(el("span","cq-tag" + (tag.cls ? " " + tag.cls : ""), tag.txt.replace(/^\d+주차 · /, "")));
+  meta.appendChild(helpBtn("cycle"));
   meta.appendChild(el("span","cq-date", mmdd(wsIso) + "~" + mmdd(addDaysIso(wsIso, 6))));
   meta.appendChild(el("span","cq-left", (total - w) + "주 남음"));
   hero.appendChild(meta);
@@ -4793,7 +4841,10 @@ function setNextWeight(id, kg){
 function nextCard(){
   var c = el("div","nextcard");
   c.appendChild(el("div","nc-k","NEXT WEEK"));
-  c.appendChild(el("div","nc-t","다음 무게 미리 적기"));
+  var ncT = el("div","nc-t");
+  ncT.appendChild(document.createTextNode("다음 무게 미리 적기"));
+  ncT.appendChild(helpBtn("next_wt"));
+  c.appendChild(ncT);
   c.appendChild(el("div","nc-s","오늘 강도를 생각해서 다음에 진행할 무게를 정해 두십시오. 다음 운동 때 그 무게로 시작합니다."));
   todayLiftsByDay().forEach(function(L){
     var id = L.id;
@@ -5583,6 +5634,7 @@ function renderCal(){
 
   var rNote = el("div", null, "체중 대비 중량 강도(고·중·저)에 따라 부위별 1~4일 회복 권장일이 자동 계산됩니다.");
   rNote.style.cssText = "font-size:11px;color:var(--t3);margin:2px 2px 10px;line-height:1.45;";
+  rNote.appendChild(helpBtn("cal_rec"));
   box.appendChild(rNote);
 
   if(calSel){
@@ -9665,7 +9717,10 @@ function renderSettings(){
     var trWrap = el("div","cgs");
     trWrap.id = "rmTrendBox";
     fillRMTrend(trWrap);
-    box.appendChild(el("div","settitle","종목별 1RM 추이"));
+    var t1rm = el("div","settitle");
+    t1rm.appendChild(document.createTextNode("종목별 1RM 추이"));
+    t1rm.appendChild(helpBtn("rm_trend"));
+    box.appendChild(t1rm);
     if(trWrap.children.length) box.appendChild(trWrap);
     else box.appendChild(el("div","hintline","1RM을 두 번 이상 넣거나 운동을 쌓으면 여기에 상승 추이가 그려집니다."));
   }
