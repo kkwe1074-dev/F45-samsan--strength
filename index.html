@@ -2459,7 +2459,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.1.1"
+  ver:  "2.1.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6435,6 +6435,10 @@ function renderTeamBoard(){
             if(selMode === "lift") return "이번 주 " + (liftNames[selLift] || "종목") + " 합산 " + gTxt + "kg 도전!";
             return "이번 주 F45 삼산 합산 " + gTxt + "kg 도전!";
           }
+          gIn.oninput = function(){
+            var n = Number(gIn.value || 0);
+            if(n > 0) tIn.value = suggestTitleFor(n);
+          };
           function applySuggest(forceFill){
             window.F45Team.getSuggestedGoal(selMode, selLift).then(function(sg){
               if(!sg) return;
