@@ -2324,7 +2324,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "1.9.5"
+  ver:  "1.9.6"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -5978,9 +5978,10 @@ var _tbLift = "squat";
 function refreshTeamBar(){
   var bar = $("teamBoardBar");
   var txt = $("teamBarTxt");
-  if(!bar || !window.F45Team) return;
+  if(!bar) return;
   bar.hidden = false;
   bar.onclick = openTeamBoard;
+  if(!window.F45Team) return;
   window.F45Team.listPresence(todayIso()).then(function(rows){
     if(!txt) return;
     if(rows && rows.length){
@@ -6007,8 +6008,13 @@ function openTeamBoard(){
       };
     });
   }
+  if($("teamBoardBar")) $("teamBoardBar").onclick = openTeamBoard;
   sh.classList.add("on");
   renderTeamBoard();
+}
+if(typeof document !== "undefined"){
+  var _tbEl = document.getElementById("teamBoardBar");
+  if(_tbEl) _tbEl.onclick = openTeamBoard;
 }
 function tierForRatio(lid, r){
   var b = lid === "dead" ? [0.9,1.3,1.7,2.1] : (lid === "bench" ? [0.6,0.9,1.2,1.5] : (lid === "ohp" ? [0.4,0.6,0.85,1.1] : [0.8,1.15,1.5,1.85]));
