@@ -3004,7 +3004,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.22";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.23";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -11654,7 +11654,7 @@ function renderSettings(){
       setMode(targetMode);
     };
   }
-  [["beginner","베이직","처음 시작 · 자동 무게"],["experienced","5×5 Strength","1RM 기반 · 증량"]].forEach(function(p){
+  [["beginner","베이직","처음 시작 · 자동 무게"],["experienced","5×5 스트랭스","1RM 기반 · 증량"]].forEach(function(p){
     var on = !isAdminView() && ((isBeginner() ? "beginner" : "experienced") === p[0]);
     var b = el("button", (on ? "on " : "") + (p[0] === "beginner" ? "mbeg" : "mexp"));
     b.appendChild(el("b",null,p[1]));
