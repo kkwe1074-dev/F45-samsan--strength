@@ -1889,7 +1889,7 @@ window.F45Team = {
     const me = this._email();
     snap.forEach(function(d){
       const x = d.data() || {};
-      if (x.kind === "sched" || x.date !== dIso) return;
+      if (x.kind || x.date !== dIso) return;
       const arr = Array.isArray(x.cheerers) ? x.cheerers : [];
       rows.push({
         id: d.id,
@@ -2005,7 +2005,7 @@ window.F45Team = {
     const byUser = {};
     snap.forEach(function(d){
       const x = d.data() || {};
-      if (!x.date || x.kind === "sched" || x.date < startIso || x.date > endIso) return;
+      if (!x.date || x.kind || x.date < startIso || x.date > endIso) return;
       const em = String(x.email || "").toLowerCase();
       let v = 0;
       if (m === "sessions") {
@@ -2076,7 +2076,7 @@ window.F45Team = {
     const activeUsers = {};
     presSnap.forEach(function(d){
       const x = d.data() || {};
-      if (!x.date || x.date < start14) return;
+      if (!x.date || x.kind || x.date < start14) return;
       if (x.email) activeUsers[String(x.email).toLowerCase()] = true;
       if (m === "sessions") sum14 += 1;
       else if (m === "lift") sum14 += Number((x.liftVols && x.liftVols[lf]) || 0);
@@ -2839,7 +2839,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.5.3"
+  ver:  "2.5.4"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
