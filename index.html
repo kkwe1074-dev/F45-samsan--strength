@@ -1563,7 +1563,11 @@ async function isAllowed(user){
     const snap = await getDoc(doc(db, COLL, email));
     if (snap.exists()) {
       const d = snap.data() || {};
-      if (d.paused) {
+      const expired = !!(d.expiresAt && Date.now() > Number(d.expiresAt));
+      if (d.paused || expired) {
+        if (expired && !d.paused) {
+          setDoc(doc(db, COLL, email), { paused: true, updatedAt: Date.now() }, { merge: true }).catch(function(){});
+        }
         if (window.F45AUTH) window.F45AUTH.pausedReason = true;
         try { localStorage.removeItem(KEY); } catch(e) {}
         return false;
@@ -1589,13 +1593,17 @@ window.F45Allow = {
     const rows = [];
     snap.forEach(function(d){
       const v = d.data() || {};
+      const exp = v.expiresAt ? Number(v.expiresAt) : null;
+      const isExp = !!(exp && Date.now() > exp);
       rows.push({
         email: v.email || d.id,
         name: String(v.name || "").trim(),
         phone: String(v.phone || "").trim(),
         ignoredName: String(v.ignoredName || "").trim(),
         ignoredPhone: String(v.ignoredPhone || "").trim(),
-        paused: !!v.paused
+        paused: !!(v.paused || isExp),
+        expired: isExp,
+        expiresAt: exp
       });
     });
     rows.sort(function(a, b){
@@ -1631,16 +1639,39 @@ window.F45Allow = {
     if (phone !== undefined) upd.ignoredPhone = String(phone || "").trim();
     await updateDoc(doc(db, COLL, e), upd);
   },
-  add: async function(email, name, phone){
+  add: async function(email, name, phone, days){
     const e = String(email || "").trim().toLowerCase();
     const n = String(name || "").trim();
     const p = String(phone || "").trim();
     if (!e || e.indexOf("@") < 0) throw new Error("bad-email");
-    const data = { email: e, addedAt: Date.now() };
+    const data = { email: e, addedAt: Date.now(), paused: false };
     if (n) data.name = n;
     if (p) data.phone = p;
+    const dNum = Number(days || 0);
+    if (dNum > 0) {
+      const end = new Date();
+      end.setDate(end.getDate() + Math.floor(dNum));
+      end.setHours(23, 59, 59, 999);
+      data.expiresAt = end.getTime();
+    } else {
+      data.expiresAt = null;
+    }
     await setDoc(doc(db, COLL, e), data);
-    return { email: e, name: n, phone: p };
+    return { email: e, name: n, phone: p, expiresAt: data.expiresAt };
+  },
+  setExpiry: async function(email, days){
+    const e = String(email || "").trim().toLowerCase();
+    if (!e) return null;
+    const dNum = Number(days || 0);
+    let exp = null;
+    if (dNum > 0) {
+      const end = new Date();
+      end.setDate(end.getDate() + Math.floor(dNum));
+      end.setHours(23, 59, 59, 999);
+      exp = end.getTime();
+    }
+    await setDoc(doc(db, COLL, e), { expiresAt: exp, paused: false, updatedAt: Date.now() }, { merge: true });
+    return exp;
   },
   update: async function(oldEmail, newEmail, newName, newPhone){
     const oe = String(oldEmail || "").trim().toLowerCase();
@@ -11568,6 +11599,35 @@ function renderSettings(){
     ap.type = "tel"; ap.autocomplete = "tel";
     ap.className = "agin"; ap.placeholder = "전화번호 (선택 · 010-0000-0000)";
     ac.appendChild(ap);
+    var addDays = 0;
+    var durBox = el("div");
+    durBox.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px";
+    var durInf = el("button","allowdel","∞ 무기한"); durInf.type = "button";
+    var durPer = el("button","allowdel","📅 기간 사용"); durPer.type = "button";
+    var durDays = document.createElement("input");
+    durDays.type = "number"; durDays.min = "1"; durDays.max = "3650"; durDays.placeholder = "일수";
+    durDays.className = "agin";
+    durDays.style.cssText = "width:74px;margin:0;padding:5px 8px;font-size:12px;display:none";
+    var durQuick = el("div"); durQuick.style.cssText = "display:none;gap:4px;align-items:center;flex-wrap:wrap";
+    [7, 14, 30, 90].forEach(function(d){
+      var qb = el("button","allowdel", d + "일"); qb.type = "button";
+      qb.style.cssText = "font-size:11px;padding:4px 7px";
+      qb.onclick = function(){ addDays = d; durDays.value = String(d); syncDurUI(); };
+      durQuick.appendChild(qb);
+    });
+    function syncDurUI(){
+      var isPer = addDays > 0;
+      durInf.style.cssText = !isPer ? "color:#34D399;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.14)" : "";
+      durPer.style.cssText = isPer ? "color:#E0A94F;border-color:rgba(224,169,79,.5);background:rgba(224,169,79,.14)" : "";
+      durDays.style.display = isPer ? "inline-block" : "none";
+      durQuick.style.display = isPer ? "flex" : "none";
+    }
+    durInf.onclick = function(){ addDays = 0; syncDurUI(); };
+    durPer.onclick = function(){ if(addDays <= 0) addDays = 30; durDays.value = String(addDays); syncDurUI(); };
+    durDays.oninput = function(){ addDays = Math.max(1, parseInt(durDays.value || "30", 10) || 30); };
+    syncDurUI();
+    durBox.appendChild(durInf); durBox.appendChild(durPer); durBox.appendChild(durDays); durBox.appendChild(durQuick);
+    ac.appendChild(durBox);
     var awrap = el("div"); awrap.style.padding = "0 0 6px";
     var ab = el("button","btn wide","명단에 추가");
     awrap.appendChild(ab);
@@ -11617,9 +11677,28 @@ function renderSettings(){
         var row = el("div","allowrow");
         if(item.paused) row.style.opacity = ".72";
         var info = el("div","allowinfo");
-        var nmRow = el("div","allowname", (name || mail) + (item.paused ? " 🔒 일시잠금" : ""));
-        if(item.paused) nmRow.style.color = "#fca5a5";
-        if(name || item.paused) info.appendChild(nmRow);
+        var expLabel = "";
+        var expColor = "#9ca3af";
+        if(item.expired){
+          expLabel = " · 🔒 기간만료(잠금)";
+          expColor = "#fca5a5";
+        } else if(item.paused){
+          expLabel = " · 🔒 일시잠금";
+          expColor = "#fca5a5";
+        } else if(item.expiresAt){
+          var leftD = Math.max(0, Math.ceil((item.expiresAt - Date.now()) / 86400000));
+          var edDt = new Date(item.expiresAt);
+          expLabel = " · ⏳ D-" + leftD + " (" + (edDt.getMonth()+1) + "/" + edDt.getDate() + "까지)";
+          expColor = leftD <= 3 ? "#fbbf24" : "#34D399";
+        } else {
+          expLabel = " · ∞ 무기한";
+        }
+        var nmRow = el("div","allowname", (name || mail));
+        var stSp = document.createElement("span");
+        stSp.style.cssText = "font-size:11px;font-weight:700;color:" + expColor;
+        stSp.textContent = expLabel;
+        nmRow.appendChild(stSp);
+        info.appendChild(nmRow);
         info.appendChild(el("div","allowmail", mail + (phone ? (" · " + phone) : "")));
         if(hasDiffName || hasDiffPhone){
           var syncBox = el("div");
@@ -11729,7 +11808,49 @@ function renderSettings(){
         msgBtn.onclick = function(){
           openCoachNoteModal({ name: item.name || mail.split("@")[0], email: mail });
         };
+        var expBtn = el("button","allowdel","기간");
+        expBtn.type = "button";
+        expBtn.style.cssText = "color:#60A5FA;border-color:rgba(96,165,250,.45);background:rgba(96,165,250,.1)";
+        expBtn.onclick = function(){
+          var who = (item.name ? item.name + " (" + mail + ")" : mail);
+          var ov = el("div","modal on"); ov.style.display = "flex"; ov.style.zIndex = "960";
+          var mb = el("div","modal-box"); mb.style.maxWidth = "350px";
+          var curTxt = item.expiresAt ? ("현재 만료일: " + new Date(item.expiresAt).toLocaleDateString("ko-KR")) : "현재 상태: ∞ 무기한";
+          mb.innerHTML = ''
+            + '<div style="font-size:15px;font-weight:900;color:var(--ink);margin-bottom:4px">⏳ 허용 사용 기간 설정</div>'
+            + '<div style="font-size:12px;color:var(--dim);margin-bottom:10px">' + esc(who) + '<br>' + esc(curTxt) + '</div>'
+            + '<button type="button" id="expInf" class="btn wide" style="margin-bottom:10px;border-color:rgba(52,211,153,.45);color:#34D399">∞ 무기한으로 설정 (잠금 해제)</button>'
+            + '<div style="font-size:11.5px;font-weight:800;color:#E0A94F;margin-bottom:6px">📅 기간 사용 (오늘 기준 +N일 · 만료 시 자동 일시잠금)</div>'
+            + '<div id="expQuick" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>'
+            + '<div style="display:flex;gap:6px;margin-bottom:10px"><input id="expDaysIn" type="number" min="1" max="3650" class="agin" placeholder="직접 입력 (일)" style="flex:1;margin:0"><button type="button" id="expApply" class="btn pri">적용</button></div>'
+            + '<button type="button" id="expClose" class="btn wide">닫기</button>';
+          ov.appendChild(mb); document.body.appendChild(ov);
+          ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+          document.getElementById("expClose").onclick = function(){ ov.remove(); };
+          function applyDays(d){
+            window.F45Allow.setExpiry(mail, d).then(function(){
+              ov.remove();
+              toast(d > 0 ? (d + "일 사용 기간으로 설정했습니다.") : "무기한 사용으로 설정했습니다.");
+              drawAllow();
+            }).catch(function(){ toast("설정 저장에 실패했어요."); });
+          }
+          document.getElementById("expInf").onclick = function(){ applyDays(0); };
+          var qRow = document.getElementById("expQuick");
+          [7, 14, 30, 60, 90].forEach(function(d){
+            var qb = document.createElement("button");
+            qb.type = "button"; qb.className = "allowdel"; qb.textContent = d + "일";
+            qb.style.cssText = "padding:6px 10px;font-size:12px;color:#E0A94F;border-color:rgba(224,169,79,.4)";
+            qb.onclick = function(){ applyDays(d); };
+            qRow.appendChild(qb);
+          });
+          document.getElementById("expApply").onclick = function(){
+            var v = parseInt(document.getElementById("expDaysIn").value || "0", 10);
+            if(!v || v < 1){ toast("1일 이상 숫자를 입력해 주세요."); return; }
+            applyDays(v);
+          };
+        };
         btns.appendChild(msgBtn);
+        btns.appendChild(expBtn);
         btns.appendChild(lk);
         btns.appendChild(ed);
         btns.appendChild(x);
@@ -11840,10 +11961,11 @@ function renderSettings(){
       var p = String(ap.value || "").trim();
       if(!v || v.indexOf("@") < 0){ toast("이메일 주소를 정확히 적어 주세요."); return; }
       ab.textContent = "추가 중…";
-      window.F45Allow.add(v, n, p).then(function(added){
+      window.F45Allow.add(v, n, p, addDays).then(function(added){
         an.value = "";
         ai.value = "";
         ap.value = "";
+        addDays = 0; syncDurUI();
         ab.textContent = "명단에 추가";
         toast((added.name ? added.name + " (" + added.email + ")" : added.email) + " 을 명단에 넣었습니다.");
         drawAllow();
