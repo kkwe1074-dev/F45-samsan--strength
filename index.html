@@ -3003,7 +3003,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.12";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.13";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", lifts: P+"lifts", ses: P+"ses",
@@ -7877,6 +7877,12 @@ function refreshTeamBar(force){
   if(!force && window._tbLastRefresh && (nowTs - window._tbLastRefresh) < 1200) return;
   window._tbLastRefresh = nowTs;
   syncMySchedToTeam();
+  try{
+    var lBar = getLog(todayIso());
+    if(lBar && lBar.items && Object.keys(lBar.items).some(function(k){ return doneCountOf(lBar.items[k]) > 0; })){
+      syncTodayPresence(allTodayDone(), true);
+    }
+  }catch(_){}
   try{
     var hKeys = Object.keys(S.hist || {}).filter(function(k){ return S.hist[k] && (S.hist[k].done || (S.hist[k].sets && S.hist[k].sets.length)); }).sort();
     window.F45Team.syncMyProg({
