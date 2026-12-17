@@ -3003,7 +3003,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.9";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.10";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", lifts: P+"lifts", ses: P+"ses",
@@ -9024,7 +9024,7 @@ var cpSel = null, cpHost = null;
 
 /* 6주 종목 선택 본문 */
 function cpIds(){ return cpSel.ids || (cpSel.ids = []); }
-function cyclePickBody(rerender, onlyIds, hideToggle){
+function cyclePickBody(rerender, onlyIds, hideToggle, isBegOnb){
   var box = el("div","cp-box");
   lifts.forEach(function(L){
     if(onlyIds && onlyIds.indexOf(L.id) < 0) return;
@@ -9045,12 +9045,26 @@ function cyclePickBody(rerender, onlyIds, hideToggle){
     /* 종목별 요일 */
     var dch = el("div","dchips");
     dch.style.gridTemplateColumns = "repeat(7,1fr)";
+    var curDays = isBegOnb
+      ? ((ob.days && ob.days.length) ? ob.days : [1,3,5])
+      : ((L && L.days && L.days.length) ? L.days : []);
     [1,2,3,4,5,6,0].forEach(function(d){
-      var don = has(liftDays(L), d);
+      var don = has(curDays, d);
       var db = el("button","dchip" + (don ? " on" : ""), DOW[d]);
+      db.type = "button";
       db.onclick = function(){
-        L.days = [d];
-        put(K.lifts, lifts);
+        if(isBegOnb){
+          var base = (ob.days && ob.days.length) ? ob.days.slice() : [1,3,5];
+          if(has(base, d)){
+            if(base.length <= 1){ toast("최소 1일은 선택해야 합니다."); return; }
+            ob.days = base.filter(function(x){ return x !== d; });
+          } else {
+            ob.days = base.concat([d]);
+          }
+        } else {
+          L.days = [d];
+          put(K.lifts, lifts);
+        }
         rerender();
       };
       dch.appendChild(db);
@@ -9059,7 +9073,9 @@ function cyclePickBody(rerender, onlyIds, hideToggle){
     box.appendChild(card);
   });
   var note = el("div","cp-note");
-  note.textContent = "종목마다 요일을 하나씩 골라 주십시오. 그 요일에만 이번 사이클 기록지에 나옵니다.";
+  note.textContent = isBegOnb
+    ? "운동할 요일을 골라 주십시오(여러 요일 선택 가능). 고른 요일에만 기록지에 나옵니다."
+    : "종목마다 요일을 하나씩 골라 주십시오. 그 요일에만 이번 사이클 기록지에 나옵니다.";
   box.appendChild(note);
   return box;
 }
@@ -9247,7 +9263,7 @@ function renderOnboard(){
       cpSel = { ids: ["sq"] };
       wrap.appendChild(el("h1","onb-h","스쿼트 요일 선택"));
       wrap.appendChild(el("p","onb-p","이번 사이클에 스쿼트를 진행할 요일을 골라 주세요."));
-      wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["sq"], true));
+      wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["sq"], true, true));
       var bGuide = el("div","infobox");
       bGuide.style.marginTop = "12px";
       bGuide.innerHTML = '<b>💡 첫 사이클은 스쿼트 한 종목으로 적응해요</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들을 하나씩 추가해 나가는 방향으로 진행합니다.<br><br>F45 프로그램도 벅차고 개인 운동 시간을 따로 빼기 여의치 않다면, <b>가장 중요하고 평생 해야 할 동작인 스쿼트 한 종목만 꾸준히 하셔도 충분합니다.</b>';
@@ -9326,7 +9342,7 @@ function renderOnboard(){
       cpSel = { ids: ["sq"] };
       wrap.appendChild(el("h1","onb-h","스쿼트 요일 선택"));
       wrap.appendChild(el("p","onb-p","이번 사이클에 스쿼트를 진행할 요일을 골라 주세요."));
-      wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["sq"], true));
+      wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["sq"], true, true));
       var bGuide2 = el("div","infobox");
       bGuide2.style.marginTop = "12px";
       bGuide2.innerHTML = '<b>💡 첫 사이클은 스쿼트 한 종목으로 적응해요</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들을 하나씩 추가해 나가는 방향으로 진행합니다.<br><br>F45 프로그램도 벅차고 개인 운동 시간을 따로 빼기 여의치 않다면, <b>가장 중요하고 평생 해야 할 동작인 스쿼트 한 종목만 꾸준히 하셔도 충분합니다.</b>';
@@ -9382,7 +9398,7 @@ function renderOnboard(){
         dch.style.gridTemplateColumns = "repeat(7,1fr)";
         if(!on) dch.style.opacity = "0.35";
         [1,2,3,4,5,6,0].forEach(function(d){
-          var don = has(liftDays(L), d);
+          var don = has((L && L.days && L.days.length) ? L.days : [], d);
           var db = el("button","dchip" + (don ? " on" : ""), DOW[d]);
           db.type = "button";
           db.disabled = !on;
@@ -9462,6 +9478,7 @@ function finishOnboard(){
     height: ob.height ? Number(ob.height) : null,
     mode: ob.mode,
     days: ob.days.slice(),
+    begDays: ob.days.slice(),
     created: todayIso()
   };
   put(K.profile, S.profile);
