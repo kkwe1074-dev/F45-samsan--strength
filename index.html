@@ -4161,7 +4161,7 @@ function renderAdminDash(force){
       confirmAdminNav("👥 허용 명단 관리", "회원 등록·승인·잠금·쪽지를 관리하는 허용 명단 화면으로 이동할까요?", function(){ openAdminDirectSub("allow"); });
     }));
     actRow.appendChild(mkAct("📊 현황판", "var(--card2)", "var(--line)", "var(--ink)", function(){
-      openAdminAllMembersModal(progRows);
+      confirmAdminNav("📊 회원 진행 현황판", "1~6주차별 필터와 회원별 진행 위치·세션 수를 확인하는 현황판으로 이동할까요?", function(){ openAdminDirectSub("progress"); });
     }));
     actRow.appendChild(mkAct("🐞 오류 제보함" + (openReps.length ? (" (" + openReps.length + ")") : ""), openReps.length ? "rgba(248,113,113,.15)" : "var(--card2)", openReps.length ? "rgba(248,113,113,.5)" : "var(--line)", openReps.length ? "#fca5a5" : "var(--ink)", function(){
       openAdminReportsModal(repRows);
