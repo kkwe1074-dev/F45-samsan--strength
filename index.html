@@ -11790,28 +11790,34 @@ function renderSettings(){
         var hasDiffName = !!(uSetName && uSetName !== (name || "") && uSetName !== (item.ignoredName || ""));
         var hasDiffPhone = !!(uSetPhone && uSetPhone !== (phone || "") && uSetPhone !== (item.ignoredPhone || ""));
         var row = el("div","allowrow");
-        if(item.paused) row.style.opacity = ".72";
+        row.style.cssText = "flex-direction:column;align-items:stretch;gap:8px" + (item.paused ? ";opacity:.72" : "");
         var info = el("div","allowinfo");
+        info.style.width = "100%";
         var expLabel = "";
         var expColor = "#9ca3af";
         if(item.expired){
-          expLabel = " · 🔒 기간만료(잠금)";
+          expLabel = "🔒 기간만료";
           expColor = "#fca5a5";
         } else if(item.paused){
-          expLabel = " · 🔒 일시잠금";
+          expLabel = "🔒 일시잠금";
           expColor = "#fca5a5";
         } else if(item.expiresAt){
           var leftD = Math.max(0, Math.ceil((item.expiresAt - Date.now()) / 86400000));
           var edDt = new Date(item.expiresAt);
-          expLabel = " · ⏳ D-" + leftD + " (" + (edDt.getMonth()+1) + "/" + edDt.getDate() + "까지)";
+          expLabel = "⏳ D-" + leftD + " (" + (edDt.getMonth()+1) + "/" + edDt.getDate() + "까지)";
           expColor = leftD <= 3 ? "#fbbf24" : "#34D399";
         } else {
-          expLabel = " · ∞ 무기한";
+          expLabel = "∞ 무기한";
         }
-        var nmRow = el("div","allowname", (name || mail));
+        var nmRow = el("div","allowname");
+        nmRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%";
+        var nmTxt = document.createElement("span");
+        nmTxt.textContent = (name || mail);
+        nmTxt.style.cssText = "font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
         var stSp = document.createElement("span");
-        stSp.style.cssText = "font-size:11px;font-weight:700;color:" + expColor;
+        stSp.style.cssText = "font-size:11px;font-weight:700;color:" + expColor + ";white-space:nowrap;flex-shrink:0";
         stSp.textContent = expLabel;
+        nmRow.appendChild(nmTxt);
         nmRow.appendChild(stSp);
         info.appendChild(nmRow);
         info.appendChild(el("div","allowmail", mail + (phone ? (" · " + phone) : "")));
@@ -11849,7 +11855,7 @@ function renderSettings(){
         }
         row.appendChild(info);
         var btns = el("div");
-        btns.style.display = "flex"; btns.style.gap = "6px"; btns.style.flexShrink = "0";
+        btns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;width:100%;justify-content:flex-end";
         var ed = el("button","allowdel","수정");
         ed.type = "button";
         ed.onclick = function(){
