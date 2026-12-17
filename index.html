@@ -3937,23 +3937,80 @@ function renderAdminDash(force){
       else if(r.mode === "beginner") begC++;
       else unC++;
     });
+    var wkDetail = document.createElement("div");
+    wkDetail.style.cssText = "display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)";
+    var activeWkKey = window._admWkPick || "";
+    var wkBtns = {};
+    function showWkList(key){
+      if(activeWkKey === key && wkDetail.style.display !== "none"){
+        activeWkKey = ""; window._admWkPick = "";
+        wkDetail.style.display = "none";
+        Object.keys(wkBtns).forEach(function(k){ wkBtns[k].style.borderColor = "var(--line)"; });
+        return;
+      }
+      activeWkKey = key; window._admWkPick = key;
+      Object.keys(wkBtns).forEach(function(k){
+        wkBtns[k].style.borderColor = (k === key) ? "#E0A94F" : "var(--line)";
+      });
+      var list = progRows.filter(function(r){
+        if(key === "beg") return r.mode === "beginner";
+        if(key === "un") return r.mode !== "strength" && r.mode !== "beginner";
+        var wn = Math.max(1, Math.min(6, r.week || 1));
+        return r.mode === "strength" && ("w" + wn) === key;
+      });
+      var lbl = key === "beg" ? "베이직 모드" : (key === "un" ? "미시작 회원" : (key.slice(1) + "주차 회원"));
+      wkDetail.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:#E0A94F;margin-bottom:6px">' + lbl + ' (' + list.length + '명)</div>';
+      if(!list.length){
+        wkDetail.appendChild(el("div","hintline","해당하는 회원이 없습니다."));
+      } else {
+        list.forEach(function(r){
+          var row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);gap:8px";
+          var lf = document.createElement("div");
+          lf.style.cssText = "min-width:0";
+          var nm = document.createElement("div");
+          nm.style.cssText = "font-size:12.5px;font-weight:800;color:var(--ink)";
+          nm.textContent = (r.name || "회원") + "님";
+          var sub = document.createElement("div");
+          sub.style.cssText = "font-size:11px;color:var(--dim);margin-top:1px";
+          if(r.mode === "strength"){
+            sub.textContent = (r.cycleNum || 1) + "사이클 · 완료 " + (r.sessions || 0) + "회" + (r.lastDone ? (" · 최근 " + r.lastDone) : "");
+          } else if(r.mode === "beginner"){
+            sub.textContent = "베이직 · 완료 " + (r.sessions || 0) + "회" + (r.lastDone ? (" · 최근 " + r.lastDone) : "");
+          } else {
+            sub.textContent = "아직 시작 전" + (r.email ? (" · " + r.email) : "");
+          }
+          lf.appendChild(nm); lf.appendChild(sub);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "쪽지 ›";
+          btn.style.cssText = "flex-shrink:0;padding:4px 9px;border-radius:8px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.14);color:#E0A94F;font-size:11px;font-weight:800;cursor:pointer";
+          btn.onclick = function(){ if(typeof openCoachNoteModal === "function") openCoachNoteModal({ name: r.name, email: r.email }); };
+          row.appendChild(lf); row.appendChild(btn);
+          wkDetail.appendChild(row);
+        });
+      }
+      wkDetail.style.display = "block";
+    }
     var wGrid = document.createElement("div");
     wGrid.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:6px";
-    for(var w=1; w<=6; w++){
-      var wc = document.createElement("div");
-      wc.style.cssText = "padding:7px 4px;border-radius:10px;background:var(--card2);border:1px solid var(--line);text-align:center";
-      wc.innerHTML = '<div style="font-size:13px;font-weight:900;color:#E0A94F">' + byWk[w] + '명</div><div style="font-size:10px;color:var(--dim)">' + w + '주차</div>';
-      wGrid.appendChild(wc);
+    function mkWkBtn(key, cnt, label, col){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.style.cssText = "padding:7px 4px;border-radius:10px;background:var(--card2);border:1px solid var(--line);text-align:center;cursor:pointer";
+      b.innerHTML = '<div style="font-size:13px;font-weight:900;color:' + col + '">' + cnt + '명</div><div style="font-size:10px;color:var(--dim)">' + label + '</div>';
+      b.onclick = function(){ showWkList(key); };
+      wkBtns[key] = b;
+      return b;
     }
-    var bc = document.createElement("div");
-    bc.style.cssText = "padding:7px 4px;border-radius:10px;background:var(--card2);border:1px solid var(--line);text-align:center";
-    bc.innerHTML = '<div style="font-size:13px;font-weight:900;color:#60A5FA">' + begC + '명</div><div style="font-size:10px;color:var(--dim)">베이직</div>';
-    wGrid.appendChild(bc);
-    var uc = document.createElement("div");
-    uc.style.cssText = "padding:7px 4px;border-radius:10px;background:var(--card2);border:1px solid var(--line);text-align:center";
-    uc.innerHTML = '<div style="font-size:13px;font-weight:900;color:var(--dim)">' + unC + '명</div><div style="font-size:10px;color:var(--dim)">미시작</div>';
-    wGrid.appendChild(uc);
+    for(var w=1; w<=6; w++){
+      wGrid.appendChild(mkWkBtn("w" + w, byWk[w], w + "주차", "#E0A94F"));
+    }
+    wGrid.appendChild(mkWkBtn("beg", begC, "베이직", "#60A5FA"));
+    wGrid.appendChild(mkWkBtn("un", unC, "미시작", "var(--dim)"));
     wkCard.appendChild(wGrid);
+    wkCard.appendChild(wkDetail);
+    if(activeWkKey) showWkList(activeWkKey);
     host.appendChild(wkCard);
     var gp = document.getElementById("admGoProg");
     if(gp) gp.onclick = function(){
