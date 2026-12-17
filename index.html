@@ -989,6 +989,7 @@ body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .seg2 button.on{background:var(--card);color:var(--accent)}
 .seg2 button.on.r70{background:#3E7BC4;color:#fff}
 .seg2 button.on.r75{background:#B5842F;color:#fff}
+.seg2 button.on.r65{background:#2E7D5B;color:#fff}
 .seg2 button.on.r80{background:#C0362F;color:#fff}
 .btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .btn{flex:1 1 130px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;font-weight:800;text-align:center}
@@ -3266,7 +3267,7 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 /* ---------- 상태 ---------- */
 var S = {
   onboarded:false, profile:null, bw:null, unit:"kg", theme:"system",
-  moves:{}, vars:{}, next:{}, cyc:null, tdur:0, restmode:"self", rmpct:75, lifts:null, ses:null, rmhist:{}
+  moves:{}, vars:{}, next:{}, cyc:null, tdur:0, restmode:"self", rmpct:70, lifts:null, ses:null, rmhist:{}
 };
 var lifts = [], ses = { A:[], B:[] };
 function sesList(){ return ses.A || (ses.A = []); }
@@ -3309,14 +3310,14 @@ function convTxt(kg){
 }
 function stepOf(def){ return (def && def.step) ? def.step : 2.5; }
 var RM_LEVELS = [
-  { v:70, cls:"r70", name:"가볍게", desc:"부담 적은 강도", note:"회복이 느리거나 수업이 몰린 주에" },
-  { v:75, cls:"r75", name:"표준",   desc:"표준 강도",     note:"기본값, 6주 사이클을 그대로" },
-  { v:80, cls:"r80", name:"고강도", desc:"성장을 위한 강도", note:"컨디션이 좋고 기록을 올릴 때" }
+  { v:65, cls:"r65", name:"살살", desc:"부담 적은 강도", note:"수업이 몰린 주, 몸이 무거운 날" },
+  { v:70, cls:"r70", name:"표준", desc:"표준 강도", note:"기본값, 수업과 병행하기 좋은 선" },
+  { v:75, cls:"r75", name:"강하게", desc:"조금 더 가는 강도", note:"컨디션이 좋고 여유가 있을 때" }
 ];
 function rmLevel(v){ for(var i=0;i<RM_LEVELS.length;i++) if(RM_LEVELS[i].v === v) return RM_LEVELS[i]; return RM_LEVELS[1]; }
-function rmPct(){ var n = Number(S.rmpct); for(var i=0;i<RM_LEVELS.length;i++) if(RM_LEVELS[i].v === n) return n; return 75; }
+function rmPct(){ var n = Number(S.rmpct); for(var i=0;i<RM_LEVELS.length;i++) if(RM_LEVELS[i].v === n) return n; return 70; }
 function applyRmPct(v){
-  S.rmpct = Number(v) || 75; put(K.rmpct, S.rmpct);
+  S.rmpct = Number(v) || 70; put(K.rmpct, S.rmpct);
   lifts.forEach(function(L){
     var m = moveState(L.id);
     if(m.rm){
