@@ -2467,7 +2467,7 @@ window.F45Team = {
     const snap = await getDoc(doc(db, "strength_tiers", me));
     return snap.exists() ? (snap.data() || null) : null;
   },
-  setMyTier: async function(publicOn, name, ratios, weights){
+  setMyTier: async function(publicOn, name, ratios, weights, meta){
     const me = this._email();
     if (!me) return;
     const ref = doc(db, "strength_tiers", me);
@@ -2475,11 +2475,14 @@ window.F45Team = {
       try { await deleteDoc(ref); } catch(_) {}
       return;
     }
+    const m = meta || {};
     await setDoc(ref, {
       email: me,
       name: String(name || "회원").trim() || "회원",
       ratios: ratios || {},
       weights: weights || {},
+      gender: (m.gender === "m" || m.gender === "f") ? m.gender : "",
+      age: Number(m.age || 0) || 0,
       updatedAt: Date.now()
     });
   },
@@ -2488,7 +2491,15 @@ window.F45Team = {
     const rows = [];
     snap.forEach(function(d){
       const x = d.data() || {};
-      rows.push({ email: x.email || d.id, name: x.name || "회원", ratios: x.ratios || {}, weights: x.weights || {}, updatedAt: Number(x.updatedAt || 0) });
+      rows.push({
+        email: x.email || d.id,
+        name: x.name || "회원",
+        ratios: x.ratios || {},
+        weights: x.weights || {},
+        gender: (x.gender === "m" || x.gender === "f") ? x.gender : "",
+        age: Number(x.age || 0) || 0,
+        updatedAt: Number(x.updatedAt || 0)
+      });
     });
     return rows;
   },
@@ -3030,7 +3041,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.30";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.31";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -8398,12 +8409,30 @@ if(typeof document !== "undefined"){
   var _tbEl = document.getElementById("teamBoardBar");
   if(_tbEl) _tbEl.onclick = openTeamBoard;
 }
-function tierForRatio(lid, r){
+function tierAdjFactor(gender, age){
+  var gF = (gender === "f") ? 0.68 : 1.0;
+  var a = Number(age || 0);
+  var aF = (a >= 60) ? 0.85 : (a >= 50 ? 0.90 : (a >= 40 ? 0.95 : 1.0));
+  return gF * aF;
+}
+function tierForRatio(lid, r, gender, age){
+  var f = tierAdjFactor(gender, age);
   var b = lid === "dead" ? [0.9,1.3,1.7,2.1] : (lid === "bench" ? [0.6,0.9,1.2,1.5] : (lid === "ohp" ? [0.4,0.6,0.85,1.1] : [0.8,1.15,1.5,1.85]));
-  if(r >= b[3]) return { lbl:"플래티넘", cls:"tb-tier-p" };
-  if(r >= b[2]) return { lbl:"골드", cls:"tb-tier-g" };
-  if(r >= b[1]) return { lbl:"실버", cls:"tb-tier-s" };
-  if(r >= b[0]) return { lbl:"브론즈", cls:"tb-tier-b" };
+  if(r >= b[3]*f) return { lbl:"플래티넘", cls:"tb-tier-p" };
+  if(r >= b[2]*f) return { lbl:"골드", cls:"tb-tier-g" };
+  if(r >= b[1]*f) return { lbl:"실버", cls:"tb-tier-s" };
+  if(r >= b[0]*f) return { lbl:"브론즈", cls:"tb-tier-b" };
+  return { lbl:"입문", cls:"tb-tier-n" };
+}
+function tierForTotal(sumRatio, cnt, gender, age){
+  if(!(cnt > 0)) return { lbl:"입문", cls:"tb-tier-n" };
+  var avg = sumRatio / cnt;
+  var f = tierAdjFactor(gender, age);
+  var b = [0.68, 0.99, 1.31, 1.64];
+  if(avg >= b[3]*f) return { lbl:"플래티넘", cls:"tb-tier-p" };
+  if(avg >= b[2]*f) return { lbl:"골드", cls:"tb-tier-g" };
+  if(avg >= b[1]*f) return { lbl:"실버", cls:"tb-tier-s" };
+  if(avg >= b[0]*f) return { lbl:"브론즈", cls:"tb-tier-b" };
   return { lbl:"입문", cls:"tb-tier-n" };
 }
 function myTierRatios(){
@@ -8763,18 +8792,21 @@ function renderTeamBoard(){
       try{ pref = localStorage.getItem(P + "tierPublic"); }catch(e){}
       var ratios = myTierRatios();
       var weights = myTierWeights();
+      var myMeta = { gender: (S.profile && S.profile.gender) || "", age: (S.profile && S.profile.age) || 0 };
       var regName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
       if(!mine && pref !== "0" && Object.keys(ratios).length){
-        window.F45Team.setMyTier(true, regName, ratios, weights).then(function(){ renderTeamBoard(); }).catch(function(){});
+        window.F45Team.setMyTier(true, regName, ratios, weights, myMeta).then(function(){ renderTeamBoard(); }).catch(function(){});
         return;
       }
-      if(mine && pref !== "0" && Object.keys(ratios).length && (!mine.weights || !Object.keys(mine.weights).length)){
-        window.F45Team.setMyTier(true, regName, ratios, weights).then(function(){ renderTeamBoard(); }).catch(function(){});
+      if(mine && pref !== "0" && Object.keys(ratios).length && ((!mine.weights || !Object.keys(mine.weights).length) || (mine.gender !== myMeta.gender) || (Number(mine.age||0) !== Number(myMeta.age||0)))){
+        window.F45Team.setMyTier(true, regName, ratios, weights, myMeta).then(function(){ renderTeamBoard(); }).catch(function(){});
         return;
       }
       var isPublic = mine ? true : (pref !== "0");
+      var tLt = document.documentElement.getAttribute("data-theme") === "light";
       clearNode(body);
       var top = el("div","tb-card");
+      top.style.cssText = "border:1.5px solid " + (tLt ? "rgba(154,91,19,.42)" : "rgba(224,169,79,.45)") + ";background:" + (tLt ? "rgba(154,91,19,.06)" : "rgba(224,169,79,.07)");
       var hd = el("div","tb-ctitle");
       hd.appendChild(el("span",null,"내 체중 대비 기록 공개"));
       var swWrap = el("div","tb-sw-wrap");
@@ -8790,7 +8822,7 @@ function renderTeamBoard(){
         var curWeights = myTierWeights();
         if(nextOn && !Object.keys(curRatios).length){ toast("먼저 내 정보(체중)와 1RM을 입력해 주세요."); return; }
         try{ localStorage.setItem(P + "tierPublic", nextOn ? "1" : "0"); }catch(e){}
-        window.F45Team.setMyTier(nextOn, regName, curRatios, curWeights).then(function(){
+        window.F45Team.setMyTier(nextOn, regName, curRatios, curWeights, myMeta).then(function(){
           toast(nextOn ? "팀보드에 내 티어가 공개되었어요." : "비공개로 바꿨습니다.");
           renderTeamBoard();
         }).catch(function(){ toast("변경 실패"); });
@@ -8798,7 +8830,13 @@ function renderTeamBoard(){
       swWrap.appendChild(tg);
       hd.appendChild(swWrap);
       top.appendChild(hd);
-      top.appendChild(el("div","tb-csub","절대 무게가 아니라 체중 대비 1RM 비율로 티어를 비교해요. 기본은 공개이며 원할 때 언제든 비공개로 끌 수 있습니다."));
+      var stdBadge = el("div",null,"📏 환산 기준 · 나이 · 체중 · 성별");
+      stdBadge.style.cssText = "display:inline-block;margin:2px 0 6px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:900;background:" + (tLt ? "rgba(154,91,19,.14)" : "rgba(224,169,79,.16)") + ";color:" + (tLt ? "#9A5B13" : "#fcd34d") + ";border:1px solid " + (tLt ? "rgba(154,91,19,.35)" : "rgba(224,169,79,.4)");
+      top.appendChild(stdBadge);
+      var subDesc = el("div","tb-csub","절대 무게가 아니라 내 나이·체중·성별을 반영한 체중 대비 1RM 비율로 공정하게 티어를 비교해요. 기본은 공개이며 원할 때 언제든 비공개로 끌 수 있습니다.");
+      subDesc.style.marginBottom = "0";
+      subDesc.style.color = "var(--ink)";
+      top.appendChild(subDesc);
       body.appendChild(top);
       if(isBeginnerSafe()){
         var begNote = el("div","tb-note");
@@ -8807,7 +8845,9 @@ function renderTeamBoard(){
       }
 
       var ltabs = el("div","tb-tabs");
-      [["squat","스쿼트"],["dead","데드"],["bench","벤치"],["ohp","OHP"]].forEach(function(pair){
+      ltabs.style.gridTemplateColumns = "repeat(5,1fr)";
+      if(!_tbLift) _tbLift = "total";
+      [["total","종합"],["squat","스쿼트"],["dead","데드"],["bench","벤치"],["ohp","OHP"]].forEach(function(pair){
         var b = el("button","tb-tab" + (_tbLift === pair[0] ? " on" : ""), pair[1]);
         b.onclick = function(){ _tbLift = pair[0]; renderTeamBoard(); };
         ltabs.appendChild(b);
@@ -8832,35 +8872,76 @@ function renderTeamBoard(){
       uBar.appendChild(uGrp);
       body.appendChild(uBar);
 
-      var listCard = el("div","tb-card");
-      var filtered = rows.filter(function(r){ return r.ratios && r.ratios[_tbLift] > 0; })
-        .sort(function(a,b){ return (b.ratios[_tbLift]||0) - (a.ratios[_tbLift]||0); });
-      if(!filtered.length){
-        listCard.appendChild(el("div","hintline","아직 이 종목을 공개한 회원이 없어요."));
-      } else {
-        filtered.forEach(function(r, idx){
-          var val = Number(r.ratios[_tbLift] || 0);
-          var t = tierForRatio(_tbLift, val);
-          var row = el("div","tb-row");
-          var lf = el("div","tb-row-l");
-          lf.appendChild(el("b",null, (idx+1) + "위 · " + r.name + "님"));
-          var wKg = (r.weights && Number(r.weights[_tbLift]) > 0) ? Number(r.weights[_tbLift]) : 0;
-          var wDisp = "";
-          if(wKg > 0){
-            if(curTbU === "lb"){
-              wDisp = Math.round(wKg * LB) + "lb";
-            } else {
-              wDisp = (Math.round(wKg * 10) / 10) + "kg";
+      function scoreRow(r){
+        if(_tbLift === "total"){
+          var keys = ["squat","dead","bench","ohp"];
+          var sumR = 0, sumW = 0, cnt = 0;
+          keys.forEach(function(k){
+            var rv = r.ratios && Number(r.ratios[k] || 0);
+            if(rv > 0){
+              sumR += rv;
+              cnt++;
+              if(r.weights && Number(r.weights[k]) > 0) sumW += Number(r.weights[k]);
             }
-          }
-          var subTxt = (wDisp ? (wDisp + " · ") : "") + "체중의 " + val.toFixed(2) + "배";
-          lf.appendChild(el("span",null, subTxt));
-          var bg = el("span","tb-tier-badge " + t.cls, t.lbl);
-          row.appendChild(lf); row.appendChild(bg);
-          listCard.appendChild(row);
-        });
+          });
+          if(!cnt) return null;
+          return { r:r, score:sumR, weightKg:sumW, cnt:cnt, tier:tierForTotal(sumR, cnt, r.gender, r.age) };
+        }
+        var val = (r.ratios && Number(r.ratios[_tbLift] || 0)) || 0;
+        if(!(val > 0)) return null;
+        var wKg = (r.weights && Number(r.weights[_tbLift]) > 0) ? Number(r.weights[_tbLift]) : 0;
+        return { r:r, score:val, weightKg:wKg, cnt:1, tier:tierForRatio(_tbLift, val, r.gender, r.age) };
       }
-      body.appendChild(listCard);
+
+      var allScored = rows.map(scoreRow).filter(Boolean).sort(function(a,b){ return b.score - a.score; });
+      var maleList = allScored.filter(function(x){ return x.r.gender === "m"; });
+      var femaleList = allScored.filter(function(x){ return x.r.gender === "f"; });
+      var unsetList = allScored.filter(function(x){ return x.r.gender !== "m" && x.r.gender !== "f"; });
+
+      function buildCol(title, colHex, list){
+        var colCard = el("div","tb-card");
+        colCard.style.cssText = "margin-bottom:0;padding:12px 10px";
+        var ch = el("div",null, title + " (" + list.length + ")");
+        ch.style.cssText = "font-size:12.5px;font-weight:900;color:" + colHex + ";margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)";
+        colCard.appendChild(ch);
+        if(!list.length){
+          colCard.appendChild(el("div","hintline","공개 회원 없음"));
+          return colCard;
+        }
+        list.forEach(function(it, idx){
+          var row = el("div","tb-row");
+          row.style.padding = "7px 0";
+          var lf = el("div","tb-row-l");
+          lf.appendChild(el("b",null, (idx+1) + "위 · " + it.r.name));
+          var wDisp = "";
+          if(it.weightKg > 0){
+            wDisp = (curTbU === "lb") ? (Math.round(it.weightKg * LB) + "lb") : ((Math.round(it.weightKg * 10) / 10) + "kg");
+          }
+          var ratioTxt = "체중 " + it.score.toFixed(2) + "배" + (_tbLift === "total" ? (" (" + it.cnt + "종목)") : "");
+          var subTxt = (wDisp ? (wDisp + " · ") : "") + ratioTxt;
+          var sp = el("span",null, subTxt);
+          sp.style.fontSize = "11px";
+          lf.appendChild(sp);
+          var bg = el("span","tb-tier-badge " + it.tier.cls, it.tier.lbl);
+          bg.style.fontSize = "10px";
+          bg.style.padding = "2px 6px";
+          row.appendChild(lf); row.appendChild(bg);
+          colCard.appendChild(row);
+        });
+        return colCard;
+      }
+
+      var twoCol = el("div");
+      twoCol.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start";
+      twoCol.appendChild(buildCol("♂ 남성", tLt ? "#1D4ED8" : "#60A5FA", maleList));
+      twoCol.appendChild(buildCol("♀ 여성", tLt ? "#BE185D" : "#F472B6", femaleList));
+      body.appendChild(twoCol);
+
+      if(unsetList.length){
+        var unCard = buildCol("성별 미등록 · 접속 시 자동 분류", "var(--dim)", unsetList);
+        unCard.style.marginTop = "8px";
+        body.appendChild(unCard);
+      }
     }).catch(function(){ clearNode(body); body.appendChild(el("div","hintline","불러오지 못했습니다.")); });
     return;
   }
