@@ -1215,8 +1215,12 @@ html[data-theme="dark"] .cycbtn{box-shadow:var(--shadow-card), inset 0 1px 0 rgb
 html[data-theme="light"] .gear{background:var(--card);box-shadow:var(--shadow-card)}
 html[data-theme="light"] .todayline{color:var(--dim)}
 html[data-theme="light"] .modebadge{background:#DCE7F4;color:#2E5580}
+html[data-theme="light"] .modepick button.mbeg{border-color:rgba(91,132,181,.35)}
+html[data-theme="light"] .modepick button.mbeg b{color:#2E5580}
 html[data-theme="light"] .modepick button.on.mbeg{border-color:#5B84B5;background:#DCE7F4;box-shadow:0 0 0 1px #5B84B5 inset}
 html[data-theme="light"] .modepick button.on.mbeg b{color:#2E5580}
+html[data-theme="light"] .modepick button.mexp{border-color:rgba(190,143,60,.35)}
+html[data-theme="light"] .modepick button.mexp b{color:#8A5C18}
 html[data-theme="light"] .modepick button.on.mexp{border-color:#BE8F3C;background:#F3E6CD;box-shadow:0 0 0 1px #BE8F3C inset}
 html[data-theme="light"] .modepick button.on.mexp b{color:#8A5C18}
 html[data-theme="light"] .modebadge.exp{background:#F3E6CD;color:#8A5C18}
@@ -3008,7 +3012,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.27";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.28";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4436,13 +4440,24 @@ function renderAdminDash(force){
     var todoCnt = reqCnt + openReps.length + openQna.length;
 
     clearNode(host);
+    var isLt = document.documentElement.getAttribute("data-theme") === "light";
+    var cGrn = isLt ? "#047857" : "#34D399";
+    var cGld = isLt ? "#9A5B13" : "#E0A94F";
+    var cGldBg = isLt ? "rgba(154,91,19,.10)" : "rgba(224,169,79,.16)";
+    var cGldBg2 = isLt ? "rgba(154,91,19,.09)" : "rgba(224,169,79,.14)";
+    var cGldBd = isLt ? "rgba(154,91,19,.36)" : "rgba(224,169,79,.5)";
+    var cBlu = isLt ? "#1D4ED8" : "#60A5FA";
+    var cRed = isLt ? "#B91C1C" : "#f87171";
+    var cRedTxt = isLt ? "#B91C1C" : "#fca5a5";
+    var cRedBg = isLt ? "rgba(185,28,28,.10)" : "rgba(248,113,113,.15)";
+    var cRedBd = isLt ? "rgba(185,28,28,.36)" : "rgba(248,113,113,.5)";
 
     // 1. 상단 4칸 현황 요약 + 빠른 실행
     var topCard = el("div","setcard");
     topCard.style.marginBottom = "12px";
     var topHd = document.createElement("div");
     topHd.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:10px";
-    topHd.innerHTML = '<div style="font-size:14px;font-weight:900;color:#34D399">🛡️ 이코치 관제 대시보드</div>';
+    topHd.innerHTML = '<div style="font-size:14px;font-weight:900;color:' + cGrn + '">🛡️ 이코치 관제 대시보드</div>';
     var refB = document.createElement("button");
     refB.type = "button";
     refB.textContent = "↻ 새로고침";
@@ -4520,16 +4535,16 @@ function renderAdminDash(force){
       m.onclick = function(e){ if(e.target === m) m.remove(); };
       document.body.appendChild(m);
     }
-    grid.appendChild(mkStat("오늘 예정", schedObj.count + "명", "#E0A94F", function(){
+    grid.appendChild(mkStat("오늘 예정", schedObj.count + "명", cGld, function(){
       openTodayListModal("sched");
     }));
-    grid.appendChild(mkStat("오늘 운동", presRows.length + "명", "#34D399", function(){
+    grid.appendChild(mkStat("오늘 운동", presRows.length + "명", cGrn, function(){
       openTodayListModal("pres");
     }));
     grid.appendChild(mkStat("등록 회원", progRows.length + "명", "var(--ink)", function(){
       openAdminAllMembersModal(progRows);
     }));
-    grid.appendChild(mkStat("처리 대기", todoCnt + "건", todoCnt ? "#f87171" : "var(--dim)", function(){
+    grid.appendChild(mkStat("처리 대기", todoCnt + "건", todoCnt ? cRed : "var(--dim)", function(){
       if(!todoCnt){ toast("처리 대기 중인 요청이 없어요."); return; }
       var td = document.getElementById("admTodoCard");
       if(td) td.scrollIntoView({ behavior:"smooth", block:"center" });
@@ -4546,7 +4561,7 @@ function renderAdminDash(force){
       b.onclick = fn;
       return b;
     }
-    actRow.appendChild(mkAct("📢 전체 공지", "rgba(224,169,79,.16)", "rgba(224,169,79,.5)", "#E0A94F", function(){
+    actRow.appendChild(mkAct("📢 전체 공지", cGldBg, cGldBd, cGld, function(){
       confirmAdminNav("📢 전체 회원 공지", "모든 회원에게 띄울 전체 공지 팝업 작성창을 열까요?", function(){ if(typeof openBroadcastModal === "function") openBroadcastModal(); });
     }));
     actRow.appendChild(mkAct("👥 허용 명단", "var(--card2)", "var(--line)", "var(--ink)", function(){
@@ -4555,7 +4570,7 @@ function renderAdminDash(force){
     actRow.appendChild(mkAct("📊 현황판", "var(--card2)", "var(--line)", "var(--ink)", function(){
       confirmAdminNav("📊 회원 진행 현황판", "1~6주차별 필터와 회원별 진행 위치·세션 수를 확인하는 현황판으로 이동할까요?", function(){ openAdminDirectSub("progress"); });
     }));
-    actRow.appendChild(mkAct("🐞 오류 제보함" + (openReps.length ? (" (" + openReps.length + ")") : ""), openReps.length ? "rgba(248,113,113,.15)" : "var(--card2)", openReps.length ? "rgba(248,113,113,.5)" : "var(--line)", openReps.length ? "#fca5a5" : "var(--ink)", function(){
+    actRow.appendChild(mkAct("🐞 오류 제보함" + (openReps.length ? (" (" + openReps.length + ")") : ""), openReps.length ? cRedBg : "var(--card2)", openReps.length ? cRedBd : "var(--line)", openReps.length ? cRedTxt : "var(--ink)", function(){
       openAdminReportsModal(repRows);
     }));
     topCard.appendChild(actRow);
@@ -4565,14 +4580,14 @@ function renderAdminDash(force){
     if(todoCnt > 0){
       var todoCard = el("div","setcard");
       todoCard.id = "admTodoCard";
-      todoCard.style.cssText = "margin-bottom:12px;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.06)";
-      todoCard.innerHTML = '<div style="font-size:13px;font-weight:900;color:#fca5a5;margin-bottom:8px">⚡ 바로 확인이 필요해요 (' + todoCnt + '건)</div>';
+      todoCard.style.cssText = "margin-bottom:12px;border-color:" + cRedBd + ";background:" + cRedBg;
+      todoCard.innerHTML = '<div style="font-size:13px;font-weight:900;color:' + cRedTxt + ';margin-bottom:8px">⚡ 바로 확인이 필요해요 (' + todoCnt + '건)</div>';
       function addTodo(label, cnt, fn){
         if(!cnt) return;
         var r = document.createElement("button");
         r.type = "button";
         r.style.cssText = "width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer";
-        r.innerHTML = '<span>' + label + '</span><span style="color:#fca5a5;font-weight:900">' + cnt + '건 ›</span>';
+        r.innerHTML = '<span>' + label + '</span><span style="color:' + cRedTxt + ';font-weight:900">' + cnt + '건 ›</span>';
         r.onclick = fn;
         todoCard.appendChild(r);
       }
@@ -4605,7 +4620,7 @@ function renderAdminDash(force){
       + '<div style="font-size:11px;color:var(--dim);margin-bottom:10px">회원 카드를 누르면 바로 응원·쪽지를 보낼 수 있어요.</div>';
     if(presRows.length){
       var pSub = el("div","","오늘 운동 중 · 완료 (" + presRows.length + "명)");
-      pSub.style.cssText = "font-size:11.5px;font-weight:800;color:#34D399;margin-bottom:6px";
+      pSub.style.cssText = "font-size:11.5px;font-weight:800;color:" + cGrn + ";margin-bottom:6px";
       todayCard.appendChild(pSub);
       presRows.forEach(function(r){
         var row = document.createElement("div");
@@ -4616,14 +4631,14 @@ function renderAdminDash(force){
         var rgt = document.createElement("button");
         rgt.type = "button";
         rgt.textContent = "응원·쪽지";
-        rgt.style.cssText = "flex-shrink:0;padding:4px 9px;border-radius:8px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.14);color:#E0A94F;font-size:11px;font-weight:800;cursor:pointer";
+        rgt.style.cssText = "flex-shrink:0;padding:4px 9px;border-radius:8px;border:1px solid " + cGldBd + ";background:" + cGldBg2 + ";color:" + cGld + ";font-size:11px;font-weight:800;cursor:pointer";
         rgt.onclick = function(){ if(typeof openCoachNoteModal === "function") openCoachNoteModal({ name: r.name, email: r.email }); };
         row.appendChild(lft); row.appendChild(rgt);
         todayCard.appendChild(row);
       });
     }
     var sSub = el("div","","📅 오늘 예정 회원 (" + schedObj.count + "명)");
-    sSub.style.cssText = "font-size:11.5px;font-weight:800;color:#E0A94F;margin:" + (presRows.length ? "10px" : "0") + " 0 6px";
+    sSub.style.cssText = "font-size:11.5px;font-weight:800;color:" + cGld + ";margin:" + (presRows.length ? "10px" : "0") + " 0 6px";
     todayCard.appendChild(sSub);
     if(schedObj.list && schedObj.list.length){
       var wrap = document.createElement("div");
@@ -4632,7 +4647,7 @@ function renderAdminDash(force){
         var ch = document.createElement("button");
         ch.type = "button";
         ch.textContent = p.name + "님 · 쪽지 ›";
-        ch.style.cssText = "padding:5px 10px;border-radius:99px;border:1px solid rgba(224,169,79,.38);background:var(--card2);color:var(--ink);font-size:11.5px;font-weight:800;cursor:pointer";
+        ch.style.cssText = "padding:5px 10px;border-radius:99px;border:1px solid " + cGldBd + ";background:var(--card2);color:var(--ink);font-size:11.5px;font-weight:800;cursor:pointer";
         ch.onclick = function(){ if(typeof openCoachNoteModal === "function") openCoachNoteModal({ name: p.name, email: p.email }); };
         wrap.appendChild(ch);
       });
@@ -4645,7 +4660,7 @@ function renderAdminDash(force){
     // 4. 주차별 회원 현황 요약
     var wkCard = el("div","setcard");
     wkCard.style.marginBottom = "12px";
-    wkCard.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;font-weight:900;color:var(--ink)">📊 주차별 회원 분포</span><button type="button" id="admGoProg" style="background:none;border:none;color:#E0A94F;font-size:11.5px;font-weight:800;cursor:pointer">전체 보기 ›</button></div>';
+    wkCard.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;font-weight:900;color:var(--ink)">📊 주차별 회원 분포</span><button type="button" id="admGoProg" style="background:none;border:none;color:' + cGld + ';font-size:11.5px;font-weight:800;cursor:pointer">전체 보기 ›</button></div>';
     var byWk = {1:0,2:0,3:0,4:0,5:0,6:0}, begC = 0, unC = 0;
     progRows.forEach(function(r){
       if(r.mode === "strength"){ var w = Math.max(1, Math.min(6, r.week || 1)); byWk[w]++; }
@@ -4665,7 +4680,7 @@ function renderAdminDash(force){
       }
       activeWkKey = key; window._admWkPick = key;
       Object.keys(wkBtns).forEach(function(k){
-        wkBtns[k].style.borderColor = (k === key) ? "#E0A94F" : "var(--line)";
+        wkBtns[k].style.borderColor = (k === key) ? cGld : "var(--line)";
       });
       var list = progRows.filter(function(r){
         if(key === "beg") return r.mode === "beginner";
@@ -4674,7 +4689,7 @@ function renderAdminDash(force){
         return r.mode === "strength" && ("w" + wn) === key;
       });
       var lbl = key === "beg" ? "베이직 모드" : (key === "un" ? "미시작 회원" : (key.slice(1) + "주차 회원"));
-      wkDetail.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:#E0A94F;margin-bottom:6px">' + lbl + ' (' + list.length + '명)</div>';
+      wkDetail.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:' + cGld + ';margin-bottom:6px">' + lbl + ' (' + list.length + '명)</div>';
       if(!list.length){
         wkDetail.appendChild(el("div","hintline","해당하는 회원이 없습니다."));
       } else {
@@ -4699,7 +4714,7 @@ function renderAdminDash(force){
           var btn = document.createElement("button");
           btn.type = "button";
           btn.textContent = "쪽지 ›";
-          btn.style.cssText = "flex-shrink:0;padding:4px 9px;border-radius:8px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.14);color:#E0A94F;font-size:11px;font-weight:800;cursor:pointer";
+          btn.style.cssText = "flex-shrink:0;padding:4px 9px;border-radius:8px;border:1px solid " + cGldBd + ";background:" + cGldBg2 + ";color:" + cGld + ";font-size:11px;font-weight:800;cursor:pointer";
           btn.onclick = function(){ if(typeof openCoachNoteModal === "function") openCoachNoteModal({ name: r.name, email: r.email }); };
           row.appendChild(lf); row.appendChild(btn);
           wkDetail.appendChild(row);
@@ -4719,9 +4734,9 @@ function renderAdminDash(force){
       return b;
     }
     for(var w=1; w<=6; w++){
-      wGrid.appendChild(mkWkBtn("w" + w, byWk[w], w + "주차", "#E0A94F"));
+      wGrid.appendChild(mkWkBtn("w" + w, byWk[w], w + "주차", cGld));
     }
-    wGrid.appendChild(mkWkBtn("beg", begC, "베이직", "#60A5FA"));
+    wGrid.appendChild(mkWkBtn("beg", begC, "베이직", cBlu));
     wGrid.appendChild(mkWkBtn("un", unC, "미시작", "var(--dim)"));
     wkCard.appendChild(wGrid);
     wkCard.appendChild(wkDetail);
