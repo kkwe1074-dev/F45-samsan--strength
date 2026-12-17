@@ -3004,7 +3004,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.19";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.20";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4452,7 +4452,7 @@ function renderAdminDash(force){
       return c;
     }
     function openTodayListModal(kind){
-      var m = el("div","modal"); m.style.zIndex = "10025";
+      var m = el("div","modal on"); m.style.zIndex = "10025";
       var b = el("div","modal-box"); b.style.maxWidth = "440px";
       var isPres = kind === "pres";
       var ttl = isPres ? ("🔥 오늘 운동 중 · 완료 (" + presRows.length + "명)") : ("📅 오늘 예정 회원 (" + schedObj.count + "명)");
