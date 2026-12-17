@@ -3860,8 +3860,7 @@ function setAdminView(on){
 }
 function openAdminDirectSub(subKey){
   window._admDirectSheet = true;
-  setSub = subKey;
-  openSettings();
+  openSettings(subKey);
 }
 function confirmAdminNav(title, desc, fn){
   var old = $("admNavConfirm"); if(old) old.remove();
@@ -10357,7 +10356,10 @@ function openSettings(sub){
   document.body.classList.add("settings-open");
   syncScrollLock();
   renderSettings();
-  try{ window.scrollTo(0,0); }catch(e){}
+  try{
+    window.scrollTo(0,0);
+    var sv = $("setView"); if(sv) sv.scrollTop = 0;
+  }catch(e){}
 }
 function openLiftSheet(id, name, keys, cycNum){
   var sh = $("liftSheet"), body = $("lsBody");
