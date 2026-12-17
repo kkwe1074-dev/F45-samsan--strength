@@ -3949,10 +3949,14 @@ function openAdminReportsModal(repRows, focusOpen){
   var body = document.createElement("div");
   body.style.cssText = "overflow-y:auto;flex:1;min-height:0;padding-right:2px";
   var firstOpenCard = null;
-  if(!repRows || !repRows.length){
-    body.innerHTML = '<div style="padding:20px 0;text-align:center;color:#999;font-size:13px">접수된 오류 제보가 없습니다.</div>';
-  } else {
-    repRows.forEach(function(r){
+  var activeList = [];
+  var resolvedList = [];
+  (repRows || []).forEach(function(r){
+    var s = String(r.status || "open").trim().toLowerCase();
+    if(s === "resolved") resolvedList.push(r);
+    else activeList.push(r);
+  });
+  function appendReportCard(targetEl, r){
       var st = String(r.status || "open").trim().toLowerCase();
       if(st !== "hold" && st !== "resolved") st = "open";
       var stMeta = st === "resolved"
@@ -4018,8 +4022,36 @@ function openAdminReportsModal(repRows, focusOpen){
         });
         card.appendChild(stRow);
       }
-      body.appendChild(card);
-    });
+      targetEl.appendChild(card);
+  }
+  if(!repRows || !repRows.length){
+    body.innerHTML = '<div style="padding:20px 0;text-align:center;color:#999;font-size:13px">접수된 오류 제보가 없습니다.</div>';
+  } else {
+    if(!activeList.length){
+      var emptyActive = document.createElement("div");
+      emptyActive.style.cssText = "padding:14px 0;text-align:center;color:#9ca3af;font-size:12.5px";
+      emptyActive.textContent = "미확인 · 보류 제보가 없어요.";
+      body.appendChild(emptyActive);
+    } else {
+      activeList.forEach(function(r){ appendReportCard(body, r); });
+    }
+    if(resolvedList.length){
+      var resToggle = document.createElement("button");
+      resToggle.type = "button";
+      var resOpen = false;
+      resToggle.textContent = "▾ 업데이트 반영됨 " + resolvedList.length + "건 보기";
+      resToggle.style.cssText = "width:100%;margin-top:6px;margin-bottom:8px;padding:9px 12px;border-radius:10px;border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.08);color:#34D399;font-size:12px;font-weight:800;cursor:pointer;text-align:center";
+      var resWrap = document.createElement("div");
+      resWrap.style.display = "none";
+      resolvedList.forEach(function(r){ appendReportCard(resWrap, r); });
+      resToggle.onclick = function(){
+        resOpen = !resOpen;
+        resWrap.style.display = resOpen ? "block" : "none";
+        resToggle.textContent = (resOpen ? "▴ 업데이트 반영됨 접기 (" : "▾ 업데이트 반영됨 ") + resolvedList.length + (resOpen ? "건)" : "건 보기");
+      };
+      body.appendChild(resToggle);
+      body.appendChild(resWrap);
+    }
   }
   box.appendChild(body);
   ov.appendChild(box);
