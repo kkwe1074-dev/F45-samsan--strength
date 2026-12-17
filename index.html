@@ -3762,7 +3762,7 @@ function renderAdminDash(force){
   if(!host) return;
   if(!isAdminView()){ host.style.display = "none"; return; }
   host.style.display = "";
-  if(!(window.F45Team && window.F45Team.myEmail && window.F45Team.myEmail())){
+  if(!(window.F45Team && window.F45Team._email && window.F45Team._email())){
     if(!host.childNodes.length){
       host.innerHTML = '<div class="setcard"><div class="hintline">관리자 계정 연결 중…</div></div>';
     }
