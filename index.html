@@ -1496,7 +1496,7 @@ html[data-theme="light"] .tb-logo.logo-w,html[data-theme="dark"] .tb-logo.logo-b
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, isSignInWithEmailLink, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const fbApp = initializeApp({
   apiKey: "AIzaSyAtR9Rq5hj0zfRqEznNnppo1ceR8TsZawY",
@@ -2177,6 +2177,23 @@ window.F45Team = {
   clearBroadcastNote: async function(){
     try { await deleteDoc(doc(db, "strength_presence", "coachmsg_all")); } catch(_) {}
   },
+  watchCoachPopups: function(onPersonal, onBroadcast){
+    const me = this._email();
+    if (!me) return null;
+    if (window._coachPopupWatchEmail === me) return null;
+    window._coachPopupWatchEmail = me;
+    const key = "coachmsg_" + me.replace(/[^a-z0-9]/g, "_");
+    try {
+      onSnapshot(doc(db, "strength_presence", key), function(snap){
+        onPersonal(snap.exists() ? (snap.data() || null) : null);
+      }, function(){});
+    } catch(_) {}
+    try {
+      onSnapshot(doc(db, "strength_presence", "coachmsg_all"), function(snap){
+        onBroadcast(snap.exists() ? (snap.data() || null) : null);
+      }, function(){});
+    } catch(_) {}
+  },
   syncMyProg: async function(info){
     const em = this._email();
     if (!em || !info) return;
@@ -2822,7 +2839,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.5.1"
+  ver:  "2.5.2"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6961,7 +6978,7 @@ function refreshTeamBar(){
       if(onConfirm) onConfirm();
     };
   }
-  window.F45Team.getMyCoachNote().then(function(note){
+  function handlePersonalNote(note){
     var oldB = $("coachMsgBanner");
     if(oldB && oldB.parentNode) oldB.parentNode.removeChild(oldB);
     if(!note || (!note.text && !note.cheer)){ window._coachMsgShownSig = ""; return; }
@@ -6974,19 +6991,24 @@ function refreshTeamBar(){
       window.F45Team.dismissMyCoachNote();
       toast("확인했습니다!");
     });
-  }).catch(function(){});
+  }
+  function handleBroadcastNote(an){
+    if(!an || !an.text || !an.id) return;
+    var seenId = "";
+    try{ seenId = localStorage.getItem("f45s_seen_allmsg") || ""; }catch(_){}
+    if(seenId === String(an.id)) return;
+    if(window._allMsgShownId === String(an.id)) return;
+    window._allMsgShownId = String(an.id);
+    showCoachPopup(an.title || "📢 이코치 전체 공지", an.text, function(){
+      try{ localStorage.setItem("f45s_seen_allmsg", String(an.id)); }catch(_){}
+    });
+  }
+  if(window.F45Team.watchCoachPopups){
+    window.F45Team.watchCoachPopups(handlePersonalNote, handleBroadcastNote);
+  }
+  window.F45Team.getMyCoachNote().then(handlePersonalNote).catch(function(){});
   if(window.F45Team.getBroadcastNote){
-    window.F45Team.getBroadcastNote().then(function(an){
-      if(!an || !an.text || !an.id) return;
-      var seenId = "";
-      try{ seenId = localStorage.getItem("f45s_seen_allmsg") || ""; }catch(_){}
-      if(seenId === String(an.id)) return;
-      if(window._allMsgShownId === String(an.id)) return;
-      window._allMsgShownId = String(an.id);
-      showCoachPopup(an.title || "📢 이코치 전체 공지", an.text, function(){
-        try{ localStorage.setItem("f45s_seen_allmsg", String(an.id)); }catch(_){}
-      });
-    }).catch(function(){});
+    window.F45Team.getBroadcastNote().then(handleBroadcastNote).catch(function(){});
   }
 }
 function openTeamBoard(){
