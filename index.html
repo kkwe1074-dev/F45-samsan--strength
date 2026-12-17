@@ -2877,7 +2877,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.5.6"
+  ver:  "2.5.7"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -10334,6 +10334,42 @@ function renderSettings(){
     modeBox.appendChild(b);
   });
   c3.appendChild(modeBox);
+
+  var hyxSoonBtn = document.createElement("button");
+  hyxSoonBtn.type = "button";
+  hyxSoonBtn.style.cssText = "width:100%;margin-top:8px;padding:11px 13px;border-radius:12px;border:1px dashed rgba(52,211,153,.4);background:rgba(52,211,153,.05);display:flex;align-items:center;justify-content:space-between;gap:10px;opacity:.62;cursor:pointer;text-align:left";
+  hyxSoonBtn.innerHTML = ''
+    + '<div style="min-width:0">'
+    +   '<div style="font-size:13px;font-weight:900;color:#34D399">🏁 대회 모드 (HYROX)</div>'
+    +   '<div style="font-size:11px;color:var(--dim);margin-top:2px">레이스 D-Day · 목표 페이스 · 약점 루틴 · 가민 분석</div>'
+    + '</div>'
+    + '<span style="flex-shrink:0;padding:4px 9px;border-radius:99px;font-size:10.5px;font-weight:800;border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.1);color:#34D399">업데이트 예정 ›</span>';
+  hyxSoonBtn.onclick = function(){
+    var old = $("hyxSoonModal"); if(old) old.remove();
+    var ov = el("div","modal on"); ov.id = "hyxSoonModal";
+    ov.style.display = "flex"; ov.style.zIndex = "965";
+    var mb = el("div","modal-box"); mb.style.maxWidth = "380px";
+    mb.innerHTML = ''
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+      +   '<div style="font-size:16px;font-weight:900;color:#34D399">🏁 대회 모드 (HYROX)</div>'
+      +   '<span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4);color:#34D399">업데이트 예정</span>'
+      + '</div>'
+      + '<div style="font-size:12.5px;line-height:1.55;color:var(--dim);margin-bottom:12px">F45 본 운동과 함께 HYROX 대회를 준비하는 분들을 위한 전용 모드입니다. 곧 정식 업데이트로 찾아올게요!</div>'
+      + '<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.28);font-size:12px;line-height:1.5;color:var(--ink);margin-bottom:14px">'
+      +   '<div><b>📅 대회 D-Day &amp; 공식 무게 자동 세팅</b><br><span style="color:var(--dim)">Open(남/여) · Pro(남/여) · Doubles 부문별 규정 무게 자동 적용</span></div>'
+      +   '<div><b>⏱️ 목표 기록 맞춤 페이스 배분</b><br><span style="color:var(--dim)">목표 완주 시간에 맞춘 1km 런 8구간 + 8스테이션 추천 페이스</span></div>'
+      +   '<div><b>🔥 약점 스테이션 진단 &amp; 15분 보완 루틴</b><br><span style="color:var(--dim)">약점 TOP 2 자동 분석과 10초 준비·버저 알림 전용 타이머</span></div>'
+      +   '<div><b>⌚ 가민(Garmin) 기록 &amp; 직전 대회 비교</b><br><span style="color:var(--dim)">.tcx/.csv/.gpx 러닝 파일 분석 및 공식 대회·록스존(Roxzone) 비교</span></div>'
+      +   '<div><b>🥗 D-7 테이퍼링 식단 &amp; F45 강도 가이드</b><br><span style="color:var(--dim)">대회 일주일 전부터 탄수화물·수분·F45 컨디셔닝 강도 자동 안내</span></div>'
+      +   '<div><b>🏆 HYROX 전용 완주 기록 카드</b><br><span style="color:var(--dim)">매트 블랙 &amp; 에메랄드 디자인의 챌린지 인증 카드 저장</span></div>'
+      + '</div>'
+      + '<button type="button" id="hyxSoonClose" class="btn pri wide">확인</button>';
+    ov.appendChild(mb);
+    document.body.appendChild(ov);
+    ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+    document.getElementById("hyxSoonClose").onclick = function(){ ov.remove(); };
+  };
+  c3.appendChild(hyxSoonBtn);
 
 
   var grp = el("div","grp");
