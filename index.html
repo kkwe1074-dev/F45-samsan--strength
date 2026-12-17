@@ -3004,7 +3004,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.17";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.18";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3655,10 +3655,10 @@ function varPickList(id){
 }
 function eqOf(id){ var d = moveDef(id); return (d && d.eq === "db") ? "db" : "bar"; }
 function variantsWithEq(id, eq){
-  return varList(id).filter(function(m){ return m.eq === eq; });
+  return varPickList(id).filter(function(m){ return m.eq === eq; });
 }
 function setEq(id, eq){
-  var list = varList(id);
+  var list = varPickList(id);
   var pick = null;
   for(var i=0;i<list.length;i++) if(list[i].eq === eq) pick = list[i];
   if(!pick){ toast("이 종목은 " + (eq === "db" ? "덤벨" : "바벨") + "로는 없습니다."); return; }
@@ -4961,13 +4961,15 @@ function openWorkoutPreviewModal(startTab){
 
     if(tab === 0){
       var mock = el("div",null);
-      mock.style.cssText = "padding:12px;border-radius:14px;border:1px solid rgba(230,57,70,.35);background:rgba(230,57,70,.06);margin-bottom:10px";
+      mock.style.cssText = isBeg
+        ? "padding:12px;border-radius:14px;border:1px solid rgba(92,147,216,.4);background:rgba(92,147,216,.08);margin-bottom:10px"
+        : "padding:12px;border-radius:14px;border:1px solid rgba(230,57,70,.35);background:rgba(230,57,70,.06);margin-bottom:10px";
       var mkK = el("div",null,"운동 당일 메인 화면 예시");
-      mkK.style.cssText = "font-size:11px;font-weight:800;color:#f87171;margin-bottom:8px";
+      mkK.style.cssText = "font-size:11px;font-weight:800;color:" + (isBeg ? "#77A9E8" : "#f87171") + ";margin-bottom:8px";
       mock.appendChild(mkK);
 
       var mkBtn = el("div",null,"START WORKOUT · 세트 시작");
-      mkBtn.style.cssText = "padding:11px;border-radius:12px;background:var(--acc,#e63946);color:#fff;font-size:13px;font-weight:900;text-align:center;margin-bottom:10px";
+      mkBtn.style.cssText = "padding:11px;border-radius:12px;background:" + (isBeg ? "#5C93D8" : "var(--acc,#e63946)") + ";color:#fff;font-size:13px;font-weight:900;text-align:center;margin-bottom:10px";
       mock.appendChild(mkBtn);
 
       var mkCard = el("div",null);
@@ -11359,7 +11361,7 @@ function renderSettings(){
     gL.appendChild(el("span",null,"홈 화면 추가 · 세트 기록 · 사이클 설명"));
     guideRow.appendChild(gL);
     guideRow.appendChild(el("span","setmenu-r","›"));
-    guideRow.onclick = function(){ window.location.href = "./guide/index.html?from=app"; };
+    guideRow.onclick = function(){ window.location.href = "./guide-v5/index.html?from=app"; };
     mcard.appendChild(guideRow);
     if(window.F45AUTH && window.F45AUTH.admin){
       addSec("관리자");
@@ -13286,7 +13288,7 @@ function loadState(){
   tDur = Number(ls(K.tdur, 0)) || 120;
   S.restmode = ls(K.restmode, "self") || "self";
   if(isBeginner()) S.restmode = "auto";
-  S.rmpct = Number(ls(K.rmpct, 75)) || 75;
+  S.rmpct = Number(ls(K.rmpct, 70)) || 70;
   S.begpct = Number(ls(K.begpct, 100)) || 100;
   S.rmhist = ls(K.rmhist, {}) || {};
   S.next = ls(K.next, {}) || {};
