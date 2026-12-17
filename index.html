@@ -73,8 +73,10 @@ html[data-theme="light"] .logo-b{display:block}
   letter-spacing:.14em;text-transform:uppercase;line-height:1.05;margin-top:1px;transition:filter .25s ease,color .25s ease}
 .brandtx b.btx.mode-basic{background:linear-gradient(120deg,#bfdbfe 0%,#60a5fa 60%,#3b82f6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(96,165,250,.32))}
 .brandtx b.btx.mode-strength{background:linear-gradient(120deg,#fef08a 0%,#e0a94f 60%,#d97706 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(224,169,79,.3))}
+.brandtx b.btx.mode-admin{background:linear-gradient(120deg,#fde68a 0%,#34d399 55%,#10b981 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(52,211,153,.35))}
 html[data-theme="light"] .brandtx b.btx.mode-basic{background:linear-gradient(120deg,#1d4ed8 0%,#2563eb 100%);-webkit-background-clip:text;background-clip:text;filter:none}
 html[data-theme="light"] .brandtx b.btx.mode-strength{background:linear-gradient(120deg,#92400e 0%,#d97706 100%);-webkit-background-clip:text;background-clip:text;filter:none}
+html[data-theme="light"] .brandtx b.btx.mode-admin{background:linear-gradient(120deg,#047857 0%,#059669 100%);-webkit-background-clip:text;background-clip:text;filter:none}
 .brandtx small{display:block;font-size:8px;letter-spacing:2.2px;color:var(--dim2);font-weight:800;margin-top:2px}
 .headbtns{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .beta-badge{display:inline-flex;align-items:center;padding:4px 7px;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:.4px;color:#7dd3fc;background:rgba(56,189,248,.13);border:1px solid rgba(56,189,248,.34);line-height:1;white-space:nowrap;cursor:pointer}
@@ -2707,6 +2709,7 @@ rbtn && rbtn.addEventListener("click", function(){
     <div class="tb-bar-l"><span>🔥</span><span id="teamBarTxt">오늘 함께 훈련 중 <em>· F45 SAMSAN 팀보드</em></span></div>
     <span class="tb-bar-r">열기 ›</span>
   </button>
+  <div id="adminDash" style="display:none;margin-top:8px"></div>
   <div id="todayProg"></div>
   <div id="lifts"></div>
   <div class="cycbar" id="cycBar"></div>
@@ -2877,7 +2880,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.5.7"
+  ver:  "2.5.8"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3715,8 +3718,216 @@ function estOneRM(id, varId){
 var armNewCycle = false, lastSetDone = null;
 var nutDay = "";
 
+function isAdminView(){
+  if(!(window.F45AUTH && window.F45AUTH.admin)) return false;
+  try{ return localStorage.getItem("f45s_admin_view") === "1"; }catch(_){ return false; }
+}
+function setAdminView(on){
+  if(on && !(window.F45AUTH && window.F45AUTH.admin)) return;
+  try{ localStorage.setItem("f45s_admin_view", on ? "1" : "0"); }catch(_){}
+  window._admDashLastTs = 0;
+  render();
+  if(document.body.classList.contains("settings-open")) closeSettings();
+  toast(on ? "🛡️ 관리자 모드로 전환했습니다." : "회원 운동 모드로 전환했습니다.");
+}
+function renderAdminDash(force){
+  var host = $("adminDash");
+  if(!host) return;
+  if(!isAdminView()){ host.style.display = "none"; return; }
+  host.style.display = "";
+  var nowTs = Date.now();
+  if(!force && window._admDashLastTs && (nowTs - window._admDashLastTs) < 4000 && host.childNodes.length) return;
+  window._admDashLastTs = nowTs;
+  if(!host.childNodes.length){
+    host.innerHTML = '<div class="setcard"><div class="hintline">관리자 현황을 불러오는 중…</div></div>';
+  }
+  var ti = todayIso();
+  var myTodayOn = mySchedSummary().todayOn;
+  Promise.all([
+    window.F45Team && window.F45Team.listScheduledToday ? window.F45Team.listScheduledToday(ti, myTodayOn, true).catch(function(){ return {count:0,list:[]}; }) : Promise.resolve({count:0,list:[]}),
+    window.F45Team && window.F45Team.listPresence ? window.F45Team.listPresence(ti).catch(function(){ return []; }) : Promise.resolve([]),
+    window.F45Team && window.F45Team.listMemberProgress ? window.F45Team.listMemberProgress(ti).catch(function(){ return []; }) : Promise.resolve([]),
+    window.F45Request && window.F45Request.listPending ? window.F45Request.listPending().catch(function(){ return {}; }) : Promise.resolve({}),
+    window.F45Report && window.F45Report.list ? window.F45Report.list().catch(function(){ return []; }) : Promise.resolve([]),
+    window.F45Team && window.F45Team.listQna ? window.F45Team.listQna().catch(function(){ return []; }) : Promise.resolve([])
+  ]).then(function(res){
+    if(!isAdminView()) return;
+    var schedObj = res[0] || { count: 0, list: [] };
+    var presRows = res[1] || [];
+    var progRows = res[2] || [];
+    var reqMap = res[3] || {};
+    var repRows = res[4] || [];
+    var qnaRows = res[5] || [];
+
+    var reqCnt = Object.keys(reqMap).length;
+    var openReps = repRows.filter(function(r){ return (r.status || "open") === "open"; });
+    var openQna = qnaRows.filter(function(q){ return !q.answer; });
+    var todoCnt = reqCnt + openReps.length + openQna.length;
+
+    clearNode(host);
+
+    // 1. 상단 4칸 현황 요약 + 빠른 실행
+    var topCard = el("div","setcard");
+    topCard.style.marginBottom = "12px";
+    var topHd = document.createElement("div");
+    topHd.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:10px";
+    topHd.innerHTML = '<div style="font-size:14px;font-weight:900;color:#34D399">🛡️ 이코치 관제 대시보드</div>';
+    var refB = document.createElement("button");
+    refB.type = "button";
+    refB.textContent = "↻ 새로고침";
+    refB.style.cssText = "padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11px;font-weight:800;cursor:pointer";
+    refB.onclick = function(){ renderAdminDash(true); };
+    topHd.appendChild(refB);
+    topCard.appendChild(topHd);
+
+    var grid = document.createElement("div");
+    grid.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px";
+    function mkStat(lbl, val, col, onTap){
+      var c = document.createElement("button");
+      c.type = "button";
+      c.style.cssText = "padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);text-align:center;cursor:pointer";
+      c.innerHTML = '<div style="font-size:18px;font-weight:900;color:' + col + '">' + val + '</div><div style="font-size:10.5px;color:var(--dim);margin-top:2px;font-weight:700">' + lbl + '</div>';
+      if(onTap) c.onclick = onTap;
+      return c;
+    }
+    grid.appendChild(mkStat("오늘 예정", schedObj.count + "명", "#E0A94F", function(){ openTeamBoard(); }));
+    grid.appendChild(mkStat("오늘 운동", presRows.length + "명", "#34D399", function(){ openTeamBoard(); }));
+    grid.appendChild(mkStat("등록 회원", progRows.length + "명", "var(--ink)", function(){ setSub = "progress"; openSettings(); }));
+    grid.appendChild(mkStat("처리 대기", todoCnt + "건", todoCnt ? "#f87171" : "var(--dim)", null));
+    topCard.appendChild(grid);
+
+    var actRow = document.createElement("div");
+    actRow.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:6px";
+    function mkAct(lbl, bg, bd, col, fn){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = lbl;
+      b.style.cssText = "padding:9px 6px;border-radius:10px;border:1px solid " + bd + ";background:" + bg + ";color:" + col + ";font-size:11.5px;font-weight:900;cursor:pointer";
+      b.onclick = fn;
+      return b;
+    }
+    actRow.appendChild(mkAct("📢 전체 공지", "rgba(224,169,79,.16)", "rgba(224,169,79,.5)", "#E0A94F", function(){ if(typeof openBroadcastModal === "function") openBroadcastModal(); }));
+    actRow.appendChild(mkAct("👥 허용 명단", "var(--card2)", "var(--line)", "var(--ink)", function(){ setSub = "allow"; openSettings(); }));
+    actRow.appendChild(mkAct("📊 현황판", "var(--card2)", "var(--line)", "var(--ink)", function(){ setSub = "progress"; openSettings(); }));
+    topCard.appendChild(actRow);
+    host.appendChild(topCard);
+
+    // 2. 처리 대기 할 일 (있을 때만)
+    if(todoCnt > 0){
+      var todoCard = el("div","setcard");
+      todoCard.style.cssText = "margin-bottom:12px;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.06)";
+      todoCard.innerHTML = '<div style="font-size:13px;font-weight:900;color:#fca5a5;margin-bottom:8px">⚡ 바로 확인이 필요해요 (' + todoCnt + '건)</div>';
+      function addTodo(label, cnt, fn){
+        if(!cnt) return;
+        var r = document.createElement("button");
+        r.type = "button";
+        r.style.cssText = "width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer";
+        r.innerHTML = '<span>' + label + '</span><span style="color:#fca5a5;font-weight:900">' + cnt + '건 ›</span>';
+        r.onclick = fn;
+        todoCard.appendChild(r);
+      }
+      addTodo("📥 명단 등록 요청 대기", reqCnt, function(){ setSub = "allow"; openSettings(); });
+      addTodo("🛠️ 오류·멤버십 제보 미처리", openReps.length, function(){ setSub = "reports"; openSettings(); });
+      addTodo("💬 팀보드 1:1 Q&A 미답변", openQna.length, function(){ _tbTab = "qna"; openTeamBoard(); });
+      host.appendChild(todoCard);
+    }
+
+    // 3. 오늘 훈련 중·완료 & 오늘 예정 회원 (클릭 시 바로 쪽지)
+    var todayCard = el("div","setcard");
+    todayCard.style.marginBottom = "12px";
+    todayCard.innerHTML = '<div style="font-size:13px;font-weight:900;color:var(--ink);margin-bottom:4px">🔥 오늘 현장 · 예정 회원</div>'
+      + '<div style="font-size:11px;color:var(--dim);margin-bottom:10px">회원 카드를 누르면 바로 응원·쪽지를 보낼 수 있어요.</div>';
+    if(presRows.length){
+      var pSub = el("div","","오늘 운동 중 · 완료 (" + presRows.length + "명)");
+      pSub.style.cssText = "font-size:11.5px;font-weight:800;color:#34D399;margin-bottom:6px";
+      todayCard.appendChild(pSub);
+      presRows.forEach(function(r){
+        var row = document.createElement("div");
+        row.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);gap:8px";
+        var lft = document.createElement("div");
+        lft.style.cssText = "min-width:0;font-size:12.5px;font-weight:800;color:var(--ink)";
+        lft.textContent = r.name + "님 · " + (r.completed ? "✅ 완료" : "진행 중") + (r.lifts && r.lifts.length ? (" (" + r.lifts.join(", ") + ")") : "");
+        var rgt = document.createElement("button");
+        rgt.type = "button";
+        rgt.textContent = "응원·쪽지";
+        rgt.style.cssText = "flex-shrink:0;padding:4px 9px;border-radius:8px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.14);color:#E0A94F;font-size:11px;font-weight:800;cursor:pointer";
+        rgt.onclick = function(){ if(typeof openCoachNoteModal === "function") openCoachNoteModal({ name: r.name, email: r.email }); };
+        row.appendChild(lft); row.appendChild(rgt);
+        todayCard.appendChild(row);
+      });
+    }
+    var sSub = el("div","","📅 오늘 예정 회원 (" + schedObj.count + "명)");
+    sSub.style.cssText = "font-size:11.5px;font-weight:800;color:#E0A94F;margin:" + (presRows.length ? "10px" : "0") + " 0 6px";
+    todayCard.appendChild(sSub);
+    if(schedObj.list && schedObj.list.length){
+      var wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
+      schedObj.list.forEach(function(p){
+        var ch = document.createElement("button");
+        ch.type = "button";
+        ch.textContent = p.name + "님 · 쪽지 ›";
+        ch.style.cssText = "padding:5px 10px;border-radius:99px;border:1px solid rgba(224,169,79,.38);background:var(--card2);color:var(--ink);font-size:11.5px;font-weight:800;cursor:pointer";
+        ch.onclick = function(){ if(typeof openCoachNoteModal === "function") openCoachNoteModal({ name: p.name, email: p.email }); };
+        wrap.appendChild(ch);
+      });
+      todayCard.appendChild(wrap);
+    } else {
+      todayCard.appendChild(el("div","hintline","오늘 예정된 회원이 없습니다."));
+    }
+    host.appendChild(todayCard);
+
+    // 4. 주차별 회원 현황 요약
+    var wkCard = el("div","setcard");
+    wkCard.style.marginBottom = "12px";
+    wkCard.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;font-weight:900;color:var(--ink)">📊 주차별 회원 분포</span><button type="button" id="admGoProg" style="background:none;border:none;color:#E0A94F;font-size:11.5px;font-weight:800;cursor:pointer">전체 보기 ›</button></div>';
+    var byWk = {1:0,2:0,3:0,4:0,5:0,6:0}, begC = 0, unC = 0;
+    progRows.forEach(function(r){
+      if(r.mode === "strength"){ var w = Math.max(1, Math.min(6, r.week || 1)); byWk[w]++; }
+      else if(r.mode === "beginner") begC++;
+      else unC++;
+    });
+    var wGrid = document.createElement("div");
+    wGrid.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:6px";
+    for(var w=1; w<=6; w++){
+      var wc = document.createElement("div");
+      wc.style.cssText = "padding:7px 4px;border-radius:10px;background:var(--card2);border:1px solid var(--line);text-align:center";
+      wc.innerHTML = '<div style="font-size:13px;font-weight:900;color:#E0A94F">' + byWk[w] + '명</div><div style="font-size:10px;color:var(--dim)">' + w + '주차</div>';
+      wGrid.appendChild(wc);
+    }
+    var bc = document.createElement("div");
+    bc.style.cssText = "padding:7px 4px;border-radius:10px;background:var(--card2);border:1px solid var(--line);text-align:center";
+    bc.innerHTML = '<div style="font-size:13px;font-weight:900;color:#60A5FA">' + begC + '명</div><div style="font-size:10px;color:var(--dim)">베이직</div>';
+    wGrid.appendChild(bc);
+    var uc = document.createElement("div");
+    uc.style.cssText = "padding:7px 4px;border-radius:10px;background:var(--card2);border:1px solid var(--line);text-align:center";
+    uc.innerHTML = '<div style="font-size:13px;font-weight:900;color:var(--dim)">' + unC + '명</div><div style="font-size:10px;color:var(--dim)">미시작</div>';
+    wGrid.appendChild(uc);
+    wkCard.appendChild(wGrid);
+    host.appendChild(wkCard);
+    var gp = document.getElementById("admGoProg");
+    if(gp) gp.onclick = function(){ setSub = "progress"; openSettings(); };
+  });
+}
+
 function render(){
   clearLogCache();
+  var admV = isAdminView();
+  ["sesTabs","quickBar","todayProg","lifts","cycBar"].forEach(function(id){
+    var eln = $(id);
+    if(eln) eln.style.display = admV ? "none" : "";
+  });
+  if(admV){
+    syncTodayWeights();
+    renderHead();
+    var sbAdm = $("startBtn"); if(sbAdm) sbAdm.style.display = "none";
+    var ppAdm = $("postponeBtn"); if(ppAdm) ppAdm.style.display = "none";
+    renderAdminDash();
+    syncScrollLock();
+    if(typeof refreshTeamBar === "function") refreshTeamBar();
+    return;
+  }
+  var adEl = $("adminDash");
+  if(adEl) adEl.style.display = "none";
   syncTodayWeights();
   renderHead();
   renderCycle();
@@ -3791,11 +4002,12 @@ function fitBrand(){
   if(avail && brandWidth(b) > avail + 1) sb.style.display = "none";
 }
 function renderHead(){
+  var admV = isAdminView();
   var beg = isBeginner();
   var bn = $("brandName");
   if(bn){
-    bn.textContent = beg ? "BASIC" : "STRENGTH";
-    bn.className = "btx " + (beg ? "mode-basic" : "mode-strength");
+    bn.textContent = admV ? "ADMIN" : (beg ? "BASIC" : "STRENGTH");
+    bn.className = "btx " + (admV ? "mode-admin" : (beg ? "mode-basic" : "mode-strength"));
     bn.style.cursor = "pointer";
     bn.title = "눌러서 훈련 모드 변경";
     bn.onclick = function(){ setSub = "mode"; openSettings(); };
@@ -3803,7 +4015,8 @@ function renderHead(){
   fitBrand();
   var d = new Date();
   var line = d.getFullYear() + "." + p2(d.getMonth()+1) + "." + p2(d.getDate()) + " " + DOW[d.getDay()] + "요일";
-  if(S.profile && S.profile.name) line += " · " + S.profile.name + "님";
+  if(admV) line += " · 이코치 관제 모드";
+  else if(S.profile && S.profile.name) line += " · " + S.profile.name + "님";
   $("todayLine").textContent = line;
 
   var tl = $("todayLine");
@@ -3815,6 +4028,7 @@ function renderHead(){
   var us = $("mainUnitSlot");
   if(us){
     clearNode(us);
+    if(admV) return;
     var u = el("div","unitSw" + (S.unit === "lb" ? " lb" : ""));
     u.setAttribute("role","group");
     u.setAttribute("aria-label","무게 단위");
@@ -10067,7 +10281,7 @@ function renderSettings(){
     addSec("내 정보");
     addMenu("info", "내 정보", pParts.length ? pParts.join(" · ") : "이름 · 성별 · 나이 · 키 · 체중");
     addSec("지금 설정");
-    addMenu("mode", "훈련 모드 · 사이클", (isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 지금 " + cWeek + "주차");
+    addMenu("mode", "훈련 모드 · 사이클", isAdminView() ? "🛡️ 관리자 모드 (이코치 관제)" : ((isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 지금 " + cWeek + "주차"));
     if(!isBeginner()){
       var rmCnt = lifts.filter(function(L){ return varList(L.id).length && moveState(L.id).rm; }).length;
       addMenu("rm", "1RM · 기록", (rmCnt ? rmCnt + "종목 입력됨" : "아직 미입력") + " · " + S.unit.toUpperCase());
@@ -10323,17 +10537,39 @@ function renderSettings(){
     };
   }
   [["beginner","베이직","처음 시작 · 자동 무게"],["experienced","5×5 Strength","1RM 기반 · 증량"]].forEach(function(p){
-    var on = (isBeginner() ? "beginner" : "experienced") === p[0];
+    var on = !isAdminView() && ((isBeginner() ? "beginner" : "experienced") === p[0]);
     var b = el("button", (on ? "on " : "") + (p[0] === "beginner" ? "mbeg" : "mexp"));
     b.appendChild(el("b",null,p[1]));
     b.appendChild(el("span",null,p[2]));
     b.onclick = function(){
       if(on) toast("현재 " + p[1] + " 모드를 사용 중입니다.");
+      else if(isAdminView() && ((isBeginner() ? "beginner" : "experienced") === p[0])) setAdminView(false);
       else openWebModeSwitchModal(p[0]);
     };
     modeBox.appendChild(b);
   });
   c3.appendChild(modeBox);
+
+  if(window.F45AUTH && window.F45AUTH.admin){
+    var admOn = isAdminView();
+    var admModeBtn = document.createElement("button");
+    admModeBtn.type = "button";
+    admModeBtn.style.cssText = "width:100%;margin-top:8px;padding:11px 13px;border-radius:12px;border:1.5px solid "
+      + (admOn ? "#34D399;background:rgba(52,211,153,.16)" : "rgba(224,169,79,.45);background:rgba(224,169,79,.08)")
+      + ";display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;text-align:left";
+    admModeBtn.innerHTML = ''
+      + '<div style="min-width:0">'
+      +   '<div style="font-size:13px;font-weight:900;color:' + (admOn ? '#34D399' : '#E0A94F') + '">🛡️ 관리자 모드 (이코치 관제)</div>'
+      +   '<div style="font-size:11px;color:var(--dim);margin-top:2px">메인 화면에 오늘 현황 · 등록요청 · 제보함 · 공지 바로 깔기</div>'
+      + '</div>'
+      + '<span style="flex-shrink:0;padding:4px 9px;border-radius:99px;font-size:10.5px;font-weight:800;border:1px solid '
+      + (admOn ? 'rgba(52,211,153,.5);background:rgba(52,211,153,.2);color:#34D399">사용 중' : 'rgba(224,169,79,.45);background:rgba(224,169,79,.14);color:#E0A94F">전환 ›') + '</span>';
+    admModeBtn.onclick = function(){
+      if(admOn) toast("현재 관리자 모드를 사용 중입니다.");
+      else setAdminView(true);
+    };
+    c3.appendChild(admModeBtn);
+  }
 
   var hyxSoonBtn = document.createElement("button");
   hyxSoonBtn.type = "button";
@@ -11581,6 +11817,7 @@ function renderSettings(){
 window.renderSettings = renderSettings;
 
 function setMode(mode){
+  try{ localStorage.setItem("f45s_admin_view", "0"); }catch(_){}
   S.profile.mode = mode;
   put(K.profile, S.profile);
   lifts.forEach(function(L){
