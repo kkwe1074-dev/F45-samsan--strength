@@ -485,11 +485,13 @@ main.step-mode section.cur{display:block;animation:stepFade .2s ease}
   var modeBtn = document.getElementById("stepModeBtn");
   var prevBtn = document.getElementById("stepPrev");
   var nextBtn = document.getElementById("stepNext");
+  var ctaFoot = main.querySelector(".cta-foot");
 
   function paint(){
     if(allMode){
       main.classList.remove("step-mode");
       nav.style.display = "none";
+      if(ctaFoot) ctaFoot.style.display = "";
       cntEl.textContent = "전체 " + secs.length + "개 항목";
       progEl.style.width = "100%";
       modeBtn.textContent = "한 칸씩 보기";
@@ -502,11 +504,10 @@ main.step-mode section.cur{display:block;animation:stepFade .2s ease}
     progEl.style.width = Math.round(((cur + 1) / secs.length) * 100) + "%";
     modeBtn.textContent = "전체 보기";
     prevBtn.disabled = cur === 0;
-    if(cur === secs.length - 1){
-      nextBtn.textContent = "앱 열기 →";
-    } else {
-      nextBtn.textContent = "다음 ›";
-    }
+    var isLast = cur === secs.length - 1;
+    if(ctaFoot) ctaFoot.style.display = isLast ? "" : "none";
+    nextBtn.style.display = isLast ? "none" : "";
+    nextBtn.textContent = "다음 ›";
   }
 
   prevBtn.onclick = function(){
