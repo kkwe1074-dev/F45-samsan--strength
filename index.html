@@ -4378,16 +4378,64 @@ function fitBrand(){
   var avail = host ? host.clientWidth : 0;
   if(avail && brandWidth(b) > avail + 1) sb.style.display = "none";
 }
+function openQuickModePicker(){
+  var old = document.getElementById("quickModePicker");
+  if(old) old.remove();
+  var ov = document.createElement("div");
+  ov.id = "quickModePicker";
+  ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:74px 16px 24px";
+  var box = document.createElement("div");
+  box.style.cssText = "width:100%;max-width:340px;max-height:70vh;display:flex;flex-direction:column;background:#1c1b18;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;color:#f5f2eb;box-shadow:0 20px 50px rgba(0,0,0,.6)";
+  box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:14px;font-weight:900">⚡ 빠른 모드 전환</div><button type="button" id="qmpClose" style="padding:4px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#ccc;font-size:11.5px;font-weight:700;cursor:pointer">닫기</button></div>';
+  var list = document.createElement("div");
+  list.style.cssText = "overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px";
+  var admV = isAdminView();
+  var beg = isBeginner();
+  var items = [
+    { key:"admin", title:"🛡️ 관리자 모드 (ADMIN)", desc:"이코치 관제 대시보드 · 회원 현황 · 제보함", col:"#34D399", bd:"rgba(52,211,153,.45)", bg:"rgba(52,211,153,.14)", active: admV, run:function(){ setAdminView(true); } },
+    { key:"experienced", title:"🏋️ 5×5 Strength", desc:"1RM 기반 · 자동 증량 · 6주 사이클", col:"#E0A94F", bd:"rgba(224,169,79,.45)", bg:"rgba(224,169,79,.14)", active: (!admV && !beg), run:function(){ setMode("experienced"); } },
+    { key:"beginner", title:"🌱 베이직 (BASIC)", desc:"처음 시작 · 자동 무게 · 요일 선택", col:"#60A5FA", bd:"rgba(96,165,250,.45)", bg:"rgba(96,165,250,.14)", active: (!admV && beg), run:function(){ setMode("beginner"); } },
+    { key:"hyrox", title:"🏅 대회 모드 (HYROX · 업데이트 예정)", desc:"루틴 · 가민 분석 · D-7 테이퍼링 미리보기", col:"#9ca3af", bd:"rgba(255,255,255,.14)", bg:"rgba(255,255,255,.04)", active:false, run:function(){
+      ov.remove();
+      setSub = "mode"; openSettings();
+      setTimeout(function(){ var hb = document.querySelector(".modepick .mhyx"); if(hb) hb.click(); }, 80);
+    }}
+  ];
+  items.forEach(function(it){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.style.cssText = "text-align:left;padding:11px 12px;border-radius:12px;cursor:pointer;border:1px solid "
+      + (it.active ? it.bd : "rgba(255,255,255,.12)")
+      + ";background:" + (it.active ? it.bg : "rgba(255,255,255,.03)")
+      + ";color:#f5f2eb;display:flex;align-items:center;justify-content:space-between;gap:8px";
+    b.innerHTML = '<div><div style="font-size:13.5px;font-weight:900;color:' + (it.active ? it.col : "#f5f2eb") + '">' + it.title + '</div><div style="font-size:11px;color:#9ca3af;margin-top:2px">' + it.desc + '</div></div>'
+      + (it.active ? '<span style="font-size:11px;font-weight:900;color:' + it.col + ';flex-shrink:0">사용 중</span>' : '<span style="font-size:12px;color:#777;flex-shrink:0">›</span>');
+    b.onclick = function(){
+      ov.remove();
+      if(!it.active) it.run();
+    };
+    list.appendChild(b);
+  });
+  box.appendChild(list);
+  ov.appendChild(box);
+  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+  document.getElementById("qmpClose").onclick = function(){ ov.remove(); };
+}
 function renderHead(){
   var admV = isAdminView();
   var beg = isBeginner();
+  var isAdmAcc = !!(window.F45AUTH && window.F45AUTH.admin);
   var bn = $("brandName");
   if(bn){
-    bn.textContent = admV ? "ADMIN" : (beg ? "BASIC" : "STRENGTH");
+    bn.textContent = (admV ? "ADMIN" : (beg ? "BASIC" : "STRENGTH")) + (isAdmAcc ? " ▾" : "");
     bn.className = "btx " + (admV ? "mode-admin" : (beg ? "mode-basic" : "mode-strength"));
     bn.style.cursor = "pointer";
     bn.title = "눌러서 훈련 모드 변경";
-    bn.onclick = function(){ setSub = "mode"; openSettings(); };
+    bn.onclick = function(){
+      if(window.F45AUTH && window.F45AUTH.admin) openQuickModePicker();
+      else { setSub = "mode"; openSettings(); }
+    };
   }
   fitBrand();
   var d = new Date();
