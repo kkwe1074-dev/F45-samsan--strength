@@ -3004,10 +3004,10 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.14";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.15";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
-  moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", lifts: P+"lifts", ses: P+"ses",
+  moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
   undo: P+"undoSnapshot", mig: P+"mig", lastSet: P+"lastSet", badges: P+"badges", rmhist: P+"rmhist", pull: P+"pull",
   log:  function(d){ return P+"log."+d; },
   note: function(d){ return P+"note."+d; }
@@ -3275,7 +3275,7 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 /* ---------- 상태 ---------- */
 var S = {
   onboarded:false, profile:null, bw:null, unit:"kg", theme:"system",
-  moves:{}, vars:{}, next:{}, cyc:null, tdur:0, restmode:"self", rmpct:70, lifts:null, ses:null, rmhist:{}
+  moves:{}, vars:{}, next:{}, cyc:null, tdur:0, restmode:"self", rmpct:70, begpct:100, lifts:null, ses:null, rmhist:{}
 };
 var lifts = [], ses = { A:[], B:[] };
 function sesList(){ return ses.A || (ses.A = []); }
@@ -3339,6 +3339,92 @@ function applyRmPct(v){
   if(lgT){ if(!isBeginner()) lgT.rmp = rmPct(); saveLog(lgT); }
   saveMoves(); render(); renderSettings();
   toast("1RM의 " + rmPct() + "%로 훈련 무게를 다시 잡았습니다.");
+}
+var BEG_LEVELS = [
+  { v:85, cls:"r65", name:"살살", desc:"부담 적은 강도", note:"자세 익히기 · F45 수업 병행 위주" },
+  { v:100, cls:"r70", name:"표준", desc:"표준 강도", note:"기본값, 체중 기준 권장 시작 무게" },
+  { v:115, cls:"r75", name:"강하게", desc:"조금 더 가는 강도", note:"기초 근력이 이미 있거나 여유가 있을 때" }
+];
+function begLevel(v){ for(var i=0;i<BEG_LEVELS.length;i++) if(BEG_LEVELS[i].v === v) return BEG_LEVELS[i]; return BEG_LEVELS[1]; }
+function begPct(){ var n = Number(S.begpct); for(var i=0;i<BEG_LEVELS.length;i++) if(BEG_LEVELS[i].v === n) return n; return 100; }
+function applyBegPct(v){
+  S.begpct = Number(v) || 100; put(K.begpct, S.begpct);
+  lifts.forEach(function(L){
+    var m = moveState(L.id);
+    var def = moveDef(L.id);
+    var b2 = autoStart(L.id, def);
+    if(b2 !== null && b2 !== undefined){ m.base = b2; m.w = b2; }
+    var tl2 = getLog(todayIso());
+    if(tl2 && tl2.items && tl2.items[L.id] && !doneCount(tl2.items[L.id])){
+      var pw = planTarget(L.id);
+      if(pw !== null && pw !== undefined) tl2.items[L.id].w = pw;
+    }
+  });
+  var lgT = getLog(todayIso());
+  if(lgT) saveLog(lgT);
+  saveMoves(); render(); renderSettings();
+  toast("베이직 기준 " + begPct() + "%로 훈련 무게를 다시 잡았습니다.");
+}
+function openBegIntensityModal(v){
+  var cur = begPct();
+  var lv = begLevel(v);
+  var ov = el("div","modal on"); ov.style.zIndex = "10030";
+  var bx = el("div","modal-box"); bx.style.maxWidth = "360px";
+  bx.appendChild(el("div","modal-t", "🌱 " + lv.name + " · 기준의 " + v + "%"));
+  var d = el("div","modal-d");
+  d.appendChild(document.createTextNode(lv.desc + " — " + lv.note + "\n\n"));
+  d.appendChild(document.createTextNode("체중 기반 권장 시작 무게에 " + v + "%를 반영해 2.5kg 단위로 맞춥니다. 세트와 횟수는 5×10 그대로입니다. 지금은 " + cur + "% 기준입니다."));
+  bx.appendChild(d);
+  var rows = [];
+  lifts.forEach(function(L){
+    var def = moveDef(L.id);
+    if(!def || !S.bw || (def.fixed !== undefined && def.fixed !== null)) return;
+    var step = stepOf(def);
+    var min = (def.min === undefined ? 20 : def.min);
+    var baseRaw = S.bw * (def.ratio || 0.3);
+    var bf = Math.max(min, snapToStep(baseRaw * cur / 100, step));
+    var af = Math.max(min, snapToStep(baseRaw * v / 100, step));
+    rows.push([L.name, fmtW(bf), fmtW(af)]);
+  });
+  if(rows.length){
+    var box = document.createElement("div");
+    box.style.cssText = "border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 12px";
+    rows.forEach(function(r, i){
+      var rw = document.createElement("div");
+      rw.style.cssText = "display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;" + (i ? "border-top:1px solid var(--line);" : "");
+      var nm = document.createElement("span");
+      nm.textContent = r[0];
+      nm.style.cssText = "color:var(--dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+      var bf = document.createElement("span");
+      bf.textContent = r[1];
+      bf.style.cssText = "color:var(--dim);text-decoration:line-through";
+      var ar = document.createElement("span");
+      ar.textContent = "→";
+      ar.style.cssText = "color:var(--dim)";
+      var af = document.createElement("span");
+      af.textContent = r[2];
+      af.style.cssText = "color:var(--ink);font-weight:800";
+      rw.appendChild(nm); rw.appendChild(bf); rw.appendChild(ar); rw.appendChild(af);
+      box.appendChild(rw);
+    });
+    bx.appendChild(box);
+    bx.appendChild(el("div","mbody","아직 안 한 종목은 새 무게로 채워지고, 이미 마친 세트 기록은 그대로 둡니다."));
+  } else {
+    bx.appendChild(el("div","mbody","체중 정보가 없거나 맨몸 종목만 있어 무게가 바뀌지 않습니다. 신체 정보에서 체중을 먼저 확인해 주세요."));
+  }
+  var row = el("div","btnrow");
+  var go = document.createElement("button");
+  go.className = "btn primary"; go.type = "button";
+  go.textContent = lv.name + "(" + v + "%)로 적용";
+  go.onclick = function(){ ov.remove(); applyBegPct(v); };
+  var cc = document.createElement("button");
+  cc.className = "btn"; cc.type = "button"; cc.textContent = "취소";
+  cc.onclick = function(){ ov.remove(); };
+  row.appendChild(cc); row.appendChild(go);
+  bx.appendChild(row);
+  ov.appendChild(bx);
+  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
 }
 function openIntensityModal(v){
   var cur = rmPct();
@@ -3630,7 +3716,7 @@ function autoStart(id, def){
   if(!S.bw) return null;
   var step = stepOf(def);
   if(def.fixed !== undefined && def.fixed !== null) return def.fixed;
-  var raw = S.bw * (def.ratio || 0.3);
+  var raw = S.bw * (def.ratio || 0.3) * (begPct() / 100);
   var min = (def.min === undefined ? 20 : def.min);
   return Math.max(min, snapToStep(raw, step));
 }
@@ -4793,6 +4879,10 @@ var HELP_TIPS = {
   rm_intensity: {
     t: "⚖️ 1RM 적용 강도 안내",
     d: "매주 컨디션과 F45 수업 일정에 따라 자유롭게 바꿔도 됩니다.\n\n• 살살(65%) · 표준(70%) · 강하게(75%)\n수업이 몰리거나 피곤한 주엔 살살, 평소엔 표준, 여유 있을 땐 강하게로 조절하세요.\n\n• 기록지 반영 기준\n강도를 바꾸면 오늘 아직 시작하지 않은 종목의 목표 무게만 새 비율(2.5kg 단위)로 다시 잡힙니다. 이미 마친 세트와 지난 날짜 기록은 바뀌지 않습니다.\n\n• 기록지 표시\n최근 기록 날짜 옆에 그날 적용한 강도(🟢살살 · 🟡표준 · 🔴강하게)가 함께 남아, 무게가 달라진 이유를 나중에 바로 확인할 수 있습니다."
+  },
+  beg_intensity: {
+    t: "🌱 베이직 적용 강도 안내",
+    d: "체중 기준 권장 시작 무게를 컨디션에 맞춰 3단계로 조절할 수 있어요.\n\n• 살살(85%) · 표준(100%) · 강하게(115%)\n5×10 세트·횟수는 유지한 채 목표 무게만 새 비율(2.5kg 단위)로 다시 잡힙니다.\n\n• 기록지 반영 기준\n이미 마친 세트와 지난 날짜 기록은 그대로 남고, 아직 안 한 종목만 새 무게가 반영됩니다."
   }
 };
 function helpBtn(key){
@@ -11551,7 +11641,29 @@ function renderSettings(){
     grp.appendChild(cyB);
   }
 
-  /* 1RM 적용 강도 */
+  /* 베이직 / 1RM 적용 강도 */
+  if(isBeginner()){
+    var begCard = el("div","rowbox");
+    var begSeg = segRow("베이직 적용 강도", BEG_LEVELS.map(function(l){ return [String(l.v), l.name]; }), String(begPct()), function(v){
+      openBegIntensityModal(Number(v) || 100);
+    });
+    if(begSeg.firstChild){
+      begSeg.firstChild.style.display = "inline-flex";
+      begSeg.firstChild.style.alignItems = "center";
+      begSeg.firstChild.style.gap = "6px";
+      begSeg.firstChild.appendChild(helpBtn("beg_intensity"));
+    }
+    (function(){
+      var bs = begSeg.querySelectorAll("button");
+      BEG_LEVELS.forEach(function(l, i){ if(bs[i]) bs[i].className += " " + l.cls; });
+    })();
+    begCard.appendChild(begSeg);
+    var begNow = begLevel(begPct());
+    var begCap = el("div", null, "지금 " + begNow.name + " · 기준의 " + begPct() + "% (" + begNow.note + ")");
+    begCap.style.cssText = "margin-top:7px;font-size:11.5px;color:var(--dim);line-height:1.45";
+    begCard.appendChild(begCap);
+    grp.appendChild(begCard);
+  }
   if(!isBeginner()){
     var rmCard = el("div","rowbox");
     var rmSeg = segRow("1RM 적용 강도", RM_LEVELS.map(function(l){ return [String(l.v), l.name]; }), String(rmPct()), function(v){
@@ -13126,6 +13238,7 @@ function loadState(){
   S.restmode = ls(K.restmode, "self") || "self";
   if(isBeginner()) S.restmode = "auto";
   S.rmpct = Number(ls(K.rmpct, 75)) || 75;
+  S.begpct = Number(ls(K.begpct, 100)) || 100;
   S.rmhist = ls(K.rmhist, {}) || {};
   S.next = ls(K.next, {}) || {};
   S.begNext = ls(P + "begnext", {}) || {};
