@@ -1718,12 +1718,22 @@ window.F45Cloud = {
   }
 };
 window.F45Report = {
+  _key: function(em){ return String(em || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "_"); },
+  _syncUserDoc: async function(email, rowsForUser){
+    const k = window.F45Report._key(email);
+    if (!k) return;
+    const items = (rowsForUser || []).slice(0, 30).map(function(r){
+      return { id: r.id || "", category: r.category || "제보", message: r.message || "", status: r.status || "open", createdAt: r.createdAt || 0 };
+    });
+    await setDoc(doc(db, "strength_presence", "reports_by_" + k), { kind: "replist", email: String(email || "").trim().toLowerCase(), items: items, updatedAt: Date.now() }, { merge: true });
+  },
   submit: async function(payload){
     const u = auth.currentUser;
     const email = (u && u.email) ? String(u.email).trim().toLowerCase() : ((payload && payload.email) ? String(payload.email).trim().toLowerCase() : (window.F45AUTH && window.F45AUTH.email ? String(window.F45AUTH.email).toLowerCase() : ""));
     let allowNm = "";
     try { allowNm = String(localStorage.getItem("f45_allow_name") || "").trim(); } catch(_){}
     const nm = allowNm || String((payload && payload.name) || "").trim() || (email ? email.split("@")[0] : "");
+    const now = Date.now();
     const docRef = await addDoc(collection(db, "strength_reports"), {
       category: String((payload && payload.category) || "기타"),
       message: String((payload && payload.message) || "").trim(),
@@ -1734,36 +1744,71 @@ window.F45Report = {
       cycle: String((payload && payload.cycle) || ""),
       screenshot: String((payload && payload.screenshot) || ""),
       status: "open",
-      createdAt: Date.now()
+      createdAt: now
     });
+    if (email) {
+      try {
+        const k = window.F45Report._key(email);
+        const curSnap = await getDoc(doc(db, "strength_presence", "reports_by_" + k));
+        const prev = (curSnap.exists() && Array.isArray(curSnap.data().items)) ? curSnap.data().items : [];
+        const next = [{ id: docRef.id, category: String((payload && payload.category) || "제보"), message: String((payload && payload.message) || "").trim(), status: "open", createdAt: now }].concat(prev).slice(0, 30);
+        await setDoc(doc(db, "strength_presence", "reports_by_" + k), { kind: "replist", email: email, items: next, updatedAt: now }, { merge: true });
+      } catch(_) {}
+    }
     return docRef.id;
   },
   list: async function(){
     const snap = await getDocs(collection(db, "strength_reports"));
     const rows = [];
+    const byEmail = {};
     snap.forEach(function(d){
       const data = d.data() || {};
-      rows.push({ id: d.id, category: data.category || "기타", message: data.message || "", name: data.name || "", email: data.email || "", ver: data.ver || "", mode: data.mode || "", cycle: data.cycle || "", screenshot: data.screenshot || "", status: data.status || "open", createdAt: data.createdAt || 0 });
+      const row = { id: d.id, category: data.category || "기타", message: data.message || "", name: data.name || "", email: data.email || "", ver: data.ver || "", mode: data.mode || "", cycle: data.cycle || "", screenshot: data.screenshot || "", status: data.status || "open", createdAt: data.createdAt || 0 };
+      rows.push(row);
+      const em = String(data.email || "").trim().toLowerCase();
+      if (em) {
+        if (!byEmail[em]) byEmail[em] = [];
+        byEmail[em].push(row);
+      }
     });
     rows.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+    Object.keys(byEmail).forEach(function(em){
+      byEmail[em].sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+      window.F45Report._syncUserDoc(em, byEmail[em]).catch(function(){});
+    });
     return rows;
   },
   listMine: async function(){
     const me = (auth.currentUser && auth.currentUser.email) ? String(auth.currentUser.email).trim().toLowerCase() : (window.F45AUTH && window.F45AUTH.email ? String(window.F45AUTH.email).toLowerCase() : "");
     if (!me) return [];
-    const snap = await getDocs(collection(db, "strength_reports"));
-    const rows = [];
-    snap.forEach(function(d){
-      const data = d.data() || {};
-      if (String(data.email || "").trim().toLowerCase() === me) {
-        rows.push({ id: d.id, category: data.category || "기타", message: data.message || "", name: data.name || "", email: data.email || "", screenshot: data.screenshot || "", status: data.status || "open", createdAt: data.createdAt || 0 });
-      }
-    });
-    rows.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
-    return rows;
+    const k = window.F45Report._key(me);
+    const snap = await getDoc(doc(db, "strength_presence", "reports_by_" + k));
+    if (!snap.exists()) return [];
+    const items = Array.isArray(snap.data().items) ? snap.data().items.slice() : [];
+    items.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+    return items;
   },
-  setStatus: async function(id, status){
+  setStatus: async function(id, status, emailHint){
     await updateDoc(doc(db, "strength_reports", id), { status: status });
+    let em = String(emailHint || "").trim().toLowerCase();
+    if (!em) {
+      try {
+        const s = await getDoc(doc(db, "strength_reports", id));
+        if (s.exists()) em = String((s.data() || {}).email || "").trim().toLowerCase();
+      } catch(_) {}
+    }
+    if (em) {
+      try {
+        const k = window.F45Report._key(em);
+        const curSnap = await getDoc(doc(db, "strength_presence", "reports_by_" + k));
+        if (curSnap.exists() && Array.isArray(curSnap.data().items)) {
+          const items = curSnap.data().items.map(function(it){
+            return it.id === id ? Object.assign({}, it, { status: status }) : it;
+          });
+          await setDoc(doc(db, "strength_presence", "reports_by_" + k), { kind: "replist", email: em, items: items, updatedAt: Date.now() }, { merge: true });
+        }
+      } catch(_) {}
+    }
   },
   remove: async function(id){
     await deleteDoc(doc(db, "strength_reports", id));
@@ -3938,7 +3983,7 @@ function openAdminReportsModal(repRows, focusOpen){
           sb.onclick = function(){
             if(active) return;
             var applyStatus = function(){
-              window.F45Report.setStatus(r.id, opt[0]).then(function(){
+              window.F45Report.setStatus(r.id, opt[0], r.email).then(function(){
                 r.status = opt[0];
                 toast("'" + opt[1] + "' 상태로 바꿨어요.");
                 ov.remove();
