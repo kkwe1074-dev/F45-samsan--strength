@@ -2880,7 +2880,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.5.8"
+  ver:  "2.5.9"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -3730,6 +3730,28 @@ function setAdminView(on){
   if(document.body.classList.contains("settings-open")) closeSettings();
   toast(on ? "🛡️ 관리자 모드로 전환했습니다." : "회원 운동 모드로 전환했습니다.");
 }
+function openAdminDirectSub(subKey){
+  window._admDirectSheet = true;
+  setSub = subKey;
+  openSettings();
+}
+function confirmAdminNav(title, desc, fn){
+  var old = $("admNavConfirm"); if(old) old.remove();
+  var ov = el("div","modal on"); ov.id = "admNavConfirm";
+  ov.style.display = "flex"; ov.style.zIndex = "975";
+  var mb = el("div","modal-box"); mb.style.maxWidth = "340px";
+  mb.innerHTML = ''
+    + '<div style="font-size:15px;font-weight:900;color:#E0A94F;margin-bottom:8px">' + esc(title) + '</div>'
+    + '<div style="font-size:12.5px;line-height:1.55;color:var(--ink);margin-bottom:14px">' + esc(desc) + '</div>'
+    + '<div style="display:flex;gap:8px">'
+    +   '<button type="button" id="admNavNo" class="btn" style="flex:1">취소</button>'
+    +   '<button type="button" id="admNavGo" class="btn pri" style="flex:1">이동</button>'
+    + '</div>';
+  ov.appendChild(mb); document.body.appendChild(ov);
+  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  document.getElementById("admNavNo").onclick = function(){ ov.remove(); };
+  document.getElementById("admNavGo").onclick = function(){ ov.remove(); if(fn) fn(); };
+}
 function renderAdminDash(force){
   var host = $("adminDash");
   if(!host) return;
@@ -3790,9 +3812,15 @@ function renderAdminDash(force){
       if(onTap) c.onclick = onTap;
       return c;
     }
-    grid.appendChild(mkStat("오늘 예정", schedObj.count + "명", "#E0A94F", function(){ openTeamBoard(); }));
-    grid.appendChild(mkStat("오늘 운동", presRows.length + "명", "#34D399", function(){ openTeamBoard(); }));
-    grid.appendChild(mkStat("등록 회원", progRows.length + "명", "var(--ink)", function(){ setSub = "progress"; openSettings(); }));
+    grid.appendChild(mkStat("오늘 예정", schedObj.count + "명", "#E0A94F", function(){
+      confirmAdminNav("📅 팀보드 (오늘)", "오늘 훈련 예정·진행 현황을 보는 팀보드로 이동할까요?", function(){ _tbTab = "today"; openTeamBoard(); });
+    }));
+    grid.appendChild(mkStat("오늘 운동", presRows.length + "명", "#34D399", function(){
+      confirmAdminNav("🔥 팀보드 (오늘)", "오늘 운동 중인 회원 목록으로 이동할까요?", function(){ _tbTab = "today"; openTeamBoard(); });
+    }));
+    grid.appendChild(mkStat("등록 회원", progRows.length + "명", "var(--ink)", function(){
+      confirmAdminNav("📊 회원 진행 현황판", "등록된 전체 회원의 주차별 진행 현황판으로 이동할까요?", function(){ openAdminDirectSub("progress"); });
+    }));
     grid.appendChild(mkStat("처리 대기", todoCnt + "건", todoCnt ? "#f87171" : "var(--dim)", null));
     topCard.appendChild(grid);
 
@@ -3806,9 +3834,15 @@ function renderAdminDash(force){
       b.onclick = fn;
       return b;
     }
-    actRow.appendChild(mkAct("📢 전체 공지", "rgba(224,169,79,.16)", "rgba(224,169,79,.5)", "#E0A94F", function(){ if(typeof openBroadcastModal === "function") openBroadcastModal(); }));
-    actRow.appendChild(mkAct("👥 허용 명단", "var(--card2)", "var(--line)", "var(--ink)", function(){ setSub = "allow"; openSettings(); }));
-    actRow.appendChild(mkAct("📊 현황판", "var(--card2)", "var(--line)", "var(--ink)", function(){ setSub = "progress"; openSettings(); }));
+    actRow.appendChild(mkAct("📢 전체 공지", "rgba(224,169,79,.16)", "rgba(224,169,79,.5)", "#E0A94F", function(){
+      confirmAdminNav("📢 전체 회원 공지", "모든 회원에게 띄울 전체 공지 팝업 작성창을 열까요?", function(){ if(typeof openBroadcastModal === "function") openBroadcastModal(); });
+    }));
+    actRow.appendChild(mkAct("👥 허용 명단", "var(--card2)", "var(--line)", "var(--ink)", function(){
+      confirmAdminNav("👥 허용 명단 관리", "회원 등록·승인·잠금·쪽지를 관리하는 허용 명단 화면으로 이동할까요?", function(){ openAdminDirectSub("allow"); });
+    }));
+    actRow.appendChild(mkAct("📊 현황판", "var(--card2)", "var(--line)", "var(--ink)", function(){
+      confirmAdminNav("📊 회원 진행 현황판", "주차별 회원 진행 현황판 화면으로 이동할까요?", function(){ openAdminDirectSub("progress"); });
+    }));
     topCard.appendChild(actRow);
     host.appendChild(topCard);
 
@@ -3826,9 +3860,15 @@ function renderAdminDash(force){
         r.onclick = fn;
         todoCard.appendChild(r);
       }
-      addTodo("📥 명단 등록 요청 대기", reqCnt, function(){ setSub = "allow"; openSettings(); });
-      addTodo("🛠️ 오류·멤버십 제보 미처리", openReps.length, function(){ setSub = "reports"; openSettings(); });
-      addTodo("💬 팀보드 1:1 Q&A 미답변", openQna.length, function(){ _tbTab = "qna"; openTeamBoard(); });
+      addTodo("📥 명단 등록 요청 대기", reqCnt, function(){
+        confirmAdminNav("📥 명단 등록 요청 확인", "대기 중인 등록 요청을 승인·거절할 수 있는 허용 명단 화면으로 이동할까요?", function(){ openAdminDirectSub("allow"); });
+      });
+      addTodo("🛠️ 오류·멤버십 제보 미처리", openReps.length, function(){
+        confirmAdminNav("🛠️ 오류 제보함", "미처리 오류 및 멤버십 문의를 확인하는 제보함으로 이동할까요?", function(){ openAdminDirectSub("reports"); });
+      });
+      addTodo("💬 팀보드 1:1 Q&A 미답변", openQna.length, function(){
+        confirmAdminNav("💬 팀보드 1:1 Q&A", "미답변 회원 질문이 있는 팀보드 Q&A 탭으로 이동할까요?", function(){ _tbTab = "qna"; openTeamBoard(); });
+      });
       host.appendChild(todoCard);
     }
 
@@ -3905,7 +3945,9 @@ function renderAdminDash(force){
     wkCard.appendChild(wGrid);
     host.appendChild(wkCard);
     var gp = document.getElementById("admGoProg");
-    if(gp) gp.onclick = function(){ setSub = "progress"; openSettings(); };
+    if(gp) gp.onclick = function(){
+      confirmAdminNav("📊 회원 진행 현황판", "전체 회원의 주차별 진행 현황판 화면으로 이동할까요?", function(){ openAdminDirectSub("progress"); });
+    };
   });
 }
 
@@ -10235,6 +10277,7 @@ function renderSettings(){
   var head = el("div","sethead");
   var back = el("button","back","‹");
   back.onclick = function(){
+    if(window._admDirectSheet){ window._admDirectSheet = false; closeSettings(); return; }
     if(setSub){ setSub = ""; renderSettings(); try{ window.scrollTo(0,0); }catch(e){} }
     else closeSettings();
   };
