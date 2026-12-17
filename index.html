@@ -3003,7 +3003,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.6";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.7";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", lifts: P+"lifts", ses: P+"ses",
@@ -3016,7 +3016,8 @@ var DEFAULT_LIFTS = [
   {id:"sq",  name:"스쿼트",        sets:5, reps:5, inc:2.5},
   {id:"bp",  name:"벤치프레스",     sets:5, reps:5, inc:2.5},
   {id:"ohp", name:"오버헤드 프레스", sets:5, reps:5, inc:2.5},
-  {id:"dl",  name:"데드리프트",     sets:5, reps:5, inc:5}
+  {id:"dl",  name:"데드리프트",     sets:5, reps:5, inc:5},
+  {id:"pu",  name:"풀업",          sets:5, reps:5, inc:2.5}
 ];
 var DEFAULT_SES = { A:["sq","bp"], B:["sq","ohp","dl"] };
 
@@ -3059,6 +3060,10 @@ var MOVES = {
      cues:["무릎은 살짝 굽히고","엉덩이를 뒤로 보내며 내리기","바는 다리 가까이 붙여서","허벅지 뒤가 당기면 올라오기"]},
     {id:"conv", name:"컨벤셔널 데드리프트", eq:"bar", ratio:0.55, min:20, step:2.5, lv:2, note:"", fig:"hinge",
      cues:["바를 발 중간 위, 정강이 가까이","가슴 들고 배에 힘","바닥을 발로 밀며 일어서기","허리를 굽히지 않기"]}
+  ],
+  pu: [
+    {id:"bw", name:"풀업 (맨몸 · 중량)", eq:"bw", fixed:0, min:0, step:2.5, lv:1, note:"맨몸은 0kg · 중량 추가 시 원판 무게", fig:"pullup",
+     cues:["어깨너비보다 살짝 넓게 바 잡기","견갑(날개뼈)을 먼저 아래로 내리기","가슴을 바 쪽으로 당겨 올라가기","반동 없이 천천히 내려오기"]}
   ]
 };
 
@@ -3068,7 +3073,8 @@ var FIG = {
   bench: '<svg viewBox="0 0 320 130" role="img" aria-label="벤치 프레스 자세 2단계"><line x1="24" y1="96" x2="140" y2="96" stroke="#3a3a40" stroke-width="4"/><line x1="40" y1="96" x2="40" y2="118" stroke="#3a3a40" stroke-width="3"/><line x1="124" y1="96" x2="124" y2="118" stroke="#3a3a40" stroke-width="3"/><circle cx="44" cy="84" r="8" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="52" y1="86" x2="112" y2="88" stroke="#9A9A9E" stroke-width="3"/><line x1="112" y1="88" x2="128" y2="116" stroke="#9A9A9E" stroke-width="3"/><line x1="70" y1="87" x2="70" y2="62" stroke="#9A9A9E" stroke-width="3"/><line x1="86" y1="87" x2="86" y2="62" stroke="#9A9A9E" stroke-width="3"/><line x1="52" y1="60" x2="104" y2="60" stroke="#E4032E" stroke-width="3"/><circle cx="52" cy="60" r="4" fill="#E4032E"/><circle cx="104" cy="60" r="4" fill="#E4032E"/><line x1="184" y1="96" x2="300" y2="96" stroke="#3a3a40" stroke-width="4"/><line x1="200" y1="96" x2="200" y2="118" stroke="#3a3a40" stroke-width="3"/><line x1="284" y1="96" x2="284" y2="118" stroke="#3a3a40" stroke-width="3"/><circle cx="204" cy="84" r="8" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="212" y1="86" x2="272" y2="88" stroke="#9A9A9E" stroke-width="3"/><line x1="272" y1="88" x2="288" y2="116" stroke="#9A9A9E" stroke-width="3"/><line x1="230" y1="87" x2="216" y2="76" stroke="#9A9A9E" stroke-width="3"/><line x1="216" y1="76" x2="236" y2="70" stroke="#9A9A9E" stroke-width="3"/><line x1="246" y1="87" x2="260" y2="76" stroke="#9A9A9E" stroke-width="3"/><line x1="260" y1="76" x2="240" y2="70" stroke="#9A9A9E" stroke-width="3"/><line x1="214" y1="66" x2="266" y2="66" stroke="#E4032E" stroke-width="3"/><circle cx="214" cy="66" r="4" fill="#E4032E"/><circle cx="266" cy="66" r="4" fill="#E4032E"/></svg>',
   row: '<svg viewBox="0 0 320 130" role="img" aria-label="로우 자세 2단계"><line x1="10" y1="118" x2="310" y2="118" stroke="#3a3a40" stroke-width="2"/><circle cx="108" cy="42" r="9" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="100" y1="48" x2="66" y2="66" stroke="#9A9A9E" stroke-width="3"/><line x1="66" y1="66" x2="58" y2="92" stroke="#9A9A9E" stroke-width="3"/><line x1="58" y1="92" x2="56" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="66" y1="66" x2="74" y2="92" stroke="#9A9A9E" stroke-width="3"/><line x1="74" y1="92" x2="78" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="98" y1="50" x2="98" y2="88" stroke="#9A9A9E" stroke-width="3"/><line x1="82" y1="90" x2="116" y2="90" stroke="#E4032E" stroke-width="3"/><circle cx="82" cy="90" r="4" fill="#E4032E"/><circle cx="116" cy="90" r="4" fill="#E4032E"/><circle cx="248" cy="42" r="9" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="240" y1="48" x2="206" y2="66" stroke="#9A9A9E" stroke-width="3"/><line x1="206" y1="66" x2="198" y2="92" stroke="#9A9A9E" stroke-width="3"/><line x1="198" y1="92" x2="196" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="206" y1="66" x2="214" y2="92" stroke="#9A9A9E" stroke-width="3"/><line x1="214" y1="92" x2="218" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="238" y1="50" x2="232" y2="70" stroke="#9A9A9E" stroke-width="3"/><line x1="222" y1="72" x2="254" y2="72" stroke="#E4032E" stroke-width="3"/><circle cx="222" cy="72" r="4" fill="#E4032E"/><circle cx="254" cy="72" r="4" fill="#E4032E"/></svg>',
   press: '<svg viewBox="0 0 320 130" role="img" aria-label="숄더 프레스 자세 2단계"><line x1="10" y1="118" x2="310" y2="118" stroke="#3a3a40" stroke-width="2"/><circle cx="66" cy="30" r="9" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="66" y1="39" x2="66" y2="72" stroke="#9A9A9E" stroke-width="3"/><line x1="66" y1="72" x2="56" y2="94" stroke="#9A9A9E" stroke-width="3"/><line x1="56" y1="94" x2="56" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="66" y1="72" x2="76" y2="94" stroke="#9A9A9E" stroke-width="3"/><line x1="76" y1="94" x2="76" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="66" y1="48" x2="50" y2="56" stroke="#9A9A9E" stroke-width="3"/><line x1="50" y1="56" x2="54" y2="38" stroke="#9A9A9E" stroke-width="3"/><line x1="66" y1="48" x2="82" y2="56" stroke="#9A9A9E" stroke-width="3"/><line x1="82" y1="56" x2="78" y2="38" stroke="#9A9A9E" stroke-width="3"/><line x1="44" y1="36" x2="88" y2="36" stroke="#E4032E" stroke-width="3"/><circle cx="44" cy="36" r="4" fill="#E4032E"/><circle cx="88" cy="36" r="4" fill="#E4032E"/><circle cx="204" cy="34" r="9" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="204" y1="43" x2="204" y2="72" stroke="#9A9A9E" stroke-width="3"/><line x1="204" y1="72" x2="194" y2="94" stroke="#9A9A9E" stroke-width="3"/><line x1="194" y1="94" x2="194" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="204" y1="72" x2="214" y2="94" stroke="#9A9A9E" stroke-width="3"/><line x1="214" y1="94" x2="214" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="204" y1="50" x2="190" y2="32" stroke="#9A9A9E" stroke-width="3"/><line x1="190" y1="32" x2="186" y2="16" stroke="#9A9A9E" stroke-width="3"/><line x1="204" y1="50" x2="218" y2="32" stroke="#9A9A9E" stroke-width="3"/><line x1="218" y1="32" x2="222" y2="16" stroke="#9A9A9E" stroke-width="3"/><line x1="180" y1="14" x2="228" y2="14" stroke="#E4032E" stroke-width="3"/><circle cx="180" cy="14" r="4" fill="#E4032E"/><circle cx="228" cy="14" r="4" fill="#E4032E"/></svg>',
-  hinge: '<svg viewBox="0 0 320 130" role="img" aria-label="데드리프트 자세 2단계"><line x1="10" y1="118" x2="310" y2="118" stroke="#3a3a40" stroke-width="2"/><circle cx="62" cy="24" r="9" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="62" y1="33" x2="62" y2="64" stroke="#9A9A9E" stroke-width="3"/><line x1="62" y1="64" x2="54" y2="90" stroke="#9A9A9E" stroke-width="3"/><line x1="54" y1="90" x2="54" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="62" y1="64" x2="70" y2="90" stroke="#9A9A9E" stroke-width="3"/><line x1="70" y1="90" x2="70" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="62" y1="40" x2="58" y2="76" stroke="#9A9A9E" stroke-width="3"/><line x1="42" y1="78" x2="78" y2="78" stroke="#E4032E" stroke-width="3"/><circle cx="42" cy="78" r="4" fill="#E4032E"/><circle cx="78" cy="78" r="4" fill="#E4032E"/><circle cx="186" cy="44" r="9" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="178" y1="50" x2="146" y2="66" stroke="#9A9A9E" stroke-width="3"/><line x1="146" y1="66" x2="140" y2="92" stroke="#9A9A9E" stroke-width="3"/><line x1="140" y1="92" x2="138" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="146" y1="66" x2="154" y2="92" stroke="#9A9A9E" stroke-width="3"/><line x1="154" y1="92" x2="158" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="176" y1="52" x2="172" y2="86" stroke="#9A9A9E" stroke-width="3"/><line x1="156" y1="88" x2="192" y2="88" stroke="#E4032E" stroke-width="3"/><circle cx="156" cy="88" r="4" fill="#E4032E"/><circle cx="192" cy="88" r="4" fill="#E4032E"/></svg>'
+  hinge: '<svg viewBox="0 0 320 130" role="img" aria-label="데드리프트 자세 2단계"><line x1="10" y1="118" x2="310" y2="118" stroke="#3a3a40" stroke-width="2"/><circle cx="62" cy="24" r="9" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="62" y1="33" x2="62" y2="64" stroke="#9A9A9E" stroke-width="3"/><line x1="62" y1="64" x2="54" y2="90" stroke="#9A9A9E" stroke-width="3"/><line x1="54" y1="90" x2="54" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="62" y1="64" x2="70" y2="90" stroke="#9A9A9E" stroke-width="3"/><line x1="70" y1="90" x2="70" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="62" y1="40" x2="58" y2="76" stroke="#9A9A9E" stroke-width="3"/><line x1="42" y1="78" x2="78" y2="78" stroke="#E4032E" stroke-width="3"/><circle cx="42" cy="78" r="4" fill="#E4032E"/><circle cx="78" cy="78" r="4" fill="#E4032E"/><circle cx="186" cy="44" r="9" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="178" y1="50" x2="146" y2="66" stroke="#9A9A9E" stroke-width="3"/><line x1="146" y1="66" x2="140" y2="92" stroke="#9A9A9E" stroke-width="3"/><line x1="140" y1="92" x2="138" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="146" y1="66" x2="154" y2="92" stroke="#9A9A9E" stroke-width="3"/><line x1="154" y1="92" x2="158" y2="118" stroke="#9A9A9E" stroke-width="3"/><line x1="176" y1="52" x2="172" y2="86" stroke="#9A9A9E" stroke-width="3"/><line x1="156" y1="88" x2="192" y2="88" stroke="#E4032E" stroke-width="3"/><circle cx="156" cy="88" r="4" fill="#E4032E"/><circle cx="192" cy="88" r="4" fill="#E4032E"/></svg>',
+  pullup: '<svg viewBox="0 0 320 130" role="img" aria-label="풀업 자세 2단계"><line x1="20" y1="14" x2="140" y2="14" stroke="#E4032E" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="40" r="8" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="80" y1="48" x2="80" y2="82" stroke="#9A9A9E" stroke-width="3"/><line x1="80" y1="54" x2="62" y2="34" stroke="#9A9A9E" stroke-width="3"/><line x1="62" y1="34" x2="64" y2="14" stroke="#9A9A9E" stroke-width="3"/><line x1="80" y1="54" x2="98" y2="34" stroke="#9A9A9E" stroke-width="3"/><line x1="98" y1="34" x2="96" y2="14" stroke="#9A9A9E" stroke-width="3"/><line x1="80" y1="82" x2="74" y2="112" stroke="#9A9A9E" stroke-width="3"/><line x1="80" y1="82" x2="86" y2="112" stroke="#9A9A9E" stroke-width="3"/><line x1="180" y1="14" x2="300" y2="14" stroke="#E4032E" stroke-width="4" stroke-linecap="round"/><circle cx="240" cy="24" r="8" fill="none" stroke="#9A9A9E" stroke-width="3"/><line x1="240" y1="32" x2="240" y2="66" stroke="#9A9A9E" stroke-width="3"/><line x1="240" y1="38" x2="218" y2="30" stroke="#9A9A9E" stroke-width="3"/><line x1="218" y1="30" x2="224" y2="14" stroke="#9A9A9E" stroke-width="3"/><line x1="240" y1="38" x2="262" y2="30" stroke="#9A9A9E" stroke-width="3"/><line x1="262" y1="30" x2="256" y2="14" stroke="#9A9A9E" stroke-width="3"/><line x1="240" y1="66" x2="234" y2="96" stroke="#9A9A9E" stroke-width="3"/><line x1="240" y1="66" x2="246" y2="96" stroke="#9A9A9E" stroke-width="3"/></svg>'
 };
 
 /* ---------- 작은 도구들 ---------- */
@@ -3399,7 +3405,7 @@ function target1RM(id){
   var bw = (S.bw && S.bw > 0) ? S.bw : (isF ? 58 : 75);
   var age = (S.profile && S.profile.age) ? Number(S.profile.age) : 32;
   var hcm = (S.profile && S.profile.height) ? Number(S.profile.height) : (isF ? 162 : 175);
-  var ratios = isF ? { sq:1.10, bp:0.70, ohp:0.45, dl:1.30 } : { sq:1.50, bp:1.10, ohp:0.70, dl:1.80 };
+  var ratios = isF ? { sq:1.10, bp:0.70, ohp:0.45, dl:1.30, pu:0.20 } : { sq:1.50, bp:1.10, ohp:0.70, dl:1.80, pu:0.40 };
   var r = ratios[id] || (isF ? 0.90 : 1.25);
   var ageF = age < 20 ? 0.92 : (age <= 35 ? 1.0 : (age <= 45 ? 0.95 : (age <= 55 ? 0.88 : 0.80)));
   var refH = isF ? 162 : 175;
@@ -3622,7 +3628,7 @@ function saveVars(){ put(K.vars, S.vars); }
 function autoStart(id, def){
   if(!S.bw) return null;
   var step = stepOf(def);
-  if(def.fixed) return def.fixed;
+  if(def.fixed !== undefined && def.fixed !== null) return def.fixed;
   var raw = S.bw * (def.ratio || 0.3);
   var min = (def.min === undefined ? 20 : def.min);
   return Math.max(min, snapToStep(raw, step));
@@ -12828,6 +12834,11 @@ function loadState(){
       if(L && !(L.days && L.days.length)){ L.days = [new Date().getDay()]; chD = true; }
     });
     if(chD) put(K.lifts, lifts);
+  }
+  /* 풀업 종목 추가 — 기존 저장된 종목 목록에 없으면 뒤에 붙여 선택 가능하게 */
+  if(!lifts.some(function(L){ return L && L.id === "pu"; })){
+    lifts.push({id:"pu", name:"풀업", sets:5, reps:5, inc:2.5});
+    put(K.lifts, lifts);
   }
   /* 바벨로우 제거(1회) — 저장된 종목·세션에서도 빼기 */
   if(!ls(K.mig, 0)){
