@@ -3008,7 +3008,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.25";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.26";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -8484,6 +8484,10 @@ function renderTeamBoard(){
         rows.forEach(function(it){
           var row = el("div","tb-row");
           var lf = el("div","tb-row-l");
+          if(isAdm && it.email){
+            lf.style.cursor = "pointer";
+            lf.onclick = function(){ if(typeof openAdminNoteModal === "function") openAdminNoteModal(it.email, it.name); };
+          }
           var nmTxt = it.name + "님" + (it.completed ? " ✅ 완료" : " · 진행 중");
           lf.appendChild(el("b",null, nmTxt));
           lf.appendChild(el("span",null, (it.lifts.join(" · ") || "스트랭스") + (it.volKg ? " · " + fmtW(it.volKg) + " 볼륨" : "")));
