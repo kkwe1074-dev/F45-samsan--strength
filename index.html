@@ -3003,7 +3003,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.7";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.8";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", lifts: P+"lifts", ses: P+"ses",
@@ -4649,6 +4649,10 @@ var HELP_TIPS = {
   cal_rec: {
     t: "💪 부위별 회복 권장일",
     d: "최근 운동에서 다룬 무게가 내 체중 대비 얼마나 무거웠는지(고·중·저 강도)를 계산해 하체·가슴·어깨·등의 권장 휴식일(1~4일)을 표시합니다.\n\nF45 본 수업과 개인 근력 운동을 함께 병행할 때 무리하지 않도록 참고해 주세요."
+  },
+  rm_intensity: {
+    t: "⚖️ 1RM 적용 강도 안내",
+    d: "매주 컨디션과 F45 수업 일정에 따라 자유롭게 바꿔도 됩니다.\n\n• 살살(65%) · 표준(70%) · 강하게(75%)\n수업이 몰리거나 피곤한 주엔 살살, 평소엔 표준, 여유 있을 땐 강하게로 조절하세요.\n\n• 기록지 반영 기준\n강도를 바꾸면 오늘 아직 시작하지 않은 종목의 목표 무게만 새 비율(2.5kg 단위)로 다시 잡힙니다. 이미 마친 세트와 지난 날짜 기록은 바뀌지 않습니다.\n\n• 기록지 표시\n최근 기록 날짜 옆에 그날 적용한 강도(🟢살살 · 🟡표준 · 🔴강하게)가 함께 남아, 무게가 달라진 이유를 나중에 바로 확인할 수 있습니다."
   }
 };
 function helpBtn(key){
@@ -4664,7 +4668,7 @@ function openHelpTip(key){
   var info = HELP_TIPS[key];
   if(!info) return;
   var old = document.getElementById("helpTipModal"); if(old) old.remove();
-  var m = el("div","modal on"); m.id = "helpTipModal"; m.style.zIndex = "980";
+  var m = el("div","modal on"); m.id = "helpTipModal"; m.style.zIndex = "10030";
   var card = el("div","modal-box");
   card.style.cssText = "max-width:360px;width:90%;padding:20px 18px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line)";
   card.appendChild(el("div","modal-t", info.t));
@@ -11237,8 +11241,14 @@ function renderSettings(){
   if(!isBeginner()){
     var rmCard = el("div","rowbox");
     var rmSeg = segRow("1RM 적용 강도", RM_LEVELS.map(function(l){ return [String(l.v), l.name]; }), String(rmPct()), function(v){
-      openIntensityModal(Number(v) || 75);
+      openIntensityModal(Number(v) || 70);
     });
+    if(rmSeg.firstChild){
+      rmSeg.firstChild.style.display = "inline-flex";
+      rmSeg.firstChild.style.alignItems = "center";
+      rmSeg.firstChild.style.gap = "6px";
+      rmSeg.firstChild.appendChild(helpBtn("rm_intensity"));
+    }
     (function(){
       var bs = rmSeg.querySelectorAll("button");
       RM_LEVELS.forEach(function(l, i){ if(bs[i]) bs[i].className += " " + l.cls; });
