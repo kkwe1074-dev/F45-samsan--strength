@@ -3757,6 +3757,105 @@ function confirmAdminNav(title, desc, fn){
   document.getElementById("admNavNo").onclick = function(){ ov.remove(); };
   document.getElementById("admNavGo").onclick = function(){ ov.remove(); if(fn) fn(); };
 }
+function openAdminAllMembersModal(progRows){
+  var old = document.getElementById("admMembersModal");
+  if(old) old.remove();
+  var ov = document.createElement("div");
+  ov.id = "admMembersModal";
+  ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px";
+  var box = document.createElement("div");
+  box.style.cssText = "width:100%;max-width:420px;max-height:82vh;display:flex;flex-direction:column;background:#1c1b18;border:1px solid rgba(224,169,79,.45);border-radius:16px;padding:16px;color:#f5f2eb;box-shadow:0 20px 50px rgba(0,0,0,.6)";
+  var hd = document.createElement("div");
+  hd.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-shrink:0";
+  hd.innerHTML = '<div style="font-size:15px;font-weight:900;color:#E0A94F">👥 전체 회원 명단 (' + (progRows ? progRows.length : 0) + '명)</div>';
+  var clsB = document.createElement("button");
+  clsB.type = "button"; clsB.textContent = "닫기";
+  clsB.style.cssText = "padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#ccc;font-size:12px;font-weight:700;cursor:pointer";
+  clsB.onclick = function(){ ov.remove(); };
+  hd.appendChild(clsB);
+  box.appendChild(hd);
+  var body = document.createElement("div");
+  body.style.cssText = "overflow-y:auto;flex:1;min-height:0;padding-right:2px";
+  (progRows || []).forEach(function(r){
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);gap:8px";
+    var lf = document.createElement("div");
+    lf.style.cssText = "min-width:0";
+    var nm = document.createElement("div");
+    nm.style.cssText = "font-size:13px;font-weight:800;color:#f5f2eb";
+    nm.textContent = (r.name || "회원") + "님";
+    var sub = document.createElement("div");
+    sub.style.cssText = "font-size:11px;color:#a39b8d;margin-top:2px";
+    if(r.mode === "strength"){
+      sub.textContent = (r.cycleNum || 1) + "사이클 " + (r.week || 1) + "주차 · 완료 " + (r.sessions || 0) + "회" + (r.lastDone ? (" · " + r.lastDone) : "");
+    } else if(r.mode === "beginner"){
+      sub.textContent = "베이직 · 완료 " + (r.sessions || 0) + "회" + (r.lastDone ? (" · " + r.lastDone) : "");
+    } else {
+      sub.textContent = "미시작" + (r.email ? (" · " + r.email) : "");
+    }
+    lf.appendChild(nm); lf.appendChild(sub);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = "쪽지 ›";
+    btn.style.cssText = "flex-shrink:0;padding:5px 10px;border-radius:8px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.14);color:#E0A94F;font-size:11.5px;font-weight:800;cursor:pointer";
+    btn.onclick = function(){ ov.remove(); if(typeof openCoachNoteModal === "function") openCoachNoteModal({ name: r.name, email: r.email }); };
+    row.appendChild(lf); row.appendChild(btn);
+    body.appendChild(row);
+  });
+  box.appendChild(body);
+  ov.appendChild(box);
+  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+}
+function openAdminReportsModal(repRows){
+  var old = document.getElementById("admReportsModal");
+  if(old) old.remove();
+  var ov = document.createElement("div");
+  ov.id = "admReportsModal";
+  ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px";
+  var box = document.createElement("div");
+  box.style.cssText = "width:100%;max-width:420px;max-height:82vh;display:flex;flex-direction:column;background:#1c1b18;border:1px solid rgba(248,113,113,.45);border-radius:16px;padding:16px;color:#f5f2eb;box-shadow:0 20px 50px rgba(0,0,0,.6)";
+  var hd = document.createElement("div");
+  hd.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-shrink:0";
+  hd.innerHTML = '<div style="font-size:15px;font-weight:900;color:#fca5a5">🐞 오류 제보함 (' + (repRows ? repRows.length : 0) + '건)</div>';
+  var clsB = document.createElement("button");
+  clsB.type = "button"; clsB.textContent = "닫기";
+  clsB.style.cssText = "padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#ccc;font-size:12px;font-weight:700;cursor:pointer";
+  clsB.onclick = function(){ ov.remove(); };
+  hd.appendChild(clsB);
+  box.appendChild(hd);
+  var body = document.createElement("div");
+  body.style.cssText = "overflow-y:auto;flex:1;min-height:0;padding-right:2px";
+  if(!repRows || !repRows.length){
+    body.innerHTML = '<div style="padding:20px 0;text-align:center;color:#999;font-size:13px">접수된 오류 제보가 없습니다.</div>';
+  } else {
+    repRows.forEach(function(r){
+      var isOpen = (r.status || "open") === "open";
+      var card = document.createElement("div");
+      card.style.cssText = "padding:10px 12px;margin-bottom:8px;border-radius:12px;border:1px solid " + (isOpen ? "rgba(248,113,113,.4)" : "rgba(255,255,255,.08)") + ";background:rgba(255,255,255,.03)";
+      var top = document.createElement("div");
+      top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px";
+      top.innerHTML = '<span style="font-size:12px;font-weight:800;color:' + (isOpen ? "#fca5a5" : "#34D399") + '">' + (isOpen ? "● 미처리" : "✓ 완료") + ' · ' + esc(r.name || r.email || "회원") + '</span><span style="font-size:10.5px;color:#888">' + esc((r.date || "").slice(0,10)) + '</span>';
+      var msg = document.createElement("div");
+      msg.style.cssText = "font-size:12.5px;color:#e5e0d5;line-height:1.45;white-space:pre-wrap;word-break:break-word";
+      msg.textContent = r.message || r.text || "(내용 없음)";
+      card.appendChild(top); card.appendChild(msg);
+      if(isOpen && r.id && window.F45Report && window.F45Report.resolve){
+        var rb = document.createElement("button");
+        rb.type = "button"; rb.textContent = "✓ 처리 완료";
+        rb.style.cssText = "margin-top:8px;padding:4px 10px;border-radius:8px;border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.14);color:#34D399;font-size:11px;font-weight:800;cursor:pointer";
+        rb.onclick = function(){
+          window.F45Report.resolve(r.id).then(function(){ toast("처리 완료로 바꿨어요."); ov.remove(); renderAdminDash(true); }).catch(function(){ toast("처리에 실패했어요."); });
+        };
+        card.appendChild(rb);
+      }
+      body.appendChild(card);
+    });
+  }
+  box.appendChild(body);
+  ov.appendChild(box);
+  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+}
 function renderAdminDash(force){
   var host = $("adminDash");
   if(!host) return;
@@ -3824,19 +3923,25 @@ function renderAdminDash(force){
       return c;
     }
     grid.appendChild(mkStat("오늘 예정", schedObj.count + "명", "#E0A94F", function(){
-      confirmAdminNav("📅 팀보드 (오늘)", "오늘 훈련 예정·진행 현황을 보는 팀보드로 이동할까요?", function(){ _tbTab = "today"; openTeamBoard(); });
+      var tc = document.getElementById("admTodayCard");
+      if(tc) tc.scrollIntoView({ behavior:"smooth", block:"center" });
     }));
     grid.appendChild(mkStat("오늘 운동", presRows.length + "명", "#34D399", function(){
-      confirmAdminNav("🔥 팀보드 (오늘)", "오늘 운동 중인 회원 목록으로 이동할까요?", function(){ _tbTab = "today"; openTeamBoard(); });
+      var tc = document.getElementById("admTodayCard");
+      if(tc) tc.scrollIntoView({ behavior:"smooth", block:"center" });
     }));
     grid.appendChild(mkStat("등록 회원", progRows.length + "명", "var(--ink)", function(){
-      confirmAdminNav("📊 회원 진행 현황판", "등록된 전체 회원의 주차별 진행 현황판으로 이동할까요?", function(){ openAdminDirectSub("progress"); });
+      openAdminAllMembersModal(progRows);
     }));
-    grid.appendChild(mkStat("처리 대기", todoCnt + "건", todoCnt ? "#f87171" : "var(--dim)", null));
+    grid.appendChild(mkStat("처리 대기", todoCnt + "건", todoCnt ? "#f87171" : "var(--dim)", function(){
+      if(!todoCnt){ toast("처리 대기 중인 요청이 없어요."); return; }
+      var td = document.getElementById("admTodoCard");
+      if(td) td.scrollIntoView({ behavior:"smooth", block:"center" });
+    }));
     topCard.appendChild(grid);
 
     var actRow = document.createElement("div");
-    actRow.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:6px";
+    actRow.style.cssText = "display:grid;grid-template-columns:repeat(2,1fr);gap:6px";
     function mkAct(lbl, bg, bd, col, fn){
       var b = document.createElement("button");
       b.type = "button";
@@ -3852,7 +3957,10 @@ function renderAdminDash(force){
       confirmAdminNav("👥 허용 명단 관리", "회원 등록·승인·잠금·쪽지를 관리하는 허용 명단 화면으로 이동할까요?", function(){ openAdminDirectSub("allow"); });
     }));
     actRow.appendChild(mkAct("📊 현황판", "var(--card2)", "var(--line)", "var(--ink)", function(){
-      confirmAdminNav("📊 회원 진행 현황판", "주차별 회원 진행 현황판 화면으로 이동할까요?", function(){ openAdminDirectSub("progress"); });
+      openAdminAllMembersModal(progRows);
+    }));
+    actRow.appendChild(mkAct("🐞 오류 제보함" + (openReps.length ? (" (" + openReps.length + ")") : ""), openReps.length ? "rgba(248,113,113,.15)" : "var(--card2)", openReps.length ? "rgba(248,113,113,.5)" : "var(--line)", openReps.length ? "#fca5a5" : "var(--ink)", function(){
+      openAdminReportsModal(repRows);
     }));
     topCard.appendChild(actRow);
     host.appendChild(topCard);
@@ -3860,6 +3968,7 @@ function renderAdminDash(force){
     // 2. 처리 대기 할 일 (있을 때만)
     if(todoCnt > 0){
       var todoCard = el("div","setcard");
+      todoCard.id = "admTodoCard";
       todoCard.style.cssText = "margin-bottom:12px;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.06)";
       todoCard.innerHTML = '<div style="font-size:13px;font-weight:900;color:#fca5a5;margin-bottom:8px">⚡ 바로 확인이 필요해요 (' + todoCnt + '건)</div>';
       function addTodo(label, cnt, fn){
@@ -3885,6 +3994,7 @@ function renderAdminDash(force){
 
     // 3. 오늘 훈련 중·완료 & 오늘 예정 회원 (클릭 시 바로 쪽지)
     var todayCard = el("div","setcard");
+    todayCard.id = "admTodayCard";
     todayCard.style.marginBottom = "12px";
     todayCard.innerHTML = '<div style="font-size:13px;font-weight:900;color:var(--ink);margin-bottom:4px">🔥 오늘 현장 · 예정 회원</div>'
       + '<div style="font-size:11px;color:var(--dim);margin-bottom:10px">회원 카드를 누르면 바로 응원·쪽지를 보낼 수 있어요.</div>';
