@@ -3004,7 +3004,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.20";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.21";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4394,8 +4394,14 @@ function renderAdminDash(force){
     if(!host.childNodes.length){
       host.innerHTML = '<div class="setcard"><div class="hintline">관리자 계정 연결 중…</div></div>';
     }
+    window._admWaitTries = (window._admWaitTries || 0) + 1;
+    if(window._admWaitTries <= 12){
+      clearTimeout(window._admWaitTimer);
+      window._admWaitTimer = setTimeout(function(){ renderAdminDash(true); }, 700);
+    }
     return;
   }
+  window._admWaitTries = 0;
   var nowTs = Date.now();
   if(!force && window._admDashLastTs && (nowTs - window._admDashLastTs) < 4000 && host.childNodes.length) return;
   window._admDashLastTs = nowTs;
@@ -4484,10 +4490,10 @@ function renderAdminDash(force){
           });
         }
       } else {
-        if(!schedObj.names || !schedObj.names.length){
+        if(!schedObj.list || !schedObj.list.length){
           listBox.appendChild(el("div","hintline","오늘 예정된 회원이 없어요."));
         } else {
-          schedObj.names.forEach(function(s){
+          schedObj.list.forEach(function(s){
             var row = el("div",null);
             row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2)";
             var info = el("div",null);
