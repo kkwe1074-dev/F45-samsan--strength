@@ -3041,7 +3041,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.31";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.32";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -8894,54 +8894,27 @@ function renderTeamBoard(){
       }
 
       var allScored = rows.map(scoreRow).filter(Boolean).sort(function(a,b){ return b.score - a.score; });
-      var maleList = allScored.filter(function(x){ return x.r.gender === "m"; });
-      var femaleList = allScored.filter(function(x){ return x.r.gender === "f"; });
-      var unsetList = allScored.filter(function(x){ return x.r.gender !== "m" && x.r.gender !== "f"; });
-
-      function buildCol(title, colHex, list){
-        var colCard = el("div","tb-card");
-        colCard.style.cssText = "margin-bottom:0;padding:12px 10px";
-        var ch = el("div",null, title + " (" + list.length + ")");
-        ch.style.cssText = "font-size:12.5px;font-weight:900;color:" + colHex + ";margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)";
-        colCard.appendChild(ch);
-        if(!list.length){
-          colCard.appendChild(el("div","hintline","공개 회원 없음"));
-          return colCard;
-        }
-        list.forEach(function(it, idx){
+      var listCard = el("div","tb-card");
+      if(!allScored.length){
+        listCard.appendChild(el("div","hintline","아직 이 종목을 공개한 회원이 없어요."));
+      } else {
+        allScored.forEach(function(it, idx){
           var row = el("div","tb-row");
-          row.style.padding = "7px 0";
           var lf = el("div","tb-row-l");
-          lf.appendChild(el("b",null, (idx+1) + "위 · " + it.r.name));
+          lf.appendChild(el("b",null, (idx+1) + "위 · " + it.r.name + "님"));
           var wDisp = "";
           if(it.weightKg > 0){
             wDisp = (curTbU === "lb") ? (Math.round(it.weightKg * LB) + "lb") : ((Math.round(it.weightKg * 10) / 10) + "kg");
           }
-          var ratioTxt = "체중 " + it.score.toFixed(2) + "배" + (_tbLift === "total" ? (" (" + it.cnt + "종목)") : "");
+          var ratioTxt = "체중의 " + it.score.toFixed(2) + "배" + (_tbLift === "total" ? (" (" + it.cnt + "종목)") : "");
           var subTxt = (wDisp ? (wDisp + " · ") : "") + ratioTxt;
-          var sp = el("span",null, subTxt);
-          sp.style.fontSize = "11px";
-          lf.appendChild(sp);
+          lf.appendChild(el("span",null, subTxt));
           var bg = el("span","tb-tier-badge " + it.tier.cls, it.tier.lbl);
-          bg.style.fontSize = "10px";
-          bg.style.padding = "2px 6px";
           row.appendChild(lf); row.appendChild(bg);
-          colCard.appendChild(row);
+          listCard.appendChild(row);
         });
-        return colCard;
       }
-
-      var twoCol = el("div");
-      twoCol.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start";
-      twoCol.appendChild(buildCol("♂ 남성", tLt ? "#1D4ED8" : "#60A5FA", maleList));
-      twoCol.appendChild(buildCol("♀ 여성", tLt ? "#BE185D" : "#F472B6", femaleList));
-      body.appendChild(twoCol);
-
-      if(unsetList.length){
-        var unCard = buildCol("성별 미등록 · 접속 시 자동 분류", "var(--dim)", unsetList);
-        unCard.style.marginTop = "8px";
-        body.appendChild(unCard);
-      }
+      body.appendChild(listCard);
     }).catch(function(){ clearNode(body); body.appendChild(el("div","hintline","불러오지 못했습니다.")); });
     return;
   }
