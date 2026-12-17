@@ -3003,7 +3003,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.11";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.12";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", lifts: P+"lifts", ses: P+"ses",
@@ -3838,6 +3838,33 @@ function closeStopSheet(){
   if(sh) sh.className = "stopsh";
   ssId = null;
 }
+function syncTodayPresence(completedOverride, skipRefresh){
+  try {
+    if (!window.F45Team || !window.F45Team.syncPresence) return;
+    var lNow = getLog(todayIso());
+    var pLifts = [], pVol = 0, pLiftVols = {};
+    if (lNow && lNow.items) {
+      Object.keys(lNow.items).forEach(function(k){
+        var xit = lNow.items[k];
+        var dc = doneCountOf(xit);
+        if (dc > 0) {
+          var xL = liftById(k);
+          if (xL) pLifts.push(xL.name);
+          var sumReps = 0;
+          (xit.reps || []).slice(0, dc).forEach(function(rv){ sumReps += Number(rv || 0); });
+          var lv = Number(xit.w || 0) * sumReps;
+          pVol += lv;
+          pLiftVols[k] = Math.round(lv);
+        }
+      });
+    }
+    var pRegName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
+    var isDone = (completedOverride !== undefined) ? !!completedOverride : allTodayDone();
+    window.F45Team.syncPresence(todayIso(), pRegName, pLifts, pVol, pLiftVols, isDone)
+      .then(function(){ if(!skipRefresh && typeof refreshTeamBar === "function") refreshTeamBar(); })
+      .catch(function(){});
+  } catch(_){}
+}
 function stopOneLift(){
   if(!ssId) return;
   var id = ssId, L = liftById(id);
@@ -3847,10 +3874,12 @@ function stopOneLift(){
   toast(L.name + " 여기까지 · " + n + "/" + setsFor(L) + "세트");
   if(allTodayDone()){
     sessFinish();
+    syncTodayPresence(true);
     if(focusOn) closeFocus(); else render();
     dayDoneFx();
     return;
   }
+  syncTodayPresence(false);
   if(focusOn) renderFocus(); else render();
 }
 function stopToday(){
@@ -3858,6 +3887,7 @@ function stopToday(){
   markSkipRest(ssId);
   closeStopSheet();
   sessFinish();
+  syncTodayPresence(true);
   if(focusOn) closeFocus(); else render();
   toast("오늘은 여기까지. 기록은 한 데까지만 담아 두겠습니다.");
   dayDoneFx();
@@ -5713,6 +5743,7 @@ function recordSet(id, idx, reps){
     put(K.lastSet, JSON.stringify(lastSetDone));
     if(allTodayDone()){
       sessFinish();
+      syncTodayPresence(true);
       dayDoneFx();
       badgeCheck();
       if(focusOn) closeFocus(); else render();
@@ -5732,6 +5763,7 @@ function recordSet(id, idx, reps){
   } else if(arr[idx] === 0 && was > 0){
     toast((idx+1) + "세트 기록을 지웠습니다.");
   }
+  syncTodayPresence(allTodayDone());
   badgeCheck();
   render();
 }
@@ -5930,6 +5962,7 @@ function undoLastSet(byId){
     var wasRm = !!it0.rmUpdated;
     rollbackRmUndo(byId, it0);
     saveLog(l0);
+    syncTodayPresence(false);
     lastSetDone = null;
     del(K.lastSet);
     stopTimer();
@@ -5949,6 +5982,7 @@ function undoLastSet(byId){
   if(it.reps && it.reps[lastSetDone.idx] !== undefined) it.reps[lastSetDone.idx] = 0;
   rollbackRmUndo(lastSetDone.id, it);
   saveLog(l);
+  syncTodayPresence(false);
   lastSetDone = null;
   del(K.lastSet);
   stopTimer();
@@ -10715,7 +10749,13 @@ function closeSettings(){
   try{ window.scrollTo(0,0); }catch(e){}
 }
 document.addEventListener("visibilitychange", function(){
-  if(!document.hidden && typeof refreshTeamBar === "function") refreshTeamBar();
+  if(!document.hidden){
+    var lVis = getLog(todayIso());
+    if(lVis && lVis.items && Object.keys(lVis.items).some(function(k){ return doneCountOf(lVis.items[k]) > 0; })){
+      syncTodayPresence(allTodayDone(), true);
+    }
+    if(typeof refreshTeamBar === "function") refreshTeamBar();
+  }
 });
 function setRow(label, node){
   var r = el("div","setrow");
