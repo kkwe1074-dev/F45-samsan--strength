@@ -12452,13 +12452,28 @@ function renderSettings(){
       window.F45Report.list().then(function(rows){
         clearNode(rList);
         if(!rows.length){ rList.appendChild(el("div","hintline","아직 들어온 오류 제보가 없습니다.")); return; }
+        var activeRows = [], resolvedRows = [];
         rows.forEach(function(r){
+          var s = String(r.status || "open").trim().toLowerCase();
+          if(s === "resolved" || s === "done") resolvedRows.push(r);
+          else activeRows.push(r);
+        });
+        function appendReportItem(target, r){
+          var st = String(r.status || "open").trim().toLowerCase();
+          if(st === "done") st = "resolved";
+          if(st !== "hold" && st !== "resolved") st = "open";
+          var stMeta = st === "resolved"
+            ? { lbl:"✓ 업데이트 반영됨", col:"#34D399", bd:"rgba(52,211,153,.38)" }
+            : (st === "hold"
+              ? { lbl:"⏸ 보류", col:"#fbbf24", bd:"rgba(251,191,36,.42)" }
+              : { lbl:"● 미확인", col:"#fca5a5", bd:"rgba(248,113,113,.42)" });
           var card = el("div","setcard");
           card.style.marginBottom = "10px";
+          card.style.borderColor = stMeta.bd;
           var top = el("div","allowrow");
           top.style.border = "0"; top.style.padding = "0 0 6px";
-          var badge = el("span","notice-pill", (r.status === "done" ? "해결됨 · " : "접수 · ") + r.category);
-          if(r.status === "done") badge.style.opacity = "0.55";
+          var badge = el("span","notice-pill", stMeta.lbl);
+          badge.style.cssText = "color:" + stMeta.col + ";border-color:" + stMeta.bd + ";background:rgba(255,255,255,.04)";
           var dt = r.createdAt ? new Date(r.createdAt).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
           top.appendChild(badge);
           top.appendChild(el("span","notice-date", dt));
@@ -12466,27 +12481,83 @@ function renderSettings(){
           var msg = el("div",null, r.message);
           msg.style.fontSize = "13.5px"; msg.style.lineHeight = "1.5"; msg.style.margin = "4px 0 8px"; msg.style.whiteSpace = "pre-wrap";
           card.appendChild(msg);
+          if(r.screenshot){
+            var im = document.createElement("img");
+            im.src = r.screenshot; im.alt = "첨부 스크린샷";
+            im.style.cssText = "display:block;max-width:100%;max-height:180px;margin:0 0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.15);cursor:pointer;object-fit:contain";
+            im.onclick = function(){
+              var z = document.createElement("div");
+              z.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px";
+              z.innerHTML = '<img src="' + r.screenshot + '" style="max-width:100%;max-height:92vh;border-radius:10px;object-fit:contain">';
+              z.onclick = function(){ z.remove(); };
+              document.body.appendChild(z);
+            };
+            card.appendChild(im);
+          }
           var meta = el("div","hintline", (r.name || "이름없음") + (r.email ? " (" + r.email + ")" : "") + " · v" + (r.ver||"?") + " · " + (r.mode||"") + " " + (r.cycle||""));
           meta.style.padding = "0 0 8px";
           card.appendChild(meta);
           var act = el("div","allowbulk-row");
-          act.style.gap = "8px";
-          var stBtn = el("button","allowbtn", r.status === "done" ? "다시 열기" : "해결 처리");
-          stBtn.type = "button";
-          stBtn.onclick = function(){
-            window.F45Report.setStatus(r.id, r.status === "done" ? "open" : "done").then(drawReports);
-          };
+          act.style.cssText = "gap:6px;flex-wrap:wrap;align-items:center";
+          [["open","미확인","#fca5a5","rgba(248,113,113,.16)","rgba(248,113,113,.5)"],
+           ["hold","보류","#fbbf24","rgba(251,191,36,.16)","rgba(251,191,36,.5)"],
+           ["resolved","업데이트 반영됨","#34D399","rgba(52,211,153,.16)","rgba(52,211,153,.5)"]].forEach(function(opt){
+            var active = (st === opt[0]);
+            var sb = document.createElement("button");
+            sb.type = "button"; sb.textContent = (active ? "✓ " : "") + opt[1];
+            sb.style.cssText = "padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid "
+              + (active ? (opt[4] + ";background:" + opt[3] + ";color:" + opt[2]) : "rgba(255,255,255,.12);background:transparent;color:#999");
+            sb.onclick = function(){
+              if(active) return;
+              var applyStatus = function(){
+                window.F45Report.setStatus(r.id, opt[0], r.email).then(function(){
+                  toast("'" + opt[1] + "' 상태로 바꿨어요.");
+                  drawReports();
+                  if(typeof renderAdminDash === "function") renderAdminDash(true);
+                }).catch(function(){ toast("상태 변경에 실패했어요."); });
+              };
+              if(opt[0] === "resolved"){
+                var verInfo = r.ver ? (" (제보 버전: " + r.ver + " / 현재: " + (window.BRAND && BRAND.ver ? BRAND.ver : "-") + ")") : "";
+                confirmAdminNav("✓ 업데이트 반영 확인", "실제 최신 앱에 이 제보 내용이 반영되었는지 한 번 더 확인하셨나요?" + verInfo + "\n회원의 '내가 보낸 제보 현황'에 '✓ 업데이트 반영됨'으로 표시됩니다.", applyStatus);
+              } else {
+                applyStatus();
+              }
+            };
+            act.appendChild(sb);
+          });
           var delBtn = el("button","allowdel","삭제");
           delBtn.type = "button";
+          delBtn.style.marginLeft = "auto";
           delBtn.onclick = function(){
             delBtn.textContent = "확인";
             delBtn.onclick = function(){ window.F45Report.remove(r.id).then(drawReports); };
           };
-          act.appendChild(stBtn);
           act.appendChild(delBtn);
           card.appendChild(act);
-          rList.appendChild(card);
-        });
+          target.appendChild(card);
+        }
+        if(!activeRows.length){
+          rList.appendChild(el("div","hintline","미확인 · 보류 제보가 없어요."));
+        } else {
+          activeRows.forEach(function(r){ appendReportItem(rList, r); });
+        }
+        if(resolvedRows.length){
+          var resToggle = document.createElement("button");
+          resToggle.type = "button";
+          var resOpen = false;
+          resToggle.textContent = "▾ 업데이트 반영됨 " + resolvedRows.length + "건 보기";
+          resToggle.style.cssText = "width:100%;margin:6px 0 10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.08);color:#34D399;font-size:12px;font-weight:800;cursor:pointer;text-align:center";
+          var resWrap = document.createElement("div");
+          resWrap.style.display = "none";
+          resolvedRows.forEach(function(r){ appendReportItem(resWrap, r); });
+          resToggle.onclick = function(){
+            resOpen = !resOpen;
+            resWrap.style.display = resOpen ? "block" : "none";
+            resToggle.textContent = (resOpen ? "▴ 업데이트 반영됨 접기 (" : "▾ 업데이트 반영됨 ") + resolvedRows.length + (resOpen ? "건)" : "건 보기");
+          };
+          rList.appendChild(resToggle);
+          rList.appendChild(resWrap);
+        }
       }).catch(function(e){
         clearNode(rList);
         rList.appendChild(el("div","hintline","불러오지 못했습니다 (" + ((e && e.code) || "") + ")"));
