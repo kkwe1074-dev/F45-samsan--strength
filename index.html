@@ -1696,11 +1696,12 @@ window.F45Report = {
     const docRef = await addDoc(collection(db, "strength_reports"), {
       category: String((payload && payload.category) || "기타"),
       message: String((payload && payload.message) || "").trim(),
-      name: String((payload && payload.name) || ""),
+      name: nm,
       email: email,
       ver: String((payload && payload.ver) || ""),
       mode: String((payload && payload.mode) || ""),
       cycle: String((payload && payload.cycle) || ""),
+      screenshot: String((payload && payload.screenshot) || ""),
       status: "open",
       createdAt: Date.now()
     });
@@ -1711,7 +1712,7 @@ window.F45Report = {
     const rows = [];
     snap.forEach(function(d){
       const data = d.data() || {};
-      rows.push({ id: d.id, category: data.category || "기타", message: data.message || "", name: data.name || "", email: data.email || "", ver: data.ver || "", mode: data.mode || "", cycle: data.cycle || "", status: data.status || "open", createdAt: data.createdAt || 0 });
+      rows.push({ id: d.id, category: data.category || "기타", message: data.message || "", name: data.name || "", email: data.email || "", ver: data.ver || "", mode: data.mode || "", cycle: data.cycle || "", screenshot: data.screenshot || "", status: data.status || "open", createdAt: data.createdAt || 0 });
     });
     rows.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
     return rows;
@@ -2693,7 +2694,7 @@ rbtn && rbtn.addEventListener("click", function(){
         </div>
       </div>
       <div class="headbtns">
-        <button type="button" class="beta-badge" id="btnBeta" aria-label="베타 테스트 오류 제보">BETA TEST</button>
+        <button type="button" class="beta-badge" id="btnBeta" aria-label="베타 테스트 오류 제보">BETA · 오류 제보</button>
         <button class="gear" id="btnRefresh" aria-label="새로고침">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
@@ -3856,12 +3857,26 @@ function openAdminReportsModal(repRows){
       msg.style.cssText = "font-size:12.5px;color:#e5e0d5;line-height:1.45;white-space:pre-wrap;word-break:break-word";
       msg.textContent = r.message || r.text || "(내용 없음)";
       card.appendChild(top); card.appendChild(msg);
-      if(isOpen && r.id && window.F45Report && window.F45Report.resolve){
+      if(r.screenshot){
+        var im = document.createElement("img");
+        im.src = r.screenshot;
+        im.alt = "첨부 스크린샷";
+        im.style.cssText = "display:block;max-width:100%;max-height:200px;margin-top:8px;border-radius:8px;border:1px solid rgba(255,255,255,.15);cursor:pointer;object-fit:contain";
+        im.onclick = function(){
+          var z = document.createElement("div");
+          z.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px";
+          z.innerHTML = '<img src="' + r.screenshot + '" style="max-width:100%;max-height:92vh;border-radius:10px;object-fit:contain">';
+          z.onclick = function(){ z.remove(); };
+          document.body.appendChild(z);
+        };
+        card.appendChild(im);
+      }
+      if(isOpen && r.id && window.F45Report && window.F45Report.setStatus){
         var rb = document.createElement("button");
         rb.type = "button"; rb.textContent = "✓ 처리 완료";
         rb.style.cssText = "margin-top:8px;padding:4px 10px;border-radius:8px;border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.14);color:#34D399;font-size:11px;font-weight:800;cursor:pointer";
         rb.onclick = function(){
-          window.F45Report.resolve(r.id).then(function(){ toast("처리 완료로 바꿨어요."); ov.remove(); renderAdminDash(true); }).catch(function(){ toast("처리에 실패했어요."); });
+          window.F45Report.setStatus(r.id, "resolved").then(function(){ toast("처리 완료로 바꿨어요."); ov.remove(); renderAdminDash(true); }).catch(function(){ toast("처리에 실패했어요."); });
         };
         card.appendChild(rb);
       }
@@ -11830,6 +11845,47 @@ function renderSettings(){
     rta.rows = 4;
     rta.placeholder = "어떤 화면에서 어떤 문제가 있었는지 편하게 적어 주세요.";
     rCard.appendChild(rta);
+    var shotDataUrl = "";
+    var shotWrap = document.createElement("div");
+    shotWrap.style.cssText = "margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap";
+    var shotInp = document.createElement("input");
+    shotInp.type = "file"; shotInp.accept = "image/*"; shotInp.style.display = "none";
+    var shotBtn = document.createElement("button");
+    shotBtn.type = "button"; shotBtn.className = "allowbtn";
+    shotBtn.textContent = "📷 스크린샷 첨부 (선택)";
+    shotBtn.style.cssText = "font-size:12px;padding:7px 11px";
+    var shotPrev = document.createElement("div");
+    shotPrev.style.cssText = "display:none;align-items:center;gap:8px;margin-top:6px;width:100%";
+    shotBtn.onclick = function(){ shotInp.click(); };
+    shotInp.onchange = function(){
+      var f = shotInp.files && shotInp.files[0];
+      if(!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        var img = new Image();
+        img.onload = function(){
+          var maxW = 900, sc = Math.min(1, maxW / Math.max(img.width, img.height));
+          var cw = Math.round(img.width * sc), ch = Math.round(img.height * sc);
+          var cv = document.createElement("canvas");
+          cv.width = cw; cv.height = ch;
+          cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+          shotDataUrl = cv.toDataURL("image/jpeg", 0.72);
+          shotPrev.innerHTML = '<img src="' + shotDataUrl + '" style="height:54px;border-radius:6px;border:1px solid var(--line)"><span style="font-size:11.5px;color:#34D399;font-weight:700">스크린샷 첨부됨</span>';
+          var delB = document.createElement("button");
+          delB.type = "button"; delB.textContent = "삭제";
+          delB.style.cssText = "margin-left:auto;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11px;cursor:pointer";
+          delB.onclick = function(){ shotDataUrl = ""; shotInp.value = ""; shotPrev.style.display = "none"; };
+          shotPrev.appendChild(delB);
+          shotPrev.style.display = "flex";
+        };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    };
+    shotWrap.appendChild(shotBtn);
+    shotWrap.appendChild(shotInp);
+    shotWrap.appendChild(shotPrev);
+    rCard.appendChild(shotWrap);
     var rBtn = el("button","allowbtn pri","제보 보내기");
     rBtn.type = "button";
     rBtn.style.width = "100%";
@@ -11842,12 +11898,14 @@ function renderSettings(){
       window.F45Report.submit({
         category: selCat,
         message: msg,
+        screenshot: shotDataUrl,
         name: (S.profile && S.profile.name) || "",
         ver: BRAND.ver,
         mode: isBeginner() ? "베이직" : "5x5",
         cycle: S.cyc.num + "차 " + S.cyc.week + "주"
       }).then(function(){
         rta.value = "";
+        shotDataUrl = ""; shotInp.value = ""; shotPrev.style.display = "none";
         rBtn.disabled = false; rBtn.textContent = "제보 보내기";
         toast("오류 제보가 이코치에게 전달되었습니다. 감사합니다!");
         setSub = ""; renderSettings();
