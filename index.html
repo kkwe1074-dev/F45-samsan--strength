@@ -13088,43 +13088,12 @@ if("serviceWorker" in navigator){
       navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(function(reg){
         try{ reg.update(); }catch(e){}
         setInterval(function(){ try{ reg.update(); }catch(e){} }, 60000);
+        /* 새 버전은 조용히 준비만 해 둡니다. 화면 파일은 열 때마다 인터넷에서 먼저 받아 오므로,
+           쓰는 도중에 새로고침하거나 알림 띄우지 않아도 다음에 열면 최신 화면이 뜹니다. */
         if(reg.waiting){ try{ reg.waiting.postMessage({type:"skip"}); }catch(e){} }
-        reg.addEventListener("updatefound", function(){
-          var nw = reg.installing;
-          if(!nw) return;
-          nw.addEventListener("statechange", function(){
-            if(nw.state === "installed" && navigator.serviceWorker.controller){
-              toast("새 버전이 적용되었습니다. 잠시 후 새로고침됩니다.");
-              try{ nw.postMessage({type:"skip"}); }catch(e){}
-            }
-          });
-        });
       }).catch(function(){});
-      var reloaded = false;
-      navigator.serviceWorker.addEventListener("controllerchange", function(){
-        if(reloaded) return;
-        reloaded = true;
-        try{ sessionStorage.setItem("f45s_just_updated", "1"); }catch(e){}
-        setTimeout(function(){ location.reload(); }, 300);
-      });
-      try{
-        if(sessionStorage.getItem("f45s_just_updated") === "1"){
-          sessionStorage.removeItem("f45s_just_updated");
-          setTimeout(function(){
-            var ov = document.createElement("div");
-            ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px";
-            ov.innerHTML = '<div style="width:100%;max-width:340px;background:#1c1b18;border:1px solid rgba(224,169,79,.45);border-radius:16px;padding:20px 18px;color:#f5f2eb;box-shadow:0 18px 40px rgba(0,0,0,.55);line-height:1.55">'
-              + '<div style="font-size:15px;font-weight:900;color:#E0A94F;margin-bottom:8px">✨ 최신 버전이 적용됐어요</div>'
-              + '<div style="font-size:13px;color:#dcd6ca">기능·디자인 업데이트는 홈 화면 아이콘을 지우지 않아도 자동으로 반영됩니다.</div>'
-              + '<div style="font-size:12px;color:#a39b8d;margin-top:8px">※ 아이콘 그림이나 상단 화면 틀이 바뀌어 보이지 않을 때만 기존 아이콘을 지우고 다시 추가해 주세요.</div>'
-              + '<button type="button" style="width:100%;margin-top:16px;padding:11px;border:0;border-radius:10px;background:#E0A94F;color:#111;font-weight:900;font-size:13.5px;cursor:pointer">확인</button>'
-              + '</div>';
-            ov.querySelector("button").onclick = function(){ ov.remove(); };
-            ov.onclick = function(ev){ if(ev.target === ov) ov.remove(); };
-            document.body.appendChild(ov);
-          }, 500);
-        }
-      }catch(e){}
+      /* 새 버전으로 넘어가도 쓰던 화면을 새로고침하지 않습니다. */
+      navigator.serviceWorker.addEventListener("controllerchange", function(){});
     }catch(e){}
   });
 }
