@@ -7268,11 +7268,9 @@ function refreshTeamBar(force){
     } else if(doneCnt){
       txt.innerHTML = '오늘 <b>' + doneCnt + '명</b> 훈련 중 <em>· F45 SAMSAN 팀보드</em>';
     } else {
-      txt.innerHTML = '오늘 훈련예정 <b>0명</b> · 훈련완료 <b>0명</b>';
-    }
-    if(typeof renderAdminDash === "function" && isAdminView()) renderAdminDash(true);
       txt.innerHTML = 'F45 SAMSAN 팀보드 <em>· 챌린지 · 티어 · Q&A</em>';
     }
+    if(typeof renderAdminDash === "function" && isAdminView()) renderAdminDash(true);
   }).catch(function(){});
   function showCoachPopup(titleTxt, bodyTxt, onConfirm){
     var ov = el("div","modal on"); ov.style.zIndex = "965";
