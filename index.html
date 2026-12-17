@@ -2345,7 +2345,7 @@ window.F45Team = {
     const snap = await getDoc(doc(db, "strength_tiers", me));
     return snap.exists() ? (snap.data() || null) : null;
   },
-  setMyTier: async function(publicOn, name, ratios){
+  setMyTier: async function(publicOn, name, ratios, weights){
     const me = this._email();
     if (!me) return;
     const ref = doc(db, "strength_tiers", me);
@@ -2357,6 +2357,7 @@ window.F45Team = {
       email: me,
       name: String(name || "회원").trim() || "회원",
       ratios: ratios || {},
+      weights: weights || {},
       updatedAt: Date.now()
     });
   },
@@ -2365,7 +2366,7 @@ window.F45Team = {
     const rows = [];
     snap.forEach(function(d){
       const x = d.data() || {};
-      rows.push({ email: x.email || d.id, name: x.name || "회원", ratios: x.ratios || {}, updatedAt: Number(x.updatedAt || 0) });
+      rows.push({ email: x.email || d.id, name: x.name || "회원", ratios: x.ratios || {}, weights: x.weights || {}, updatedAt: Number(x.updatedAt || 0) });
     });
     return rows;
   },
@@ -7389,6 +7390,14 @@ function myTierRatios(){
   });
   return out;
 }
+function myTierWeights(){
+  var out = {};
+  ["squat","dead","bench","ohp"].forEach(function(id){
+    var m = moveState(id);
+    if(m && m.rm > 0) out[id] = Number(Number(m.rm).toFixed(1));
+  });
+  return out;
+}
 function mySchedSummary(){
   var days = [];
   var activeIds = (S.cyc && Array.isArray(S.cyc.lifts) && S.cyc.lifts.length) ? S.cyc.lifts : null;
@@ -7720,9 +7729,14 @@ function renderTeamBoard(){
       var pref = null;
       try{ pref = localStorage.getItem(P + "tierPublic"); }catch(e){}
       var ratios = myTierRatios();
+      var weights = myTierWeights();
       var regName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
       if(!mine && pref !== "0" && Object.keys(ratios).length){
-        window.F45Team.setMyTier(true, regName, ratios).then(function(){ renderTeamBoard(); }).catch(function(){});
+        window.F45Team.setMyTier(true, regName, ratios, weights).then(function(){ renderTeamBoard(); }).catch(function(){});
+        return;
+      }
+      if(mine && pref !== "0" && Object.keys(ratios).length && (!mine.weights || !Object.keys(mine.weights).length)){
+        window.F45Team.setMyTier(true, regName, ratios, weights).then(function(){ renderTeamBoard(); }).catch(function(){});
         return;
       }
       var isPublic = mine ? true : (pref !== "0");
@@ -7740,9 +7754,10 @@ function renderTeamBoard(){
       tg.onclick = function(){
         var nextOn = !isPublic;
         var curRatios = myTierRatios();
+        var curWeights = myTierWeights();
         if(nextOn && !Object.keys(curRatios).length){ toast("먼저 내 정보(체중)와 1RM을 입력해 주세요."); return; }
         try{ localStorage.setItem(P + "tierPublic", nextOn ? "1" : "0"); }catch(e){}
-        window.F45Team.setMyTier(nextOn, regName, curRatios).then(function(){
+        window.F45Team.setMyTier(nextOn, regName, curRatios, curWeights).then(function(){
           toast(nextOn ? "팀보드에 내 티어가 공개되었어요." : "비공개로 바꿨습니다.");
           renderTeamBoard();
         }).catch(function(){ toast("변경 실패"); });
@@ -7778,7 +7793,9 @@ function renderTeamBoard(){
           var row = el("div","tb-row");
           var lf = el("div","tb-row-l");
           lf.appendChild(el("b",null, (idx+1) + "위 · " + r.name + "님"));
-          lf.appendChild(el("span",null, "체중의 " + val.toFixed(2) + "배"));
+          var wKg = (r.weights && Number(r.weights[_tbLift]) > 0) ? Number(r.weights[_tbLift]) : 0;
+          var subTxt = (wKg > 0 ? (fmtW(wKg) + " · ") : "") + "체중의 " + val.toFixed(2) + "배";
+          lf.appendChild(el("span",null, subTxt));
           var bg = el("span","tb-tier-badge " + t.cls, t.lbl);
           row.appendChild(lf); row.appendChild(bg);
           listCard.appendChild(row);
