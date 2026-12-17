@@ -2839,7 +2839,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.5.2"
+  ver:  "2.5.3"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -6978,18 +6978,44 @@ function refreshTeamBar(){
       if(onConfirm) onConfirm();
     };
   }
-  function handlePersonalNote(note){
+  function renderPersonalBanner(note){
     var oldB = $("coachMsgBanner");
     if(oldB && oldB.parentNode) oldB.parentNode.removeChild(oldB);
+    if(!note || (!note.text && !note.cheer)) return;
+    var b = document.createElement("div");
+    b.id = "coachMsgBanner";
+    b.style.cssText = "margin:8px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(224,169,79,.18),rgba(224,169,79,.06));border:1.5px solid rgba(224,169,79,.5);display:flex;align-items:center;justify-content:space-between;gap:10px";
+    var l = document.createElement("div");
+    l.style.cssText = "min-width:0;flex:1";
+    var hdTxt = note.cheer ? "🏅 이코치의 응원" : "💬 이코치의 메시지";
+    l.innerHTML = '<div style="font-size:11px;font-weight:900;color:#E0A94F">' + hdTxt + '</div>'
+      + '<div style="font-size:13px;font-weight:700;color:var(--ink);margin-top:3px;line-height:1.4;word-break:keep-all">'
+      + esc(note.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅 💪") + '</div>';
+    var okB = document.createElement("button");
+    okB.type = "button";
+    okB.textContent = "확인";
+    okB.style.cssText = "flex-shrink:0;padding:6px 12px;border-radius:99px;border:1px solid rgba(224,169,79,.55);background:rgba(224,169,79,.22);color:#E0A94F;font-size:11.5px;font-weight:900;cursor:pointer";
+    okB.onclick = function(){
+      window.F45Team.dismissMyCoachNote();
+      if(b.parentNode) b.parentNode.removeChild(b);
+      toast("확인했습니다!");
+    };
+    b.appendChild(l);
+    b.appendChild(okB);
+    bar.parentNode.insertBefore(b, bar.nextSibling);
+  }
+  function handlePersonalNote(note){
+    renderPersonalBanner(note);
     if(!note || (!note.text && !note.cheer)){ window._coachMsgShownSig = ""; return; }
     var sig = String(note.updatedAt || "") + "|" + String(note.text || "");
-    if(window._coachMsgShownSig === sig) return;
+    var seenPop = "";
+    try{ seenPop = localStorage.getItem("f45s_seen_coachpop") || ""; }catch(_){}
+    if(seenPop === sig || window._coachMsgShownSig === sig) return;
     window._coachMsgShownSig = sig;
     var hdTxt = note.cheer ? "🏅 이코치의 응원" : "💬 이코치의 메시지";
     var bodyTxt = note.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅 💪";
     showCoachPopup(hdTxt, bodyTxt, function(){
-      window.F45Team.dismissMyCoachNote();
-      toast("확인했습니다!");
+      try{ localStorage.setItem("f45s_seen_coachpop", sig); }catch(_){}
     });
   }
   function handleBroadcastNote(an){
