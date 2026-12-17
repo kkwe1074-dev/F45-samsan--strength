@@ -1412,7 +1412,7 @@ function helpBody(txt){
 .prban-row:last-child{border-bottom:none}
 .prban-rinfo{min-width:0;font-size:12.5px;font-weight:600;color:var(--ink)}
 .prban-rinfo small{display:block;font-size:11px;font-weight:400;color:var(--dim);margin-top:1px}
-.modal{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;overscroll-behavior:contain}
 .modal.on{display:flex}
 .allowbulk-ta{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(128,128,128,.12);color:var(--ink);font-size:13px;line-height:1.5;resize:vertical;font-family:inherit;box-sizing:border-box}
 .tb-bar{width:100%;margin:12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-family:var(--sans);text-align:left}
@@ -1473,7 +1473,7 @@ html[data-theme="light"] .tb-tier-g{background:rgba(154,91,19,.14);color:#9A5B13
 html[data-theme="light"] .tb-tier-s{background:rgba(51,65,85,.12);color:#334155}
 html[data-theme="light"] .tb-tier-b{background:rgba(154,52,18,.12);color:#9a3412}
 .allowbulk-ta::placeholder{color:var(--dim);opacity:.8}
-.modal-box{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.modal-box{width:100%;max-width:340px;max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .help-q{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:18px;border-radius:50%;border:1px solid var(--line);background:rgba(128,128,128,.16);color:var(--dim);font-size:11px;font-weight:800;line-height:1;cursor:pointer;vertical-align:middle;margin-left:5px;padding:0;transition:transform .12s,border-color .15s,color .15s}
 .help-q:active{transform:scale(.92)}
 .help-q:hover{border-color:var(--accent);color:var(--ink)}
@@ -3041,7 +3041,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.32";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.33";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4145,9 +4145,9 @@ function openAdminAllMembersModal(progRows){
   if(old) old.remove();
   var ov = document.createElement("div");
   ov.id = "admMembersModal";
-  ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px";
+  ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain";
   var box = document.createElement("div");
-  box.style.cssText = "width:100%;max-width:420px;max-height:82vh;display:flex;flex-direction:column;background:#1c1b18;border:1px solid rgba(224,169,79,.45);border-radius:16px;padding:16px;color:#f5f2eb;box-shadow:0 20px 50px rgba(0,0,0,.6)";
+  box.style.cssText = "width:100%;max-width:420px;max-height:82dvh;display:flex;flex-direction:column;background:#1c1b18;border:1px solid rgba(224,169,79,.45);border-radius:16px;padding:16px;color:#f5f2eb;box-shadow:0 20px 50px rgba(0,0,0,.6)";
   var hd = document.createElement("div");
   hd.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-shrink:0";
   hd.innerHTML = '<div style="font-size:15px;font-weight:900;color:#E0A94F">👥 전체 회원 명단 (' + (progRows ? progRows.length : 0) + '명)</div>';
@@ -4158,7 +4158,7 @@ function openAdminAllMembersModal(progRows){
   hd.appendChild(clsB);
   box.appendChild(hd);
   var body = document.createElement("div");
-  body.style.cssText = "overflow-y:auto;flex:1;min-height:0;padding-right:2px";
+  body.style.cssText = "overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;flex:1;min-height:0;padding-right:2px";
   (progRows || []).forEach(function(r){
     var row = document.createElement("div");
     row.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);gap:8px";
@@ -4207,7 +4207,7 @@ function openAdminReportsModal(repRows, focusOpen){
   hd.appendChild(clsB);
   box.appendChild(hd);
   var body = document.createElement("div");
-  body.style.cssText = "overflow-y:auto;flex:1;min-height:0;padding-right:2px";
+  body.style.cssText = "overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;flex:1;min-height:0;padding-right:2px";
   var firstOpenCard = null;
   var activeList = [];
   var resolvedList = [];
@@ -4519,7 +4519,7 @@ function renderAdminDash(force){
       hd.appendChild(tEl); hd.appendChild(xB);
       b.appendChild(hd);
       var listBox = el("div",null);
-      listBox.style.cssText = "display:flex;flex-direction:column;gap:6px;max-height:58vh;overflow-y:auto";
+      listBox.style.cssText = "display:flex;flex-direction:column;gap:6px;max-height:58dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y";
       if(isPres){
         if(!presRows.length){
           listBox.appendChild(el("div","hintline","오늘 아직 운동을 시작한 회원이 없어요."));
@@ -4876,7 +4876,7 @@ function openQuickModePicker(){
   box.style.cssText = "width:100%;max-width:340px;max-height:70vh;display:flex;flex-direction:column;background:#1c1b18;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;color:#f5f2eb;box-shadow:0 20px 50px rgba(0,0,0,.6)";
   box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:14px;font-weight:900">⚡ 빠른 모드 전환</div><button type="button" id="qmpClose" style="padding:4px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#ccc;font-size:11.5px;font-weight:700;cursor:pointer">닫기</button></div>';
   var list = document.createElement("div");
-  list.style.cssText = "overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px";
+  list.style.cssText = "overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding-right:2px";
   var admV = isAdminView();
   var beg = isBeginner();
   var items = [
@@ -5021,7 +5021,7 @@ function openWorkoutPreviewModal(startTab){
   var tab = Number(startTab || 0);
   var m = el("div","modal on"); m.id = "workoutPreviewModal"; m.style.zIndex = "10028";
   var card = el("div","modal-box");
-  card.style.cssText = "max-width:410px;width:92%;max-height:86vh;overflow-y:auto;padding:20px 16px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left";
+  card.style.cssText = "max-width:410px;width:92%;max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:20px 16px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left";
 
   var isBeg = isBeginner();
   var head = el("div",null);
@@ -10778,7 +10778,7 @@ function openRewardShowcaseModal(){
   var old = document.getElementById("rewardShowModal"); if(old) old.remove();
   var m = el("div","modal on"); m.id = "rewardShowModal"; m.style.zIndex = "955";
   var card = el("div","modal-box");
-  card.style.cssText = "max-width:420px;width:92%;max-height:84vh;overflow-y:auto;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)";
+  card.style.cssText = "max-width:420px;width:92%;max-height:84dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)";
   card.innerHTML = ''
     + '<div style="font-size:16px;font-weight:900;color:var(--ink);margin-bottom:4px">🏆 달성 시 만나는 기록 카드 · 배지</div>'
     + '<div style="font-size:12px;color:var(--dim);margin-bottom:14px">운동을 끝까지 완주하거나 챌린지를 달성하면 아래 카드와 한정 배지가 열립니다.</div>'
