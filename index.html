@@ -2822,7 +2822,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.5.0"
+  ver:  "2.5.1"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -2969,6 +2969,7 @@ function openCoachNoteModal(m){
     window.F45Team.sendCoachNote(m.email, "", true, todayIso()).then(function(){
       ov.remove();
       toast(m.name + "님에게 이코치 응원을 보냈습니다!");
+      if(typeof refreshTeamBar === "function") refreshTeamBar();
     }).catch(function(e){ quickB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
   };
   bx.appendChild(quickB);
@@ -2990,6 +2991,7 @@ function openCoachNoteModal(m){
     window.F45Team.sendCoachNote(m.email, txt, true, todayIso()).then(function(){
       ov.remove();
       toast(m.name + "님에게 응원과 메시지를 보냈습니다!");
+      if(typeof refreshTeamBar === "function") refreshTeamBar();
     }).catch(function(e){ sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
   };
   var clsB = document.createElement("button");
@@ -3037,6 +3039,7 @@ function openBroadcastModal(){
     window.F45Team.sendBroadcastNote(ttl, txt).then(function(){
       ov.remove();
       toast("전체 회원 공지 팝업을 발송했습니다!");
+      if(typeof refreshTeamBar === "function") refreshTeamBar();
     }).catch(function(e){ sendB.disabled = false; toast("발송 실패: " + ((e&&e.message)||"오류")); });
   };
   var clsB = document.createElement("button");
@@ -6961,7 +6964,7 @@ function refreshTeamBar(){
   window.F45Team.getMyCoachNote().then(function(note){
     var oldB = $("coachMsgBanner");
     if(oldB && oldB.parentNode) oldB.parentNode.removeChild(oldB);
-    if(!note || (!note.text && !note.cheer)) return;
+    if(!note || (!note.text && !note.cheer)){ window._coachMsgShownSig = ""; return; }
     var sig = String(note.updatedAt || "") + "|" + String(note.text || "");
     if(window._coachMsgShownSig === sig) return;
     window._coachMsgShownSig = sig;
@@ -9620,8 +9623,12 @@ function closeSettings(){
   setSub = "";
   document.body.classList.remove("settings-open");
   render();
+  if(typeof refreshTeamBar === "function") refreshTeamBar();
   try{ window.scrollTo(0,0); }catch(e){}
 }
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden && typeof refreshTeamBar === "function") refreshTeamBar();
+});
 function setRow(label, node){
   var r = el("div","setrow");
   r.appendChild(el("span","k",label));
