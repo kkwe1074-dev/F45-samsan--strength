@@ -3123,7 +3123,7 @@ function esc(s){
   return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 function openCoachNoteModal(m){
-  var ov = el("div","modal on"); ov.style.zIndex = "970";
+  var ov = el("div","modal on"); ov.style.zIndex = "10030";
   var bx = el("div","modal-box");
   bx.style.maxWidth = "380px";
   bx.appendChild(el("div","mtitle","🏅 " + m.name + "님에게 응원 · 쪽지"));
@@ -3194,7 +3194,7 @@ function openCoachNoteModal(m){
   setTimeout(function(){ try{ inp.focus(); }catch(_){} }, 80);
 }
 function openBroadcastModal(){
-  var ov = el("div","modal on"); ov.style.zIndex = "970";
+  var ov = el("div","modal on"); ov.style.zIndex = "10030";
   var bx = el("div","modal-box");
   bx.style.maxWidth = "380px";
   bx.appendChild(el("div","mtitle","📢 전체 회원 공지 팝업 보내기"));
@@ -4444,7 +4444,7 @@ function openQuickModePicker(){
     { key:"beginner", title:"🌱 베이직 (BASIC)", desc:"처음 시작 · 자동 무게 · 요일 선택", col:"#60A5FA", bd:"rgba(96,165,250,.45)", bg:"rgba(96,165,250,.14)", active: (!admV && beg), run:function(){ setMode("beginner"); } },
     { key:"hyrox", title:"🏅 대회 모드 (HYROX · 업데이트 예정)", desc:"루틴 · 가민 분석 · D-7 테이퍼링 미리보기", col:"#9ca3af", bd:"rgba(255,255,255,.14)", bg:"rgba(255,255,255,.04)", active:false, run:function(){
       ov.remove();
-      setSub = "mode"; openSettings();
+      openSettings("mode");
       setTimeout(function(){ var hb = document.querySelector(".modepick .mhyx"); if(hb) hb.click(); }, 80);
     }}
   ];
@@ -4481,7 +4481,7 @@ function renderHead(){
     bn.title = "눌러서 훈련 모드 변경";
     bn.onclick = function(){
       if(window.F45AUTH && window.F45AUTH.admin) openQuickModePicker();
-      else { setSub = "mode"; openSettings(); }
+      else { openSettings("mode"); }
     };
   }
   fitBrand();
@@ -6138,7 +6138,7 @@ function liftCard(L){
   if((w === null || w === undefined) && !isBeginner() && !isRmWeek()){
     var rmGo = el("button","edit","1RM 입력하고 무게 받기 ›");
     rmGo.style.display = "block"; rmGo.style.margin = "2px auto 4px"; rmGo.style.color = "var(--accent)"; rmGo.style.fontWeight = "800";
-    rmGo.onclick = function(){ openSettings(); setSub = "rm"; renderSettings(); };
+    rmGo.onclick = function(){ openSettings("rm"); };
     card.appendChild(rmGo);
   }
   }
@@ -7600,7 +7600,7 @@ function maybePromptUserName(){
     var bLater = el("button","modal-b","나중에"); bLater.type = "button";
     bLater.onclick = function(){ ov.remove(); };
     var bInfo = el("button","modal-b","내 정보로"); bInfo.type = "button";
-    bInfo.onclick = function(){ ov.remove(); setSub = "info"; openSettings(); };
+    bInfo.onclick = function(){ ov.remove(); openSettings("info"); };
     var bSave = el("button","modal-b pri","저장하기"); bSave.type = "button";
     bSave.onclick = function(){
       var v = String(inp.value || "").trim().slice(0,20);
