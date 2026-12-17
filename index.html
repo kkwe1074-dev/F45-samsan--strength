@@ -3008,7 +3008,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.24";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.25";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -7315,6 +7315,7 @@ function editHistoryDay(dIso){
 function deleteHistoryDay(dIso){
   try{ localStorage.removeItem(K.log(dIso)); }catch(e){}
   if(typeof logCache === "object" && logCache) delete logCache[dIso];
+  if(dIso === todayIso()) syncTodayPresence(false);
   render();
   renderHistory();
   toast("기록을 삭제했습니다.");
@@ -8200,8 +8201,7 @@ function refreshTeamBar(force){
   window._tbLastRefresh = nowTs;
   syncMySchedToTeam();
   try{
-    var lBar = getLog(todayIso());
-    if(lBar && lBar.items && Object.keys(lBar.items).some(function(k){ return doneCountOf(lBar.items[k]) > 0; })){
+    if(window.F45Team && window.F45Team._email && window.F45Team._email()){
       syncTodayPresence(allTodayDone(), true);
     }
   }catch(_){}
