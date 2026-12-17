@@ -2877,7 +2877,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.5.5"
+  ver:  "2.5.6"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -7170,25 +7170,33 @@ function renderTeamBoard(){
       if(typeof schedCnt === "number"){
         var scCard = el("div","tb-card");
         scCard.style.padding = "12px 14px";
-        scCard.style.cursor = schedList.length ? "pointer" : "";
+        var canExpandSched = !!(isAdm && schedList.length);
+        scCard.style.cursor = canExpandSched ? "pointer" : "";
         var scTop = document.createElement("div");
         scTop.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px";
         scTop.appendChild(el("div","tb-ctitle","📅 오늘 훈련 예정 회원 (" + schedCnt + "명)"));
         var scTog = el("span","","▾ 명단 보기");
         scTog.style.cssText = "font-size:11.5px;font-weight:800;color:#E0A94F;flex-shrink:0";
-        if(schedList.length) scTop.appendChild(scTog);
+        if(canExpandSched) scTop.appendChild(scTog);
         scCard.appendChild(scTop);
-        var scSub = el("div","tb-csub","오늘 스트렝스 루틴 일정이 잡혀 있는 F45 삼산 회원 수예요.");
+        var scSub = el("div","tb-csub", canExpandSched ? "오늘 스트렝스 루틴 일정이 잡혀 있는 회원입니다. 이름 카드를 누르면 응원·쪽지를 보낼 수 있어요." : "오늘 스트렝스 루틴 일정이 잡혀 있는 F45 삼산 회원 수예요.");
         scSub.style.marginBottom = "0";
         scCard.appendChild(scSub);
-        if(schedList.length){
+        if(canExpandSched){
           var scBody = document.createElement("div");
           scBody.style.cssText = "display:none;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)";
           schedList.forEach(function(p){
-            var chip = document.createElement("span");
-            chip.style.cssText = "padding:5px 10px;border-radius:99px;font-size:12px;font-weight:800;background:var(--card2);border:1px solid "
-              + (p.isMe ? "rgba(224,169,79,.6);color:#E0A94F" : "var(--line);color:var(--ink)");
-            chip.textContent = p.name + "님" + (p.isMe ? " (나)" : "");
+            var chip = document.createElement("button");
+            chip.type = "button";
+            chip.style.cssText = "padding:6px 11px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;background:var(--card2);border:1px solid "
+              + (p.isMe ? "rgba(224,169,79,.6);color:#E0A94F" : "rgba(224,169,79,.35);color:var(--ink)");
+            chip.textContent = p.name + "님" + (p.isMe ? " (나)" : "") + " · 쪽지 ›";
+            chip.onclick = function(ev){
+              ev.stopPropagation();
+              if(typeof openCoachNoteModal === "function"){
+                openCoachNoteModal({ name: p.name, email: p.email });
+              }
+            };
             scBody.appendChild(chip);
           });
           scCard.appendChild(scBody);
