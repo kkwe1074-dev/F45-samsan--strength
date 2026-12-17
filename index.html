@@ -2172,7 +2172,7 @@ window.F45Team = {
     } catch(_) {}
   },
   listMemberProgress: async function(todayStr){
-    const allowSnap = await getDocs(collection(db, "strength_allowed"));
+    const allowSnap = await getDocs(collection(db, COLL));
     const presSnap = await getDocs(collection(db, "strength_presence"));
     const pMap = {};
     presSnap.forEach(function(d){
@@ -2801,7 +2801,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.4.7"
+  ver:  "2.4.8"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
