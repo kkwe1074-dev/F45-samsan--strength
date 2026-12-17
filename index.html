@@ -989,6 +989,7 @@ body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .seg2 button.on{background:var(--card);color:var(--accent)}
 .seg2 button.on.r70{background:#3E7BC4;color:#fff}
 .seg2 button.on.r75{background:#B5842F;color:#fff}
+.seg2 button.on.r80{background:#C0362F;color:#fff}
 .btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .btn{flex:1 1 130px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;font-weight:800;text-align:center}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -3307,7 +3308,87 @@ function convTxt(kg){
   return S.unit === "lb" ? "≈" + fmtN(snapKg(kg)) + "kg" : "≈" + fmtN(snapLb(kg*LB)) + "lb";
 }
 function stepOf(def){ return (def && def.step) ? def.step : 2.5; }
-function rmPct(){ var n = Number(S.rmpct); return (n === 70 || n === 75) ? n : 75; }
+var RM_LEVELS = [
+  { v:70, cls:"r70", name:"가볍게", desc:"부담 적은 강도", note:"회복이 느리거나 수업이 몰린 주에" },
+  { v:75, cls:"r75", name:"표준",   desc:"표준 강도",     note:"기본값, 6주 사이클을 그대로" },
+  { v:80, cls:"r80", name:"고강도", desc:"성장을 위한 강도", note:"컨디션이 좋고 기록을 올릴 때" }
+];
+function rmLevel(v){ for(var i=0;i<RM_LEVELS.length;i++) if(RM_LEVELS[i].v === v) return RM_LEVELS[i]; return RM_LEVELS[1]; }
+function rmPct(){ var n = Number(S.rmpct); for(var i=0;i<RM_LEVELS.length;i++) if(RM_LEVELS[i].v === n) return n; return 75; }
+function applyRmPct(v){
+  S.rmpct = Number(v) || 75; put(K.rmpct, S.rmpct);
+  lifts.forEach(function(L){
+    var m = moveState(L.id);
+    if(m.rm){
+      var b2 = snapToStep(m.rm * rmPct() / 100, stepOf(moveDef(L.id)));
+      if(b2 && b2 > 0){ m.base = b2; m.w = b2; }
+      var tl2 = getLog(todayIso());
+      if(tl2 && tl2.items && tl2.items[L.id] && !doneCount(tl2.items[L.id])) tl2.items[L.id].w = m.w;
+    }
+  });
+  if(getLog(todayIso())) saveLog(getLog(todayIso()));
+  saveMoves(); render(); renderSettings();
+  toast("1RM의 " + rmPct() + "%로 훈련 무게를 다시 잡았습니다.");
+}
+function openIntensityModal(v){
+  var cur = rmPct();
+  var lv = rmLevel(v);
+  var ov = el("div","modal on"); ov.style.zIndex = "10030";
+  var bx = el("div","modal-box"); bx.style.maxWidth = "360px";
+  bx.appendChild(el("div","modal-t", "🏋️ " + lv.name + " · 1RM의 " + v + "%"));
+  var d = el("div","modal-d");
+  d.appendChild(document.createTextNode(lv.desc + " — " + lv.note + "\n\n"));
+  d.appendChild(document.createTextNode("1RM에 " + v + "%를 곱해 2.5kg 단위로 맞춥니다. 세트와 횟수는 5×5 그대로입니다. 지금은 1RM의 " + cur + "% 기준입니다."));
+  bx.appendChild(d);
+  var rows = [];
+  lifts.forEach(function(L){
+    var m = moveState(L.id);
+    if(!m.rm) return;
+    var step = stepOf(moveDef(L.id));
+    var bf = snapToStep(m.rm * cur / 100, step);
+    var af = snapToStep(m.rm * v / 100, step);
+    rows.push([L.name, fmtW(bf), fmtW(af)]);
+  });
+  if(rows.length){
+    var box = document.createElement("div");
+    box.style.cssText = "border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 12px";
+    rows.forEach(function(r, i){
+      var rw = document.createElement("div");
+      rw.style.cssText = "display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;" + (i ? "border-top:1px solid var(--line);" : "");
+      var nm = document.createElement("span");
+      nm.textContent = r[0];
+      nm.style.cssText = "color:var(--dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+      var bf = document.createElement("span");
+      bf.textContent = r[1];
+      bf.style.cssText = "color:var(--dim);text-decoration:line-through";
+      var ar = document.createElement("span");
+      ar.textContent = "→";
+      ar.style.cssText = "color:var(--dim)";
+      var af = document.createElement("span");
+      af.textContent = r[2];
+      af.style.cssText = "color:var(--ink);font-weight:800";
+      rw.appendChild(nm); rw.appendChild(bf); rw.appendChild(ar); rw.appendChild(af);
+      box.appendChild(rw);
+    });
+    bx.appendChild(box);
+    bx.appendChild(el("div","mbody","아직 안 한 종목은 새 무게로 채워지고, 이미 마친 세트 기록은 그대로 둡니다."));
+  } else {
+    bx.appendChild(el("div","mbody","1RM을 넣은 종목이 없어서 무게는 바뀌지 않습니다. 종목별 1RM을 먼저 넣어 주세요."));
+  }
+  var row = el("div","btnrow");
+  var go = document.createElement("button");
+  go.className = "btn primary"; go.type = "button";
+  go.textContent = lv.name + "(" + v + "%)로 적용";
+  go.onclick = function(){ ov.remove(); applyRmPct(v); };
+  var cc = document.createElement("button");
+  cc.className = "btn"; cc.type = "button"; cc.textContent = "취소";
+  cc.onclick = function(){ ov.remove(); };
+  row.appendChild(go); row.appendChild(cc);
+  bx.appendChild(row);
+  ov.appendChild(bx);
+  ov.onclick = function(ev){ if(ev.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+}
 function isDeload(){ return !!(S.cyc && S.cyc.week === 5); }
 function isRmWeek(){ return !!(S.cyc && S.cyc.week === 6 && !isBeginner()); }
 function target1RM(id){
@@ -11131,30 +11212,21 @@ function renderSettings(){
     grp.appendChild(cyB);
   }
 
-  /* 1RM 적용 비율 */
+  /* 1RM 적용 강도 */
   if(!isBeginner()){
     var rmCard = el("div","rowbox");
-    var rmSeg = segRow("1RM 적용 비율", [["70","70%"],["75","75%"]], String(rmPct()), function(v){
-      S.rmpct = Number(v) || 75; put(K.rmpct, S.rmpct);
-      lifts.forEach(function(L){
-        var m = moveState(L.id);
-        if(m.rm){
-          var b2 = snapToStep(m.rm * rmPct() / 100, stepOf(moveDef(L.id)));
-          if(b2 && b2 > 0){ m.base = b2; m.w = b2; }
-          var tl2 = getLog(todayIso());
-          if(tl2 && tl2.items && tl2.items[L.id] && !doneCount(tl2.items[L.id])) tl2.items[L.id].w = m.w;
-        }
-      });
-      if(getLog(todayIso())) saveLog(getLog(todayIso()));
-      saveMoves(); render(); renderSettings();
-      toast("1RM의 " + rmPct() + "%로 훈련 무게를 다시 잡았습니다.");
+    var rmSeg = segRow("1RM 적용 강도", RM_LEVELS.map(function(l){ return [String(l.v), l.name]; }), String(rmPct()), function(v){
+      openIntensityModal(Number(v) || 75);
     });
     (function(){
       var bs = rmSeg.querySelectorAll("button");
-      if(bs[0]) bs[0].className += " r70";
-      if(bs[1]) bs[1].className += " r75";
+      RM_LEVELS.forEach(function(l, i){ if(bs[i]) bs[i].className += " " + l.cls; });
     })();
     rmCard.appendChild(rmSeg);
+    var rmNow = rmLevel(rmPct());
+    var rmCap = el("div", null, "지금 " + rmNow.name + " · 1RM의 " + rmPct() + "% (" + rmNow.note + ")");
+    rmCap.style.cssText = "margin-top:7px;font-size:11.5px;color:var(--dim);line-height:1.45";
+    rmCard.appendChild(rmCap);
     grp.appendChild(rmCard);
 
     var sqRow = el("div","rowbox");
