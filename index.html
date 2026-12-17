@@ -3004,7 +3004,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.15";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.16";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3027,6 +3027,10 @@ var MOVES = {
   sq: [
     {id:"goblet", name:"고블릿 스쿼트", eq:"db", ratio:0.20, min:4, step:2, lv:1, note:"덤벨 한 개 무게", fig:"squat",
      cues:["가슴을 들고 시선은 정면","팔꿈치가 무릎 안쪽으로 내려오게","발바닥 전체로 바닥을 밀기","무릎과 발끝은 같은 방향"]},
+    {id:"db2sq", name:"덤벨 스쿼트 (2개)", eq:"db", ratio:0.15, min:4, step:2, lv:1, begOnly:true, note:"덤벨 한 손 무게 (양손 각 1개)", fig:"squat",
+     cues:["양손에 덤벨을 1개씩 들고 서기","가슴을 들고 시선은 정면","발바닥 전체로 바닥을 밀며 앉기","무릎과 발끝은 같은 방향"]},
+    {id:"bbsq", name:"바벨 스쿼트", eq:"bar", ratio:0.45, min:20, step:2.5, lv:3, begOnly:true, note:"바벨 포함 총 무게", fig:"squat",
+     cues:["바를 승모근 위에 편하게 얹기","숨 들이마시고 배에 힘 준 뒤 내려가기","엉덩이와 무릎이 함께 움직이게","일어설 때도 가슴 들고"]},
     {id:"box", name:"박스 스쿼트", eq:"bar", ratio:0.35, min:20, step:2.5, lv:2, note:"", fig:"squat",
      cues:["높은 박스부터 시작해 천천히 앉기","엉덩이가 박스에 닿으면 바로 일어나기","무릎이 안쪽으로 모이지 않게","가슴은 계속 들고"]},
     {id:"emptybar", name:"빈 바 백스쿼트", eq:"bar", fixed:20, step:2.5, lv:3, note:"바 무게 20kg", fig:"squat",
@@ -3638,8 +3642,16 @@ function varList(id){ return MOVES[id] || []; }
 /* 5×5는 바벨 동작만 씀 */
 function varPickList(id){
   var list = varList(id);
-  if(isBeginner()) return list;
-  return list.filter(function(m){ return m.eq !== "db"; });
+  if(isBeginner()){
+    if(id === "sq"){
+      return list.filter(function(m){ return m.id === "goblet" || m.id === "db2sq" || m.id === "bbsq"; }).map(function(m){
+        if(m.id === "goblet") return Object.assign({}, m, { name:"덤벨 스쿼트 (1개)", note:"덤벨 1개 무게" });
+        return m;
+      });
+    }
+    return list.filter(function(m){ return !m.begOnly; });
+  }
+  return list.filter(function(m){ return m.eq !== "db" && !m.begOnly; });
 }
 function eqOf(id){ var d = moveDef(id); return (d && d.eq === "db") ? "db" : "bar"; }
 function variantsWithEq(id, eq){
@@ -3688,8 +3700,10 @@ function moveDef(id){
     return {id:"custom", name:(L?L.name:id), eq:"bar", ratio:0.3, min:0, step:2.5, lv:1, note:"", cues:[], fig:""};
   }
   var vid = varIdOf(id);
+  var plist = varPickList(id);
+  for(var j=0;j<plist.length;j++) if(plist[j].id === vid) return plist[j];
   for(var i=0;i<list.length;i++) if(list[i].id === vid) return list[i];
-  return list[0];
+  return plist[0] || list[0];
 }
 function moveKey(id){ return id + "|" + varIdOf(id); }
 function moveState(id){
@@ -11801,12 +11815,35 @@ function renderSettings(){
       top.appendChild(togB);
       cell.appendChild(top);
       var ech3 = el("div","eqchips");
-      [["db","덤벨"],["bar","바벨"]].forEach(function(o){
-        if(!variantsWithEq(id, o[0]).length) return;
-        var b3 = el("button","eqchip" + (eqOf(id) === o[0] ? " on" : ""), o[1]);
-        b3.onclick = function(){ setEq(id, o[0]); };
-        ech3.appendChild(b3);
-      });
+      if(id === "sq"){
+        [["goblet","덤벨 1개"],["db2sq","덤벨 2개"],["bbsq","바벨"]].forEach(function(o){
+          var b3 = el("button","eqchip" + (varIdOf("sq") === o[0] ? " on" : ""), o[1]);
+          b3.onclick = function(){
+            S.vars.sq = o[0]; saveVars();
+            var m0 = moveState("sq");
+            var def0 = moveDef("sq");
+            m0.base = autoStart("sq", def0); m0.w = m0.base; m0.rm = null;
+            saveMoves();
+            var l0 = getLog(todayIso());
+            if(l0 && l0.items && l0.items.sq){
+              l0.items.sq.move = o[0];
+              l0.items.sq.moveName = def0.name;
+              if(!doneCount(l0.items.sq)) l0.items.sq.w = m0.w;
+              saveLog(l0);
+            }
+            render(); renderSettings();
+            toast(def0.name + "으로 바꿨습니다.");
+          };
+          ech3.appendChild(b3);
+        });
+      } else {
+        [["db","덤벨"],["bar","바벨"]].forEach(function(o){
+          if(!variantsWithEq(id, o[0]).length) return;
+          var b3 = el("button","eqchip" + (eqOf(id) === o[0] ? " on" : ""), o[1]);
+          b3.onclick = function(){ setEq(id, o[0]); };
+          ech3.appendChild(b3);
+        });
+      }
       cell.appendChild(ech3);
       eg.appendChild(cell);
     });
