@@ -288,6 +288,10 @@ select option{background:var(--card);color:var(--ink)}
 .modepick button.on.mbeg b{color:#77A9E8}
 .modepick button.on.mexp{border-color:#C99239;background:rgba(226,162,63,.15);box-shadow:0 0 0 1px #C99239 inset}
 .modepick button.on.mexp b{color:#E0A94F}
+.modepick button.on.madm{border-color:#34D399;background:rgba(52,211,153,.14);box-shadow:0 0 0 1px #34D399 inset}
+.modepick button.on.madm b{color:#34D399}
+.modepick button.mhyx{opacity:.52;border-style:dashed}
+.modepick button.mhyx b{color:#34D399}
 .modepick button.on span{color:var(--ink);opacity:.75}
 .donebtn{width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
   background:var(--card2);color:var(--ink);font-size:11.5px;font-weight:900;letter-spacing:-.3px}
@@ -2880,7 +2884,7 @@ var BRAND = {
   name: "F45 삼산 스트랭스",   /* 화면 상단·탭 제목·홈 화면 이름 */
   text: "STRENGTH",        /* 로고 옆 글자 */
   sub:  "STRENGTH LOG",
-  ver:  "2.5.9"
+  ver:  "2.6.0"
 };
 
 /* 문의·건의 연락처 — 여기만 고치면 앱 전체에 반영됩니다 */
@@ -10591,38 +10595,11 @@ function renderSettings(){
     };
     modeBox.appendChild(b);
   });
-  c3.appendChild(modeBox);
-
-  if(window.F45AUTH && window.F45AUTH.admin){
-    var admOn = isAdminView();
-    var admModeBtn = document.createElement("button");
-    admModeBtn.type = "button";
-    admModeBtn.style.cssText = "width:100%;margin-top:8px;padding:11px 13px;border-radius:12px;border:1.5px solid "
-      + (admOn ? "#34D399;background:rgba(52,211,153,.16)" : "rgba(224,169,79,.45);background:rgba(224,169,79,.08)")
-      + ";display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;text-align:left";
-    admModeBtn.innerHTML = ''
-      + '<div style="min-width:0">'
-      +   '<div style="font-size:13px;font-weight:900;color:' + (admOn ? '#34D399' : '#E0A94F') + '">🛡️ 관리자 모드 (이코치 관제)</div>'
-      +   '<div style="font-size:11px;color:var(--dim);margin-top:2px">메인 화면에 오늘 현황 · 등록요청 · 제보함 · 공지 바로 깔기</div>'
-      + '</div>'
-      + '<span style="flex-shrink:0;padding:4px 9px;border-radius:99px;font-size:10.5px;font-weight:800;border:1px solid '
-      + (admOn ? 'rgba(52,211,153,.5);background:rgba(52,211,153,.2);color:#34D399">사용 중' : 'rgba(224,169,79,.45);background:rgba(224,169,79,.14);color:#E0A94F">전환 ›') + '</span>';
-    admModeBtn.onclick = function(){
-      if(admOn) toast("현재 관리자 모드를 사용 중입니다.");
-      else setAdminView(true);
-    };
-    c3.appendChild(admModeBtn);
-  }
-
-  var hyxSoonBtn = document.createElement("button");
+  var hyxSoonBtn = el("button","mhyx");
   hyxSoonBtn.type = "button";
-  hyxSoonBtn.style.cssText = "width:100%;margin-top:8px;padding:11px 13px;border-radius:12px;border:1px dashed rgba(52,211,153,.4);background:rgba(52,211,153,.05);display:flex;align-items:center;justify-content:space-between;gap:10px;opacity:.62;cursor:pointer;text-align:left";
-  hyxSoonBtn.innerHTML = ''
-    + '<div style="min-width:0">'
-    +   '<div style="font-size:13px;font-weight:900;color:#34D399">🏁 대회 모드 (HYROX)</div>'
-    +   '<div style="font-size:11px;color:var(--dim);margin-top:2px">레이스 D-Day · 목표 페이스 · 약점 루틴 · 가민 분석</div>'
-    + '</div>'
-    + '<span style="flex-shrink:0;padding:4px 9px;border-radius:99px;font-size:10.5px;font-weight:800;border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.1);color:#34D399">업데이트 예정 ›</span>';
+  if(!(window.F45AUTH && window.F45AUTH.admin)) hyxSoonBtn.style.gridColumn = "1 / -1";
+  hyxSoonBtn.appendChild(el("b",null,"대회 모드"));
+  hyxSoonBtn.appendChild(el("span",null,"HYROX · 업데이트 예정"));
   hyxSoonBtn.onclick = function(){
     var old = $("hyxSoonModal"); if(old) old.remove();
     var ov = el("div","modal on"); ov.id = "hyxSoonModal";
@@ -10648,7 +10625,22 @@ function renderSettings(){
     ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
     document.getElementById("hyxSoonClose").onclick = function(){ ov.remove(); };
   };
-  c3.appendChild(hyxSoonBtn);
+  modeBox.appendChild(hyxSoonBtn);
+
+  if(window.F45AUTH && window.F45AUTH.admin){
+    var admOn = isAdminView();
+    var admModeBtn = el("button", (admOn ? "on " : "") + "madm");
+    admModeBtn.type = "button";
+    admModeBtn.appendChild(el("b",null,"관리자 모드"));
+    admModeBtn.appendChild(el("span",null, admOn ? "사용 중 · 이코치 관제" : "이코치 관제 대시보드"));
+    admModeBtn.onclick = function(){
+      if(admOn) toast("현재 관리자 모드를 사용 중입니다.");
+      else setAdminView(true);
+    };
+    modeBox.appendChild(admModeBtn);
+  }
+  modeBox.style.marginBottom = "12px";
+  c3.appendChild(modeBox);
 
 
   var grp = el("div","grp");
