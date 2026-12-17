@@ -3150,25 +3150,41 @@ function openCoachNoteModal(m){
   inp.style.cssText = "width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;line-height:1.5;margin-bottom:10px;box-sizing:border-box;resize:vertical";
   bx.appendChild(inp);
   var row = el("div","btnrow");
+  var noteB = document.createElement("button");
+  noteB.className = "btn";
+  noteB.textContent = "✉️ 쪽지만";
+  noteB.type = "button";
+  noteB.style.cssText = "border-color:rgba(96,165,250,.45);color:#60A5FA";
+  noteB.onclick = function(){
+    var txt = (inp.value || "").trim();
+    if(!txt){ toast("보낼 쪽지 내용을 입력해 주세요."); return; }
+    noteB.disabled = true; sendB.disabled = true;
+    window.F45Team.sendCoachNote(m.email, txt, false, todayIso()).then(function(){
+      ov.remove();
+      toast(m.name + "님에게 쪽지를 보냈습니다!");
+      if(typeof refreshTeamBar === "function") refreshTeamBar();
+    }).catch(function(e){ noteB.disabled = false; sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
+  };
   var sendB = document.createElement("button");
   sendB.className = "btn primary";
-  sendB.textContent = "응원 + 메시지 보내기";
+  sendB.textContent = "🏅 응원 + 메시지";
   sendB.type = "button";
   sendB.onclick = function(){
     var txt = (inp.value || "").trim();
     if(!txt){ toast("보낼 메시지를 입력해 주세요."); return; }
-    sendB.disabled = true;
+    noteB.disabled = true; sendB.disabled = true;
     window.F45Team.sendCoachNote(m.email, txt, true, todayIso()).then(function(){
       ov.remove();
       toast(m.name + "님에게 응원과 메시지를 보냈습니다!");
       if(typeof refreshTeamBar === "function") refreshTeamBar();
-    }).catch(function(e){ sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
+    }).catch(function(e){ noteB.disabled = false; sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
   };
   var clsB = document.createElement("button");
   clsB.className = "btn";
   clsB.textContent = "닫기";
   clsB.type = "button";
   clsB.onclick = function(){ ov.remove(); };
+  row.appendChild(noteB);
   row.appendChild(sendB);
   row.appendChild(clsB);
   bx.appendChild(row);
@@ -12345,20 +12361,33 @@ function renderSettings(){
       inp.style.cssText = "width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;margin-bottom:10px;box-sizing:border-box";
       bx.appendChild(inp);
       var row = el("div","btnrow");
-      var sendB = el("button","btn primary","응원 + 메시지 보내기");
+      var noteB = el("button","btn","✉️ 쪽지만");
+      noteB.type = "button";
+      noteB.style.cssText = "border-color:rgba(96,165,250,.45);color:#60A5FA";
+      noteB.onclick = function(){
+        var txt = (inp.value || "").trim();
+        if(!txt){ toast("보낼 쪽지 내용을 입력해 주세요."); return; }
+        noteB.disabled = true; sendB.disabled = true;
+        window.F45Team.sendCoachNote(m.email, txt, false, todayIso()).then(function(){
+          ov.remove();
+          toast(m.name + "님에게 쪽지를 보냈습니다!");
+        }).catch(function(e){ noteB.disabled = false; sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
+      };
+      var sendB = el("button","btn primary","🏅 응원 + 메시지");
       sendB.type = "button";
       sendB.onclick = function(){
         var txt = (inp.value || "").trim();
         if(!txt){ toast("보낼 한 줄 메시지를 입력해 주세요."); return; }
-        sendB.disabled = true;
+        noteB.disabled = true; sendB.disabled = true;
         window.F45Team.sendCoachNote(m.email, txt, true, todayIso()).then(function(){
           ov.remove();
           toast(m.name + "님에게 응원과 한 줄 메시지를 보냈습니다!");
-        }).catch(function(e){ sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
+        }).catch(function(e){ noteB.disabled = false; sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
       };
       var clsB = el("button","btn","닫기");
       clsB.type = "button";
       clsB.onclick = function(){ ov.remove(); };
+      row.appendChild(noteB);
       row.appendChild(sendB);
       row.appendChild(clsB);
       bx.appendChild(row);
