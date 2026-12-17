@@ -8328,7 +8328,7 @@ function renderTeamBoard(){
           var wDisp = "";
           if(wKg > 0){
             if(curTbU === "lb"){
-              wDisp = Math.round(wKg / LB) + "lb";
+              wDisp = Math.round(wKg * LB) + "lb";
             } else {
               wDisp = (Math.round(wKg * 10) / 10) + "kg";
             }
