@@ -1419,7 +1419,7 @@ html[data-theme="light"] .tb-logo.logo-w,html[data-theme="dark"] .tb-logo.logo-b
 .tb-title{font-family:var(--disp);font-size:22px;letter-spacing:.03em;color:var(--ink)}
 .tb-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
 .tb-tab{padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-family:var(--sans);font-size:12.5px;font-weight:700;cursor:pointer;text-align:center}
-.tb-tab.on{background:var(--red);border-color:var(--red);color:#fff}
+.tb-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .tb-card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;margin-bottom:10px}
 .tb-ctitle{font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tb-csub{font-size:12px;color:var(--dim);line-height:1.5;margin-bottom:10px}
@@ -1435,7 +1435,7 @@ html[data-theme="light"] .tb-logo.logo-w,html[data-theme="dark"] .tb-logo.logo-b
 .tb-sw-lbl.on{color:#ff858d}
 .tb-switch{position:relative;width:46px;height:26px;border-radius:999px;border:1px solid var(--line);background:rgba(128,128,128,.28);padding:0;cursor:pointer;transition:background .2s,border-color .2s;flex:0 0 auto}
 .tb-switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s}
-.tb-switch.on{background:var(--red);border-color:var(--red)}
+.tb-switch.on{background:var(--accent);border-color:var(--accent)}
 .tb-switch.on::after{transform:translateX(20px)}
 .tb-prog{height:10px;border-radius:999px;background:rgba(128,128,128,.18);overflow:hidden;margin:10px 0 6px}
 .tb-prog-fill{height:100%;background:linear-gradient(90deg,#e63946,#f5c451);border-radius:999px;transition:width .3s ease}
@@ -1454,6 +1454,14 @@ html[data-theme="light"] .tb-logo.logo-w,html[data-theme="dark"] .tb-logo.logo-b
 .tb-qtxt{font-size:13px;color:var(--ink);line-height:1.5;white-space:pre-line}
 .tb-ans{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(128,128,128,.12);font-size:12.5px;line-height:1.5;color:var(--ink)}
 .tb-ans b{color:#f5c451;margin-right:4px}
+html[data-theme="light"] .tb-btn.on{border-color:#b91c1c;background:rgba(185,28,28,.1);color:#b91c1c}
+html[data-theme="light"] .tb-sw-lbl.on{color:#b91c1c}
+html[data-theme="light"] .tb-note b{color:#b91c1c}
+html[data-theme="light"] .tb-ans b{color:#9A5B13}
+html[data-theme="light"] .tb-tier-p{background:rgba(3,105,161,.12);color:#0369a1}
+html[data-theme="light"] .tb-tier-g{background:rgba(154,91,19,.14);color:#9A5B13}
+html[data-theme="light"] .tb-tier-s{background:rgba(51,65,85,.12);color:#334155}
+html[data-theme="light"] .tb-tier-b{background:rgba(154,52,18,.12);color:#9a3412}
 .allowbulk-ta::placeholder{color:var(--dim);opacity:.8}
 .modal-box{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .help-q{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:18px;border-radius:50%;border:1px solid var(--line);background:rgba(128,128,128,.16);color:var(--dim);font-size:11px;font-weight:800;line-height:1;cursor:pointer;vertical-align:middle;margin-left:5px;padding:0;transition:transform .12s,border-color .15s,color .15s}
@@ -3012,7 +3020,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.28";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.29";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -8606,13 +8614,15 @@ function renderTeamBoard(){
         myLine.style.marginTop = "10px";
         myLine.style.marginBottom = "0";
         myLine.innerHTML = '<b>🔥 내 이번 주 기여도</b><p>' + (myKg > 0 ? (myKg.toLocaleString() + unitLbl + ' 기여 · 전체의 ' + myPct + '%') : '이번 주 운동을 완료하면 내 기여도가 쌓여요!') + '</p>';
+        var tbLt = document.documentElement.getAttribute("data-theme") === "light";
+        var tbGold = tbLt ? "#9A5B13" : "#fcd34d";
         if(vol.totalKg >= goal && myKg > 0){
           try{
             var tbMap = ls(P + "teamBadges", {});
             tbMap[wStart] = { week: wStart, title: ch.title || "주간 팀 챌린지", myKg: myKg, totalKg: vol.totalKg, pct: myPct, unit: unitLbl, earnedAt: Date.now() };
             put(P + "teamBadges", tbMap);
           }catch(e){}
-          myLine.innerHTML += '<p style="margin-top:4px;color:#fcd34d;font-weight:800">🏅 공동 배지 획득 완료! (성장 &gt; 배지에서 확인 가능)</p>';
+          myLine.innerHTML += '<p style="margin-top:4px;color:' + tbGold + ';font-weight:800">🏅 공동 배지 획득 완료! (성장 &gt; 배지에서 확인 가능)</p>';
         }
         card.appendChild(myLine);
         if(showTop3 && vol.top3 && vol.top3.length){
@@ -8631,14 +8641,14 @@ function renderTeamBoard(){
           card.appendChild(t3Box);
         }
         var desc = el("div");
-        desc.style.cssText = "margin-top:12px;padding:11px 12px;border-radius:10px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.28);font-size:12.5px;line-height:1.58;color:var(--ink)";
+        desc.style.cssText = "margin-top:12px;padding:11px 12px;border-radius:10px;background:" + (tbLt ? "rgba(154,91,19,.08)" : "rgba(251,191,36,.08)") + ";border:1px solid " + (tbLt ? "rgba(154,91,19,.35)" : "rgba(251,191,36,.28)") + ";font-size:12.5px;line-height:1.58;color:var(--ink)";
         var descCore = chMode === "sessions"
           ? "이번 주(월~일) 동안 F45 삼산 회원 전체가 완료한 운동 세션 수가 합산됩니다."
           : (chMode === "lift"
             ? ("이번 주(월~일) 동안 F45 삼산 회원 전체가 완료한 " + (liftNames[chLift] || "해당 종목") + " 볼륨이 합산됩니다.")
             : "이번 주(월~일) 동안 F45 삼산 회원 전체가 완료한 운동 볼륨(무게 × 횟수 × 세트)이 합산됩니다.");
-        desc.innerHTML = '<div style="font-weight:800;color:#fcd34d;margin-bottom:4px">🏅 한정 획득 · 이번 주 공동 배지</div>'
-          + descCore + '<br>목표 <b>100% 달성 시</b> 참여한 회원에게만 <b style="color:#fcd34d">기여도(%)가 각인된 공동 배지(한정판)</b>가 자동 지급됩니다!';
+        desc.innerHTML = '<div style="font-weight:800;color:' + tbGold + ';margin-bottom:4px">🏅 한정 획득 · 이번 주 공동 배지</div>'
+          + descCore + '<br>목표 <b>100% 달성 시</b> 참여한 회원에게만 <b style="color:' + tbGold + '">기여도(%)가 각인된 공동 배지(한정판)</b>가 자동 지급됩니다!';
         card.appendChild(desc);
         if(isAdm){
           var box = el("div"); box.style.marginTop = "12px"; box.style.paddingTop = "12px"; box.style.borderTop = "1px solid var(--line)";
