@@ -3003,7 +3003,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.10";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.11";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", lifts: P+"lifts", ses: P+"ses",
@@ -4593,15 +4593,8 @@ function render(){
 }
 function syncScrollLock(){
   try{
-    if(document.body.classList.contains("settings-open")){
-      document.documentElement.style.overflowY = "auto";
-      document.body.style.overflowY = "auto";
-      return;
-    }
-    var w = document.querySelector(".wrap");
-    var need = !w || (w.scrollHeight > window.innerHeight + 2);
-    document.documentElement.style.overflowY = need ? "auto" : "hidden";
-    document.body.style.overflowY = need ? "auto" : "hidden";
+    document.documentElement.style.overflowY = "auto";
+    document.body.style.overflowY = "auto";
   }catch(e){}
 }
 window.addEventListener("resize", syncScrollLock);
