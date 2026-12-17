@@ -1223,6 +1223,16 @@ html[data-theme="light"] .modepick button.mexp{border-color:rgba(190,143,60,.35)
 html[data-theme="light"] .modepick button.mexp b{color:#8A5C18}
 html[data-theme="light"] .modepick button.on.mexp{border-color:#BE8F3C;background:#F3E6CD;box-shadow:0 0 0 1px #BE8F3C inset}
 html[data-theme="light"] .modepick button.on.mexp b{color:#8A5C18}
+html[data-theme="light"] .modepick button.madm{border-color:rgba(5,150,105,.32)}
+html[data-theme="light"] .modepick button.madm b{color:#047857}
+html[data-theme="light"] .modepick button.on.madm{border-color:#059669;background:rgba(5,150,105,.12);box-shadow:0 0 0 1px #059669 inset}
+html[data-theme="light"] .modepick button.on.madm b{color:#047857}
+html[data-theme="light"] .modepick button.mhyx b{color:#047857}
+html[data-theme="light"] .bgn .rmtag,
+html[data-theme="light"] .startbtn.f45.bgn .amt{color:#1d4ed8}
+html[data-theme="light"] .pp-day.on{border-color:var(--accent);background:var(--accent-soft);color:#b91c1c}
+html[data-theme="light"] .prban-tag{color:#9A5B13}
+html[data-theme="light"] .prban-clap.on{background:rgba(154,91,19,.18);border-color:#9A5B13;color:#78350f}
 html[data-theme="light"] .modebadge.exp{background:#F3E6CD;color:#8A5C18}
 html[data-theme="light"] .modebadge.rest{border-color:var(--line);color:var(--dim2)}
 html[data-theme="light"] .setcard,
@@ -3020,7 +3030,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.29";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.30";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -6873,13 +6883,14 @@ function renderNut(){
   var water = (Math.round(waterL * 2) / 2).toFixed(1);
 
   var modeNut = el("div");
+  var nutLt = document.documentElement.getAttribute("data-theme") === "light";
   if(adv){
-    modeNut.style.cssText = "padding:12px 13px;border-radius:14px;background:rgba(224,169,79,.12);border:1.5px solid rgba(224,169,79,.45);margin-bottom:12px";
-    modeNut.innerHTML = '<div style="font-size:13px;font-weight:900;color:#E0A94F;margin-bottom:4px">🔥 F45 본 운동 + 5×5 스트렝스 병행 회복</div>'
+    modeNut.style.cssText = "padding:12px 13px;border-radius:14px;background:" + (nutLt ? "rgba(154,91,19,.10)" : "rgba(224,169,79,.12)") + ";border:1.5px solid " + (nutLt ? "rgba(154,91,19,.38)" : "rgba(224,169,79,.45)") + ";margin-bottom:12px";
+    modeNut.innerHTML = '<div style="font-size:13px;font-weight:900;color:' + (nutLt ? "#9A5B13" : "#E0A94F") + ';margin-bottom:4px">🔥 F45 본 운동 + 5×5 스트렝스 병행 회복</div>'
       + '<div style="font-size:12px;line-height:1.55;color:var(--ink)">F45 본 수업에 고중량 5×5를 함께 소화하는 중입니다. 피로가 겹치지 않게 <b>탄수화물·단백질 회복량</b>을 넉넉히 챙기고, 본 수업 강도가 높은 날은 무리한 증량보다 <b>수분·수면 회복</b>을 우선하세요.</div>';
   } else {
-    modeNut.style.cssText = "padding:12px 13px;border-radius:14px;background:rgba(96,165,250,.12);border:1.5px solid rgba(96,165,250,.45);margin-bottom:12px";
-    modeNut.innerHTML = '<div style="font-size:13px;font-weight:900;color:#60a5fa;margin-bottom:4px">🌿 F45 본 운동 + 기본 근력 영양</div>'
+    modeNut.style.cssText = "padding:12px 13px;border-radius:14px;background:" + (nutLt ? "rgba(29,78,216,.08)" : "rgba(96,165,250,.12)") + ";border:1.5px solid " + (nutLt ? "rgba(29,78,216,.35)" : "rgba(96,165,250,.45)") + ";margin-bottom:12px";
+    modeNut.innerHTML = '<div style="font-size:13px;font-weight:900;color:' + (nutLt ? "#1d4ed8" : "#60a5fa") + ';margin-bottom:4px">🌿 F45 본 운동 + 기본 근력 영양</div>'
       + '<div style="font-size:12px;line-height:1.55;color:var(--ink)">F45 본 수업에 스쿼트 기본기만 가볍게 더하는 단계입니다. 무리한 증량 식단보다 <b>수분·단백질 기본량과 충분한 수면</b>으로 컨디션을 유지하세요.</div>';
   }
   box.appendChild(modeNut);
@@ -7153,10 +7164,11 @@ function renderCal(){
     if(k.indexOf(mk + "-") === 0) monthDone++;
   }
 
+  var calLt = document.documentElement.getAttribute("data-theme") === "light";
   var modeCalTag = el("div");
   modeCalTag.style.cssText = isBeginner()
-    ? "padding:8px 11px;border-radius:10px;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.4);color:#60a5fa;font-size:11.5px;font-weight:800;margin-bottom:8px"
-    : "padding:8px 11px;border-radius:10px;background:rgba(224,169,79,.12);border:1px solid rgba(224,169,79,.4);color:#E0A94F;font-size:11.5px;font-weight:800;margin-bottom:8px";
+    ? ("padding:8px 11px;border-radius:10px;background:" + (calLt ? "rgba(29,78,216,.08)" : "rgba(96,165,250,.12)") + ";border:1px solid " + (calLt ? "rgba(29,78,216,.35)" : "rgba(96,165,250,.4)") + ";color:" + (calLt ? "#1d4ed8" : "#60a5fa") + ";font-size:11.5px;font-weight:800;margin-bottom:8px")
+    : ("padding:8px 11px;border-radius:10px;background:" + (calLt ? "rgba(154,91,19,.09)" : "rgba(224,169,79,.12)") + ";border:1px solid " + (calLt ? "rgba(154,91,19,.35)" : "rgba(224,169,79,.4)") + ";color:" + (calLt ? "#9A5B13" : "#E0A94F") + ";font-size:11.5px;font-weight:800;margin-bottom:8px");
   modeCalTag.textContent = isBeginner() ? "🌿 BASIC 모드 전용 캘린더" : "🔥 STRENGTH (5×5) 모드 전용 캘린더";
   box.appendChild(modeCalTag);
 
@@ -8257,9 +8269,10 @@ function refreshTeamBar(force){
       var myRow = null;
       for(var ri=0;ri<rows.length;ri++){ if(rows[ri].isMe){ myRow = rows[ri]; break; } }
       if(myRow && myRow.cheers > 0){
+        var barLt = document.documentElement.getAttribute("data-theme") === "light";
         cheerBadge = myRow.coachCheered
-          ? ' · <span style="color:#fcd34d;font-weight:800">🏅 이코치 응원</span>'
-          : ' · <span style="color:#fb923c;font-weight:800">🔥 응원 ' + myRow.cheers + '</span>';
+          ? (' · <span style="color:' + (barLt ? "#9A5B13" : "#fcd34d") + ';font-weight:800">🏅 이코치 응원</span>')
+          : (' · <span style="color:' + (barLt ? "#c2410c" : "#fb923c") + ';font-weight:800">🔥 응원 ' + myRow.cheers + '</span>');
         try{
           var seenKey = "f45_seen_cheer_" + ti;
           var prevSeen = Number(localStorage.getItem(seenKey) || "0");
@@ -8516,13 +8529,14 @@ function renderTeamBoard(){
           lf.appendChild(el("b",null, nmTxt));
           lf.appendChild(el("span",null, (it.lifts.join(" · ") || "스트랭스") + (it.volKg ? " · " + fmtW(it.volKg) + " 볼륨" : "")));
           if(it.isMe && it.coachCheered){
+            var tbLt2 = document.documentElement.getAttribute("data-theme") === "light";
             var cBadge = el("div",null,"🏅 이코치가 항상 응원하고 있습니다!");
-            cBadge.style.cssText = "display:inline-block;margin-top:4px;padding:3px 8px;border-radius:8px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.38);color:#fcd34d;font-size:11.5px;font-weight:800;width:fit-content";
+            cBadge.style.cssText = "display:inline-block;margin-top:4px;padding:3px 8px;border-radius:8px;background:" + (tbLt2 ? "rgba(154,91,19,.1)" : "rgba(251,191,36,.14)") + ";border:1px solid " + (tbLt2 ? "rgba(154,91,19,.35)" : "rgba(251,191,36,.38)") + ";color:" + (tbLt2 ? "#9A5B13" : "#fcd34d") + ";font-size:11.5px;font-weight:800;width:fit-content";
             lf.appendChild(cBadge);
           }
           if(it.isMe && it.cheererNames && it.cheererNames.length){
             var mCheer = el("span",null,"💬 " + it.cheererNames.map(function(n){ return n + "님"; }).join(", ") + " 응원");
-            mCheer.style.color = "#fb923c";
+            mCheer.style.color = (document.documentElement.getAttribute("data-theme") === "light") ? "#c2410c" : "#fb923c";
             lf.appendChild(mCheer);
           }
           var btn = el("button","tb-btn" + (it.cheered ? " on" : ""), "🔥 " + it.cheers);
@@ -10775,10 +10789,11 @@ function renderColl(){
       tbKeys.forEach(function(wk){
         var b = tbMap[wk];
         if(!b) return;
+        var bLt = document.documentElement.getAttribute("data-theme") === "light";
         var row = el("div");
-        row.style.cssText = "padding:11px 13px;border-radius:12px;border:1px solid rgba(245,196,81,.38);background:rgba(245,196,81,.1);margin-bottom:8px";
+        row.style.cssText = "padding:11px 13px;border-radius:12px;border:1px solid " + (bLt ? "rgba(154,91,19,.35)" : "rgba(245,196,81,.38)") + ";background:" + (bLt ? "rgba(154,91,19,.09)" : "rgba(245,196,81,.1)") + ";margin-bottom:8px";
         var tt = el("div",null,"🏆 " + (b.title || "주간 팀 챌린지 달성") + " (" + String(wk).slice(5) + "주)");
-        tt.style.cssText = "font-size:13px;font-weight:800;color:#fcd34d;margin-bottom:4px";
+        tt.style.cssText = "font-size:13px;font-weight:800;color:" + (bLt ? "#9A5B13" : "#fcd34d") + ";margin-bottom:4px";
         var td = el("div",null,"내 기여 " + Number(b.myKg||0).toLocaleString() + (b.unit || " kg") + " · 기여도 " + Number(b.pct||0) + "% (전체 " + Number(b.totalKg||0).toLocaleString() + (b.unit || " kg") + ")");
         td.style.cssText = "font-size:12px;color:var(--ink);opacity:.92";
         row.appendChild(tt); row.appendChild(td);
