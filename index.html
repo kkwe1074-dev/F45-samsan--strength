@@ -3003,6 +3003,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
+var APP_VER = "2.9.6";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", lifts: P+"lifts", ses: P+"ses",
@@ -13079,6 +13080,17 @@ function boot(){
 }
 
 boot();
+
+/* 새 버전으로 열렸을 때 한 번만, 잠깐 떴다 사라지는 알림 (처음 설치 때는 띄우지 않음) */
+(function(){
+  try{
+    var seen = ls(P + "appver", "");
+    if(seen && seen !== APP_VER){
+      setTimeout(function(){ toast("✨ 새 버전으로 업데이트됐어요 (" + APP_VER + ")"); }, 900);
+    }
+    put(P + "appver", APP_VER);
+  }catch(e){}
+})();
 
 /* 홈 화면 앱으로 열 때 인터넷이 없어도 화면이 뜨도록, 화면 파일을 기기에 담아 둡니다.
    (https 로 열었을 때만 동작하고, 안 되면 조용히 넘어갑니다) */
