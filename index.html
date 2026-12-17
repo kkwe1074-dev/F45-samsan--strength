@@ -3004,7 +3004,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.18";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.19";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4451,13 +4451,70 @@ function renderAdminDash(force){
       if(onTap) c.onclick = onTap;
       return c;
     }
+    function openTodayListModal(kind){
+      var m = el("div","modal"); m.style.zIndex = "10025";
+      var b = el("div","modal-box"); b.style.maxWidth = "440px";
+      var isPres = kind === "pres";
+      var ttl = isPres ? ("🔥 오늘 운동 중 · 완료 (" + presRows.length + "명)") : ("📅 오늘 예정 회원 (" + schedObj.count + "명)");
+      var hd = el("div",null);
+      hd.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px";
+      var tEl = el("div","modal-t", ttl); tEl.style.margin = "0";
+      var xB = el("button",null,"✕"); xB.type = "button";
+      xB.style.cssText = "width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:14px;cursor:pointer";
+      xB.onclick = function(){ m.remove(); };
+      hd.appendChild(tEl); hd.appendChild(xB);
+      b.appendChild(hd);
+      var listBox = el("div",null);
+      listBox.style.cssText = "display:flex;flex-direction:column;gap:6px;max-height:58vh;overflow-y:auto";
+      if(isPres){
+        if(!presRows.length){
+          listBox.appendChild(el("div","hintline","오늘 아직 운동을 시작한 회원이 없어요."));
+        } else {
+          presRows.forEach(function(p){
+            var row = el("div",null);
+            row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2)";
+            var info = el("div",null);
+            info.style.cssText = "font-size:13px;font-weight:800;color:var(--ink)";
+            info.textContent = (p.name || p.email || "회원") + "님 · " + (p.completed ? "운동 완료" : ("진행 중" + (p.lift ? " (" + p.lift + ")" : "")));
+            var btn = el("button",null,"응원·쪽지"); btn.type = "button";
+            btn.style.cssText = "padding:6px 10px;border-radius:8px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.14);color:#E0A94F;font-size:11.5px;font-weight:800;cursor:pointer;flex-shrink:0";
+            btn.onclick = function(){ m.remove(); openAdminNoteModal(p.email, p.name || p.email); };
+            row.appendChild(info); row.appendChild(btn);
+            listBox.appendChild(row);
+          });
+        }
+      } else {
+        if(!schedObj.names || !schedObj.names.length){
+          listBox.appendChild(el("div","hintline","오늘 예정된 회원이 없어요."));
+        } else {
+          schedObj.names.forEach(function(s){
+            var row = el("div",null);
+            row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2)";
+            var info = el("div",null);
+            info.style.cssText = "font-size:13px;font-weight:800;color:var(--ink)";
+            info.textContent = (s.name || s.email || "회원") + "님";
+            var btn = el("button",null,"쪽지"); btn.type = "button";
+            btn.style.cssText = "padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:11.5px;font-weight:800;cursor:pointer;flex-shrink:0";
+            btn.onclick = function(){ m.remove(); openAdminNoteModal(s.email, s.name || s.email); };
+            row.appendChild(info); row.appendChild(btn);
+            listBox.appendChild(row);
+          });
+        }
+      }
+      b.appendChild(listBox);
+      var closeRow = el("div","modal-acts"); closeRow.style.marginTop = "12px";
+      var cb2 = el("button","m-ok","닫기"); cb2.onclick = function(){ m.remove(); };
+      closeRow.appendChild(cb2);
+      b.appendChild(closeRow);
+      m.appendChild(b);
+      m.onclick = function(e){ if(e.target === m) m.remove(); };
+      document.body.appendChild(m);
+    }
     grid.appendChild(mkStat("오늘 예정", schedObj.count + "명", "#E0A94F", function(){
-      var tc = document.getElementById("admTodayCard");
-      if(tc) tc.scrollIntoView({ behavior:"smooth", block:"center" });
+      openTodayListModal("sched");
     }));
     grid.appendChild(mkStat("오늘 운동", presRows.length + "명", "#34D399", function(){
-      var tc = document.getElementById("admTodayCard");
-      if(tc) tc.scrollIntoView({ behavior:"smooth", block:"center" });
+      openTodayListModal("pres");
     }));
     grid.appendChild(mkStat("등록 회원", progRows.length + "명", "var(--ink)", function(){
       openAdminAllMembersModal(progRows);
