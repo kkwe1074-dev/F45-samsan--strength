@@ -3327,7 +3327,8 @@ function applyRmPct(v){
       if(tl2 && tl2.items && tl2.items[L.id] && !doneCount(tl2.items[L.id])) tl2.items[L.id].w = m.w;
     }
   });
-  if(getLog(todayIso())) saveLog(getLog(todayIso()));
+  var lgT = getLog(todayIso());
+  if(lgT){ if(!isBeginner()) lgT.rmp = rmPct(); saveLog(lgT); }
   saveMoves(); render(); renderSettings();
   toast("1RM의 " + rmPct() + "%로 훈련 무게를 다시 잡았습니다.");
 }
@@ -3441,6 +3442,8 @@ function applyPlanAtStart(){
       if(mm.rm && (!mm.appl || mm.appl.d !== t || mm.appl.rm !== mm.rm || mm.appl.p !== rmPct())){
         mm.appl = { d: t, rm: mm.rm, p: rmPct() }; saveMoves();
       }
+      var lg2 = getLog(t);
+      if(lg2 && mm.rm && lg2.rmp !== rmPct()){ lg2.rmp = rmPct(); saveLog(lg2); }
     }
   });
   if(changed) saveLog(ensureLog());
@@ -3701,11 +3704,12 @@ function ensureLog(){
   var t = todayIso();
   var l = getLog(t);
   var curM = isBeginner() ? "beginner" : "experienced";
-  if(!l){ l = { ses: cur, mode: curM, items:{} }; put(K.log(t), l); }
+  if(!l){ l = { ses: cur, mode: curM, items:{} }; if(!isBeginner()) l.rmp = rmPct(); put(K.log(t), l); }
   else{
     if(!l.items) l.items = {};
     if(!l.ses) l.ses = cur;
     if(!l.mode){ l.mode = curM; put(K.log(t), l); }
+    if(!isBeginner() && !l.rmp) l.rmp = rmPct();
   }
   return l;
 }
@@ -6881,6 +6885,13 @@ function renderHistory(){
     hd.appendChild(document.createTextNode(item.isToday ? "오늘" : k.slice(5).replace("-","/")));
     var durSec = Number(l.dur) || Number(l.acc) || 0;
     hd.appendChild(el("span",null, ids.length + "종목" + (durSec ? " · 운동 " + fmtDur(durSec) : "")));
+    if(l.rmp && !(l.mode === "beginner")){
+      var rchip = rmLevel(Number(l.rmp));
+      var cIcon = rchip.v === 65 ? "🟢" : (rchip.v === 70 ? "🟡" : "🔴");
+      var chip = el("i","histrm", cIcon + " " + rchip.name + " " + rchip.v + "%");
+      chip.style.cssText = "font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);background:var(--card2)";
+      hd.appendChild(chip);
+    }
     var acts = el("div","hist-acts");
     (function(dayKey, isToday){
       if(histEditMode){
