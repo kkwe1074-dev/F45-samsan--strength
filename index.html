@@ -1656,6 +1656,7 @@ window.F45Allow = {
         email: v.email || d.id,
         name: String(v.name || "").trim(),
         phone: String(v.phone || "").trim(),
+        role: v.role === "guest" ? "guest" : "member",
         ignoredName: String(v.ignoredName || "").trim(),
         ignoredPhone: String(v.ignoredPhone || "").trim(),
         paused: !!(v.paused || isExp),
@@ -1696,12 +1697,12 @@ window.F45Allow = {
     if (phone !== undefined) upd.ignoredPhone = String(phone || "").trim();
     await updateDoc(doc(db, COLL, e), upd);
   },
-  add: async function(email, name, phone, days){
+  add: async function(email, name, phone, days, role){
     const e = String(email || "").trim().toLowerCase();
     const n = String(name || "").trim();
     const p = String(phone || "").trim();
     if (!e || e.indexOf("@") < 0) throw new Error("bad-email");
-    const data = { email: e, addedAt: Date.now(), paused: false };
+    const data = { email: e, addedAt: Date.now(), paused: false, role: role === "guest" ? "guest" : "member" };
     if (n) data.name = n;
     if (p) data.phone = p;
     const dNum = Number(days || 0);
@@ -1714,7 +1715,7 @@ window.F45Allow = {
       data.expiresAt = null;
     }
     await setDoc(doc(db, COLL, e), data);
-    return { email: e, name: n, phone: p, expiresAt: data.expiresAt };
+    return { email: e, name: n, phone: p, role: data.role, expiresAt: data.expiresAt };
   },
   setExpiry: async function(email, days){
     const e = String(email || "").trim().toLowerCase();
@@ -1730,7 +1731,7 @@ window.F45Allow = {
     await setDoc(doc(db, COLL, e), { expiresAt: exp, paused: false, updatedAt: Date.now() }, { merge: true });
     return exp;
   },
-  update: async function(oldEmail, newEmail, newName, newPhone){
+  update: async function(oldEmail, newEmail, newName, newPhone, role){
     const oe = String(oldEmail || "").trim().toLowerCase();
     const ne = String(newEmail || "").trim().toLowerCase();
     const nn = String(newName || "").trim();
@@ -1738,11 +1739,12 @@ window.F45Allow = {
     if (!ne || ne.indexOf("@") < 0) throw new Error("bad-email");
     const upd = { email: ne, name: nn, updatedAt: Date.now() };
     if (newPhone !== undefined) upd.phone = np;
+    if (role !== undefined) upd.role = role === "guest" ? "guest" : "member";
     await setDoc(doc(db, COLL, ne), upd, { merge: true });
     if (oe && oe !== ne) {
       await deleteDoc(doc(db, COLL, oe));
     }
-    return { email: ne, name: nn, phone: np };
+    return { email: ne, name: nn, phone: np, role: upd.role };
   },
   setPaused: async function(email, paused){
     const e = String(email || "").trim().toLowerCase();
@@ -3198,7 +3200,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.68";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.69";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -14159,6 +14161,20 @@ function renderSettings(){
     ap.type = "tel"; ap.autocomplete = "tel";
     ap.className = "agin"; ap.placeholder = "전화번호 (선택 · 010-0000-0000)";
     ac.appendChild(ap);
+    var addRole = "member";
+    var roleBox = el("div");
+    roleBox.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 6px";
+    var rMemBtn = el("button","allowdel","🏋️ 회원"); rMemBtn.type = "button";
+    var rGstBtn = el("button","allowdel","🤝 지인"); rGstBtn.type = "button";
+    function syncRoleUI(){
+      rMemBtn.style.cssText = addRole === "member" ? "color:#fff;border-color:#e63946;background:rgba(230,57,70,.22)" : "";
+      rGstBtn.style.cssText = addRole === "guest" ? "color:#93C5FD;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.16)" : "";
+    }
+    rMemBtn.onclick = function(){ addRole = "member"; syncRoleUI(); };
+    rGstBtn.onclick = function(){ addRole = "guest"; syncRoleUI(); };
+    syncRoleUI();
+    roleBox.appendChild(rMemBtn); roleBox.appendChild(rGstBtn);
+    ac.appendChild(roleBox);
     var addDays = 0;
     var durBox = el("div");
     durBox.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px";
@@ -14207,6 +14223,28 @@ function renderSettings(){
     asearch.placeholder = "등록된 회원 검색 (이름 · 이메일)";
     asearch.style.marginTop = "8px";
     ac.appendChild(asearch);
+    var roleFilter = "all";
+    var fBar = el("div");
+    fBar.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 4px";
+    var fAll = el("button","allowdel","전체"); fAll.type = "button";
+    var fMem = el("button","allowdel","🏋️ 회원"); fMem.type = "button";
+    var fGst = el("button","allowdel","🤝 지인"); fGst.type = "button";
+    function syncFilterUI(){
+      var tot = allowRows.length;
+      var mCnt = allowRows.filter(function(it){ return it.role !== "guest"; }).length;
+      var gCnt = tot - mCnt;
+      fAll.textContent = "전체 (" + tot + ")";
+      fMem.textContent = "🏋️ 회원 (" + mCnt + ")";
+      fGst.textContent = "🤝 지인 (" + gCnt + ")";
+      fAll.style.cssText = roleFilter === "all" ? "color:#fff;border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.12)" : "";
+      fMem.style.cssText = roleFilter === "member" ? "color:#fff;border-color:#e63946;background:rgba(230,57,70,.22)" : "";
+      fGst.style.cssText = roleFilter === "guest" ? "color:#93C5FD;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.16)" : "";
+    }
+    fAll.onclick = function(){ roleFilter = "all"; renderAllowRows(); };
+    fMem.onclick = function(){ roleFilter = "member"; renderAllowRows(); };
+    fGst.onclick = function(){ roleFilter = "guest"; renderAllowRows(); };
+    fBar.appendChild(fAll); fBar.appendChild(fMem); fBar.appendChild(fGst);
+    ac.appendChild(fBar);
     var alist = el("div");
     ac.appendChild(alist);
     box.appendChild(ac);
@@ -14216,13 +14254,17 @@ function renderSettings(){
     var userNamesMap = {};
     function renderAllowRows(){
       clearNode(alist);
+      syncFilterUI();
       var q = String(asearch.value || "").trim().toLowerCase();
-      var filt = q ? allowRows.filter(function(it){
+      var filt = allowRows.filter(function(it){
+        if(roleFilter === "member" && it.role === "guest") return false;
+        if(roleFilter === "guest" && it.role !== "guest") return false;
+        if(!q) return true;
         var up = userNamesMap[String(it.email || "").toLowerCase()] || {};
         var un = up.name || "";
         var uph = up.phone || "";
         return (it.name || "").toLowerCase().indexOf(q) >= 0 || (it.email || "").toLowerCase().indexOf(q) >= 0 || (it.phone || "").toLowerCase().indexOf(q) >= 0 || un.toLowerCase().indexOf(q) >= 0 || uph.toLowerCase().indexOf(q) >= 0;
-      }) : allowRows;
+      });
       if(!allowRows.length){ alist.appendChild(el("div","hintline","아직 등록된 이메일이 없습니다.")); return; }
       if(!filt.length){ alist.appendChild(el("div","hintline","검색 결과가 없습니다.")); return; }
       filt.forEach(function(item){
@@ -14256,13 +14298,21 @@ function renderSettings(){
         }
         var nmRow = el("div","allowname");
         nmRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%";
+        var nmLeft = el("div");
+        nmLeft.style.cssText = "display:flex;align-items:center;gap:6px;min-width:0;flex:1";
         var nmTxt = document.createElement("span");
         nmTxt.textContent = (name || mail);
         nmTxt.style.cssText = "font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+        var isGuest = item.role === "guest";
+        var rBadge = document.createElement("span");
+        rBadge.textContent = isGuest ? "🤝 지인" : "🏋️ 회원";
+        rBadge.style.cssText = "font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:999px;white-space:nowrap;flex-shrink:0;" + (isGuest ? "color:#93C5FD;background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.4)" : "color:#fca5a5;background:rgba(230,57,70,.14);border:1px solid rgba(230,57,70,.35)");
+        nmLeft.appendChild(nmTxt);
+        nmLeft.appendChild(rBadge);
         var stSp = document.createElement("span");
         stSp.style.cssText = "font-size:11px;font-weight:700;color:" + expColor + ";white-space:nowrap;flex-shrink:0";
         stSp.textContent = expLabel;
-        nmRow.appendChild(nmTxt);
+        nmRow.appendChild(nmLeft);
         nmRow.appendChild(stSp);
         info.appendChild(nmRow);
         info.appendChild(el("div","allowmail", mail + (phone ? (" · " + phone) : "")));
@@ -14311,12 +14361,24 @@ function renderSettings(){
           var inN = document.createElement("input"); inN.className = "agin"; inN.placeholder = "회원 이름"; inN.value = name || "";
           var inE = document.createElement("input"); inE.className = "agin"; inE.placeholder = "이메일 주소"; inE.value = mail || "";
           var inP = document.createElement("input"); inP.className = "agin"; inP.type = "tel"; inP.placeholder = "전화번호 (선택)"; inP.value = phone || "";
+          var edRole = item.role === "guest" ? "guest" : "member";
+          var edRBox = el("div"); edRBox.style.cssText = "display:flex;gap:6px";
+          var edRM = el("button","allowdel","🏋️ 회원"); edRM.type = "button"; edRM.style.flex = "1";
+          var edRG = el("button","allowdel","🤝 지인"); edRG.type = "button"; edRG.style.flex = "1";
+          function syncEdRole(){
+            edRM.style.cssText = "flex:1;" + (edRole === "member" ? "color:#fff;border-color:#e63946;background:rgba(230,57,70,.22)" : "");
+            edRG.style.cssText = "flex:1;" + (edRole === "guest" ? "color:#93C5FD;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.16)" : "");
+          }
+          edRM.onclick = function(){ edRole = "member"; syncEdRole(); };
+          edRG.onclick = function(){ edRole = "guest"; syncEdRole(); };
+          syncEdRole();
+          edRBox.appendChild(edRM); edRBox.appendChild(edRG);
           var act = el("div"); act.style.display = "flex"; act.style.gap = "8px";
           var bSave = el("button","btn","저장"); bSave.type = "button"; bSave.style.flex = "1";
           var bCan = el("button","allowdel","취소"); bCan.type = "button"; bCan.style.flex = "1";
           bSave.onclick = function(){
             bSave.disabled = true;
-            window.F45Allow.update(mail, inE.value, inN.value, inP.value).then(function(){
+            window.F45Allow.update(mail, inE.value, inN.value, inP.value, edRole).then(function(){
               toast("명단을 수정했습니다.");
               drawAllow();
             }).catch(function(e){
@@ -14326,7 +14388,7 @@ function renderSettings(){
           };
           bCan.onclick = function(){ renderAllowRows(); };
           act.appendChild(bCan); act.appendChild(bSave);
-          row.appendChild(inN); row.appendChild(inE); row.appendChild(inP); row.appendChild(act);
+          row.appendChild(inN); row.appendChild(inE); row.appendChild(inP); row.appendChild(edRBox); row.appendChild(act);
         };
         var lk = el("button","allowdel", item.paused ? "해제" : "잠금");
         lk.type = "button";
@@ -14437,7 +14499,7 @@ function renderSettings(){
         if(!m){ failN++; continue; }
         var mail = m[0].toLowerCase();
         var nm = lines[i].replace(m[0], "").replace(/[,/|<>]/g, " ").trim();
-        try{ await window.F45Allow.add(mail, nm); okN++; }catch(e){ failN++; }
+        try{ await window.F45Allow.add(mail, nm, "", 0, addRole); okN++; }catch(e){ failN++; }
       }
       bb.disabled = false; bb.textContent = "여러 명 일괄 추가";
       if(okN > 0){ bulk.value = ""; toast(okN + "명 추가 완료" + (failN ? " (" + failN + "건 건너뜀)" : "")); drawAllow(); }
@@ -14527,11 +14589,12 @@ function renderSettings(){
       var p = String(ap.value || "").trim();
       if(!v || v.indexOf("@") < 0){ toast("이메일 주소를 정확히 적어 주세요."); return; }
       ab.textContent = "추가 중…";
-      window.F45Allow.add(v, n, p, addDays).then(function(added){
+      window.F45Allow.add(v, n, p, addDays, addRole).then(function(added){
         an.value = "";
         ai.value = "";
         ap.value = "";
         addDays = 0; syncDurUI();
+        addRole = "member"; syncRoleUI();
         ab.textContent = "명단에 추가";
         toast((added.name ? added.name + " (" + added.email + ")" : added.email) + " 을 명단에 넣었습니다.");
         drawAllow();
