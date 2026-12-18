@@ -1124,12 +1124,12 @@ html[data-theme="light"] .notice-hero{border-color:rgba(217,59,18,.38);backgroun
 .startbtn.f45.rm6 .sub{color:#F5B342}
 .startbtn.f45::before{content:"";position:absolute;inset:-10px;border-radius:50%;pointer-events:none;
   border:2.5px solid transparent;border-top-color:rgba(var(--pulse),.95);border-bottom-color:rgba(var(--pulse),.95);
-  animation:spinDial 16s linear infinite}
+  animation:spinDial 6s linear infinite}
 .startbtn.f45::after{content:"";position:absolute;inset:6px;border-radius:50%;pointer-events:none;
   border:1.5px solid transparent;border-top-color:rgba(255,255,255,.26)}
 @keyframes spinDial{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){
-  .startbtn,.startbtn.f45,.startbtn.f45::before,.startbtn.f45::after{animation:none}
+  .startbtn,.startbtn.f45,.startbtn.f45::after{animation:none}
 }
 .focus{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
 .focus.on{display:block}
@@ -3086,7 +3086,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.62";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.63";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -12839,14 +12839,14 @@ function renderSettings(){
     var n = Math.max(1, ((S.cyc && S.cyc.num) || 1) - 1);
     S.cyc.num = n;
     S.cyc.origin = addDaysIso(S.cyc.start, -(n - 1) * cycleSpan());
-    saveCycle(); render(); renderSettings();
+    put(K.cyc, S.cyc); render(); renderSettings();
     toast("현재 진행 사이클을 " + n + "번째로 맞췄습니다.");
   };
   cp.onclick = function(){
     var n = ((S.cyc && S.cyc.num) || 1) + 1;
     S.cyc.num = n;
     S.cyc.origin = addDaysIso(S.cyc.start, -(n - 1) * cycleSpan());
-    saveCycle(); render(); renderSettings();
+    put(K.cyc, S.cyc); render(); renderSettings();
     toast("현재 진행 사이클을 " + n + "번째로 맞췄습니다.");
   };
   cycCtrl.appendChild(cm); cycCtrl.appendChild(cv); cycCtrl.appendChild(cp);
