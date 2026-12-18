@@ -944,13 +944,13 @@ html[data-theme="light"] .seg button.on.mexp small{color:#8A5C18}
 .unitpick button.on{background:var(--accent);color:#fff}
 
 /* settings screen */
-#settings{display:none;max-width:600px;margin:0 auto;padding:env(safe-area-inset-top,0px) 15px calc(40px + env(safe-area-inset-bottom,0px))}
+#settings{display:none;max-width:600px;margin:0 auto;padding:0 15px calc(40px + env(safe-area-inset-bottom,0px))}
 body.settings-open,html:has(body.settings-open){overflow-y:auto!important}
 body.settings-open .wrap{display:none}
 body.settings-open .timer-dock{display:none}
 body.settings-open #settings{display:block}
 body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-.sethead{display:flex;align-items:center;gap:10px;padding:16px 0 6px}
+.sethead{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 10px}
 .back{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;display:flex;align-items:center;justify-content:center}
 .sethead b{font-size:16px;font-weight:900;letter-spacing:-.5px}
 .setcard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:4px 14px;margin-top:9px}
@@ -3045,7 +3045,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.34";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.35";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
