@@ -45,10 +45,10 @@ html[data-theme="light"]{
   --rest:#14657A; --rest-soft:#CFE2E7; --rest-line:#7FAFBC;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+html,body{margin:0;padding:0;max-width:100%}
 html{background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;
-  -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+  overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none;padding:0}
 input,select,textarea{-webkit-appearance:none;appearance:none;border-radius:0}
@@ -3086,7 +3086,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.61";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.62";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4920,8 +4920,8 @@ function render(){
 }
 function syncScrollLock(){
   try{
-    document.documentElement.style.overflowY = "auto";
-    document.body.style.overflowY = "auto";
+    document.documentElement.style.overflow = "";
+    document.body.style.overflowY = "";
   }catch(e){}
 }
 window.addEventListener("resize", syncScrollLock);
