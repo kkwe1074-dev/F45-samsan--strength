@@ -1919,10 +1919,12 @@ window.F45PRs = {
     const ref = doc(db, "strength_prs", key);
     const snap = await getDoc(ref);
     const prev = snap.exists() ? (snap.data() || {}) : {};
+    let allowNm = "";
+    try { allowNm = String(localStorage.getItem("f45_allow_name") || "").trim(); } catch(_){}
     await setDoc(ref, {
       date: d,
       email: email,
-      name: String((p && p.name) || email.split("@")[0]).trim(),
+      name: String(allowNm || (p && p.name) || email.split("@")[0]).trim(),
       liftId: lid,
       liftName: String((p && p.liftName) || lid).trim(),
       weightText: String((p && p.weightText) || "").trim(),
@@ -1933,16 +1935,32 @@ window.F45PRs = {
     return true;
   },
   listToday: async function(){
-    const snap = await getDocs(collection(db, "strength_prs"));
+    const [snap, allowSnap] = await Promise.all([
+      getDocs(collection(db, "strength_prs")),
+      getDocs(collection(db, COLL)).catch(function(){ return null; })
+    ]);
+    const allowNames = {};
+    if(allowSnap){
+      allowSnap.forEach(function(ds){
+        const ad = ds.data() || {};
+        const em = String(ds.id || ad.email || "").trim().toLowerCase();
+        const nm = String(ad.name || "").trim();
+        if(em && nm) allowNames[em] = nm;
+      });
+    }
     const now = Date.now();
     const rows = [];
     snap.forEach(function(docSnap){
       const x = docSnap.data() || {};
       const ca = Number(x.createdAt || 0);
       if(ca > 0 && (now - ca) < 86400000){
+        const em = String(x.email || "").trim().toLowerCase();
+        const idPart = em ? em.split("@")[0] : "";
+        const rawName = String(x.name || "").trim();
+        const dispName = allowNames[em] || (rawName && rawName !== idPart ? rawName : "") || rawName || "회원";
         rows.push({
           id: docSnap.id,
-          name: x.name || "회원",
+          name: dispName,
           liftName: x.liftName || "",
           weightText: x.weightText || "",
           claps: Number(x.claps || 0),
@@ -3059,7 +3077,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.56";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.57";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -6265,7 +6283,9 @@ function toggleSet(id, idx){
   if(!was){
     var hitPr = isRmWeek() ? !!it.pr : (prevBestW > 0 && Number(it.w) > prevBestW);
     if(hitPr && window.F45PRs){
-      var uName = (S.name && String(S.name).trim()) ? String(S.name).trim() : ((window.F45AUTH && window.F45AUTH.email) ? window.F45AUTH.email.split("@")[0] : "회원");
+      var allowNm = "";
+      try { allowNm = String(localStorage.getItem("f45_allow_name") || "").trim(); } catch(_){}
+      var uName = allowNm || ((S.name && String(S.name).trim()) ? String(S.name).trim() : ((window.F45AUTH && window.F45AUTH.email) ? window.F45AUTH.email.split("@")[0] : "회원"));
       window.F45PRs.publish({
         date: todayIso(),
         liftId: id,
