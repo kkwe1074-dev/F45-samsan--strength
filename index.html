@@ -1082,22 +1082,24 @@ html[data-theme="light"] .notice-hero{border-color:rgba(217,59,18,.38);backgroun
 .startbtn:active{transform:translateY(1px)}
 .postpone-btn{display:block;width:100%;margin:8px 0 6px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;text-align:center}
 .postpone-btn:active{transform:translateY(1px)}
+.subact-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 6px}
+.subact-row .postpone-btn{margin:0;padding:10px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp-days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 12px}
 .pp-day{padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:700;cursor:pointer;text-align:center}
 .pp-day.on{border-color:var(--red);background:rgba(230,57,70,.18);color:#ff858d}
 
-.startbtn.f45{--pulse:255,59,74;background:#0B0B0C;background-image:none;
-  border:1px solid rgba(var(--pulse),.55);box-shadow:var(--shadow-card),0 0 18px 2px rgba(var(--pulse),.18)}
+.startbtn.f45{--pulse:228,0,43;background:linear-gradient(180deg,#E4002B 0%,#9A0822 100%);
+  border:1px solid rgba(255,95,110,.78);box-shadow:0 8px 26px rgba(228,0,43,.34),var(--shadow-card)}
 .startbtn.f45 .amt,.startbtn.f45 b,.startbtn.f45 .sub{position:relative;z-index:2}
-.startbtn.f45 .amt{font-family:"Barlow Condensed",var(--sans);font-size:13px;font-weight:700;letter-spacing:2.2px;color:#FF3B4A;line-height:1;text-transform:uppercase;
+.startbtn.f45 .amt{font-family:"Barlow Condensed",var(--sans);font-size:13.5px;font-weight:800;letter-spacing:2.4px;color:rgba(255,255,255,.92);line-height:1;text-transform:uppercase;
   opacity:1;margin-top:0}
-.startbtn.f45 b{font-family:"Black Han Sans",var(--sans);font-size:23px;font-weight:400;letter-spacing:.5px;line-height:1.18;
-  font-style:normal;color:#fff;margin-top:5px;position:relative}
-.startbtn.f45 .sub{font-family:var(--sans);font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:rgba(255,255,255,.62);margin-top:3px}
-.startbtn.f45.bgn{--pulse:96,150,222}
-.startbtn.f45.bgn .amt{color:#77A9E8}
-.startbtn.f45.rm6{--pulse:245,179,66;border-color:rgba(245,179,66,.55)}
-.startbtn.f45.rm6 .amt{color:#F5B342}
+.startbtn.f45 b{font-family:"Black Han Sans",var(--sans);font-size:24px;font-weight:400;letter-spacing:.5px;line-height:1.18;
+  font-style:normal;color:#fff;margin-top:5px;position:relative;text-shadow:0 2px 8px rgba(0,0,0,.28)}
+.startbtn.f45 .sub{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:1.4px;color:rgba(255,255,255,.82);margin-top:3px}
+.startbtn.f45.bgn{--pulse:59,130,246;background:linear-gradient(180deg,#3B82F6 0%,#1D4ED8 100%);border-color:rgba(147,197,253,.72);box-shadow:0 8px 26px rgba(59,130,246,.32),var(--shadow-card)}
+.startbtn.f45.bgn .amt{color:rgba(255,255,255,.92)}
+.startbtn.f45.rm6{--pulse:245,158,11;background:linear-gradient(180deg,#F59E0B 0%,#B45309 100%);border-color:rgba(253,224,71,.72);box-shadow:0 8px 26px rgba(245,158,11,.32),var(--shadow-card)}
+.startbtn.f45.rm6 .amt{color:rgba(255,255,255,.92)}
 .startbtn.f45::after{content:"";position:absolute;top:-20%;left:-55%;width:34%;height:140%;pointer-events:none;
   background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.40),rgba(255,255,255,0));
   transform:skewX(-20deg);animation:btnSweep 2.6s cubic-bezier(.45,0,.55,1) infinite}
@@ -1228,8 +1230,8 @@ html[data-theme="light"] .modepick button.madm b{color:#047857}
 html[data-theme="light"] .modepick button.on.madm{border-color:#059669;background:rgba(5,150,105,.12);box-shadow:0 0 0 1px #059669 inset}
 html[data-theme="light"] .modepick button.on.madm b{color:#047857}
 html[data-theme="light"] .modepick button.mhyx b{color:#047857}
-html[data-theme="light"] .bgn .rmtag,
-html[data-theme="light"] .startbtn.f45.bgn .amt{color:#1d4ed8}
+html[data-theme="light"] .bgn .rmtag{color:#1d4ed8}
+html[data-theme="light"] .startbtn.f45.bgn .amt{color:rgba(255,255,255,.92)}
 html[data-theme="light"] .pp-day.on{border-color:var(--accent);background:var(--accent-soft);color:#b91c1c}
 html[data-theme="light"] .prban-tag{color:#9A5B13}
 html[data-theme="light"] .prban-clap.on{background:rgba(154,91,19,.18);border-color:#9A5B13;color:#78350f}
@@ -2846,8 +2848,10 @@ rbtn && rbtn.addEventListener("click", function(){
     </div>
     <div class="ses" id="sesTabs"></div>
     <button class="startbtn" id="startBtn"><span class="amt">START WORKOUT</span><b>해낸다는 마인드로</b><span class="sub">세트 시작</span></button>
-    <button class="postpone-btn" id="postponeBtn" type="button" style="display:none">📅 오늘 훈련 일정 미루기</button>
-    <button class="postpone-btn" id="guidePreviewBtn" type="button" style="display:none;margin-top:6px">📖 처음이신가요? 진행 · 기록카드 안내</button>
+    <div class="subact-row" id="subactRow" style="display:none">
+      <button class="postpone-btn" id="postponeBtn" type="button" style="display:none">📅 오늘 일정 미루기</button>
+      <button class="postpone-btn" id="guidePreviewBtn" type="button" style="display:none">📖 진행 · 기록카드 안내</button>
+    </div>
     <div class="quickbar" id="quickBar" aria-label="빠른 메뉴">
       <button class="qchip" data-panel="motiv" type="button">성장</button>
       <button class="qchip" data-panel="cal" type="button">캘린더</button>
@@ -3041,7 +3045,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.33";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.34";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4789,6 +4793,7 @@ function render(){
     syncTodayWeights();
     renderHead();
     var sbAdm = $("startBtn"); if(sbAdm) sbAdm.style.display = "none";
+    var srAdm = $("subactRow"); if(srAdm) srAdm.style.display = "none";
     var ppAdm = $("postponeBtn"); if(ppAdm) ppAdm.style.display = "none";
     renderAdminDash();
     syncScrollLock();
@@ -4816,16 +4821,17 @@ function render(){
     if(lb0) lb0.textContent = isRm6 ? "무조건 올라간다는 마인드로" : (isChk6 ? "무리하지 않는 선에서 최대 무게 확인" : "해낸다는 마인드로");
     if(sub0) sub0.textContent = isRm6 ? "1RM 측정 시작" : (isChk6 ? "체크 주간 시작" : "세트 시작");
   }
+  var showSubAct = !!(todayLiftsByDay().length && !isPaused());
+  var srEl = $("subactRow");
+  if(srEl) srEl.style.display = showSubAct ? "grid" : "none";
   var ppBtn = $("postponeBtn");
   if(ppBtn){
-    var showPp = !!(todayLiftsByDay().length && !isPaused());
-    ppBtn.style.display = showPp ? "" : "none";
+    ppBtn.style.display = showSubAct ? "" : "none";
     ppBtn.onclick = openPostponeModal;
   }
   var gpBtn = $("guidePreviewBtn");
   if(gpBtn){
-    var showGp = !!(todayLiftsByDay().length && !isPaused());
-    gpBtn.style.display = showGp ? "" : "none";
+    gpBtn.style.display = showSubAct ? "" : "none";
     gpBtn.onclick = function(){ openWorkoutPreviewModal(1); };
   }
   renderLifts();
