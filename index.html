@@ -3061,7 +3061,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.53";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.54";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -5251,7 +5251,7 @@ function renderCycle(){
   var names = todayLiftsByDay().map(function(L){ return L.name; });
   var isWorkoutDay = !!(names.length && !isPaused());
 
-  if(isWorkoutDay){
+  if(!isPaused()){
     box.classList.add("compact");
     var left = el("div","cqc-l");
     left.appendChild(el("span","cqc-w" + (tag.cls ? " " + tag.cls : ""), w + "주차"));
