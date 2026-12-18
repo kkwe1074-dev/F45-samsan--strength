@@ -3077,7 +3077,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.57";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.58";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -5016,7 +5016,7 @@ function renderHead(){
       lb.setAttribute("role","button");
       lb.onclick = function(){
         if(S.unit === o[0]) return;
-        S.unit = o[0]; put(K.unit, S.unit); render();
+        S.unit = o[0]; put(K.unit, S.unit); render(); if(typeof renderPrBanner === "function") renderPrBanner();
         toast("무게 단위를 " + o[1] + "로 바꿨습니다.");
       };
       u.appendChild(lb);
@@ -8853,6 +8853,17 @@ function refreshPrBanner(){
     renderPrBanner();
   }).catch(function(){});
 }
+function fmtPrWeight(wt){
+  var raw = String(wt || "").trim();
+  var m = raw.match(/^([\d.]+)\s*(kg|lb)$/i);
+  if(!m) return raw;
+  var num = parseFloat(m[1]);
+  var u = m[2].toLowerCase();
+  if(!isFinite(num)) return raw;
+  if(u === S.unit) return raw;
+  var kg = (u === "lb") ? (num / LB) : num;
+  return S.unit === "kg" ? (fmtN(snapKg(kg)) + "kg") : (fmtN(snapLb(kg * LB)) + "lb");
+}
 function renderPrBanner(){
   var box = $("prBanner");
   if(!box) return;
@@ -8868,7 +8879,7 @@ function renderPrBanner(){
   tw.appendChild(el("div", "prban-tag", "TODAY'S PR · 24시간 축하"));
   if(prBannerItems.length === 1){
     var one = prBannerItems[0];
-    tw.appendChild(el("div", "prban-line", one.name + "님 · " + one.liftName + " " + one.weightText + " 갱신!"));
+    tw.appendChild(el("div", "prban-line", one.name + "님 · " + one.liftName + " " + fmtPrWeight(one.weightText) + " 갱신!"));
     left.appendChild(tw);
     hd.appendChild(left);
     var clapped = me && one.clappers.indexOf(me) >= 0;
@@ -8894,7 +8905,7 @@ function renderPrBanner(){
       hd.appendChild(del1);
     }
   } else {
-    var txt = prBannerItems.map(function(x){ return x.name + "님 " + x.liftName + " " + x.weightText; }).join("  ·  ");
+    var txt = prBannerItems.map(function(x){ return x.name + "님 " + x.liftName + " " + fmtPrWeight(x.weightText); }).join("  ·  ");
     var mq = el("div", "prban-marquee");
     mq.appendChild(el("span", null, txt));
     mq.appendChild(el("span", null, txt));
@@ -8907,7 +8918,7 @@ function renderPrBanner(){
     prBannerItems.forEach(function(item){
       var row = el("div", "prban-row");
       var info = el("div", "prban-rinfo");
-      info.appendChild(document.createTextNode(item.name + "님 · " + item.liftName + " " + item.weightText));
+      info.appendChild(document.createTextNode(item.name + "님 · " + item.liftName + " " + fmtPrWeight(item.weightText)));
       info.appendChild(el("small", null, "오늘 PR 갱신!"));
       row.appendChild(info);
       var cl = me && item.clappers.indexOf(me) >= 0;
