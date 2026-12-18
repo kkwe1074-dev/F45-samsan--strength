@@ -473,6 +473,8 @@ h2.sec:before{content:"";width:4px;height:10px;background:var(--accent);border-r
 .cal-day.done{background:var(--done-soft);border-color:rgba(55,178,107,.4)}
 .cal-day.part{background:var(--accent-soft);border-color:rgba(228,3,46,.35)}
 .cal-day.rest{background:rgba(154,154,158,.07);border-style:dashed;border-color:rgba(154,154,158,.28)}
+.cal-day.rested{background:rgba(154,154,158,.08);border-style:dashed;border-color:rgba(154,154,158,.34);color:var(--dim2)}
+.cal-day.rested-done{background:rgba(55,178,107,.08);border-style:dashed;border-color:rgba(55,178,107,.45)}
 .cal-day.plan{border-style:dashed;border-color:var(--line);color:var(--dim)}
 .cal-day.today{border-color:var(--accent);border-style:solid;box-shadow:0 0 0 1px var(--accent) inset}
 .cal-day.plan .cal-tags{color:var(--ink);opacity:.85}
@@ -509,6 +511,8 @@ h2.sec:before{content:"";width:4px;height:10px;background:var(--accent);border-r
 .cal-day.done .cal-tags{color:var(--done)}
 .cal-day.part .cal-tags{color:var(--accent)}
 .cal-day.rest .cal-tags{color:var(--dim2)}
+.cal-day.rested .cal-tags{color:var(--dim2)}
+.cal-day.rested-done .cal-tags{color:var(--done)}
 .rest-strip{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .rest-chip{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:11px;min-width:0}
 .rest-chip b{display:block;color:var(--ink);font-weight:800;font-size:11.5px}
@@ -1085,6 +1089,8 @@ html[data-theme="light"] .notice-hero{border-color:rgba(217,59,18,.38);backgroun
 .start-stage .startbtn.f45 .amt{font-size:18px;letter-spacing:2px}
 .start-stage .startbtn.f45 b{font-size:10.5px;margin-top:2px;line-height:1.2}
 .start-stage .startbtn.f45 .sub{font-size:9.5px;margin-top:3px;letter-spacing:1.6px}
+.side-col{flex:1;min-width:0;max-width:86px;display:flex;flex-direction:column;gap:6px}
+.side-col .side-act{flex:0 0 auto;max-width:none;width:100%;padding:7px 6px;font-size:10.5px;border-radius:12px;gap:3px}
 .side-act{flex:1;min-width:0;max-width:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   padding:10px 6px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--dim);
   font-family:var(--sans);font-size:11px;font-weight:800;line-height:1.25;cursor:pointer;text-align:center;
@@ -2880,7 +2886,10 @@ rbtn && rbtn.addEventListener("click", function(){
     </div>
     <div class="ses" id="sesTabs"></div>
     <div class="start-stage" id="startStage">
-      <button class="side-act" id="postponeBtn" type="button" style="display:none"><i>📅</i><span>일정 미루기</span></button>
+      <div class="side-col" id="leftSideCol">
+        <button class="side-act" id="postponeBtn" type="button" style="display:none"><i>📅</i><span>일정 미루기</span></button>
+        <button class="side-act" id="skipTodayBtn" type="button" style="display:none"><i>😴</i><span>훈련 쉬기</span></button>
+      </div>
       <button class="startbtn" id="startBtn"><span class="splay" aria-hidden="true"></span><span class="amt">START</span><b>해낸다는 마인드로</b><span class="sub">WORKOUT</span></button>
       <button class="side-act" id="guidePreviewBtn" type="button" style="display:none"><i>📖</i><span>진행 안내</span></button>
     </div>
@@ -3077,7 +3086,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.58";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.59";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4888,6 +4897,11 @@ function render(){
     ppBtn.style.display = showSubAct ? "" : "none";
     ppBtn.onclick = openPostponeModal;
   }
+  var skBtn = $("skipTodayBtn");
+  if(skBtn){
+    skBtn.style.display = showSubAct ? "" : "none";
+    skBtn.onclick = openSkipTodayModal;
+  }
   var gpBtn = $("guidePreviewBtn");
   if(gpBtn){
     gpBtn.style.display = showSubAct ? "" : "none";
@@ -5522,9 +5536,21 @@ function pullLiftToday(id){
     showRestNoticeModal(id, rem, lastTrainedLiftIso(id));
     return;
   }
+  var td = todayIso();
+  var st = postponeState();
+  if(st.skipped && Array.isArray(st.skipped[td])){
+    var idx = st.skipped[td].indexOf(id);
+    if(idx >= 0){
+      st.skipped[td].splice(idx, 1);
+      if(!st.skipped[td].length) delete st.skipped[td];
+      savePostponeState(st);
+    }
+  }
+  var rd = ls(P + "restDays", {}) || {};
+  if(rd[td]){ delete rd[td]; put(P + "restDays", rd); }
   var ids = pulledTodayIds();
   if(!has(ids, id)) ids.push(id);
-  put(K.pull, { date: todayIso(), ids: ids });
+  put(K.pull, { date: td, ids: ids });
   render();
   toast(moveDef(id).name + " · 오늘 운동에 추가했습니다.");
 }
@@ -5591,18 +5617,91 @@ function postponeState(){
 function savePostponeState(p){
   put(P + "postpone", p);
 }
+function isNextWeekSoon(dIso){
+  var tomorrow = addDaysIso(dIso, 1);
+  if(tomorrow > addDaysIso(weekStartOf(dIso), 6)) return true;
+  if(S.cyc && S.cyc.start){
+    var w1 = cycleWeekOf(dIso), w2 = cycleWeekOf(tomorrow);
+    if(w1 && w2 && w2 !== w1) return true;
+  }
+  return false;
+}
+function openSkipTodayModal(){
+  var today = todayIso();
+  var curLifts = todayLiftsByDay();
+  if(!curLifts.length) return;
+  var availLifts = curLifts.filter(function(L){ var it = todayItem(L.id); return !(it && doneCountOf(it) > 0); });
+  if(!availLifts.length){ toast("이미 모든 종목의 세트를 시작해 오늘은 쉬기로 바꿀 수 없어요."); return; }
+  var selIds = {};
+  availLifts.forEach(function(L){ selIds[L.id] = true; });
+  var ov = document.createElement("div");
+  ov.className = "modal";
+  ov.style.display = "flex";
+  var box = el("div","modal-box");
+  box.appendChild(el("div","modal-t","😴 오늘 훈련 쉬기"));
+  var liftNames = availLifts.map(function(L){ return L.name; }).join(" · ");
+  var msg = availLifts.length > 1
+    ? "오늘 쉬어갈 종목을 고르세요. (기본 전체 선택)\n캘린더에도 쉬어감으로 남고, 남은 종목이 없으면 휴식 모드로 바뀝니다."
+    : ("오늘 예정된 [" + liftNames + "] 훈련을 쉬어가기로 표시할까요?\n캘린더에도 쉬어감으로 남고, 오늘 화면은 휴식 모드로 바뀝니다.");
+  if(isNextWeekSoon(today)){
+    msg += "\n\n※ 내일부터 다음 주차 일정이 시작돼 이번 주 안에는 다시 하기 어려워요. 오늘은 푹 쉬고 다음 주차에 열심히 해요!";
+  }
+  box.appendChild(el("div","modal-d", msg));
+  if(availLifts.length > 1){
+    var lGrid = el("div","pp-days");
+    lGrid.style.marginBottom = "10px";
+    availLifts.forEach(function(L){
+      var lb = el("button","pp-day on","☑ " + L.name);
+      lb.type = "button";
+      lb.onclick = function(){
+        var cnt = Object.keys(selIds).filter(function(k){ return selIds[k]; }).length;
+        if(selIds[L.id] && cnt <= 1){ toast("최소 1개 종목은 선택해야 해요."); return; }
+        selIds[L.id] = !selIds[L.id];
+        lb.classList.toggle("on", !!selIds[L.id]);
+        lb.textContent = (selIds[L.id] ? "☑ " : "☐ ") + L.name;
+      };
+      lGrid.appendChild(lb);
+    });
+    box.appendChild(lGrid);
+  }
+  var btns = el("div","modal-btns");
+  var bCan = el("button","modal-b","취소"); bCan.type = "button";
+  var bGo = el("button","modal-b pri","쉬어가기 확정"); bGo.type = "button";
+  bCan.onclick = function(){ ov.remove(); };
+  bGo.onclick = function(){
+    var picked = availLifts.filter(function(L){ return !!selIds[L.id]; });
+    var st = postponeState();
+    var skipArr = Array.isArray(st.skipped[today]) ? st.skipped[today].slice() : [];
+    picked.forEach(function(L){ if(skipArr.indexOf(L.id) < 0) skipArr.push(L.id); });
+    st.skipped[today] = skipArr;
+    savePostponeState(st);
+    var rd = ls(P + "restDays", {}) || {};
+    rd[today] = true;
+    put(P + "restDays", rd);
+    ov.remove();
+    toast(picked.map(function(L){ return L.name; }).join("·") + " 훈련을 쉬어가기로 기록했어요.");
+    render();
+    if(typeof syncMySchedToTeam === "function") syncMySchedToTeam();
+  };
+  btns.appendChild(bCan); btns.appendChild(bGo);
+  box.appendChild(btns);
+  ov.appendChild(box);
+  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+}
 function openPostponeModal(){
   var today = todayIso();
   var ws = weekStartOf(today);
   var we = addDaysIso(ws, 6);
   var curLifts = todayLiftsByDay();
   if(!curLifts.length) return;
-  var doneAny = curLifts.some(function(L){ var it = todayItem(L.id); return it && doneCountOf(it) > 0; });
-  if(doneAny){ toast("이미 완료한 세트가 있어 오늘 일정은 미룰 수 없어요."); return; }
+  var availLifts = curLifts.filter(function(L){ var it = todayItem(L.id); return !(it && doneCountOf(it) > 0); });
+  if(!availLifts.length){ toast("이미 모든 종목의 세트를 시작해 오늘 일정은 미룰 수 없어요."); return; }
   var cand = [];
   for(var i = 1; i <= 6; i++){
     var d = addDaysIso(today, i);
     if(d > we) break;
+    if(S.cyc && S.cyc.start && cycleWeekOf(d) !== cycleWeekOf(today)) break;
     cand.push(d);
   }
   var ov = document.createElement("div");
@@ -5610,9 +5709,9 @@ function openPostponeModal(){
   ov.style.display = "flex";
   var box = el("div","modal-box");
   box.appendChild(el("div","modal-t","📅 훈련 일정 미루기"));
-  var liftNames = curLifts.map(function(L){ return L.name; }).join(" · ");
-  if(!cand.length){
-    box.appendChild(el("div","modal-d","오늘은 이번 주 마지막 날(일요일)이라 이번 주 안에서 더 뒤로 미룰 수 있는 요일이 없어요."));
+  var liftNames = availLifts.map(function(L){ return L.name; }).join(" · ");
+  if(!cand.length || isNextWeekSoon(today)){
+    box.appendChild(el("div","modal-d","내일부터 다음 주차 일정이 시작돼서 이번 주 안으로 일정을 옮길 수 없어요.\n다음 일정과 겹치니 오늘은 그냥 푹 쉬고, 다음 주차에 열심히 해봐요!"));
     var btns0 = el("div","modal-btns");
     var ok0 = el("button","modal-b pri","확인"); ok0.type = "button";
     ok0.onclick = function(){ ov.remove(); };
@@ -5620,10 +5719,31 @@ function openPostponeModal(){
     ov.appendChild(box); document.body.appendChild(ov);
     return;
   }
+  var selIds = {};
+  availLifts.forEach(function(L){ selIds[L.id] = true; });
   var selDate = cand[0];
-  var desc = el("div","modal-d","오늘 예정된 [" + liftNames + "] 훈련을 이번 주 어느 날로 미룰까요?");
+  var desc = el("div","modal-d", availLifts.length > 1
+    ? "이번 주 다른 날로 미룰 종목과 날짜를 고르세요."
+    : ("오늘 예정된 [" + liftNames + "] 훈련을 이번 주 어느 날로 미룰까요?"));
   desc.style.marginBottom = "6px";
   box.appendChild(desc);
+  if(availLifts.length > 1){
+    var lGrid2 = el("div","pp-days");
+    lGrid2.style.marginBottom = "8px";
+    availLifts.forEach(function(L){
+      var lb = el("button","pp-day on","☑ " + L.name);
+      lb.type = "button";
+      lb.onclick = function(){
+        var cnt = Object.keys(selIds).filter(function(k){ return selIds[k]; }).length;
+        if(selIds[L.id] && cnt <= 1){ toast("최소 1개 종목은 선택해야 해요."); return; }
+        selIds[L.id] = !selIds[L.id];
+        lb.classList.toggle("on", !!selIds[L.id]);
+        lb.textContent = (selIds[L.id] ? "☑ " : "☐ ") + L.name;
+      };
+      lGrid2.appendChild(lb);
+    });
+    box.appendChild(lGrid2);
+  }
   var grid = el("div","pp-days");
   var dBtns = [];
   cand.forEach(function(d){
@@ -5645,10 +5765,11 @@ function openPostponeModal(){
   var bGo = el("button","modal-b pri","미루기 확정"); bGo.type = "button";
   bCan.onclick = function(){ ov.remove(); };
   bGo.onclick = function(){
+    var picked = availLifts.filter(function(L){ return !!selIds[L.id]; });
     var st = postponeState();
     var skipArr = Array.isArray(st.skipped[today]) ? st.skipped[today].slice() : [];
     var addArr = Array.isArray(st.added[selDate]) ? st.added[selDate].slice() : [];
-    curLifts.forEach(function(L){
+    picked.forEach(function(L){
       if(skipArr.indexOf(L.id) < 0) skipArr.push(L.id);
       if(addArr.indexOf(L.id) < 0) addArr.push(L.id);
     });
@@ -5658,6 +5779,7 @@ function openPostponeModal(){
     ov.remove();
     toast(selDate.slice(5).replace("-","/") + " (" + DOW[dowOf(selDate)] + ")로 일정을 미뤘어요.");
     render();
+    if(typeof syncMySchedToTeam === "function") syncMySchedToTeam();
   };
   btns.appendChild(bCan); btns.appendChild(bGo);
   box.appendChild(btns);
@@ -7318,26 +7440,36 @@ function missedCard(){
   var items = weekFlexLifts();
   if(!items.length) return null;
   var wk = (S.cyc && S.cyc.week) || 1;
+  var today = todayIso();
+  var nextSoon = isNextWeekSoon(today);
   var hasMissed = items.some(function(m){ return m.kind === "missed"; });
   var hasAhead = items.some(function(m){ return m.kind === "ahead"; });
   var c = el("div","misscard");
   c.appendChild(el("div","mc-k", wk + "주차 · 요일 조정"));
   c.appendChild(el("div","mc-t", hasMissed && hasAhead ? wk + "주차 못 한 운동 · 미리 당겨 하기" : (hasMissed ? wk + "주차에 아직 못 한 운동이 있습니다" : wk + "주차 예정 운동을 미리 당겨 할 수 있습니다")));
-  c.appendChild(el("div","mc-s","앞전 같은 종목 훈련일로부터 최소 2일 회복한 경우에만 오늘 바로 시작할 수 있습니다."));
+  c.appendChild(el("div","mc-s", nextSoon ? "내일부터 다음 주차가 시작돼 다음 일정과 겹치므로, 쉬어간 날은 그냥 푹 쉬고 다음 주차에 열심히 해요!" : "앞전 같은 종목 훈련일로부터 최소 2일 회복한 경우에만 오늘 바로 시작할 수 있습니다."));
   var list = el("div","misslist");
   items.forEach(function(m){
     var row = el("div","missrow");
     var info = el("div","missinfo");
     info.appendChild(el("div","missname", m.lift.name));
-    var lbl = (m.kind === "missed") ? (wk + "주차 " + DOW[m.dow] + "요일에 못 한 운동") : (wk + "주차 " + DOW[m.dow] + "요일 운동 미리 당겨서");
-    if(m.restRemain > 0){
+    var lbl = (m.kind === "missed") ? (wk + "주차 " + DOW[m.dow] + "요일에 쉬어간 운동") : (wk + "주차 " + DOW[m.dow] + "요일 운동 미리 당겨서");
+    if(nextSoon && m.kind === "missed"){
+      info.appendChild(el("div","missdow cool", lbl + " · 다음 일정과 겹쳐 선택 불가"));
+    } else if(m.restRemain > 0){
       info.appendChild(el("div","missdow cool", lbl + " · 회복 중 (" + m.restRemain + "일 뒤 가능)"));
     } else {
       info.appendChild(el("div","missdow", lbl));
     }
-    var btn = el("button","missbtn" + (m.restRemain > 0 ? " cool" : ""), m.restRemain > 0 ? "회복 중" : (m.kind === "missed" ? "오늘 바로 하기" : "미리 당겨 하기"));
-    if(m.restRemain > 0) btn.style.opacity = "0.68";
-    btn.onclick = function(){ pullLiftToday(m.lift.id); };
+    var blocked = (nextSoon && m.kind === "missed");
+    var btn = el("button","missbtn" + ((m.restRemain > 0 || blocked) ? " cool" : ""), blocked ? "다음 주차에" : (m.restRemain > 0 ? "회복 중" : (m.kind === "missed" ? "오늘 다시 하기" : "미리 당겨 하기")));
+    if(m.restRemain > 0 || blocked) btn.style.opacity = "0.55";
+    if(blocked){
+      btn.disabled = true;
+      btn.onclick = function(){ toast("다음 일정과 겹쳐요. 그냥 쉬고 다음 주차에 열심히 해요!"); };
+    } else {
+      btn.onclick = function(){ pullLiftToday(m.lift.id); };
+    }
     row.appendChild(info);
     row.appendChild(btn);
     list.appendChild(row);
@@ -7957,6 +8089,18 @@ function renderCal(){
 
   var grid = el("div","cal-grid");
   var leadN = ((firstDow - colStart) % 7 + 7) % 7; // 월요일 첫 칸 기준
+  var restDays = ls(P + "restDays", {}) || {};
+  var todayNow = todayIso();
+  var isMakeupDone = function(dKey, plist){
+    if(!plist || !plist.length) return false;
+    var ws = weekStartOf(dKey), we = addDaysIso(ws, 6);
+    var doneIds = {};
+    for(var wd = ws; wd <= we && wd <= todayNow; wd = addDaysIso(wd, 1)){
+      var wl = dayStatus[wd];
+      if(wl && wl.ids) wl.ids.forEach(function(xid){ doneIds[xid] = true; });
+    }
+    return plist.every(function(L){ return !!doneIds[L.id]; });
+  };
   for(var b=0; b<leadN; b++) grid.appendChild(el("div","cal-day empty"));
   for(var d=1; d<=lastDate; d++){
     var key = mk + "-" + p2(d);
@@ -7964,17 +8108,22 @@ function renderCal(){
     var rst = restMap[key];
     var plist = st ? [] : plannedLiftsOn(key);
     var plan = plist.length > 0;
+    var afterCycStart = !(S.cyc && S.cyc.start && key < S.cyc.start);
+    var isRested = !st && (!!restDays[key] || (key < todayNow && plan && afterCycStart));
+    var makeupDone = isRested && isMakeupDone(key, plist);
     var wk = cycleWeekOf(key);
     var wst = isWeekStart(key);
     var btn = el("button","cal-day"
-      + (key === todayIso() ? " today" : "")
+      + (key === todayNow ? " today" : "")
       + (calSel === key ? " sel" : "")
       + (wk ? " cw" + wk : "")
       + (wst ? " wstart" : "")
-      + (st ? (st.allComplete ? " done" : " part") : (plan ? " plan" : (rst ? " rest" : ""))));
+      + (st ? (st.allComplete ? " done" : " part") : (isRested ? (makeupDone ? " rested-done" : " rested") : (plan ? " plan" : (rst ? " rest" : "")))));
     btn.appendChild(el("span",null,String(d)));
     if(st){
       btn.appendChild(el("i","cal-tags", st.shorts.join("·")));
+    } else if(isRested){
+      btn.appendChild(el("i","cal-tags", makeupDone ? "보강완료" : "쉬어감"));
     } else if(plist.length){
       btn.appendChild(el("i","cal-tags", plist.map(shortName).join("·")));
     } else if(rst){
@@ -8014,8 +8163,12 @@ function renderCal(){
     var st2 = dayStatus[calSel];
     var det = el("div","cal-detail");
     var dhd = el("div","cal-detail-hd");
+    var selPlist = st2 ? [] : plannedLiftsOn(calSel);
+    var selAfterStart = !(S.cyc && S.cyc.start && calSel < S.cyc.start);
+    var selRested = !st2 && (!!restDays[calSel] || (calSel < todayNow && selPlist.length > 0 && selAfterStart));
+    var selMakeup = selRested && isMakeupDone(calSel, selPlist);
     dhd.appendChild(document.createTextNode(calSel === todayIso() ? "오늘 (" + calSel.slice(5).replace("-","/") + ")" : calSel.slice(5).replace("-","/")));
-    dhd.appendChild(el("span",null, st2 ? st2.ids.length + "종목 수행" : (plannedLiftsOn(calSel).length ? "예정된 운동" : "기록 없음")));
+    dhd.appendChild(el("span",null, st2 ? st2.ids.length + "종목 수행" : (selRested ? (selMakeup ? "쉬어감 · 보강완료" : "쉬어간 날") : (selPlist.length ? "예정된 운동" : "기록 없음"))));
     det.appendChild(dhd);
 
     if(st2){
