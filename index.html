@@ -3612,7 +3612,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.80";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.81";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3780,8 +3780,8 @@ window.onF45CloudReady = function(){
     } else if(hasCloud && hasLocal && cloudTs > localTs){
       /* 다른 기기에서 더 최근에 수정된 내용이 있으면 자동 최신화 */
       applyCloudSnapshot(cloudData, cloudTs, "다른 기기의 최신 기록을 불러왔습니다.");
-    } else if(hasLocal && (!hasCloud || localTs > cloudTs)){
-      /* 이 기기에 아직 클라우드에 올라가지 않은 최신 수정이 있으면 자동 업로드 */
+    } else if(hasLocal && !hasCloud){
+      /* 클라우드가 완전히 비어 있을 때만 첫 백업을 올립니다 */
       try{
         var pInit = window.F45Cloud.save(collectAll());
         if(pInit && pInit.then) pInit.then(function(ok){ if(ok) touchLocalMod(cloudSavedAt()); }).catch(function(){});
@@ -3804,7 +3804,13 @@ function isUserSyncKey(k){
   return k !== K.undo && k !== K.appver && k !== K.noticeCache && k !== K.mig;
 }
 function put(k, v){
-  try{ localStorage.setItem(k, JSON.stringify(v)); if(isUserSyncKey(k)){ touchLocalMod(); scheduleCloudSave(); } return true; }
+  try{
+    var nextStr = JSON.stringify(v);
+    var prevStr = localStorage.getItem(k);
+    localStorage.setItem(k, nextStr);
+    if(isUserSyncKey(k) && prevStr !== nextStr){ touchLocalMod(); scheduleCloudSave(); }
+    return true;
+  }
   catch(e){ toast("이 브라우저에 저장하지 못했습니다. 저장 공간을 확인해 주십시오."); return false; }
 }
 function del(k){ try{ localStorage.removeItem(k); if(isUserSyncKey(k)){ touchLocalMod(); scheduleCloudSave(); } }catch(e){} }
