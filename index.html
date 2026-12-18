@@ -1277,12 +1277,13 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
 .fxrm-utog button{border:none;background:transparent;color:var(--dim);font-size:11px;font-weight:800;padding:5px 8px;border-radius:7px;cursor:pointer;touch-action:manipulation}
 .fxrm-utog button.on{background:var(--ink);color:var(--bg)}
 .fxrm-conv{text-align:center;font-size:11.5px;font-weight:700;color:var(--dim);margin:-4px 0 10px}
-.fxrm-info{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(245,179,66,.07);border:1px solid rgba(245,179,66,.22);margin-bottom:12px;font-size:12px}
+.fxrm-info{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(245,179,66,.07);border:1px solid rgba(245,179,66,.22);margin-bottom:12px;font-size:12px}
 .fxrm-info .col{display:flex;flex-direction:column;gap:2px}
 .fxrm-info .col.rt{text-align:right}
 .fxrm-info span{font-size:10.5px;font-weight:700;color:var(--dim2)}
 .fxrm-info b{font-size:14.5px;font-weight:900;color:var(--ink)}
 .fxrm-info .col.rt b{color:#F5B342}
+.fxrm-bang{flex:0 0 auto;width:22px;height:22px;border-radius:999px;border:1px solid rgba(245,179,66,.55);background:rgba(245,179,66,.16);color:#F5B342;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1}
 .sc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .sc-logo{width:80px;height:auto;display:block}
 .sc-date{font-family:"Barlow Condensed",var(--sans);font-size:13px;letter-spacing:2.6px;color:var(--dim);font-weight:700;padding-top:6px;text-transform:uppercase}
@@ -3058,7 +3059,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.55";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.56";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -5052,6 +5053,10 @@ var HELP_TIPS = {
     t: "⚖️ 1RM 적용 강도 안내",
     d: "매주 컨디션과 F45 수업 일정에 따라 자유롭게 바꿔도 됩니다.\n\n• 살살(65%) · 표준(70%) · 강하게(75%)\n수업이 몰리거나 피곤한 주엔 살살, 평소엔 표준, 여유 있을 땐 강하게로 조절하세요.\n\n• 기록지 반영 기준\n강도를 바꾸면 오늘 아직 시작하지 않은 종목의 목표 무게만 새 비율(2.5kg 단위)로 다시 잡힙니다. 이미 마친 세트와 지난 날짜 기록은 바뀌지 않습니다.\n\n• 기록지 표시\n최근 기록 날짜 옆에 그날 적용한 강도(🟢살살 · 🟡표준 · 🔴강하게)가 함께 남아, 무게가 달라진 이유를 나중에 바로 확인할 수 있습니다."
   },
+  rm6_goal: {
+    t: "🎯 6주차 목표 1RM 기준 안내",
+    d: "6주차 1RM 측정 화면에는 단기·장기 두 가지 목표가 함께 표시됩니다.\n\n• 이번 목표 (+5%)\n직전 1RM 기록에서 이번 사이클에 현실적으로 도전할 단기 목표입니다.\n\n• 체중 목표 (단계별 배수)\n내 체중·성별·키·나이를 반영한 장기 표준 목표입니다.\n\n• 자동 승격 구조\n처음엔 기본 체중 배수(남성 스쿼트 1.5배 · 여성 1.1배)로 잡히며, 해당 기준을 달성하면 다음 단계(1.75배 → 2.0배 → 2.25배) 목표가 자동으로 열립니다."
+  },
   beg_intensity: {
     t: "🌱 베이직 적용 강도 안내",
     d: "체중 기준 권장 시작 무게를 컨디션에 맞춰 3단계로 조절할 수 있어요.\n\n• 살살(85%) · 표준(100%) · 강하게(115%)\n5×10 세트·횟수는 유지한 채 목표 무게만 새 비율(2.5kg 단위)로 다시 잡힙니다.\n\n• 기록지 반영 기준\n이미 마친 세트와 지난 날짜 기록은 그대로 남고, 아직 안 한 종목만 새 무게가 반영됩니다."
@@ -5819,6 +5824,11 @@ function renderFocus(){
       c2.appendChild(el("span",null,"체중 목표 (" + rmInfo.bwMult.toFixed(2).replace(/\.?0+$/,"") + "배)"));
       c2.appendChild(el("b",null, (rmInfo.bwGoal && rmInfo.bwGoal > 0) ? fmtW(rmInfo.bwGoal) : "–"));
       info.appendChild(c2);
+      var bang = el("button","fxrm-bang","!");
+      bang.type = "button";
+      bang.setAttribute("aria-label","목표 1RM 기준 안내");
+      bang.onclick = function(){ showHelp("rm6_goal"); };
+      info.appendChild(bang);
       card.appendChild(info);
 
       if(n > 0){
