@@ -3612,7 +3612,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.78";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.79";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3698,7 +3698,13 @@ function ls(k, def){
 }
 var cloudSaveT = null;
 var CLOUD_AT_KEY = "f45s_cloud_saved_at";
+var LOCAL_MOD_KEY = "f45s_local_mod_at";
+var _cloudLastCheckAt = 0;
 function cloudSavedAt(){ return Number(ls(CLOUD_AT_KEY, 0) || 0); }
+function localModAt(){ return Number(ls(LOCAL_MOD_KEY, 0) || 0); }
+function touchLocalMod(ts){
+  try{ localStorage.setItem(LOCAL_MOD_KEY, String(Number(ts) || Date.now())); }catch(e){}
+}
 function fmtCloudTime(ts){
   if(!ts) return "";
   var d = new Date(Number(ts));
@@ -3711,7 +3717,7 @@ function scheduleCloudSave(){
   cloudSaveT = setTimeout(function(){
     try{
       var p = window.F45Cloud.save(collectAll());
-      if(p && p.then){ p.then(function(){ if(typeof refreshCloudBackupInfo === "function") refreshCloudBackupInfo(); }).catch(function(){}); }
+      if(p && p.then){ p.then(function(ok){ if(ok) touchLocalMod(cloudSavedAt()); if(typeof refreshCloudBackupInfo === "function") refreshCloudBackupInfo(); }).catch(function(){}); }
     }catch(e){}
   }, 2000);
 }
@@ -3722,51 +3728,77 @@ function refreshCloudBackupInfo(){
   var ts = cloudSavedAt();
   var lines = [];
   if(!me){
-    lines.push("로그인하면 운동 기록이 내 계정 클라우드에 자동으로 백업됩니다.");
+    lines.push("로그인하면 운동 기록이 내 계정 클라우드에 자동으로 동기화됩니다.");
   } else {
     lines.push("로그인 계정: " + me);
-    lines.push(ts ? ("마지막 클라우드 백업: " + fmtCloudTime(ts)) : "아직 클라우드 백업 기록이 없습니다.");
+    lines.push(ts ? ("마지막 클라우드 동기화: " + fmtCloudTime(ts)) : "아직 클라우드 백업 기록이 없습니다.");
   }
   box.textContent = lines.join(" · ");
   var btns = document.getElementById("cloudBackupBtns");
   if(btns) btns.style.display = me ? "" : "none";
 }
+function applyCloudSnapshot(cloudData, cloudTs, msg){
+  var cloudKeys = Object.keys(cloudData || {}).filter(function(k){
+    return k.indexOf(P) === 0 && k !== K.appver && k !== K.noticeCache;
+  });
+  if(!cloudKeys.length) return false;
+  cloudKeys.forEach(function(k){
+    try{ localStorage.setItem(k, cloudData[k]); }catch(e){}
+  });
+  touchLocalMod(cloudTs || Date.now());
+  loadState();
+  var obEl = $("onboard");
+  if(obEl) obEl.className = "onb";
+  if(S.onboarded){
+    render();
+    if(typeof renderSettings === "function" && $("settings") && $("settings").classList.contains("on")) renderSettings();
+    if(msg) toast(msg);
+  }
+  return true;
+}
 window.onF45CloudReady = function(){
+  _cloudLastCheckAt = Date.now();
   if(typeof refreshPrBanner === "function") refreshPrBanner();
   if(!window.F45Cloud) return;
   var hasLocal = (ls(K.onboard, 0) === 1);
+  var localTs = localModAt();
   window.F45Cloud.load().then(function(doc){
     if(typeof refreshCloudBackupInfo === "function") refreshCloudBackupInfo();
     var cloudData = (doc && doc.data && typeof doc.data === "object") ? doc.data : null;
     var cloudKeys = cloudData ? Object.keys(cloudData).filter(function(k){ return k.indexOf(P) === 0; }) : [];
     var hasCloud = cloudKeys.length > 0;
+    var cloudTs = Number((doc && doc.updatedAt) || 0);
     if(hasCloud && !hasLocal){
       /* 빈 기기 · 초기 상태: 내 계정 클라우드 백업을 자동 복원 */
-      cloudKeys.forEach(function(k){
-        try{ localStorage.setItem(k, cloudData[k]); }catch(e){}
-      });
-      loadState();
-      var obEl = $("onboard");
-      if(obEl) obEl.className = "onb";
-      if(S.onboarded){
-        render();
-        toast("클라우드 백업을 불러왔습니다.");
-      }
-    } else if(hasLocal && !hasCloud){
-      /* 이 기기에 기록이 있는데 클라우드가 비어 있으면 첫 백업을 올려 둡니다 */
-      try{ var pInit = window.F45Cloud.save(collectAll()); if(pInit && pInit.catch) pInit.catch(function(){}); }catch(e){}
+      applyCloudSnapshot(cloudData, cloudTs, "클라우드 백업을 불러왔습니다.");
+    } else if(hasCloud && hasLocal && cloudTs > localTs){
+      /* 다른 기기에서 더 최근에 수정된 내용이 있으면 자동 최신화 */
+      applyCloudSnapshot(cloudData, cloudTs, "다른 기기의 최신 기록을 불러왔습니다.");
+    } else if(hasLocal && (!hasCloud || localTs > cloudTs)){
+      /* 이 기기에 아직 클라우드에 올라가지 않은 최신 수정이 있으면 자동 업로드 */
+      try{
+        var pInit = window.F45Cloud.save(collectAll());
+        if(pInit && pInit.then) pInit.then(function(ok){ if(ok) touchLocalMod(cloudSavedAt()); }).catch(function(){});
+      }catch(e){}
     }
-    /* 기기와 클라우드에 모두 기록이 있으면 자동으로 덮어쓰지 않고, 설정 › 백업에서 원할 때 불러오기 */
     if(typeof refreshNotifyBadges === "function") refreshNotifyBadges({ announce: true });
   }).catch(function(){
     if(typeof refreshNotifyBadges === "function") refreshNotifyBadges({ announce: true });
   });
 };
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible" && window.F45Cloud && (Date.now() - _cloudLastCheckAt > 15000)){
+    window.onF45CloudReady();
+  }
+});
+function isUserSyncKey(k){
+  return k !== K.undo && k !== K.appver && k !== K.noticeCache && k !== K.mig;
+}
 function put(k, v){
-  try{ localStorage.setItem(k, JSON.stringify(v)); if(k !== K.undo) scheduleCloudSave(); return true; }
+  try{ localStorage.setItem(k, JSON.stringify(v)); if(isUserSyncKey(k)){ touchLocalMod(); scheduleCloudSave(); } return true; }
   catch(e){ toast("이 브라우저에 저장하지 못했습니다. 저장 공간을 확인해 주십시오."); return false; }
 }
-function del(k){ try{ localStorage.removeItem(k); if(k !== K.undo) scheduleCloudSave(); }catch(e){} }
+function del(k){ try{ localStorage.removeItem(k); if(isUserSyncKey(k)){ touchLocalMod(); scheduleCloudSave(); } }catch(e){} }
 function p2(n){ return (n<10 ? "0" : "") + n; }
 function iso(d){ return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); }
 function parseIso(s){
