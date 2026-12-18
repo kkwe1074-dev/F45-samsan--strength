@@ -3086,7 +3086,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.60";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.61";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -10937,7 +10937,7 @@ function progressText(){
   var L2 = [];
   var nm = (S.profile && S.profile.name) ? S.profile.name : "";
   L2.push("[F45 삼산 스트렝스]" + (nm ? " " + nm : ""));
-  L2.push(todayIso().replace(/-/g,".") + (S.cyc ? " · " + S.cyc.num + "번째 사이클 " + S.cyc.week + "주차 " + weekTag(S.cyc.week) : ""));
+  L2.push(todayIso().replace(/-/g,".") + (S.cyc ? " · " + S.cyc.num + "번째 사이클 · " + (weekTag(S.cyc.week).txt || "") : ""));
   var cycStart = (S.cyc && S.cyc.start) ? S.cyc.start : null;
   var cycNum = (S.cyc && S.cyc.num) ? S.cyc.num : 1;
   if(lifts.length){
