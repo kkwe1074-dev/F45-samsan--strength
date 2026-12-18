@@ -3086,7 +3086,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.59";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.60";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3726,7 +3726,7 @@ function dlTarget(id){
   var m = moveState(id);
   var step = stepOf(moveDef(id));
   if(m.rm) return snapToStep(m.rm * 0.55, step);
-  var w = (m.base === null || m.base === undefined) ? suggestWeight(id) : m.base;
+  var w = (m.base !== null && m.base !== undefined) ? m.base : (isBeginner() ? planTarget(id) : m.w);
   if(w === null || w === undefined) return null;
   return snapToStep(w * 0.70, step);
 }
