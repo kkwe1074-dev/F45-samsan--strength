@@ -3044,7 +3044,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.37";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.38";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -11436,7 +11436,7 @@ function renderSettings(){
     setup: "처음 설정",
     info: "내 정보",
     rm: "1RM · 기록",
-    eq: "종목 · 기구",
+    eq: "종목 · 기구 · 요일",
     mode: "훈련 모드 · 사이클",
     cycle: cycleWeeks() + "주 사이클",
     cards: "기록 카드",
@@ -11504,7 +11504,7 @@ function renderSettings(){
       var rmCnt = lifts.filter(function(L){ return varList(L.id).length && moveState(L.id).rm; }).length;
       addMenu("rm", "1RM · 기록", (rmCnt ? rmCnt + "종목 입력됨" : "아직 미입력") + " · " + S.unit.toUpperCase());
     } else {
-      addMenu("eq", "종목 · 기구", sesList().length + "종목 · 덤벨/바벨 선택");
+      addMenu("eq", "종목 · 기구 · 요일", sesList().length + "종목 · 덤벨/바벨 · 요일 선택");
     }
     addSec("기록");
     var cDays = collectCardDays();
@@ -11975,7 +11975,7 @@ function renderSettings(){
   }
 
   if(setSub === "eq" && isBeginner()){
-    box.appendChild(el("div","settitle","종목 · 기구"));
+    box.appendChild(el("div","settitle","종목 · 기구 · 요일"));
     var cb = el("div","setcard");
     var eg = el("div","eqgrid");
     DEFAULT_LIFTS.forEach(function(d){
