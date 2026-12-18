@@ -2213,11 +2213,10 @@ window.F45Team = {
     const r = await this.listScheduledToday(dIso, myToday, isAdm);
     return r ? r.count : 0;
   },
-  getWeekVolume: async function(startIso, endIso, mode, lift){
+  _parseWeekVolumeSnap: function(snap, startIso, endIso, mode, lift){
     const me = this._email();
     const m = mode || "volume";
     const lf = lift || "sq";
-    const snap = await getDocs(collection(db, "strength_presence"));
     let sum = 0;
     let mySum = 0;
     const users = {};
@@ -2251,9 +2250,12 @@ window.F45Team = {
       .slice(0, 3);
     return { totalKg: Math.round(sum), myKg: Math.round(mySum), members: Object.keys(users).length, top3: top3 };
   },
-  getChallenge: async function(){
-    const snap = await getDoc(doc(db, "strength_challenge", "current"));
-    if (snap.exists()) {
+  getWeekVolume: async function(startIso, endIso, mode, lift){
+    const snap = await getDocs(collection(db, "strength_presence"));
+    return this._parseWeekVolumeSnap(snap, startIso, endIso, mode, lift);
+  },
+  _parseChallengeSnap: function(snap){
+    if (snap && snap.exists()) {
       const d = snap.data() || {};
       if (typeof d.enabled !== "boolean") d.enabled = false;
       if (!d.mode) d.mode = "volume";
@@ -2262,6 +2264,35 @@ window.F45Team = {
       return d;
     }
     return { title: "이번 주 F45 삼산 합산 50,000kg 도전!", goalKg: 50000, mode: "volume", lift: "sq", showTop3: true, enabled: false };
+  },
+  getChallenge: async function(){
+    const snap = await getDoc(doc(db, "strength_challenge", "current"));
+    return this._parseChallengeSnap(snap);
+  },
+  subscribeChallenge: function(startIso, endIso, cb, onErr){
+    const self = this;
+    let lastChSnap = null;
+    let lastPresSnap = null;
+    function emit(){
+      if (!lastChSnap || !lastPresSnap) return;
+      try {
+        const ch = self._parseChallengeSnap(lastChSnap);
+        const vol = self._parseWeekVolumeSnap(lastPresSnap, startIso, endIso, ch.mode || "volume", ch.lift || "sq");
+        cb(ch, vol);
+      } catch(e) {}
+    }
+    const u1 = onSnapshot(doc(db, "strength_challenge", "current"), function(snap){
+      lastChSnap = snap;
+      emit();
+    }, function(err){ if (typeof onErr === "function") onErr(err); });
+    const u2 = onSnapshot(collection(db, "strength_presence"), function(snap){
+      lastPresSnap = snap;
+      emit();
+    }, function(err){ if (typeof onErr === "function") onErr(err); });
+    return function(){
+      try { u1(); } catch(_) {}
+      try { u2(); } catch(_) {}
+    };
   },
   setChallenge: async function(title, goalKg, opts){
     const o = opts || {};
@@ -2539,8 +2570,7 @@ window.F45Team = {
       updatedAt: Date.now()
     });
   },
-  listTiers: async function(){
-    const snap = await getDocs(collection(db, "strength_tiers"));
+  _parseTiersSnap: function(snap){
     const rows = [];
     snap.forEach(function(d){
       const x = d.data() || {};
@@ -2555,6 +2585,18 @@ window.F45Team = {
       });
     });
     return rows;
+  },
+  listTiers: async function(){
+    const snap = await getDocs(collection(db, "strength_tiers"));
+    return this._parseTiersSnap(snap);
+  },
+  subscribeTiers: function(cb, onErr){
+    const self = this;
+    return onSnapshot(collection(db, "strength_tiers"), function(snap){
+      try { cb(self._parseTiersSnap(snap)); } catch(e) {}
+    }, function(err){
+      if (typeof onErr === "function") onErr(err);
+    });
   },
   getCoachNote: async function(){
     const snap = await getDoc(doc(db, "strength_challenge", "coach_note"));
@@ -3099,7 +3141,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.64";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.65";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -9559,89 +9601,91 @@ function renderTeamBoard(){
   if(_tbTab === "chal"){
     var wStart = weekStartOf(todayIso());
     var wEnd = addDaysIso(wStart, 6);
-    window.F45Team.getChallenge().then(function(ch){
+    window._tbUnsub = window.F45Team.subscribeChallenge(wStart, wEnd, function(ch, vol){
+      var ae = document.activeElement;
+      if(ae && body.contains(ae) && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
+      var prevScroll = body.scrollTop;
       ch = ch || {};
       var chMode = ch.mode || "volume";
       var chLift = ch.lift || "sq";
       var showTop3 = (ch.showTop3 !== false);
       var chEnabled = (ch.enabled === true);
-      return window.F45Team.getWeekVolume(wStart, wEnd, chMode, chLift).then(function(vol){
-        vol = vol || { totalKg:0, myKg:0, members:0, top3:[] };
-        clearNode(body);
-        var liftNames = { sq:"스쿼트", dl:"데드리프트", bp:"벤치프레스", ohp:"오버헤드 프레스" };
-        var unitLbl = (chMode === "sessions") ? "회" : " kg";
-        if(isAdm){
-          var swCard = el("div","tb-card");
-          var swHd = el("div","tb-ctitle");
-          swHd.style.marginBottom = "0";
-          swHd.appendChild(el("span",null,"챌린지 활성화 (관리자)"));
-          var swWrap = el("div","tb-sw-wrap");
-          swWrap.appendChild(el("span","tb-sw-lbl" + (chEnabled ? " on" : ""), chEnabled ? "활성화" : "비활성화"));
-          var swBtn = el("button","tb-switch" + (chEnabled ? " on" : ""));
-          swBtn.type = "button";
-          swBtn.setAttribute("role","switch");
-          swBtn.setAttribute("aria-checked", chEnabled ? "true" : "false");
-          swBtn.onclick = function(){
-            swBtn.disabled = true;
-            window.F45Team.setChallengeEnabled(!chEnabled).then(function(){
-              toast(!chEnabled ? "챌린지가 활성화되었습니다." : "챌린지를 비활성화했습니다.");
-              renderTeamBoard();
-            }).catch(function(){ swBtn.disabled = false; toast("변경 실패"); });
-          };
-          swWrap.appendChild(swBtn);
-          swHd.appendChild(swWrap);
-          swCard.appendChild(swHd);
-          if(!chEnabled){
-            var offNote = el("div","tb-csub","현재 비활성화 상태입니다. 아래에서 종목·출석·TOP 3 옵션을 고른 뒤 스위치를 켜면 회원들에게 바로 열립니다.");
-            offNote.style.marginTop = "8px";
-            offNote.style.marginBottom = "0";
-            swCard.appendChild(offNote);
-          }
-          body.appendChild(swCard);
+      vol = vol || { totalKg:0, myKg:0, members:0, top3:[] };
+      clearNode(body);
+      var liftNames = { sq:"스쿼트", dl:"데드리프트", bp:"벤치프레스", ohp:"오버헤드 프레스" };
+      var unitLbl = (chMode === "sessions") ? "회" : " kg";
+      if(isAdm){
+        var swCard = el("div","tb-card");
+        var swHd = el("div","tb-ctitle");
+        swHd.style.marginBottom = "0";
+        swHd.appendChild(el("span",null,"챌린지 활성화 (관리자)"));
+        var swWrap = el("div","tb-sw-wrap");
+        swWrap.appendChild(el("span","tb-sw-lbl" + (chEnabled ? " on" : ""), chEnabled ? "활성화" : "비활성화"));
+        var swBtn = el("button","tb-switch" + (chEnabled ? " on" : ""));
+        swBtn.type = "button";
+        swBtn.setAttribute("role","switch");
+        swBtn.setAttribute("aria-checked", chEnabled ? "true" : "false");
+        swBtn.onclick = function(){
+          swBtn.disabled = true;
+          window.F45Team.setChallengeEnabled(!chEnabled).then(function(){
+            toast(!chEnabled ? "챌린지가 활성화되었습니다." : "챌린지를 비활성화했습니다.");
+          }).catch(function(){ swBtn.disabled = false; toast("변경 실패"); });
+        };
+        swWrap.appendChild(swBtn);
+        swHd.appendChild(swWrap);
+        swCard.appendChild(swHd);
+        if(!chEnabled){
+          var offNote = el("div","tb-csub","현재 비활성화 상태입니다. 아래에서 종목·출석·TOP 3 옵션을 고른 뒤 스위치를 켜면 회원들에게 바로 열립니다.");
+          offNote.style.marginTop = "8px";
+          offNote.style.marginBottom = "0";
+          swCard.appendChild(offNote);
         }
-        if(!chEnabled && !isAdm){
-          var pauseCard = el("div","tb-card");
-          pauseCard.appendChild(el("div","tb-ctitle","🏆 다음 챌린지 준비 중"));
-          var psub = el("div","tb-csub","현재는 쉬어가는 기간이에요. 새로운 팀 챌린지가 열리면 여기서 바로 함께할 수 있습니다.");
-          psub.style.marginBottom = "0";
-          pauseCard.appendChild(psub);
-          body.appendChild(pauseCard);
-          return;
-        }
-        var goal = Number(ch.goalKg || (chMode === "sessions" ? 50 : 50000));
-        var pct = Math.min(100, Math.round((vol.totalKg / goal) * 100));
-        var myKg = Number(vol.myKg || 0);
-        var myPct = vol.totalKg > 0 ? Math.round((myKg / vol.totalKg) * 1000) / 10 : 0;
-        var card = el("div","tb-card");
-        card.appendChild(el("div","tb-ctitle","🏆 " + (ch.title || "이번 주 센터 공동 챌린지")));
-        var modeTxt = chMode === "sessions" ? "출석 세션 수" : (chMode === "lift" ? ((liftNames[chLift] || "종목") + " 테마") : "전체 볼륨");
-        card.appendChild(el("div","tb-csub", wStart.slice(5) + " ~ " + wEnd.slice(5) + " · " + modeTxt + " · 참여 " + vol.members + "명"));
-        var bar = el("div","tb-prog");
-        var fill = el("div","tb-prog-fill");
-        fill.style.width = pct + "%";
-        bar.appendChild(fill);
-        card.appendChild(bar);
-        var stat = el("div","tb-ctitle");
-        stat.style.marginTop = "6px";
-        stat.appendChild(el("span",null, vol.totalKg.toLocaleString() + unitLbl + " / " + goal.toLocaleString() + unitLbl));
-        stat.appendChild(el("span",null, pct + "%"));
-        card.appendChild(stat);
-        var myLine = el("div","tb-note");
-        myLine.style.marginTop = "10px";
-        myLine.style.marginBottom = "0";
-        myLine.innerHTML = '<b>🔥 내 이번 주 기여도</b><p>' + (myKg > 0 ? (myKg.toLocaleString() + unitLbl + ' 기여 · 전체의 ' + myPct + '%') : '이번 주 운동을 완료하면 내 기여도가 쌓여요!') + '</p>';
-        var tbLt = document.documentElement.getAttribute("data-theme") === "light";
-        var tbGold = tbLt ? "#9A5B13" : "#fcd34d";
-        if(vol.totalKg >= goal && myKg > 0){
-          try{
-            var tbMap = ls(P + "teamBadges", {});
-            tbMap[wStart] = { week: wStart, title: ch.title || "주간 팀 챌린지", myKg: myKg, totalKg: vol.totalKg, pct: myPct, unit: unitLbl, earnedAt: Date.now() };
-            put(P + "teamBadges", tbMap);
-          }catch(e){}
-          myLine.innerHTML += '<p style="margin-top:4px;color:' + tbGold + ';font-weight:800">🏅 공동 배지 획득 완료! (성장 &gt; 배지에서 확인 가능)</p>';
-        }
-        card.appendChild(myLine);
-        if(showTop3 && vol.top3 && vol.top3.length){
+        body.appendChild(swCard);
+      }
+      if(!chEnabled && !isAdm){
+        var pauseCard = el("div","tb-card");
+        pauseCard.appendChild(el("div","tb-ctitle","🏆 다음 챌린지 준비 중"));
+        var psub = el("div","tb-csub","현재는 쉬어가는 기간이에요. 새로운 팀 챌린지가 열리면 여기서 바로 함께할 수 있습니다.");
+        psub.style.marginBottom = "0";
+        pauseCard.appendChild(psub);
+        body.appendChild(pauseCard);
+        body.scrollTop = prevScroll;
+        return;
+      }
+      var goal = Number(ch.goalKg || (chMode === "sessions" ? 50 : 50000));
+      var pct = Math.min(100, Math.round((vol.totalKg / goal) * 100));
+      var myKg = Number(vol.myKg || 0);
+      var myPct = vol.totalKg > 0 ? Math.round((myKg / vol.totalKg) * 1000) / 10 : 0;
+      var card = el("div","tb-card");
+      card.appendChild(el("div","tb-ctitle","🏆 " + (ch.title || "이번 주 센터 공동 챌린지")));
+      var modeTxt = chMode === "sessions" ? "출석 세션 수" : (chMode === "lift" ? ((liftNames[chLift] || "종목") + " 테마") : "전체 볼륨");
+      card.appendChild(el("div","tb-csub", wStart.slice(5) + " ~ " + wEnd.slice(5) + " · " + modeTxt + " · 참여 " + vol.members + "명"));
+      var bar = el("div","tb-prog");
+      var fill = el("div","tb-prog-fill");
+      fill.style.width = pct + "%";
+      bar.appendChild(fill);
+      card.appendChild(bar);
+      var stat = el("div","tb-ctitle");
+      stat.style.marginTop = "6px";
+      stat.appendChild(el("span",null, vol.totalKg.toLocaleString() + unitLbl + " / " + goal.toLocaleString() + unitLbl));
+      stat.appendChild(el("span",null, pct + "%"));
+      card.appendChild(stat);
+      var myLine = el("div","tb-note");
+      myLine.style.marginTop = "10px";
+      myLine.style.marginBottom = "0";
+      myLine.innerHTML = '<b>🔥 내 이번 주 기여도</b><p>' + (myKg > 0 ? (myKg.toLocaleString() + unitLbl + ' 기여 · 전체의 ' + myPct + '%') : '이번 주 운동을 완료하면 내 기여도가 쌓여요!') + '</p>';
+      var tbLt = document.documentElement.getAttribute("data-theme") === "light";
+      var tbGold = tbLt ? "#9A5B13" : "#fcd34d";
+      if(vol.totalKg >= goal && myKg > 0){
+        try{
+          var tbMap = ls(P + "teamBadges", {});
+          tbMap[wStart] = { week: wStart, title: ch.title || "주간 팀 챌린지", myKg: myKg, totalKg: vol.totalKg, pct: myPct, unit: unitLbl, earnedAt: Date.now() };
+          put(P + "teamBadges", tbMap);
+        }catch(e){}
+        myLine.innerHTML += '<p style="margin-top:4px;color:' + tbGold + ';font-weight:800">🏅 공동 배지 획득 완료! (성장 &gt; 배지에서 확인 가능)</p>';
+      }
+      card.appendChild(myLine);
+      if(showTop3 && vol.top3 && vol.top3.length){
           var t3Box = el("div");
           t3Box.style.cssText = "margin-top:12px;padding-top:10px;border-top:1px solid var(--line)";
           t3Box.appendChild(el("div","tb-csub","🏅 이번 주 기여 TOP 3"));
@@ -9746,33 +9790,44 @@ function renderTeamBoard(){
           var l1 = el("div","tb-csub","챌린지 제목"); l1.style.marginBottom = "4px";
           var sb = el("button","btn wide","챌린지 설정 저장"); sb.style.marginTop = "10px";
           sb.onclick = function(){
-            window.F45Team.setChallenge(tIn.value, gIn.value, { mode: selMode, lift: selLift, showTop3: selTop3 }).then(function(){ toast("챌린지 설정 저장됨"); renderTeamBoard(); }).catch(function(){ toast("저장 실패"); });
+            window.F45Team.setChallenge(tIn.value, gIn.value, { mode: selMode, lift: selLift, showTop3: selTop3 }).then(function(){ toast("챌린지 설정 저장됨"); }).catch(function(){ toast("저장 실패"); });
           };
           box.appendChild(l1); box.appendChild(tIn); box.appendChild(l2); box.appendChild(gIn); box.appendChild(recRow); box.appendChild(sb);
           card.appendChild(box);
           applySuggest(!chEnabled);
         }
         body.appendChild(card);
-      });
-    }).catch(function(){ clearNode(body); body.appendChild(el("div","hintline","불러오지 못했습니다.")); });
+        body.scrollTop = prevScroll;
+    }, function(){ clearNode(body); body.appendChild(el("div","hintline","불러오지 못했습니다.")); });
     return;
   }
 
   if(_tbTab === "tier"){
-    Promise.all([window.F45Team.getMyTier(), window.F45Team.listTiers()]).then(function(res){
-      var mine = res[0], rows = res[1] || [];
+    var didAutoSyncTier = false;
+    window._tbUnsub = window.F45Team.subscribeTiers(function(rows){
+      rows = rows || [];
+      var prevScroll = body.scrollTop;
+      var myEm = window.F45Team._email();
+      var mine = null;
+      if(myEm){
+        for(var ri = 0; ri < rows.length; ri++){
+          if(String(rows[ri].email || "").toLowerCase() === myEm){ mine = rows[ri]; break; }
+        }
+      }
       var pref = null;
       try{ pref = localStorage.getItem(P + "tierPublic"); }catch(e){}
       var ratios = myTierRatios();
       var weights = myTierWeights();
       var myMeta = { gender: (S.profile && S.profile.gender) || "", age: (S.profile && S.profile.age) || 0 };
       var regName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
-      if(!mine && pref !== "0" && Object.keys(ratios).length){
-        window.F45Team.setMyTier(true, regName, ratios, weights, myMeta).then(function(){ renderTeamBoard(); }).catch(function(){});
+      if(!didAutoSyncTier && !mine && pref !== "0" && Object.keys(ratios).length){
+        didAutoSyncTier = true;
+        window.F45Team.setMyTier(true, regName, ratios, weights, myMeta).catch(function(){});
         return;
       }
-      if(mine && pref !== "0" && Object.keys(ratios).length && ((!mine.weights || !Object.keys(mine.weights).length) || (mine.gender !== myMeta.gender) || (Number(mine.age||0) !== Number(myMeta.age||0)))){
-        window.F45Team.setMyTier(true, regName, ratios, weights, myMeta).then(function(){ renderTeamBoard(); }).catch(function(){});
+      if(!didAutoSyncTier && mine && pref !== "0" && Object.keys(ratios).length && ((!mine.weights || !Object.keys(mine.weights).length) || (mine.gender !== myMeta.gender) || (Number(mine.age||0) !== Number(myMeta.age||0)))){
+        didAutoSyncTier = true;
+        window.F45Team.setMyTier(true, regName, ratios, weights, myMeta).catch(function(){});
         return;
       }
       var isPublic = mine ? true : (pref !== "0");
@@ -9797,7 +9852,6 @@ function renderTeamBoard(){
         try{ localStorage.setItem(P + "tierPublic", nextOn ? "1" : "0"); }catch(e){}
         window.F45Team.setMyTier(nextOn, regName, curRatios, curWeights, myMeta).then(function(){
           toast(nextOn ? "팀보드에 내 티어가 공개되었어요." : "비공개로 바꿨습니다.");
-          renderTeamBoard();
         }).catch(function(){ toast("변경 실패"); });
       };
       swWrap.appendChild(tg);
@@ -9888,7 +9942,8 @@ function renderTeamBoard(){
         });
       }
       body.appendChild(listCard);
-    }).catch(function(){ clearNode(body); body.appendChild(el("div","hintline","불러오지 못했습니다.")); });
+      body.scrollTop = prevScroll;
+    }, function(){ clearNode(body); body.appendChild(el("div","hintline","불러오지 못했습니다.")); });
     return;
   }
 
