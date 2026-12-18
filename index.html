@@ -82,6 +82,13 @@ html[data-theme="light"] .brandtx b.btx.mode-admin{background:linear-gradient(12
 .beta-badge{display:inline-flex;align-items:center;padding:4px 7px;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:.4px;color:#7dd3fc;background:rgba(56,189,248,.13);border:1px solid rgba(56,189,248,.34);line-height:1;white-space:nowrap;cursor:pointer}
 .beta-badge:active{transform:scale(.96);opacity:.85}
 html[data-theme="light"] .beta-badge{color:#0369a1;background:rgba(14,165,233,.14);border-color:rgba(2,132,199,.34)}
+.notify-dot{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#e0364a;color:#fff;font-size:10px;font-weight:900;line-height:1;margin-left:4px;vertical-align:middle;letter-spacing:0}
+.notify-banner{margin:8px 0 0;border-radius:12px;border:1px solid rgba(96,165,250,.45);background:rgba(96,165,250,.10);overflow:hidden}
+.notify-banner button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:0;background:transparent;color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:800;text-align:left;line-height:1.4;cursor:pointer}
+.notify-banner button+button{border-top:1px solid rgba(96,165,250,.2)}
+.notify-banner .nb-go{color:#60A5FA;font-weight:800;font-size:11.5px;white-space:nowrap;flex:0 0 auto}
+html[data-theme="light"] .notify-banner{border-color:rgba(2,132,199,.35);background:rgba(14,165,233,.08)}
+html[data-theme="light"] .notify-banner .nb-go{color:#0369a1}
 .gear{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);
   color:var(--dim);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .gear svg{width:19px;height:19px}
@@ -1748,12 +1755,18 @@ window.F45Allow = {
 };
 
 window.F45Cloud = {
+  _stamp: function(ts){
+    try { localStorage.setItem("f45s_cloud_saved_at", String(Number(ts) || Date.now())); } catch(e) {}
+    if (typeof window.refreshCloudBackupInfo === "function") { try { window.refreshCloudBackupInfo(); } catch(e) {} }
+  },
   save: async function(data){
     const u = auth.currentUser;
     const email = (u && u.email) ? String(u.email).trim().toLowerCase() : "";
     if (!email || !data) return false;
     try {
-      await setDoc(doc(db, "strength_userdata", email), { data: data, updatedAt: Date.now() });
+      const ts = Date.now();
+      await setDoc(doc(db, "strength_userdata", email), { data: data, updatedAt: ts });
+      this._stamp(ts);
       return true;
     } catch (e) { return false; }
   },
@@ -1763,7 +1776,10 @@ window.F45Cloud = {
     if (!email) return null;
     try {
       const snap = await getDoc(doc(db, "strength_userdata", email));
-      return snap.exists() ? (snap.data() || null) : null;
+      if (!snap.exists()) return null;
+      const d = snap.data() || null;
+      if (d && d.updatedAt) this._stamp(Number(d.updatedAt));
+      return d;
     } catch (e) { return null; }
   }
 };
@@ -2608,19 +2624,50 @@ window.F45Team = {
       updatedAt: Date.now()
     });
   },
-  listQna: async function(){
+  _parseQnaSnap: function(snap){
     const me = this._email();
     const isAdm = (me === ADMIN);
-    const snap = await getDocs(collection(db, "strength_qna"));
     const rows = [];
     snap.forEach(function(d){
       const x = d.data() || {};
       const em = String(x.email || "").toLowerCase();
       if (!isAdm && em !== me) return;
-      rows.push({ id: d.id, name: x.name || "회원", email: em, question: x.question || "", answer: x.answer || "", createdAt: Number(x.createdAt || 0) });
+      rows.push({ id: d.id, name: x.name || "회원", email: em, question: x.question || "", answer: x.answer || "", answeredAt: Number(x.answeredAt || 0), createdAt: Number(x.createdAt || 0) });
     });
-    rows.sort(function(a,b){ return b.createdAt - a.createdAt; });
+    rows.sort(function(a,b){ return (b.createdAt || 0) - (a.createdAt || 0); });
     return rows;
+  },
+  listQna: async function(){
+    const snap = await getDocs(collection(db, "strength_qna"));
+    return this._parseQnaSnap(snap);
+  },
+  subscribeQnaBoard: function(cb, onErr){
+    const self = this;
+    let note = "이번 주도 부상 없이 안전하게 한 걸음씩 올려 봅시다 💪";
+    let qnaSnap = null, noteReady = false, qnaReady = false;
+    function emit(){
+      if (!noteReady || !qnaReady) return;
+      try { cb({ note: note, rows: self._parseQnaSnap(qnaSnap) }); } catch(e) {}
+    }
+    let u1 = function(){}, u2 = function(){};
+    try {
+      u1 = onSnapshot(doc(db, "strength_challenge", "coach_note"), function(snap){
+        if (snap.exists()) note = String((snap.data() && snap.data().text) || "");
+        noteReady = true;
+        emit();
+      }, function(err){ if (typeof onErr === "function") onErr(err); });
+    } catch(e) {}
+    try {
+      u2 = onSnapshot(collection(db, "strength_qna"), function(snap){
+        qnaSnap = snap;
+        qnaReady = true;
+        emit();
+      }, function(err){ if (typeof onErr === "function") onErr(err); });
+    } catch(e) {}
+    return function(){
+      try { u1(); } catch(_) {}
+      try { u2(); } catch(_) {}
+    };
   },
   askQna: async function(name, question){
     const me = this._email();
@@ -2918,7 +2965,7 @@ rbtn && rbtn.addEventListener("click", function(){
         </div>
       </div>
       <div class="headbtns">
-        <button type="button" class="beta-badge" id="btnBeta" aria-label="베타 테스트 오류 제보">BETA · 오류 제보</button>
+        <button type="button" class="beta-badge" id="btnBeta" aria-label="오류 제보">오류 제보<span id="betaBadge" class="notify-dot" style="display:none"></span></button>
         <button class="gear" id="btnRefresh" aria-label="새로고침">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
@@ -2959,15 +3006,16 @@ rbtn && rbtn.addEventListener("click", function(){
   <div id="prBanner" hidden></div>
   <button type="button" class="tb-bar" id="teamBoardBar" hidden>
     <div class="tb-bar-l"><span>🔥</span><span id="teamBarTxt">오늘 함께 훈련 중 <em>· F45 SAMSAN 팀보드</em></span></div>
-    <span class="tb-bar-r">열기 ›</span>
+    <span class="tb-bar-r"><span id="tbBarBadge" class="notify-dot" style="display:none;margin-left:0;margin-right:4px"></span>열기 ›</span>
   </button>
+  <div id="notifyBanner" class="notify-banner" hidden></div>
   <div id="adminDash" style="display:none;margin-top:8px"></div>
   <div id="todayProg"></div>
   <div id="lifts"></div>
   <div class="cycbar" id="cycBar"></div>
 
   <div class="foot">
-    기록은 이 기기 브라우저에만 저장됩니다<br>
+    기록은 이 기기 브라우저에 저장되고, 로그인 시 내 계정에 자동 백업됩니다<br>
     <button id="footSettings">설정 · 백업 · 복구</button>
     <div class="maker">만든이 · 이현석 <span>F45 SAMSAN</span></div>
   </div>
@@ -3141,7 +3189,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.65";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.66";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3226,27 +3274,70 @@ function ls(k, def){
   catch(e){ return def; }
 }
 var cloudSaveT = null;
+var CLOUD_AT_KEY = "f45s_cloud_saved_at";
+function cloudSavedAt(){ return Number(ls(CLOUD_AT_KEY, 0) || 0); }
+function fmtCloudTime(ts){
+  if(!ts) return "";
+  var d = new Date(Number(ts));
+  if(isNaN(d.getTime())) return "";
+  return d.getFullYear() + "." + p2(d.getMonth()+1) + "." + p2(d.getDate()) + ". " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+}
 function scheduleCloudSave(){
   if(!window.F45Cloud) return;
   if(cloudSaveT) clearTimeout(cloudSaveT);
   cloudSaveT = setTimeout(function(){
-    try{ window.F45Cloud.save(collectAll()); }catch(e){}
+    try{
+      var p = window.F45Cloud.save(collectAll());
+      if(p && p.then){ p.then(function(){ if(typeof refreshCloudBackupInfo === "function") refreshCloudBackupInfo(); }).catch(function(){}); }
+    }catch(e){}
   }, 2000);
+}
+function refreshCloudBackupInfo(){
+  var box = document.getElementById("cloudBackupInfo");
+  if(!box) return;
+  var me = (window.F45Team && window.F45Team._email) ? window.F45Team._email() : ((window.F45AUTH && window.F45AUTH.email) || (function(){ try{ return localStorage.getItem("f45s.allow") || ""; }catch(e){ return ""; } })());
+  var ts = cloudSavedAt();
+  var lines = [];
+  if(!me){
+    lines.push("로그인하면 운동 기록이 내 계정 클라우드에 자동으로 백업됩니다.");
+  } else {
+    lines.push("로그인 계정: " + me);
+    lines.push(ts ? ("마지막 클라우드 백업: " + fmtCloudTime(ts)) : "아직 클라우드 백업 기록이 없습니다.");
+  }
+  box.textContent = lines.join(" · ");
+  var btns = document.getElementById("cloudBackupBtns");
+  if(btns) btns.style.display = me ? "" : "none";
 }
 window.onF45CloudReady = function(){
   if(typeof refreshPrBanner === "function") refreshPrBanner();
   if(!window.F45Cloud) return;
+  var hasLocal = (ls(K.onboard, 0) === 1);
   window.F45Cloud.load().then(function(doc){
-    if(!doc || !doc.data || typeof doc.data !== "object") return;
-    var hasLocal = (ls(K.onboard, 0) === 1);
-    if(!hasLocal){
-      Object.keys(doc.data).forEach(function(k){
-        if(k.indexOf(P) === 0){ try{ localStorage.setItem(k, doc.data[k]); }catch(e){} }
+    if(typeof refreshCloudBackupInfo === "function") refreshCloudBackupInfo();
+    var cloudData = (doc && doc.data && typeof doc.data === "object") ? doc.data : null;
+    var cloudKeys = cloudData ? Object.keys(cloudData).filter(function(k){ return k.indexOf(P) === 0; }) : [];
+    var hasCloud = cloudKeys.length > 0;
+    if(hasCloud && !hasLocal){
+      /* 빈 기기 · 초기 상태: 내 계정 클라우드 백업을 자동 복원 */
+      cloudKeys.forEach(function(k){
+        try{ localStorage.setItem(k, cloudData[k]); }catch(e){}
       });
       loadState();
-      if(S.onboarded){ $("onboard").className = "onb"; render(); toast("클라우드 백업을 불러왔습니다."); }
+      var obEl = $("onboard");
+      if(obEl) obEl.className = "onb";
+      if(S.onboarded){
+        render();
+        toast("클라우드 백업을 불러왔습니다.");
+      }
+    } else if(hasLocal && !hasCloud){
+      /* 이 기기에 기록이 있는데 클라우드가 비어 있으면 첫 백업을 올려 둡니다 */
+      try{ var pInit = window.F45Cloud.save(collectAll()); if(pInit && pInit.catch) pInit.catch(function(){}); }catch(e){}
     }
-  }).catch(function(){});
+    /* 기기와 클라우드에 모두 기록이 있으면 자동으로 덮어쓰지 않고, 설정 › 백업에서 원할 때 불러오기 */
+    if(typeof refreshNotifyBadges === "function") refreshNotifyBadges({ announce: true });
+  }).catch(function(){
+    if(typeof refreshNotifyBadges === "function") refreshNotifyBadges({ announce: true });
+  });
 };
 function put(k, v){
   try{ localStorage.setItem(k, JSON.stringify(v)); if(k !== K.undo) scheduleCloudSave(); return true; }
@@ -5166,30 +5257,14 @@ function helpBtn(key){
   b.onclick = function(e){ e.stopPropagation(); openHelpTip(key); };
   return b;
 }
-function openWorkoutPreviewModal(startTab){
-  var old = document.getElementById("workoutPreviewModal"); if(old) old.remove();
+function workoutGuidePanel(host, startTab){
   var tab = Number(startTab || 0);
-  var m = el("div","modal on"); m.id = "workoutPreviewModal"; m.style.zIndex = "10028";
-  var card = el("div","modal-box");
-  card.style.cssText = "max-width:410px;width:92%;max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:20px 16px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left";
-
   var isBeg = isBeginner();
-  var head = el("div",null);
-  head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px";
-  var ttl = el("div","modal-t", isBeg ? "📖 베이직 진행 안내" : "📖 스트랭스 진행 안내");
-  ttl.style.margin = "0";
-  var xBtn = el("button",null,"✕");
-  xBtn.type = "button";
-  xBtn.style.cssText = "width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:14px;cursor:pointer";
-  xBtn.onclick = function(){ m.remove(); };
-  head.appendChild(ttl); head.appendChild(xBtn);
-  card.appendChild(head);
-
   var isTrainNow = !!(todayLiftsByDay().length && !isPaused());
   var modeNm = isBeg ? "베이직 모드(5×10)" : "5×5 스트랭스 모드";
   var sub = el("div",null, isTrainNow ? (modeNm + " 기준으로 오늘 운동을 어떻게 세팅하고 진행하는지 한눈에 보세요.") : ("오늘은 휴식일이에요. " + modeNm + " 기준으로 운동하는 날 화면이 어떻게 바뀌고 뭘 누르면 되는지 미리 살펴보세요."));
   sub.style.cssText = "font-size:12px;color:var(--dim);line-height:1.55;margin-bottom:12px";
-  card.appendChild(sub);
+  host.appendChild(sub);
 
   var tabs = el("div",null);
   tabs.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px";
@@ -5287,8 +5362,30 @@ function openWorkoutPreviewModal(startTab){
     tabBtns.push(b);
     tabs.appendChild(b);
   });
-  card.appendChild(tabs);
-  card.appendChild(body);
+  host.appendChild(tabs);
+  host.appendChild(body);
+
+  renderTab();
+}
+function openWorkoutPreviewModal(startTab){
+  var old = document.getElementById("workoutPreviewModal"); if(old) old.remove();
+  var m = el("div","modal on"); m.id = "workoutPreviewModal"; m.style.zIndex = "10028";
+  var card = el("div","modal-box");
+  card.style.cssText = "max-width:410px;width:92%;max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:20px 16px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left";
+
+  var isBeg = isBeginner();
+  var head = el("div",null);
+  head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px";
+  var ttl = el("div","modal-t", isBeg ? "📖 베이직 진행 안내" : "📖 스트랭스 진행 안내");
+  ttl.style.margin = "0";
+  var xBtn = el("button",null,"✕");
+  xBtn.type = "button";
+  xBtn.style.cssText = "width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:14px;cursor:pointer";
+  xBtn.onclick = function(){ m.remove(); };
+  head.appendChild(ttl); head.appendChild(xBtn);
+  card.appendChild(head);
+
+  workoutGuidePanel(card, startTab);
 
   var foot = el("div",null);
   foot.style.cssText = "display:flex;gap:8px;margin-top:12px";
@@ -5303,10 +5400,79 @@ function openWorkoutPreviewModal(startTab){
   foot.appendChild(fullBtn); foot.appendChild(okBtn);
   card.appendChild(foot);
 
-  renderTab();
   m.appendChild(card);
   m.onclick = function(e){ if(e.target === m) m.remove(); };
   document.body.appendChild(m);
+}
+function appGuidePanel(host){
+  var cardStyle = "border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;margin-bottom:10px;text-align:left";
+  var kickStyle = "font-size:10px;font-weight:900;letter-spacing:1.4px;color:var(--accent);margin-bottom:6px";
+  var hStyle = "font-size:17px;font-weight:900;letter-spacing:-.4px;color:var(--ink);margin-bottom:4px;line-height:1.25";
+  var leadStyle = "font-size:12px;color:var(--dim);line-height:1.55;margin-bottom:10px";
+
+  var c1 = el("div",null);
+  c1.style.cssText = cardStyle;
+  c1.appendChild(el("div",null,"01 · INSTALL")).style.cssText = kickStyle;
+  c1.appendChild(el("div",null,"설치 없이 홈 화면 추가로 바로")).style.cssText = hStyle;
+  c1.appendChild(el("div",null,"F45삼산 회원 전용 개인 운동 앱 · 아래 순서로 추가하면 앱처럼 열립니다.")).style.cssText = leadStyle;
+  function instCard(name, badge, steps){
+    var ic = el("div");
+    ic.style.cssText = "padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);margin-bottom:8px";
+    var top = el("div");
+    top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px";
+    var b = el("b",null,name); b.style.cssText = "font-size:13px;color:var(--ink)";
+    var bd = el("span",null,badge); bd.style.cssText = "font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(224,54,74,.16);border:1px solid rgba(224,54,74,.4);color:#ff858d";
+    top.appendChild(b); top.appendChild(bd); ic.appendChild(top);
+    var st = el("div",null,steps); st.style.cssText = "font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.45";
+    ic.appendChild(st);
+    return ic;
+  }
+  c1.appendChild(instCard("아이폰 (Safari)", "전체화면", "하단 공유 버튼 → 홈 화면에 추가"));
+  c1.appendChild(instCard("안드로이드 (Chrome)", "권장", "오른쪽 위 메뉴(⋮) → 앱 설치"));
+  var tip1 = el("div",null,"잠깐! 카톡 안에서 바로 추가하지 마시고, 꼭 Safari · Chrome으로 열어서 추가해 주세요.");
+  tip1.style.cssText = "margin-top:10px;padding:10px 12px;border-radius:11px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.10);font-size:12px;line-height:1.55;color:var(--ink);font-weight:700";
+  c1.appendChild(tip1);
+  host.appendChild(c1);
+
+  var c2 = el("div");
+  c2.style.cssText = cardStyle;
+  c2.appendChild(el("div",null,"02 · PREVIEW")).style.cssText = kickStyle;
+  c2.appendChild(el("div",null,"휴식일 · 운동일 자동 전환 화면")).style.cssText = hStyle;
+  c2.appendChild(el("div",null,"설정한 요일에 맞춰 두 화면이 알아서 바뀝니다.")).style.cssText = leadStyle;
+  var grid = el("div");
+  grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px";
+  function scrCol(lbl, src, alt, subTxt){
+    var col = el("div");
+    var l = el("div",null,lbl); l.style.cssText = "font-size:12px;font-weight:800;color:#ff6b7a;margin-bottom:4px";
+    var fr = el("div"); fr.style.cssText = "background:#0E0F12;border:1px solid #343740;border-radius:12px;padding:5px;display:flex;align-items:center;justify-content:center";
+    var im = document.createElement("img"); im.src = src; im.alt = alt;
+    im.style.cssText = "display:block;width:100%;max-height:190px;object-fit:contain;border-radius:7px";
+    fr.appendChild(im);
+    var sb = el("div",null,subTxt); sb.style.cssText = "font-size:11px;color:var(--dim);font-weight:600;line-height:1.35;margin-top:4px";
+    col.appendChild(l); col.appendChild(fr); col.appendChild(sb);
+    return col;
+  }
+  grid.appendChild(scrCol("휴식일 메인", "guide-v5/screen-rest.png", "휴식일 메인 화면", "다음 일정 + F45 수업 집중"));
+  grid.appendChild(scrCol("운동일 메인", "guide-v5/screen-work.png", "운동일 메인 화면", "START WORKOUT + 목표 무게"));
+  c2.appendChild(grid);
+  var tip2 = el("div",null,"컨디션 조절 팁 · 설정 → 훈련 모드·사이클에서 강도(살살·표준·강하게)와 요일을 매주 바꿀 수 있어요.");
+  tip2.style.cssText = "padding:10px 12px;border-radius:11px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--card2);font-size:12px;line-height:1.55;color:var(--ink);font-weight:700";
+  c2.appendChild(tip2);
+  host.appendChild(c2);
+
+  var c3 = el("div");
+  c3.style.cssText = cardStyle;
+  c3.appendChild(el("div",null,"03 · START")).style.cssText = kickStyle;
+  c3.appendChild(el("div",null,"이메일 등록 후 바로 시작하세요")).style.cssText = hStyle;
+  c3.appendChild(el("div",null,"회원 전용 앱입니다. 이름과 구글 이메일을 남겨 주시면 바로 열어 드립니다.")).style.cssText = leadStyle;
+  var note3 = el("div",null,"이미 등록되셨다면 로그인만 하면 돼요. 새로 등록이 필요하면 전체 안내장에서 신청할 수 있습니다.");
+  note3.style.cssText = "padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card2);font-size:12px;line-height:1.55;color:var(--ink);margin-bottom:10px";
+  c3.appendChild(note3);
+  var openBtn = el("button","btn wide","전체 안내장 보기");
+  openBtn.type = "button";
+  openBtn.onclick = function(){ window.open("guide-v5/", "_blank"); };
+  c3.appendChild(openBtn);
+  host.appendChild(c3);
 }
 function openHelpTip(key){
   var info = HELP_TIPS[key];
@@ -9231,6 +9397,13 @@ function refreshTeamBar(force){
   var nowTs = Date.now();
   if(!force && window._tbLastRefresh && (nowTs - window._tbLastRefresh) < 1200) return;
   window._tbLastRefresh = nowTs;
+  if(typeof refreshNotifyBadges === "function"){
+    var _ne = (window.F45Team._email ? window.F45Team._email() : "");
+    if(_ne && window._notifyInitEmail !== _ne){
+      window._notifyInitEmail = _ne;
+      setTimeout(function(){ refreshNotifyBadges({ announce: true }); }, 900);
+    }
+  }
   syncMySchedToTeam();
   try{
     var lBar = getLog(todayIso());
@@ -9261,11 +9434,20 @@ function refreshTeamBar(force){
       var cheerBadge = "";
       var myRow = null;
       for(var ri=0;ri<rows.length;ri++){ if(rows[ri].isMe){ myRow = rows[ri]; break; } }
-      if(myRow && myRow.cheers > 0){
+      if(myRow && (myRow.cheers > 0 || myRow.coachCheered || (myRow.cheererNames && myRow.cheererNames.length))){
         var barLt = document.documentElement.getAttribute("data-theme") === "light";
-        cheerBadge = myRow.coachCheered
-          ? (' · <span style="color:' + (barLt ? "#9A5B13" : "#fcd34d") + ';font-weight:800">🏅 이코치 응원</span>')
-          : (' · <span style="color:' + (barLt ? "#c2410c" : "#fb923c") + ';font-weight:800">🔥 응원 ' + myRow.cheers + '</span>');
+        var cNamesLive = (myRow.cheererNames && myRow.cheererNames.length) ? myRow.cheererNames.filter(function(x){ return String(x || "").trim(); }) : [];
+        var cheerTxt = "";
+        if(cNamesLive.length){
+          cheerTxt = (cNamesLive.length === 1 ? ("🔥 " + cNamesLive[0] + "님이 응원 중") : ("🔥 " + cNamesLive[0] + "님 외 " + (cNamesLive.length - 1) + "명이 응원 중"));
+          if(myRow.coachCheered) cheerTxt += " · 🏅 이코치";
+        } else if(myRow.coachCheered){
+          cheerTxt = "🏅 이코치가 응원 중";
+        } else {
+          cheerTxt = "🔥 응원 " + myRow.cheers;
+        }
+        var cbCol = (cNamesLive.length && !myRow.coachCheered) ? (barLt ? "#c2410c" : "#fb923c") : (barLt ? "#9A5B13" : "#fcd34d");
+        cheerBadge = ' · <span style="color:' + cbCol + ';font-weight:800">' + esc(cheerTxt) + '</span>';
         try{
           var seenKey = "f45_seen_cheer_" + ti;
           var prevSeen = Number(localStorage.getItem(seenKey) || "0");
@@ -9379,7 +9561,156 @@ function refreshTeamBar(force){
     window.F45Team.getBroadcastNote().then(handleBroadcastNote).catch(function(){});
   }
 }
-function openTeamBoard(){
+/* ---------- 코치 답변 · 오류 제보 처리 상태 알림 배지 ---------- */
+var NOTIFY_QNA_KEY = "f45s_notify_qna_seen";
+var NOTIFY_REP_KEY = "f45s_notify_report_seen";
+var NOTIFY_ANN_KEY = "f45s_notify_announced";
+function notifyReadMap(k){
+  try{ var v = JSON.parse(localStorage.getItem(k) || "{}"); return (v && typeof v === "object") ? v : {}; }catch(e){ return {}; }
+}
+function notifyWriteMap(k, m){
+  try{ localStorage.setItem(k, JSON.stringify(m || {})); }catch(e){}
+}
+function notifyMyEmail(){
+  try{
+    if(window.F45Team && window.F45Team._email) return String(window.F45Team._email() || "").toLowerCase();
+    if(window.F45AUTH && window.F45AUTH.email) return String(window.F45AUTH.email || "").toLowerCase();
+    return String(localStorage.getItem("f45s.allow") || "").toLowerCase();
+  }catch(e){ return ""; }
+}
+function qnaAnsSig(q){
+  var a = String((q && q.answer) || "").trim();
+  if(!a) return "";
+  return String((q && q.answeredAt) || 0) + "|" + a;
+}
+function reportStatSig(r){
+  var s = String((r && r.status) || "open").trim().toLowerCase();
+  return s || "open";
+}
+function markQnaSeen(rows){
+  var me = notifyMyEmail();
+  if(!me || !rows || !rows.length) return;
+  var map = notifyReadMap(NOTIFY_QNA_KEY);
+  var changed = false;
+  rows.forEach(function(q){
+    if(!q || String(q.email || "").toLowerCase() !== me) return;
+    var sig = qnaAnsSig(q);
+    if(!sig) return;
+    if(map[q.id] !== sig){ map[q.id] = sig; changed = true; }
+  });
+  if(changed){ notifyWriteMap(NOTIFY_QNA_KEY, map); refreshNotifyBadges(); }
+}
+function markReportsSeen(rows){
+  var me = notifyMyEmail();
+  if(!me || !rows || !rows.length) return;
+  var map = notifyReadMap(NOTIFY_REP_KEY);
+  var changed = false;
+  rows.forEach(function(r){
+    if(!r || !r.id) return;
+    var sig = reportStatSig(r);
+    if(map[r.id] !== sig){ map[r.id] = sig; changed = true; }
+  });
+  if(changed){ notifyWriteMap(NOTIFY_REP_KEY, map); refreshNotifyBadges(); }
+}
+function setNotifyDot(id, n){
+  var e = document.getElementById(id);
+  if(!e) return;
+  if(n > 0){ e.textContent = String(n > 99 ? "99+" : n); e.style.display = "inline-flex"; }
+  else { e.textContent = ""; e.style.display = "none"; }
+}
+function ensureQnaTabBadge(n){
+  var tab = document.querySelector('#tbTabs .tb-tab[data-t="qna"]');
+  if(!tab) return;
+  var b = tab.querySelector(".notify-dot");
+  if(!b){ b = document.createElement("span"); b.className = "notify-dot"; tab.appendChild(b); }
+  if(n > 0){ b.textContent = String(n > 99 ? "99+" : n); b.style.display = "inline-flex"; }
+  else { b.textContent = ""; b.style.display = "none"; }
+}
+function applyNotifyBadges(counts){
+  counts = counts || {};
+  var qn = Number(counts.qna || 0), rn = Number(counts.reps || 0);
+  setNotifyDot("betaBadge", rn);
+  setNotifyDot("tbBarBadge", qn);
+  ensureQnaTabBadge(qn);
+  var ban = document.getElementById("notifyBanner");
+  if(!ban) return;
+  clearNode(ban);
+  if(!qn && !rn){ ban.hidden = true; ban.style.display = "none"; return; }
+  if(qn > 0){
+    var b1 = document.createElement("button");
+    b1.type = "button";
+    b1.innerHTML = '<span>' + ('💬 이코치가 내 질문에 답변했어요' + (qn > 1 ? (' (' + qn + '건)') : '')) + '</span><span class="nb-go">확인하기 ›</span>';
+    b1.onclick = function(){
+      if(document.body.classList.contains("settings-open")) closeSettings();
+      openTeamBoard("qna");
+    };
+    ban.appendChild(b1);
+  }
+  if(rn > 0){
+    var b2 = document.createElement("button");
+    b2.type = "button";
+    b2.innerHTML = '<span>' + ('🐞 내 오류 제보 처리 상태가 업데이트됐어요' + (rn > 1 ? (' (' + rn + '건)') : '')) + '</span><span class="nb-go">확인하기 ›</span>';
+    b2.onclick = function(){
+      closeTeamBoardSheet();
+      openSettings("report");
+    };
+    ban.appendChild(b2);
+  }
+  ban.hidden = false;
+  ban.style.display = "";
+}
+window.refreshNotifyBadges = function(opts){
+  opts = opts || {};
+  var me = notifyMyEmail();
+  if(!me || !window.F45Team || !window.F45Team.listQna) return;
+  var pQ = window.F45Team.listQna().catch(function(){ return null; });
+  var pR = (window.F45Report && window.F45Report.listMine) ? window.F45Report.listMine().catch(function(){ return null; }) : Promise.resolve([]);
+  Promise.all([pQ, pR]).then(function(res){
+    if(notifyMyEmail() !== me) return;
+    var allQ = res[0], reps = res[1];
+    if(allQ === null && reps === null) return;
+    var qmap = notifyReadMap(NOTIFY_QNA_KEY);
+    var rmap = notifyReadMap(NOTIFY_REP_KEY);
+    var unreadQ = [], unreadR = [];
+    (allQ || []).forEach(function(q){
+      if(!q || String(q.email || "").toLowerCase() !== me) return;
+      var sig = qnaAnsSig(q);
+      if(sig && qmap[q.id] !== sig) unreadQ.push(q);
+    });
+    (reps || []).forEach(function(r){
+      if(!r || !r.id) return;
+      var st = reportStatSig(r);
+      if(Object.prototype.hasOwnProperty.call(rmap, r.id)){
+        if(rmap[r.id] !== st) unreadR.push(r);
+      } else if(st !== "open"){
+        unreadR.push(r);
+      }
+    });
+    window._notifyUnread = { qna: unreadQ, reps: unreadR };
+    applyNotifyBadges({ qna: unreadQ.length, reps: unreadR.length });
+    if(opts.announce && (unreadQ.length || unreadR.length)){
+      var sigAll = unreadQ.map(function(q){ return "q:" + q.id + ":" + qnaAnsSig(q); })
+        .concat(unreadR.map(function(r){ return "r:" + r.id + ":" + reportStatSig(r); })).join("|");
+      var prev = "";
+      try{ prev = localStorage.getItem(NOTIFY_ANN_KEY) || ""; }catch(e){}
+      if(prev !== sigAll){
+        try{ localStorage.setItem(NOTIFY_ANN_KEY, sigAll); }catch(e){}
+        setTimeout(function(){
+          var parts = [];
+          if(unreadQ.length) parts.push("이코치 답변 " + unreadQ.length + "건");
+          if(unreadR.length) parts.push("제보 업데이트 " + unreadR.length + "건");
+          toast("🔔 " + parts.join(" · "));
+        }, 700);
+      }
+    }
+  }).catch(function(){});
+};
+function closeTeamBoardSheet(){
+  var sh = $("teamBoardSheet");
+  if(sh) sh.classList.remove("on");
+  if(window._tbUnsub){ try{ window._tbUnsub(); }catch(_){} window._tbUnsub = null; }
+}
+function openTeamBoard(tab){
   var sh = $("teamBoardSheet");
   if(!sh){
     sh = document.createElement("div");
@@ -9387,10 +9718,7 @@ function openTeamBoard(){
     sh.className = "tb-sheet";
     sh.innerHTML = '<div class="tb-inner"><div class="tb-hd"><div class="tb-hd-l"><button type="button" class="back" id="tbClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><img class="tb-logo logo-w" src="flogo-paper.png" alt="F45 SAMSAN"><img class="tb-logo logo-b" src="flogo-ink.png" alt="F45 SAMSAN"><div class="tb-title">F45 SAMSAN 팀보드</div></div></div><div class="tb-tabs" id="tbTabs"><button type="button" class="tb-tab on" data-t="today">오늘</button><button type="button" class="tb-tab" data-t="chal">챌린지</button><button type="button" class="tb-tab" data-t="tier">티어</button><button type="button" class="tb-tab" data-t="qna">Q&amp;A</button></div><div id="tbBody"></div></div>';
     document.body.appendChild(sh);
-    $("tbClose").onclick = function(){
-      sh.classList.remove("on");
-      if(window._tbUnsub){ try{ window._tbUnsub(); }catch(_){} window._tbUnsub = null; }
-    };
+    $("tbClose").onclick = closeTeamBoardSheet;
     sh.querySelectorAll(".tb-tab").forEach(function(b){
       b.onclick = function(){
         _tbTab = b.getAttribute("data-t");
@@ -9399,9 +9727,13 @@ function openTeamBoard(){
       };
     });
   }
+  if(typeof tab === "string" && tab) _tbTab = tab;
+  sh.querySelectorAll(".tb-tab").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-t") === _tbTab); });
+  if(window._notifyUnread && typeof ensureQnaTabBadge === "function") ensureQnaTabBadge((window._notifyUnread.qna || []).length);
   if($("teamBoardBar")) $("teamBoardBar").onclick = openTeamBoard;
   sh.classList.add("on");
   renderTeamBoard();
+  try{ sh.scrollTop = 0; }catch(e){}
 }
 if(typeof document !== "undefined"){
   var _tbEl = document.getElementById("teamBoardBar");
@@ -9437,17 +9769,17 @@ function myTierRatios(){
   var bw = Number(S.bw || (S.profile && S.profile.bw) || 0);
   if(!(bw > 0)) return {};
   var out = {};
-  ["squat","dead","bench","ohp"].forEach(function(id){
-    var m = moveState(id);
-    if(m && m.rm > 0) out[id] = Number((m.rm / bw).toFixed(2));
+  [["squat","sq"],["dead","dl"],["bench","bp"],["ohp","ohp"]].forEach(function(p){
+    var m = moveState(p[1]);
+    if(m && m.rm > 0) out[p[0]] = Number((m.rm / bw).toFixed(2));
   });
   return out;
 }
 function myTierWeights(){
   var out = {};
-  ["squat","dead","bench","ohp"].forEach(function(id){
-    var m = moveState(id);
-    if(m && m.rm > 0) out[id] = Number(Number(m.rm).toFixed(1));
+  [["squat","sq"],["dead","dl"],["bench","bp"],["ohp","ohp"]].forEach(function(p){
+    var m = moveState(p[1]);
+    if(m && m.rm > 0) out[p[0]] = Number(Number(m.rm).toFixed(1));
   });
   return out;
 }
@@ -9477,6 +9809,7 @@ function renderTeamBoard(){
   var body = $("tbBody");
   if(!body || !window.F45Team) return;
   if(window._tbUnsub){ try{ window._tbUnsub(); }catch(_){} window._tbUnsub = null; }
+  if(window._tbFocusout){ try{ body.removeEventListener("focusout", window._tbFocusout); }catch(_){} window._tbFocusout = null; }
   clearNode(body);
   body.appendChild(el("div","hintline","불러오는 중…"));
   var isAdm = !!(window.F45AUTH && window.F45AUTH.admin);
@@ -9874,8 +10207,28 @@ function renderTeamBoard(){
       var ltabs = el("div","tb-tabs");
       ltabs.style.gridTemplateColumns = "repeat(5,1fr)";
       if(!_tbLift) _tbLift = "total";
-      [["total","종합"],["squat","스쿼트"],["dead","데드"],["bench","벤치"],["ohp","OHP"]].forEach(function(pair){
-        var b = el("button","tb-tab" + (_tbLift === pair[0] ? " on" : ""), pair[1]);
+      function tierCountFor(key){
+        var n = 0;
+        rows.forEach(function(r){
+          if(key === "total"){
+            var anyL = false;
+            ["squat","dead","bench","ohp"].forEach(function(kk){ if(r.ratios && Number(r.ratios[kk] || 0) > 0) anyL = true; });
+            if(anyL) n++;
+          } else if(r.ratios && Number(r.ratios[key] || 0) > 0){
+            n++;
+          }
+        });
+        return n;
+      }
+      var tierLiftPairs = [["total","종합"],["squat","스쿼트"],["dead","데드"],["bench","벤치"],["ohp","OHP"]];
+      tierLiftPairs.forEach(function(pair){
+        var cntN = tierCountFor(pair[0]);
+        var lbl = pair[1] + " (" + cntN + ")";
+        var b = el("button","tb-tab" + (_tbLift === pair[0] ? " on" : ""), lbl);
+        b.style.fontSize = "11px";
+        b.style.padding = "8px 2px";
+        b.style.whiteSpace = "nowrap";
+        b.style.letterSpacing = "-0.2px";
         b.onclick = function(){ _tbLift = pair[0]; renderTeamBoard(); };
         ltabs.appendChild(b);
       });
@@ -9942,23 +10295,97 @@ function renderTeamBoard(){
         });
       }
       body.appendChild(listCard);
+
+      /* 내 기록이 순위에 없을 때 바로 입력 화면으로 이어지는 안내 카드 */
+      var myRanked = allScored.some(function(it){ return String((it.r && it.r.email) || "").toLowerCase() === myEm; });
+      if(!myRanked && myEm){
+        var bwNow = Number(S.bw || (S.profile && S.profile.bw) || 0);
+        var hasAnyRmNow = Object.keys(ratios || {}).length > 0;
+        var hasLiftRm = !!((ratios || {})[_tbLift]);
+        var guideCard = null;
+        function addGuideBtn(txt, fn, pri){
+          var gb = el("button", pri ? "btn pri" : "btn", txt);
+          gb.type = "button";
+          gb.style.flex = "1";
+          gb.style.minWidth = "140px";
+          gb.onclick = fn;
+          gbtnRow.appendChild(gb);
+        }
+        var gbtnRow = null;
+        if(!(bwNow > 0) || !hasAnyRmNow){
+          guideCard = el("div","tb-card");
+          guideCard.style.border = "1.5px dashed rgba(224,169,79,.55)";
+          guideCard.appendChild(el("div","tb-ctitle","내 순위가 아직 표시되지 않아요"));
+          if(!(bwNow > 0)) guideCard.appendChild(el("div","tb-csub","내 체중을 입력하면 체중 대비 기록을 계산할 수 있어요."));
+          if(!hasAnyRmNow) guideCard.appendChild(el("div","tb-csub","1RM을 입력하면 종합·종목별 순위에 바로 반영돼요."));
+          if(isBeginnerSafe()) guideCard.appendChild(el("div","tb-csub","베이직 모드에서는 5×5 스트렝스 모드로 올라오면 1RM을 입력해 티어 순위에 참여할 수 있어요."));
+          gbtnRow = el("div","btnrow");
+          gbtnRow.style.marginTop = "10px";
+          gbtnRow.style.flexWrap = "wrap";
+          if(!(bwNow > 0)) addGuideBtn("내 정보(체중) 입력하기", function(){ closeTeamBoardSheet(); openSettings("info"); }, true);
+          if(!hasAnyRmNow && !isBeginnerSafe()) addGuideBtn("1RM 입력하기", function(){ closeTeamBoardSheet(); openSettings("rm"); }, (bwNow > 0));
+          guideCard.appendChild(gbtnRow);
+        } else if(!isPublic || !mine){
+          guideCard = el("div","tb-card");
+          guideCard.style.border = "1.5px dashed rgba(224,169,79,.55)";
+          guideCard.appendChild(el("div","tb-ctitle","내 기록이 비공개 상태예요"));
+          guideCard.appendChild(el("div","tb-csub","아래 버튼을 누르면 팀보드 순위에 바로 공개됩니다."));
+          gbtnRow = el("div","btnrow");
+          gbtnRow.style.marginTop = "10px";
+          addGuideBtn("내 기록 공개하기", function(){
+            try{ localStorage.setItem(P + "tierPublic", "1"); }catch(e){}
+            window.F45Team.setMyTier(true, regName, ratios, weights, myMeta).then(function(){
+              toast("팀보드에 내 티어가 공개되었어요.");
+            }).catch(function(){ toast("변경 실패"); });
+          }, true);
+          guideCard.appendChild(gbtnRow);
+        } else if(_tbLift !== "total" && !hasLiftRm && !isBeginnerSafe()){
+          guideCard = el("div","tb-card");
+          guideCard.style.border = "1.5px dashed rgba(224,169,79,.55)";
+          guideCard.appendChild(el("div","tb-ctitle","이 종목 1RM이 아직 없어요"));
+          guideCard.appendChild(el("div","tb-csub","1RM을 입력하면 이 종목 순위에 바로 반영됩니다."));
+          gbtnRow = el("div","btnrow");
+          gbtnRow.style.marginTop = "10px";
+          addGuideBtn("1RM 입력하기", function(){ closeTeamBoardSheet(); openSettings("rm"); }, true);
+          guideCard.appendChild(gbtnRow);
+        }
+        if(guideCard) body.appendChild(guideCard);
+      }
       body.scrollTop = prevScroll;
     }, function(){ clearNode(body); body.appendChild(el("div","hintline","불러오지 못했습니다.")); });
     return;
   }
 
   if(_tbTab === "qna"){
-    Promise.all([window.F45Team.getCoachNote(), window.F45Team.listQna()]).then(function(res){
-      var note = res[0] || "", rows = res[1] || [];
+    var qnaPending = null;
+    function qnaDrafts(){
+      var d = { note:null, ask:null, ans:{} };
+      var nEl = document.getElementById("tbNoteIn"); if(nEl) d.note = nEl.value;
+      var aEl = document.getElementById("tbAskIn"); if(aEl) d.ask = aEl.value;
+      var iEls = body.querySelectorAll("input.tb-ans-in");
+      for(var i=0;i<iEls.length;i++){
+        var qid = iEls[i].getAttribute("data-qid");
+        if(qid) d.ans[qid] = iEls[i].value;
+      }
+      return d;
+    }
+    function drawQna(note, rows){
+      if(_tbTab !== "qna") return;
+      var shQ = $("teamBoardSheet");
+      if(!shQ || !shQ.classList.contains("on")) return;
+      var prevScroll = body.scrollTop;
+      var drafts = qnaDrafts();
+      note = (note === null || note === undefined) ? "" : String(note);
+      rows = rows || [];
       clearNode(body);
       var nb = el("div","tb-note");
       nb.appendChild(el("b",null,"📌 이코치 오늘의 한마디"));
       nb.appendChild(el("p",null, note));
       if(isAdm){
-        var ni = document.createElement("textarea"); ni.className = "agin"; ni.rows = 2; ni.value = note; ni.style.marginTop = "8px";
+        var ni = document.createElement("textarea"); ni.className = "agin"; ni.id = "tbNoteIn"; ni.rows = 2; ni.value = (drafts.note !== null) ? drafts.note : note; ni.style.marginTop = "8px";
         var nbtn = el("button","tb-btn","한마디 저장"); nbtn.style.marginTop = "6px";
         nbtn.onclick = function(){
-          window.F45Team.setCoachNote(ni.value).then(function(){ toast("저장됨"); renderTeamBoard(); }).catch(function(){ toast("저장 실패"); });
+          window.F45Team.setCoachNote(ni.value).then(function(){ toast("저장됨"); }).catch(function(){ toast("저장 실패"); });
         };
         nb.appendChild(ni); nb.appendChild(nbtn);
       }
@@ -9967,7 +10394,8 @@ function renderTeamBoard(){
       var askCard = el("div","tb-card");
       askCard.appendChild(el("div","tb-ctitle","💬 이코치에게 1:1 비공개 질문"));
       askCard.appendChild(el("div","tb-csub","남긴 질문은 본인과 이코치님만 볼 수 있어요."));
-      var qi = document.createElement("textarea"); qi.className = "agin"; qi.rows = 2; qi.placeholder = "운동 자세, 무게 조절 등 궁금한 점을 적어 주세요"; qi.style.marginTop = "6px";
+      var qi = document.createElement("textarea"); qi.className = "agin"; qi.id = "tbAskIn"; qi.rows = 2; qi.placeholder = "운동 자세, 무게 조절 등 궁금한 점을 적어 주세요"; qi.style.marginTop = "6px";
+      if(drafts.ask) qi.value = drafts.ask;
       var qb = el("button","btn wide","질문 올리기"); qb.style.marginTop = "8px";
       qb.onclick = function(){
         var qtxt = String(qi.value || "").trim();
@@ -9975,7 +10403,8 @@ function renderTeamBoard(){
         qb.disabled = true;
         var qName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
         window.F45Team.askQna(qName, qtxt).then(function(){
-          toast("질문이 등록되었습니다."); renderTeamBoard();
+          qi.value = "";
+          toast("질문이 등록되었습니다.");
         }).catch(function(){ qb.disabled = false; toast("등록 실패"); });
       };
       askCard.appendChild(qi); askCard.appendChild(qb);
@@ -9993,7 +10422,7 @@ function renderTeamBoard(){
           if(isAdm){
             var del = el("button","tb-btn","삭제");
             del.onclick = function(){
-              window.F45Team.deleteQna(q.id).then(function(){ renderTeamBoard(); }).catch(function(){});
+              window.F45Team.deleteQna(q.id).catch(function(){});
             };
             meta.appendChild(del);
           }
@@ -10007,10 +10436,10 @@ function renderTeamBoard(){
           }
           if(isAdm){
             var aw = el("div"); aw.style.display = "flex"; aw.style.gap = "6px"; aw.style.marginTop = "8px";
-            var ai = document.createElement("input"); ai.className = "agin"; ai.placeholder = "답변 입력"; ai.value = q.answer || ""; ai.style.flex = "1";
+            var ai = document.createElement("input"); ai.className = "agin tb-ans-in"; ai.setAttribute("data-qid", q.id); ai.placeholder = "답변 입력"; ai.value = Object.prototype.hasOwnProperty.call(drafts.ans, q.id) ? drafts.ans[q.id] : (q.answer || ""); ai.style.flex = "1";
             var ab = el("button","tb-btn", q.answer ? "수정" : "답변");
             ab.onclick = function(){
-              window.F45Team.answerQna(q.id, ai.value).then(function(){ toast("답변 저장됨"); renderTeamBoard(); }).catch(function(){ toast("저장 실패"); });
+              window.F45Team.answerQna(q.id, ai.value).then(function(){ toast("답변 저장됨"); }).catch(function(){ toast("저장 실패"); });
             };
             aw.appendChild(ai); aw.appendChild(ab);
             item.appendChild(aw);
@@ -10019,7 +10448,41 @@ function renderTeamBoard(){
         });
       }
       body.appendChild(qlist);
-    }).catch(function(){ clearNode(body); body.appendChild(el("div","hintline","불러오지 못했습니다.")); });
+      body.scrollTop = prevScroll;
+      if(typeof markQnaSeen === "function") markQnaSeen(rows);
+    }
+    function tryDrawQna(res){
+      var ae = document.activeElement;
+      if(ae && body.contains(ae) && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT")){
+        qnaPending = res;
+        return;
+      }
+      qnaPending = null;
+      drawQna(res && res.note, res && res.rows);
+    }
+    window._tbFocusout = function(){
+      setTimeout(function(){
+        if(_tbTab !== "qna" || !qnaPending) return;
+        var ae = document.activeElement;
+        if(ae && body.contains(ae) && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT")) return;
+        tryDrawQna(qnaPending);
+      }, 60);
+    };
+    body.addEventListener("focusout", window._tbFocusout);
+    if(window.F45Team.subscribeQnaBoard){
+      window._tbUnsub = window.F45Team.subscribeQnaBoard(function(res){
+        tryDrawQna(res);
+      }, function(){
+        clearNode(body);
+        body.appendChild(el("div","hintline","불러오지 못했습니다."));
+      });
+    } else {
+      Promise.all([window.F45Team.getCoachNote(), window.F45Team.listQna()]).then(function(res){
+        drawQna(res[0] || "", res[1] || []);
+      }).catch(function(){
+        clearNode(body); body.appendChild(el("div","hintline","불러오지 못했습니다."));
+      });
+    }
   }
 }
 function prevLiftWeightBefore(id, cd){
@@ -12210,6 +12673,7 @@ document.addEventListener("visibilitychange", function(){
       syncTodayPresence(allTodayDone(), true);
     }
     if(typeof refreshTeamBar === "function") refreshTeamBar();
+    if(typeof refreshNotifyBadges === "function") refreshNotifyBadges({ announce: true });
   }
 });
 function setRow(label, node){
@@ -12470,7 +12934,8 @@ function renderSettings(){
     allow: "허용 명단",
     progress: "회원 진행 현황판",
     report: "오류 제보",
-    reports: "오류 제보함"
+    reports: "오류 제보함",
+    guide: "앱 사용 · 운동 진행 안내"
   };
   var head = el("div","sethead");
   var back = el("button","back","‹");
@@ -12537,23 +13002,15 @@ function renderSettings(){
     var thMap = { system:"자동", light:"라이트", dark:"다크" };
     addMenu("help", "문의 · 건의", "이코치에게 연락하기");
     addMenu("display", "화면", "테마 · " + (thMap[S.theme] || "다크"));
-    addMenu("data", "백업 · 휴식 · 초기화", (isPaused() ? "일시 정지 중 · " : "") + "카톡 보내기 · 파일 백업/복구 · 기록 지우기");
-    var pvRow = el("button","setmenu-row");
-    var pvL = el("div","setmenu-l");
-    pvL.appendChild(el("b",null,"📖 운동 당일 진행 안내"));
-    pvL.appendChild(el("span",null,"운동일 화면 · 세팅·버튼 순서 · 기록 카드 받는 법"));
-    pvRow.appendChild(pvL);
-    pvRow.appendChild(el("span","setmenu-r","›"));
-    pvRow.onclick = function(){ openWorkoutPreviewModal(0); };
-    mcard.appendChild(pvRow);
-    var guideRow = el("button","setmenu-row");
-    var gL = el("div","setmenu-l");
-    gL.appendChild(el("b",null,"앱 사용 안내"));
-    gL.appendChild(el("span",null,"홈 화면 추가 · 세트 기록 · 사이클 설명"));
-    guideRow.appendChild(gL);
-    guideRow.appendChild(el("span","setmenu-r","›"));
-    guideRow.onclick = function(){ window.location.href = "./guide-v5/index.html?from=app"; };
-    mcard.appendChild(guideRow);
+    addMenu("data", "백업 · 휴식 · 초기화", (isPaused() ? "일시 정지 중 · " : "") + "카톡 보내기 · 클라우드·파일 백업/복구 · 기록 지우기");
+    var guideMenuRow = el("button","setmenu-row");
+    var gmLabel = el("div","setmenu-l");
+    gmLabel.appendChild(el("b",null,"📖 앱 사용 · 운동 진행 안내"));
+    gmLabel.appendChild(el("span",null,"운동일 화면 · 세팅·버튼 순서 · 기록 카드 · 홈 화면 추가"));
+    guideMenuRow.appendChild(gmLabel);
+    guideMenuRow.appendChild(el("span","setmenu-r","›"));
+    guideMenuRow.onclick = function(){ setSub = "guide"; renderSettings(); try{ window.scrollTo(0,0); }catch(e){} };
+    mcard.appendChild(guideMenuRow);
     if(window.F45AUTH && window.F45AUTH.admin){
       addSec("관리자");
       addMenu("progress", "📊 회원 진행 현황판", "스트렝스 1~6주차별 진행 현황 한눈에 보기");
@@ -12578,7 +13035,7 @@ function renderSettings(){
     var foot = el("div","foot");
     foot.appendChild(document.createTextNode(BRAND.name + " v" + BRAND.ver + " · " + (isBeginner() ? "베이직 근력 기록" : "5×5 근력 기록")));
     foot.appendChild(document.createElement("br"));
-    foot.appendChild(document.createTextNode("모든 기록은 이 기기의 브라우저 저장소에만 있습니다."));
+    foot.appendChild(document.createTextNode("모든 기록은 이 기기 브라우저에 저장되고, 로그인 시 내 계정 클라우드에도 자동 백업됩니다."));
     var lw = document.createElement("img"); lw.src = "flogo-paper.png"; lw.alt = "F45 SAMSAN"; lw.className = "set-flogo set-flogo-w";
     var lb = document.createElement("img"); lb.src = "flogo-ink.png"; lb.alt = "F45 SAMSAN"; lb.className = "set-flogo set-flogo-b";
     foot.append(lw, lb);
@@ -12613,6 +13070,55 @@ function renderSettings(){
       box.appendChild(card);
     });
     box.appendChild(el("div","hintline","궁금한 점이나 건의사항은 설정 › 문의 · 건의에서 이코치에게 바로 연락 주세요."));
+  }
+
+  if(setSub === "guide"){
+    box.appendChild(el("div","settitle","📖 앱 사용 · 운동 진행 안내"));
+    var gTabs = el("div","tb-tabs");
+    gTabs.style.gridTemplateColumns = "repeat(2,1fr)";
+    gTabs.style.marginBottom = "12px";
+    var gPane = el("div");
+    if(!window._settingsGuideTab) window._settingsGuideTab = "workout";
+    var gTabKeys = [["workout","🏋️ 운동 진행 안내"],["app","📱 앱 사용 안내"]];
+    var gBtnMap = {};
+    function paintGuideTabs(){
+      gTabKeys.forEach(function(p){
+        var on = (window._settingsGuideTab === p[0]);
+        if(gBtnMap[p[0]]){
+          gBtnMap[p[0]].classList.toggle("on", on);
+          gBtnMap[p[0]].setAttribute("aria-pressed", on ? "true" : "false");
+        }
+      });
+    }
+    function drawGuidePane(){
+      clearNode(gPane);
+      if(window._settingsGuideTab === "app") appGuidePanel(gPane);
+      else workoutGuidePanel(gPane, 0);
+    }
+    gTabKeys.forEach(function(p){
+      var b = el("button","tb-tab", p[1]);
+      b.type = "button";
+      b.onclick = function(){
+        window._settingsGuideTab = p[0];
+        paintGuideTabs();
+        drawGuidePane();
+        try{ window.scrollTo(0,0); }catch(e){}
+      };
+      gBtnMap[p[0]] = b;
+      gTabs.appendChild(b);
+    });
+    paintGuideTabs();
+    drawGuidePane();
+    box.appendChild(gTabs);
+    box.appendChild(gPane);
+    var gFoot = el("div","hintline","전체 안내장을 새 창에서도 볼 수 있습니다.");
+    gFoot.style.marginTop = "10px";
+    box.appendChild(gFoot);
+    var fullGuideBtn = el("button","btn wide","전체 안내장 보기");
+    fullGuideBtn.type = "button";
+    fullGuideBtn.style.marginTop = "6px";
+    fullGuideBtn.onclick = function(){ window.open("guide-v5/", "_blank"); };
+    box.appendChild(fullGuideBtn);
   }
 
   if(setSub === "info"){
@@ -13423,6 +13929,61 @@ function renderSettings(){
   z1.appendChild(el("div","hintline","최근 운동을 사이클·주차별로 묶어 날짜·종목·무게·횟수로 정리해 보냅니다."));
   body5.appendChild(z1);
 
+  /* 로그인 계정 클라우드 자동 백업 */
+  var zCloud = el("div","zone");
+  zCloud.appendChild(el("div","zonelab","☁️ 클라우드 백업 (로그인 계정)"));
+  var cbInfo = el("div","hintline","");
+  cbInfo.id = "cloudBackupInfo";
+  cbInfo.style.marginBottom = "10px";
+  zCloud.appendChild(cbInfo);
+  var cbBtns = el("div","btnrow");
+  cbBtns.id = "cloudBackupBtns";
+  cbBtns.style.marginTop = "0";
+  var cbNow = el("button","btn","☁️ 지금 백업");
+  cbNow.type = "button";
+  cbNow.onclick = function(){
+    if(!window.F45Cloud){ toast("클라우드 연결을 확인하는 중입니다."); return; }
+    cbNow.disabled = true;
+    window.F45Cloud.save(collectAll()).then(function(ok){
+      cbNow.disabled = false;
+      if(ok){ toast("클라우드에 백업했습니다."); }
+      else { toast("클라우드 백업에 실패했습니다. 로그인 상태를 확인해 주세요."); }
+      refreshCloudBackupInfo();
+    }).catch(function(){ cbNow.disabled = false; toast("클라우드 백업에 실패했습니다."); });
+  };
+  var cbLoad = el("button","btn","☁️ 클라우드 불러오기");
+  cbLoad.type = "button";
+  cbLoad.onclick = function(){
+    if(!window.F45Cloud){ toast("클라우드 연결을 확인하는 중입니다."); return; }
+    cbLoad.disabled = true;
+    window.F45Cloud.load().then(function(doc){
+      cbLoad.disabled = false;
+      var data = (doc && doc.data && typeof doc.data === "object") ? doc.data : null;
+      var n = 0;
+      if(data) Object.keys(data).forEach(function(k){ if(k.indexOf(P) === 0) n++; });
+      if(!data || !n){ toast("불러올 클라우드 백업이 없습니다."); return; }
+      var daysN = daysInData(data);
+      var whenTxt = doc && doc.updatedAt ? fmtCloudTime(Number(doc.updatedAt)) : "";
+      openStrConfirmModal({
+        title: "☁️ 클라우드 백업 불러오기",
+        color: "#60a5fa",
+        bodyHtml: "기록 <b>" + daysN + "일</b>" + (whenTxt ? (" · " + whenTxt + " 백업") : "") + "<br><br>지금 이 기기의 기록을 클라우드 백업으로 바꿉니다. 복구 후에도 직전 상태로 한 번 되돌릴 수 있습니다.",
+        okLabel: "이 백업으로 복구",
+        onOk: function(){
+          applyData(data);
+          refreshCloudBackupInfo();
+          toast("클라우드 백업을 불러왔습니다.");
+        }
+      });
+    }).catch(function(){ cbLoad.disabled = false; toast("클라우드 백업을 불러오지 못했습니다."); });
+  };
+  cbBtns.appendChild(cbNow);
+  cbBtns.appendChild(cbLoad);
+  zCloud.appendChild(cbBtns);
+  zCloud.appendChild(el("div","hintline","로그인한 계정에 운동 기록이 자동으로 백업됩니다. 다른 기기에서 로그인해 불러올 수도 있습니다."));
+  body5.appendChild(zCloud);
+  refreshCloudBackupInfo();
+
   var z3 = el("div","zone");
   z3.appendChild(el("div","zonelab","휴식 · 일시 정지"));
   var rb = el("button","rowbtn rest" + (isPaused() ? " on" : ""));
@@ -13528,8 +14089,8 @@ function renderSettings(){
   }
 
   var info2 = el("div","infobox");
-  info2.appendChild(el("b",null,"기록은 이 기기 브라우저에만 저장됩니다. "));
-  info2.appendChild(document.createTextNode("서버로 보내지 않습니다. 폰을 바꾸거나 브라우저 기록을 지우면 사라지니, 가끔 백업 파일을 내려받아 두십시오."));
+  info2.appendChild(el("b",null,"기록은 이 기기 브라우저에 저장되고, 로그인하면 내 계정 클라우드에도 자동 백업됩니다. "));
+  info2.appendChild(document.createTextNode("백업 파일(.json)을 내려받아 두면 클라우드 없이도 안전하게 보관할 수 있습니다."));
   body5.appendChild(info2);
 
   var info3 = el("div","infobox");
@@ -13539,6 +14100,7 @@ function renderSettings(){
 
   c5.appendChild(body5);
   box.appendChild(c5);
+  refreshCloudBackupInfo();
 
   /* 전체 삭제 */
   box.appendChild(el("div","settitle danger","위험"));
@@ -13977,7 +14539,7 @@ function renderSettings(){
   }
 
   if(setSub === "report"){
-    box.appendChild(el("div","settitle","베타 테스트 오류 제보"));
+    box.appendChild(el("div","settitle","오류 제보"));
     var rCard = el("div","setcard");
     rCard.appendChild(el("div","hintline","불편하거나 이상한 부분을 적어 주시면 이코치가 확인 후 바로 고쳐 드립니다. 사소한 부분이라도 보내주시면 우리의 앱 발전에 큰 도움이 됩니다!"));
     var selCat = "제보";
@@ -14070,6 +14632,7 @@ function renderSettings(){
       myRepList.innerHTML = '<div class="hintline">확인 중…</div>';
       window.F45Report.listMine().then(function(rows){
         clearNode(myRepList);
+        if(typeof markReportsSeen === "function") markReportsSeen(rows);
         if(!rows || !rows.length){
           myRepList.appendChild(el("div","hintline","아직 보낸 제보가 없어요."));
           return;
@@ -14638,28 +15201,7 @@ function boot(){
   $("btnSettings").onclick = openSettings;
   var betaBtn = $("btnBeta");
   if(betaBtn){
-    betaBtn.onclick = function(){
-      var ov = $("betaModal");
-      if(ov){ ov.classList.add("on"); return; }
-      ov = el("div","modal on");
-      ov.id = "betaModal";
-      var box = el("div","modal-box");
-      box.appendChild(el("div","modal-t","베타 테스트"));
-      box.appendChild(el("div","modal-d","오류 제보로 이동할까요?"));
-      var btns = el("div","modal-btns");
-      var no = el("button","modal-b","취소");
-      no.type = "button";
-      no.onclick = function(){ ov.classList.remove("on"); };
-      var go = el("button","modal-b pri","이동하기");
-      go.type = "button";
-      go.onclick = function(){ ov.classList.remove("on"); openSettings("report"); };
-      btns.appendChild(no);
-      btns.appendChild(go);
-      box.appendChild(btns);
-      ov.appendChild(box);
-      ov.onclick = function(e){ if(e.target === ov) ov.classList.remove("on"); };
-      document.body.appendChild(ov);
-    };
+    betaBtn.onclick = function(){ openSettings("report"); };
   }
   var MENU_TITLES = { motiv: "성장 기록", cal: "운동 캘린더", nut: "영양 · 회복", hist: "기록 · 메모" };
   function openMenuPanel(key){
