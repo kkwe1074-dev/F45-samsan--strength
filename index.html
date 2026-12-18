@@ -3061,7 +3061,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.51";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.52";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -6674,9 +6674,10 @@ function renderAccModalEngine(cfg){
   var GROUPS = cfg.groups;
   var storeKey = P + cfg.storePrefix + "_" + todayIso();
   var state = ls(storeKey, null);
-  if(!state || typeof state !== "object") state = { sets:{}, reps:{}, sec:0 };
+  if(!state || typeof state !== "object") state = { sets:{}, reps:{}, picked:{}, sec:0 };
   if(!state.sets) state.sets = {};
   if(!state.reps) state.reps = {};
+  if(!state.picked) state.picked = {};
   var elapsedSec = Number(state.sec) || 0;
   var running = false;
   var timerId = null;
@@ -6851,6 +6852,7 @@ function renderAccModalEngine(cfg){
 
     var totalSetsAll = 0, doneSetsAll = 0;
     vr.items.forEach(function(it){
+      if(state.picked[it.id] === false) return;
       var info = parseSetInfo(it.spec);
       var arr = Array.isArray(state.sets[it.id]) ? state.sets[it.id] : [];
       totalSetsAll += info.sets;
@@ -6881,6 +6883,8 @@ function renderAccModalEngine(cfg){
     body.appendChild(gHead);
 
     vr.items.forEach(function(it){
+      var isPicked = (state.picked[it.id] !== false);
+      if(isFocus && !isPicked) return;
       var info = parseSetInfo(it.spec);
       if(!Array.isArray(state.sets[it.id])) state.sets[it.id] = [];
       var curReps = (state.reps[it.id] !== undefined) ? state.reps[it.id] : info.defVal;
@@ -6890,12 +6894,21 @@ function renderAccModalEngine(cfg){
       var allSetDone = isFocus && (itemDone === info.sets);
 
       var box = el("div",null);
-      box.style.cssText = "padding:11px 12px;border-radius:13px;border:1px solid " + (allSetDone ? "rgba(74,222,128,.45)" : "var(--line)") + ";background:" + (allSetDone ? "rgba(74,222,128,.07)" : "var(--card2)") + ";margin-bottom:8px";
+      box.style.cssText = "padding:11px 12px;border-radius:13px;border:1px solid " + (allSetDone ? "rgba(74,222,128,.45)" : (!isFocus && isPicked ? cfg.accentBorder : "var(--line)")) + ";background:" + (allSetDone ? "rgba(74,222,128,.07)" : "var(--card2)") + ";margin-bottom:8px" + (!isFocus ? ";cursor:pointer;opacity:" + (isPicked ? "1" : ".48") : "");
+      if(!isFocus){
+        box.onclick = function(){
+          var pickedCount = vr.items.filter(function(x){ return state.picked[x.id] !== false; }).length;
+          if(isPicked && pickedCount <= 1){ toast("최소 1개 종목은 선택해 주세요"); return; }
+          state.picked[it.id] = !isPicked;
+          saveAccState();
+          renderView();
+        };
+      }
 
       var top = el("div",null);
       top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px";
-      var nm = el("span",null, it.name);
-      nm.style.cssText = "font-size:13px;font-weight:800;color:var(--ink)";
+      var nm = el("span",null, (!isFocus ? (isPicked ? "☑ " : "☐ ") : "") + it.name);
+      nm.style.cssText = "font-size:13px;font-weight:800;color:" + (!isFocus && isPicked ? "var(--ink)" : (!isFocus ? "var(--dim)" : "var(--ink)"));
       var wt = el("span",null, it.wt);
       wt.style.cssText = "flex:0 0 auto;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:" + cfg.accentBg + ";color:" + cfg.accentText;
       top.appendChild(nm); top.appendChild(wt);
@@ -6948,7 +6961,6 @@ function renderAccModalEngine(cfg){
             sb.type = "button";
             sb.style.cssText = "padding:7px 4px;border-radius:9px;border:1px solid " + (isOn ? "rgba(74,222,128,.55)" : "var(--line)") + ";background:" + (isOn ? "rgba(74,222,128,.16)" : "var(--card)") + ";color:" + (isOn ? "#4ade80" : "var(--dim)") + ";font-size:11px;font-weight:800;cursor:pointer;font-family:var(--sans)";
             sb.onclick = function(){
-              if(!running && !isOn) startTimer();
               state.sets[it.id][setIdx] = !isOn;
               saveAccState();
               renderView();
@@ -7044,7 +7056,7 @@ function openStrengthAccessoryModal(){
     helpKey: "str_acc",
     title: "🔥 스트렝스 휴식일 보조훈련",
     timerLabel: "⏱ 세션 총 소요시간",
-    sub: "덤벨·바벨·슬라이드·미니밴드·풀업렉·스키/로잉 기준 · 세트 체크 시 총 시간이 자동 측정됩니다.",
+    sub: "덤벨·바벨·슬라이드·미니밴드·풀업렉·스키/로잉 기준 · 원하는 종목만 골라 시작하고 ▶ 시작 버튼으로 시간을 측정하세요.",
     guideHtml: "• <b>언제:</b> F45 수업 전후 15~20분이나 컨디션 좋은 휴식일에 진행하세요.<br>• <b>강도:</b> 메인 5×5 회복을 해치지 않게 1~2회 여유를 남기고, 불완전휴식은 30초 휴식을 지켜 주세요.<br>• <b>기록:</b> 세트와 횟수를 체크하고 아래 <b>완료 · 기록 저장</b>을 누르면 메모·기록에 남습니다.",
     accentBorder: "rgba(255,59,74,.4)",
     accentBg: "rgba(255,59,74,.1)",
@@ -7146,7 +7158,7 @@ function openBasicAccessoryModal(){
     modeKey: "basic",
     helpKey: "beg_acc",
     title: "💪 베이직 보조 · 미관 루틴",
-    sub: "F45 수업 전후·휴식일 15~20분 코스 · 세트 체크 시 총 시간이 자동 측정됩니다.",
+    sub: "F45 수업 전후·휴식일 15~20분 코스 · 원하는 종목만 골라 시작하고 ▶ 시작 버튼으로 시간을 측정하세요.",
     guideHtml: "• <b>언제:</b> F45 수업 전후 15분이나 휴식일에 원하는 부위 1개를 골라 진행하세요.<br>• <b>무게:</b> 체중 기반 권장 무게로 무리 없이 자극·자세에 집중하면 됩니다.<br>• <b>기록:</b> 세트와 횟수를 체크하고 <b>완료 · 기록 저장</b>을 누르면 메모·기록에 남습니다.",
     accentBorder: "rgba(96,150,222,.45)",
     accentBg: "rgba(96,150,222,.12)",
