@@ -3061,7 +3061,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.50";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.51";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -6685,6 +6685,7 @@ function renderAccModalEngine(cfg){
   var dayBase = accDaySeed();
   GROUPS.forEach(function(g){ varPick[g.id] = dayBase % g.variants.length; });
   var activeIdx = 0;
+  var viewMode = "pick"; /* "pick" = 루틴 고르기, "focus" = 집중 운동 화면 */
 
   function saveAccState(){
     state.sec = elapsedSec;
@@ -6695,6 +6696,14 @@ function renderAccModalEngine(cfg){
   var card = el("div","modal-box");
   card.style.cssText = "max-width:410px;width:93%;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:18px 15px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line)";
 
+  function closeClean(){
+    if(timerId){ clearInterval(timerId); timerId = null; }
+    saveAccState();
+    m.remove();
+  }
+
+  /* ── 1단계 헤더 (루틴 고르기) ── */
+  var pickHeadWrap = el("div",null);
   var head = el("div",null);
   head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px";
   var titleWrap = el("div",null);
@@ -6706,32 +6715,71 @@ function renderAccModalEngine(cfg){
   var xbtn = el("button",null,"✕");
   xbtn.type = "button";
   xbtn.style.cssText = "width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:13px;font-weight:800;cursor:pointer";
-  function closeClean(){
-    if(timerId){ clearInterval(timerId); timerId = null; }
-    saveAccState();
-    m.remove();
-  }
   xbtn.onclick = closeClean;
   head.appendChild(titleWrap); head.appendChild(xbtn);
-  card.appendChild(head);
+  pickHeadWrap.appendChild(head);
 
   var sub = el("div",null, cfg.sub);
   sub.style.cssText = "font-size:11.5px;color:var(--dim);line-height:1.45;margin-bottom:8px";
-  card.appendChild(sub);
+  pickHeadWrap.appendChild(sub);
 
-  /* 운동 총 시간 타이머 바 */
+  /* 안내 토글 */
+  var guideWrap = el("div",null);
+  guideWrap.style.cssText = "margin-bottom:10px";
+  var guideTog = el("button",null,"💡 진행 가이드 보기 ▾");
+  guideTog.type = "button";
+  guideTog.style.cssText = "width:100%;text-align:left;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:800;cursor:pointer;font-family:var(--sans)";
+  var guideBox = el("div",null);
+  guideBox.style.cssText = "display:none;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:" + cfg.accentBg + ";font-size:11.5px;color:var(--dim);line-height:1.55";
+  guideBox.innerHTML = cfg.guideHtml;
+  guideTog.onclick = function(){
+    var open = guideBox.style.display === "block";
+    guideBox.style.display = open ? "none" : "block";
+    guideTog.textContent = open ? "💡 진행 가이드 보기 ▾" : "💡 진행 가이드 접기 ▴";
+  };
+  guideWrap.appendChild(guideTog); guideWrap.appendChild(guideBox);
+  pickHeadWrap.appendChild(guideWrap);
+
+  var tabs = el("div",null);
+  tabs.style.cssText = "display:grid;grid-template-columns:repeat(" + cfg.tabCols + ",1fr);gap:5px;margin-bottom:11px";
+  pickHeadWrap.appendChild(tabs);
+  card.appendChild(pickHeadWrap);
+
+  /* ── 2단계 헤더 & 세션 타이머 (집중 운동 화면) ── */
+  var focusHeadWrap = el("div",null);
+  focusHeadWrap.style.display = "none";
+
+  var fTop = el("div",null);
+  fTop.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px";
+  var backBtn = el("button",null,"‹ 루틴 바꾸기");
+  backBtn.type = "button";
+  backBtn.style.cssText = "padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:800;cursor:pointer;font-family:var(--sans)";
+  backBtn.onclick = function(){
+    pauseTimer();
+    viewMode = "pick";
+    renderView();
+  };
+  var fTitle = el("div",null,"");
+  fTitle.style.cssText = "font-size:14px;font-weight:900;color:var(--ink);text-align:center;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+  var fxbtn = el("button",null,"✕");
+  fxbtn.type = "button";
+  fxbtn.style.cssText = "width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:13px;font-weight:800;cursor:pointer";
+  fxbtn.onclick = closeClean;
+  fTop.appendChild(backBtn); fTop.appendChild(fTitle); fTop.appendChild(fxbtn);
+  focusHeadWrap.appendChild(fTop);
+
   var tbar = el("div",null);
-  tbar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;border:1px solid " + cfg.accentBorder + ";background:" + cfg.accentBg + ";margin-bottom:10px";
+  tbar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-radius:13px;border:1px solid " + cfg.accentBorder + ";background:" + cfg.accentBg + ";margin-bottom:11px";
   var tLeft = el("div",null);
-  tLeft.style.cssText = "display:flex;align-items:center;gap:7px";
+  tLeft.style.cssText = "display:flex;flex-direction:column;gap:1px";
   var tLbl = el("span",null, cfg.timerLabel || "⏱ 운동 총 시간");
-  tLbl.style.cssText = "font-size:11.5px;font-weight:800;color:var(--dim)";
+  tLbl.style.cssText = "font-size:11px;font-weight:800;color:var(--dim)";
   var tVal = el("b",null, fmtDur(elapsedSec));
-  tVal.style.cssText = "font-family:'Barlow Condensed',var(--sans);font-size:20px;font-weight:800;color:var(--ink);letter-spacing:.5px;font-variant-numeric:tabular-nums";
+  tVal.style.cssText = "font-family:'Barlow Condensed',var(--sans);font-size:24px;font-weight:900;color:var(--ink);letter-spacing:.5px;font-variant-numeric:tabular-nums;line-height:1.1";
   tLeft.appendChild(tLbl); tLeft.appendChild(tVal);
   var tBtn = el("button",null,"▶ 시작");
   tBtn.type = "button";
-  tBtn.style.cssText = "padding:5px 11px;border-radius:99px;border:1px solid " + cfg.accentBorder + ";background:" + cfg.accentSolid + ";color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;font-family:var(--sans)";
+  tBtn.style.cssText = "padding:8px 15px;border-radius:99px;border:1px solid " + cfg.accentBorder + ";background:" + cfg.accentSolid + ";color:#fff;font-size:12.5px;font-weight:900;cursor:pointer;font-family:var(--sans)";
   function syncTimerUi(){
     tVal.textContent = fmtDur(elapsedSec);
     tBtn.textContent = running ? "⏸ 일시정지" : (elapsedSec > 0 ? "▶ 이어하기" : "▶ 시작");
@@ -6756,28 +6804,8 @@ function renderAccModalEngine(cfg){
   tBtn.onclick = function(){ if(running) pauseTimer(); else startTimer(); };
   syncTimerUi();
   tbar.appendChild(tLeft); tbar.appendChild(tBtn);
-  card.appendChild(tbar);
-
-  /* 안내 토글 */
-  var guideWrap = el("div",null);
-  guideWrap.style.cssText = "margin-bottom:10px";
-  var guideTog = el("button",null,"💡 진행 가이드 보기 ▾");
-  guideTog.type = "button";
-  guideTog.style.cssText = "width:100%;text-align:left;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:800;cursor:pointer;font-family:var(--sans)";
-  var guideBox = el("div",null);
-  guideBox.style.cssText = "display:none;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:" + cfg.accentBg + ";font-size:11.5px;color:var(--dim);line-height:1.55";
-  guideBox.innerHTML = cfg.guideHtml;
-  guideTog.onclick = function(){
-    var open = guideBox.style.display === "block";
-    guideBox.style.display = open ? "none" : "block";
-    guideTog.textContent = open ? "💡 진행 가이드 보기 ▾" : "💡 진행 가이드 접기 ▴";
-  };
-  guideWrap.appendChild(guideTog); guideWrap.appendChild(guideBox);
-  card.appendChild(guideWrap);
-
-  var tabs = el("div",null);
-  tabs.style.cssText = "display:grid;grid-template-columns:repeat(" + cfg.tabCols + ",1fr);gap:5px;margin-bottom:11px";
-  card.appendChild(tabs);
+  focusHeadWrap.appendChild(tbar);
+  card.appendChild(focusHeadWrap);
 
   var body = el("div",null);
   card.appendChild(body);
@@ -6796,10 +6824,23 @@ function renderAccModalEngine(cfg){
   }
 
   var tabBtns = [];
-  function renderGroup(){
+  var startBtn = el("button",null,"▶ 이 루틴으로 시작하기");
+  var doneBtn = el("button",null,"✓ 완료 · 기록 저장");
+
+  function renderView(){
+    var isFocus = (viewMode === "focus");
+    pickHeadWrap.style.display = isFocus ? "none" : "block";
+    focusHeadWrap.style.display = isFocus ? "block" : "none";
+    startBtn.style.display = isFocus ? "none" : "block";
+    doneBtn.style.display = isFocus ? "block" : "none";
+
     var g = GROUPS[activeIdx];
     var vIdx = varPick[g.id] || 0;
     var vr = g.variants[vIdx];
+    if(isFocus){
+      fTitle.textContent = g.label + " · " + vr.tag.split("·")[0].trim();
+      syncTimerUi();
+    }
     tabBtns.forEach(function(b, i){
       var on = (i === activeIdx);
       b.style.background = on ? cfg.accentSolid : "var(--card2)";
@@ -6822,16 +6863,20 @@ function renderAccModalEngine(cfg){
     gDesc.style.cssText = "font-size:12px;font-weight:800;color:" + cfg.accentText;
     var rightWrap = el("div",null);
     rightWrap.style.cssText = "display:flex;align-items:center;gap:6px";
-    var rotBtn = el("button",null,"🔄 다른 루틴");
-    rotBtn.type = "button";
-    rotBtn.style.cssText = "padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:11px;font-weight:800;cursor:pointer;font-family:var(--sans)";
-    rotBtn.onclick = function(){
-      varPick[g.id] = (vIdx + 1) % g.variants.length;
-      renderGroup();
-    };
-    var gProg = el("div",null, doneSetsAll + "/" + totalSetsAll + " 세트");
-    gProg.style.cssText = "font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;border:1px solid " + (doneSetsAll > 0 && doneSetsAll === totalSetsAll ? "rgba(74,222,128,.45)" : "var(--line)") + ";color:" + (doneSetsAll > 0 && doneSetsAll === totalSetsAll ? "#4ade80" : "var(--dim)");
-    rightWrap.appendChild(rotBtn); rightWrap.appendChild(gProg);
+    if(!isFocus){
+      var rotBtn = el("button",null,"🔄 다른 루틴");
+      rotBtn.type = "button";
+      rotBtn.style.cssText = "padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:11px;font-weight:800;cursor:pointer;font-family:var(--sans)";
+      rotBtn.onclick = function(){
+        varPick[g.id] = (vIdx + 1) % g.variants.length;
+        renderView();
+      };
+      rightWrap.appendChild(rotBtn);
+    } else {
+      var gProg = el("div",null, doneSetsAll + "/" + totalSetsAll + " 세트");
+      gProg.style.cssText = "font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;border:1px solid " + (doneSetsAll > 0 && doneSetsAll === totalSetsAll ? "rgba(74,222,128,.45)" : "var(--line)") + ";color:" + (doneSetsAll > 0 && doneSetsAll === totalSetsAll ? "#4ade80" : "var(--dim)");
+      rightWrap.appendChild(gProg);
+    }
     gHead.appendChild(gDesc); gHead.appendChild(rightWrap);
     body.appendChild(gHead);
 
@@ -6842,7 +6887,7 @@ function renderAccModalEngine(cfg){
       var stepAmt = (info.unit === "m") ? 50 : (info.unit === "초" ? 5 : 1);
       var itemDone = 0;
       for(var k=0; k<info.sets; k++){ if(state.sets[it.id][k]) itemDone++; }
-      var allSetDone = (itemDone === info.sets);
+      var allSetDone = isFocus && (itemDone === info.sets);
 
       var box = el("div",null);
       box.style.cssText = "padding:11px 12px;border-radius:13px;border:1px solid " + (allSetDone ? "rgba(74,222,128,.45)" : "var(--line)") + ";background:" + (allSetDone ? "rgba(74,222,128,.07)" : "var(--card2)") + ";margin-bottom:8px";
@@ -6857,60 +6902,62 @@ function renderAccModalEngine(cfg){
       box.appendChild(top);
 
       var sp = el("div",null, it.spec);
-      sp.style.cssText = "font-size:11px;font-weight:700;color:var(--dim);margin-bottom:3px";
+      sp.style.cssText = "font-size:11px;font-weight:700;color:var(--dim);margin-bottom:" + (isFocus ? "3px" : "2px");
       box.appendChild(sp);
 
       var tp = el("div",null, it.tip);
-      tp.style.cssText = "font-size:11px;color:var(--dim2);line-height:1.35;margin-bottom:8px";
+      tp.style.cssText = "font-size:11px;color:var(--dim2);line-height:1.35" + (isFocus ? ";margin-bottom:8px" : "");
       box.appendChild(tp);
 
-      /* 횟수/거리 조절 + 세트 체크 칩 */
-      var ctrl = el("div",null);
-      ctrl.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px";
-      var rLbl = el("span",null,"세트당 기록");
-      rLbl.style.cssText = "font-size:11px;font-weight:700;color:var(--dim)";
-      var rStep = el("div",null);
-      rStep.style.cssText = "display:flex;align-items:center;gap:6px";
-      var minusB = el("button",null,"−");
-      minusB.type = "button";
-      minusB.style.cssText = "width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer";
-      minusB.onclick = function(){
-        state.reps[it.id] = Math.max(1, curReps - stepAmt);
-        saveAccState();
-        renderGroup();
-      };
-      var rVal = el("span",null, curReps + info.unit);
-      rVal.style.cssText = "min-width:44px;text-align:center;font-size:12px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums";
-      var plusB = el("button",null,"＋");
-      plusB.type = "button";
-      plusB.style.cssText = "width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer";
-      plusB.onclick = function(){
-        state.reps[it.id] = curReps + stepAmt;
-        saveAccState();
-        renderGroup();
-      };
-      rStep.appendChild(minusB); rStep.appendChild(rVal); rStep.appendChild(plusB);
-      ctrl.appendChild(rLbl); ctrl.appendChild(rStep);
-      box.appendChild(ctrl);
+      if(isFocus){
+        /* 횟수/거리 조절 + 세트 체크 칩 */
+        var ctrl = el("div",null);
+        ctrl.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px";
+        var rLbl = el("span",null,"세트당 기록");
+        rLbl.style.cssText = "font-size:11px;font-weight:700;color:var(--dim)";
+        var rStep = el("div",null);
+        rStep.style.cssText = "display:flex;align-items:center;gap:6px";
+        var minusB = el("button",null,"−");
+        minusB.type = "button";
+        minusB.style.cssText = "width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer";
+        minusB.onclick = function(){
+          state.reps[it.id] = Math.max(1, curReps - stepAmt);
+          saveAccState();
+          renderView();
+        };
+        var rVal = el("span",null, curReps + info.unit);
+        rVal.style.cssText = "min-width:44px;text-align:center;font-size:12px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums";
+        var plusB = el("button",null,"＋");
+        plusB.type = "button";
+        plusB.style.cssText = "width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer";
+        plusB.onclick = function(){
+          state.reps[it.id] = curReps + stepAmt;
+          saveAccState();
+          renderView();
+        };
+        rStep.appendChild(minusB); rStep.appendChild(rVal); rStep.appendChild(plusB);
+        ctrl.appendChild(rLbl); ctrl.appendChild(rStep);
+        box.appendChild(ctrl);
 
-      var sGrid = el("div",null);
-      sGrid.style.cssText = "display:grid;grid-template-columns:repeat(" + Math.min(4, info.sets) + ",1fr);gap:5px";
-      for(var si=0; si<info.sets; si++){
-        (function(setIdx){
-          var isOn = !!state.sets[it.id][setIdx];
-          var sb = el("button",null, isOn ? ("✓ " + curReps + info.unit) : ((setIdx + 1) + "세트"));
-          sb.type = "button";
-          sb.style.cssText = "padding:7px 4px;border-radius:9px;border:1px solid " + (isOn ? "rgba(74,222,128,.55)" : "var(--line)") + ";background:" + (isOn ? "rgba(74,222,128,.16)" : "var(--card)") + ";color:" + (isOn ? "#4ade80" : "var(--dim)") + ";font-size:11px;font-weight:800;cursor:pointer;font-family:var(--sans)";
-          sb.onclick = function(){
-            if(!running && !isOn) startTimer();
-            state.sets[it.id][setIdx] = !isOn;
-            saveAccState();
-            renderGroup();
-          };
-          sGrid.appendChild(sb);
-        })(si);
+        var sGrid = el("div",null);
+        sGrid.style.cssText = "display:grid;grid-template-columns:repeat(" + Math.min(4, info.sets) + ",1fr);gap:5px";
+        for(var si=0; si<info.sets; si++){
+          (function(setIdx){
+            var isOn = !!state.sets[it.id][setIdx];
+            var sb = el("button",null, isOn ? ("✓ " + curReps + info.unit) : ((setIdx + 1) + "세트"));
+            sb.type = "button";
+            sb.style.cssText = "padding:7px 4px;border-radius:9px;border:1px solid " + (isOn ? "rgba(74,222,128,.55)" : "var(--line)") + ";background:" + (isOn ? "rgba(74,222,128,.16)" : "var(--card)") + ";color:" + (isOn ? "#4ade80" : "var(--dim)") + ";font-size:11px;font-weight:800;cursor:pointer;font-family:var(--sans)";
+            sb.onclick = function(){
+              if(!running && !isOn) startTimer();
+              state.sets[it.id][setIdx] = !isOn;
+              saveAccState();
+              renderView();
+            };
+            sGrid.appendChild(sb);
+          })(si);
+        }
+        box.appendChild(sGrid);
       }
-      box.appendChild(sGrid);
       body.appendChild(box);
     });
   }
@@ -6919,11 +6966,10 @@ function renderAccModalEngine(cfg){
     var b = el("button",null, g.label);
     b.type = "button";
     b.style.cssText = "padding:8px 3px;border-radius:10px;border:1px solid var(--line);font-size:11px;font-weight:800;cursor:pointer;font-family:var(--sans);white-space:nowrap";
-    b.onclick = function(){ activeIdx = idx; renderGroup(); };
+    b.onclick = function(){ activeIdx = idx; renderView(); };
     tabBtns.push(b);
     tabs.appendChild(b);
   });
-  renderGroup();
 
   var footRow = el("div",null);
   footRow.style.cssText = "display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px";
@@ -6932,7 +6978,15 @@ function renderAccModalEngine(cfg){
   cancelBtn.className = "mbtn";
   cancelBtn.onclick = closeClean;
 
-  var doneBtn = el("button",null,"✓ 완료 · 기록 저장");
+  startBtn.type = "button";
+  startBtn.className = "mbtn ok";
+  startBtn.style.cssText = "background:" + cfg.accentSolid + ";border-color:" + cfg.accentSolid + ";color:#fff;font-weight:900";
+  startBtn.onclick = function(){
+    viewMode = "focus";
+    renderView();
+    card.scrollTop = 0;
+  };
+
   doneBtn.type = "button";
   doneBtn.className = "mbtn ok";
   doneBtn.style.cssText = "background:" + cfg.accentSolid + ";border-color:" + cfg.accentSolid + ";color:#fff;font-weight:900";
@@ -6971,8 +7025,9 @@ function renderAccModalEngine(cfg){
     renderHistory();
     toast("🎉 보조훈련 기록 완료 (" + fmtDur(elapsedSec) + ")");
   };
-  footRow.appendChild(cancelBtn); footRow.appendChild(doneBtn);
+  footRow.appendChild(cancelBtn); footRow.appendChild(startBtn); footRow.appendChild(doneBtn);
   card.appendChild(footRow);
+  renderView();
 
   m.appendChild(card);
   m.onclick = function(e){ if(e.target === m) closeClean(); };
