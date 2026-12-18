@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>F45 삼산 스트랭스 · 회원 전용 개인 운동 트레이닝 앱</title>
-<meta name="description" content="수업은 F45가 챙겨 줍니다. 수업 밖 개인 운동도 챙겨 드리고 싶어서 직접 만들었습니다.">
+<title>F45 삼산 스트랭스 · 사용 안내</title>
+<meta name="description" content="F45 삼산 회원 전용 개인 운동 앱 사용 안내">
 <meta name="theme-color" content="#08090A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="F45삼산">
 <link rel="manifest" href="../manifest.webmanifest">
-<meta property="og:title" content="F45 삼산 스트랭스 · 회원 전용 개인 운동 앱">
-<meta property="og:description" content="오늘 들 무게부터 휴식일, 기록 카드까지. F45삼산 회원에게만 배포합니다.">
+<meta property="og:title" content="F45 삼산 스트랭스 · 사용 안내">
+<meta property="og:description" content="설치 방법 · 화면 안내 · 사전 등록">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <link rel="icon" type="image/png" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -27,217 +27,129 @@
   --dim:#82868F;
   --red:#E4002B;
   --redl:#FF3B52;
-  --blue:#1E3AAF;
   --sans:'Pretendard',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
 body{
   background:
-    radial-gradient(620px 420px at 95% -80px, rgba(228,0,43,.26), transparent 68%),
-    radial-gradient(520px 420px at -10% 105%, rgba(30,58,175,.18), transparent 70%),
+    radial-gradient(600px 400px at 95% -80px, rgba(228,0,43,.24), transparent 68%),
+    radial-gradient(500px 380px at -10% 105%, rgba(30,58,175,.16), transparent 70%),
     linear-gradient(180deg,#08090A 0%,#121114 100%);
   min-height:100dvh;
   -webkit-font-smoothing:antialiased;
-  padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));
 }
-.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+.wrap{max-width:540px;margin:0 auto;padding:0 18px}
 
-/* ---------- top bar (sticky safe-area) ---------- */
+/* ---------- top bar ---------- */
 .topbar{
   position:sticky;top:0;z-index:30;
   background:rgba(8,9,10,.92);
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
-  padding:calc(env(safe-area-inset-top,0px) + 8px) 0 8px;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 0 9px;
   border-bottom:1px solid rgba(255,255,255,.06);
 }
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.top-brand{display:flex;align-items:center;gap:8px}
 .top-brand img{height:20px;width:auto;display:block}
-.top-right{display:flex;align-items:center;gap:8px}
-.step-cnt{font-size:12px;font-weight:700;letter-spacing:1.4px;color:var(--dim);font-variant-numeric:tabular-nums}
-.mode-btn{
-  padding:4px 10px;border-radius:999px;border:1px solid var(--line);
-  background:var(--card2);color:var(--gray);font-family:var(--sans);
-  font-size:11px;font-weight:700;cursor:pointer;
-}
-.mode-btn:active{transform:scale(.97)}
-.prog-track{height:3px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
-.prog-fill{height:100%;background:var(--red);border-radius:99px;transition:width .25s ease}
+.step-cnt{font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.prog-track{height:3px;background:var(--line);border-radius:99px;margin-top:9px;overflow:hidden}
+.prog-fill{height:100%;background:var(--red);border-radius:99px;transition:width .22s ease}
 
-/* ---------- step sections (1-screen fit) ---------- */
-main.wrap{padding-top:10px}
+/* ---------- 1-screen step layout ---------- */
 main.wrap.step-mode{
   display:flex;flex-direction:column;justify-content:space-between;
-  min-height:calc(100dvh - 48px - env(safe-area-inset-top,0px));
-  padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));
+  min-height:calc(100dvh - 50px - env(safe-area-inset-top,0px));
+  padding-top:14px;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom,0px));
 }
-main.wrap.step-mode .foot-brand{display:none}
-body:has(main.step-mode){padding-bottom:0}
-main.step-mode > section.slide{display:none}
-main.step-mode > section.slide.cur{display:block;animation:fadeUp .2s ease}
-main:not(.step-mode) > section.slide{margin-bottom:44px;padding-bottom:36px;border-bottom:1px solid var(--line)}
-main:not(.step-mode) > section.slide:last-of-type{border-bottom:none;margin-bottom:16px}
+section.slide{display:none}
+section.slide.cur{display:block;animation:fadeUp .18s ease}
 @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
 .kicker{
-  font-size:10px;font-weight:800;letter-spacing:1.8px;
-  color:var(--redl);margin-bottom:4px;text-transform:uppercase;
+  font-size:10.5px;font-weight:800;letter-spacing:2px;color:var(--redl);margin-bottom:6px;
 }
 h1,h2.stitle{
-  margin:0 0 6px;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-0.03em;color:var(--ink);
+  margin:0 0 8px;font-size:25px;font-weight:800;line-height:1.22;letter-spacing:-0.03em;color:var(--ink);
 }
 h1 em,h2.stitle em{font-style:normal;color:var(--redl)}
-.lead{
-  margin:0 0 10px;font-size:13px;font-weight:500;line-height:1.45;color:var(--gray);
-}
+.lead{margin:0 0 16px;font-size:13.5px;font-weight:500;line-height:1.5;color:var(--gray)}
 .lead em{font-style:normal;color:var(--redl);font-weight:600}
 
-/* ---------- page 1: pains + mock ---------- */
-.pain-list{border-top:1px solid var(--line)}
-.pain-item{padding:7px 0;border-bottom:1px solid var(--line)}
-.pain-old{
-  display:inline-block;position:relative;font-size:11.5px;font-weight:500;color:#787C86;
-  text-decoration:line-through;text-decoration-color:#787C86;margin-bottom:2px;
+/* ---------- page 1: install cards ---------- */
+.inst-list{display:flex;flex-direction:column;gap:10px}
+.inst-card{
+  padding:14px 16px;background:var(--card);border:1px solid #2A2C34;border-left:4px solid var(--red);
+  border-radius:13px;
 }
-.pain-new{position:relative;padding-left:13px;font-size:14px;font-weight:700;color:var(--ink);line-height:1.3}
-.pain-new::before{
-  content:"";position:absolute;left:0;top:2px;width:5px;height:12px;background:var(--red);transform:skewX(-16deg);border-radius:1px;
+.inst-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.inst-hd b{font-size:15.5px;font-weight:800;color:var(--ink)}
+.inst-badge{
+  font-size:10.5px;font-weight:800;color:var(--redl);background:rgba(228,0,43,.14);
+  border:1px solid var(--red);border-radius:999px;padding:2px 8px;
 }
-.pain-new em{font-style:normal;color:var(--redl)}
+.inst-steps{font-size:13.5px;font-weight:600;color:var(--gray);line-height:1.45}
+.inst-steps em{font-style:normal;color:var(--ink);font-weight:800}
 
-.mock-card{
-  margin-top:9px;background:var(--card);border:1px solid #2A2C34;border-radius:12px;overflow:hidden;
+.tip-bar{
+  margin-top:12px;padding:11px 14px;background:#1A080D;border:1px solid #5C1422;
+  border-radius:11px;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--gray);
 }
-.mock-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 13px;border-bottom:1px solid var(--line)}
-.mock-hd b{font-size:12.5px;font-weight:700;color:#CED2DA}
-.mock-chip{
-  font-size:10px;font-weight:800;color:var(--redl);background:rgba(228,0,43,.14);
-  border:1px solid var(--red);border-radius:999px;padding:1px 7px;
-}
-.mock-row{display:flex;align-items:center;justify-content:space-between;padding:6px 13px;border-bottom:1px solid var(--line);font-size:12.5px}
-.mock-row:last-child{border-bottom:none}
-.mock-row span{color:var(--gray);font-weight:500}
-.mock-row b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.tip-bar b{color:var(--redl)}
 
-/* ---------- numbered diffs (page 2 & page 5) ---------- */
-.diff-list{display:flex;flex-direction:column;gap:8px;margin-bottom:9px}
-.diff-item{display:flex;align-items:flex-start;gap:9px}
-.diff-num{
-  font-size:17px;font-weight:800;line-height:1.1;color:#5A1925;
-  flex:0 0 25px;font-variant-numeric:tabular-nums;
-}
-.diff-body{flex:1;min-width:0}
-.diff-title{font-size:14px;font-weight:800;line-height:1.25;color:var(--ink);margin-bottom:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.diff-tag{
-  font-size:9.5px;font-weight:700;color:#BCC0C8;background:#1E1F25;
-  border:1px solid #4A4E58;border-radius:5px;padding:1px 5px;
-}
-.diff-desc{font-size:12px;font-weight:500;line-height:1.38;color:var(--gray);margin:0}
-
-.quote-box{
-  margin:8px 0;padding:8px 12px;background:#1A080D;border:1px solid #5C1422;
-  border-left:4px solid var(--red);border-radius:10px;
-}
-.quote-box b{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:1px}
-.quote-box p{margin:0;font-size:11.5px;line-height:1.38;color:var(--gray)}
-
-/* ---------- page 3: real app screens ---------- */
-.scr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.scr-col{display:flex;flex-direction:column;gap:4px}
-.scr-lbl{font-size:11px;font-weight:800;color:var(--redl);letter-spacing:.2px}
+/* ---------- page 2: rest vs workout ---------- */
+.scr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.scr-col{display:flex;flex-direction:column;gap:5px}
+.scr-lbl{font-size:12px;font-weight:800;color:var(--redl)}
 .scr-frame{
-  background:#0E0F12;border:1px solid #343740;border-radius:11px;padding:4px;overflow:hidden;
+  background:#0E0F12;border:1px solid #343740;border-radius:12px;padding:5px;
   display:flex;align-items:center;justify-content:center;
 }
-.scr-frame img{display:block;width:100%;max-height:29dvh;object-fit:contain;border-radius:7px}
-.scr-note{
-  padding:8px 11px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);
-  border-radius:10px;
-}
-.scr-note b{display:block;font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:1px}
-.scr-note p{margin:0;font-size:11.5px;line-height:1.38;color:var(--gray)}
+.scr-frame img{display:block;width:100%;max-height:36dvh;object-fit:contain;border-radius:7px}
+.scr-sub{font-size:11.5px;color:var(--gray);font-weight:600;line-height:1.35}
 
-/* ---------- page 4: cycle screen + 3 cards ---------- */
-.cyc-grid{display:grid;grid-template-columns:0.86fr 1.14fr;gap:8px;align-items:stretch;margin-bottom:8px}
-.cyc-shot{position:relative;background:#0E0F12;border:1px solid #343740;border-radius:11px;padding:4px;display:flex;align-items:center}
-.cyc-shot img{display:block;width:100%;max-height:31dvh;object-fit:contain;border-radius:7px}
-.cyc-cards{display:flex;flex-direction:column;gap:6px}
-.cyc-card{
-  flex:1;padding:7px 10px;background:var(--card);border:1px solid #2A2C34;border-left:3px solid var(--red);
-  border-radius:9px;display:flex;flex-direction:column;justify-content:center;
+.diff-pill{
+  padding:10px 13px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);
+  border-radius:11px;font-size:12.5px;line-height:1.45;color:var(--gray);font-weight:600;
 }
-.cyc-card b{font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:1px}
-.cyc-card b span{color:var(--redl);margin-right:4px;font-weight:800}
-.cyc-card p{margin:0;font-size:11px;line-height:1.35;color:var(--gray)}
+.diff-pill b{color:var(--ink)}
 
-/* ---------- bottom info panel ---------- */
-.info-panel{
-  margin-top:8px;padding:9px 12px;background:var(--card);border:1px solid #2E3038;
-  border-left:4px solid var(--red);border-radius:11px;
-}
-.info-panel-hd{display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap}
-.info-panel-hd span{font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:var(--redl)}
-.info-chip{
-  font-size:9.5px;font-weight:800;color:var(--redl);background:rgba(228,0,43,.14);
-  border:1px solid var(--red);border-radius:999px;padding:1px 7px;
-}
-.info-panel p{margin:0;font-size:12px;line-height:1.42;color:var(--gray)}
-.info-panel p + p{margin-top:1px}
-.info-panel b{color:var(--ink);font-weight:700}
-
-/* ---------- step nav ---------- */
-.step-nav{display:flex;gap:8px;margin-top:9px}
-.step-btn{
-  flex:1;padding:11px 12px;border-radius:11px;border:1px solid var(--line);
-  background:var(--card2);color:var(--gray);font-family:var(--sans);
-  font-size:14px;font-weight:700;cursor:pointer;
-}
-.step-btn.pri{background:var(--red);border-color:var(--red);color:#fff}
-.step-btn:disabled{opacity:.35;cursor:default}
-
-/* ---------- pre-register & CTA footer ---------- */
-.cta-foot{margin-top:10px}
-.cta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.prereg-toggle{
-  padding:13px 10px;border-radius:12px;border:1px solid rgba(255,59,82,.45);
-  background:rgba(228,0,43,.14);color:#FF8B99;font-family:var(--sans);
-  font-size:13.5px;font-weight:800;cursor:pointer;text-align:center;
-}
+/* ---------- page 3: pre-register + open app ---------- */
 .prereg-box{
-  display:none;padding:13px;background:var(--card);border:1px solid #2C2F38;border-radius:13px;margin-bottom:10px;
+  padding:16px;background:var(--card);border:1px solid #2C2F38;border-radius:14px;margin-bottom:12px;
 }
-.prereg-box.open{display:block}
-.prereg-title{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:3px}
-.prereg-sub{font-size:12px;line-height:1.45;color:var(--gray);margin-bottom:8px}
-.prereg-inputs{display:grid;grid-template-columns:0.85fr 1.15fr;gap:7px;margin-bottom:8px}
+.prereg-inputs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .prereg-inputs input{
-  width:100%;padding:10px 11px;border-radius:9px;border:1px solid var(--line);
-  background:#0B0C0F;color:#fff;font-family:var(--sans);font-size:13px;outline:none;min-width:0;
+  width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);
+  background:#0B0C0F;color:#fff;font-family:var(--sans);font-size:14.5px;outline:none;
 }
 .prereg-inputs input:focus{border-color:var(--redl)}
 .prereg-btn{
-  width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,59,82,.45);
+  width:100%;padding:13px 14px;border-radius:11px;border:1px solid rgba(255,59,82,.5);
   background:rgba(228,0,43,.18);color:#FF8B99;font-family:var(--sans);
-  font-size:13.5px;font-weight:800;cursor:pointer;
+  font-size:14.5px;font-weight:800;cursor:pointer;
 }
 .prereg-btn:disabled{opacity:.65;cursor:default}
-.prereg-msg{display:none;font-size:12px;font-weight:700;margin-top:8px;line-height:1.45}
+.prereg-msg{display:none;font-size:12.5px;font-weight:700;margin-top:9px;line-height:1.45}
 
 .open-app-btn{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  width:100%;padding:13px 14px;border-radius:12px;text-decoration:none;
-  background:var(--red);color:#fff;font-size:14.5px;font-weight:800;
-  box-shadow:0 8px 22px rgba(228,0,43,.32);
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;padding:15px 18px;border-radius:13px;text-decoration:none;
+  background:var(--red);color:#fff;font-size:16px;font-weight:800;
+  box-shadow:0 10px 26px rgba(228,0,43,.32);
 }
 .open-app-btn:active{transform:translateY(1px)}
 
-.foot-brand{
-  margin-top:10px;padding-top:8px;border-top:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-  font-size:10.5px;font-weight:700;letter-spacing:1.5px;color:var(--dim);
+/* ---------- step nav ---------- */
+.step-nav{display:flex;gap:8px;margin-top:12px}
+.step-btn{
+  flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);color:var(--gray);font-family:var(--sans);
+  font-size:14.5px;font-weight:700;cursor:pointer;
 }
+.step-btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.step-btn:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
@@ -245,244 +157,92 @@ h1 em,h2.stitle em{font-style:normal;color:var(--redl)}
 <header class="topbar">
   <div class="wrap">
     <div class="top-row">
-      <div class="top-brand">
-        <img src="../flogo-paper.png" alt="F45 SAMSAN">
-      </div>
-      <div class="top-right">
-        <span class="step-cnt" id="stepCnt">01 / 05</span>
-        <button type="button" class="mode-btn" id="stepModeBtn">전체 보기</button>
-      </div>
+      <div class="top-brand"><img src="../flogo-paper.png" alt="F45 SAMSAN"></div>
+      <span class="step-cnt" id="stepCnt">01 / 03</span>
     </div>
-    <div class="prog-track"><div class="prog-fill" id="stepProg" style="width:20%"></div></div>
+    <div class="prog-track"><div class="prog-fill" id="stepProg" style="width:33%"></div></div>
   </div>
 </header>
 
 <main class="wrap step-mode" id="mainWrap">
 
-  <!-- PAGE 1 -->
+  <!-- PAGE 1: 앱 설치 방법 -->
   <section class="slide cur">
-    <div class="kicker">F45 SAMSAN · PERSONAL TRAINING</div>
-    <h1>F45삼산 회원 전용<br>개인 운동 <em>트레이닝 앱</em></h1>
-    <p class="lead">수업은 F45가 챙겨 줍니다. <em>수업 밖 개인 운동도 챙겨 드리고 싶어서 직접 만들었습니다.</em></p>
+    <div class="kicker">01 · INSTALL</div>
+    <h1>설치 없이<br><em>홈 화면 추가</em>로 바로</h1>
+    <p class="lead">F45삼산 회원 전용 개인 운동 앱 · 아래 순서로 추가하면 앱처럼 열립니다.</p>
 
-    <div class="pain-list">
-      <div class="pain-item">
-        <span class="pain-old">매번 무게 계산하고 종이에 적기</span>
-        <div class="pain-new">오늘 무게는 <em>앱이 계산해 둡니다</em></div>
+    <div class="inst-list">
+      <div class="inst-card">
+        <div class="inst-hd">
+          <b>아이폰 (Safari)</b>
+          <span class="inst-badge">전체화면</span>
+        </div>
+        <div class="inst-steps">하단 <em>공유 버튼</em> → <em>홈 화면에 추가</em></div>
       </div>
-      <div class="pain-item">
-        <span class="pain-old">기록이 흩어져 나중에 못 찾기</span>
-        <div class="pain-new"><em>세트·타이머·주차</em>가 한 화면에</div>
-      </div>
-      <div class="pain-item">
-        <span class="pain-old">내 몸에 맞는 영양은 늘 감으로</span>
-        <div class="pain-new">나이·체중·성별 맞춘 <em>영양 목표 자동</em></div>
+
+      <div class="inst-card">
+        <div class="inst-hd">
+          <b>안드로이드 (Chrome)</b>
+          <span class="inst-badge">권장</span>
+        </div>
+        <div class="inst-steps">오른쪽 위 <em>메뉴(⋮)</em> → <em>앱 설치</em></div>
       </div>
     </div>
 
-    <div class="mock-card">
-      <div class="mock-hd">
-        <b>오늘의 훈련</b>
-        <span class="mock-chip">3주차</span>
-      </div>
-      <div class="mock-row"><span>스쿼트</span><b>5×5 · 82.5 kg</b></div>
-      <div class="mock-row"><span>벤치프레스</span><b>5×5 · 62.5 kg</b></div>
-      <div class="mock-row"><span>1RM 추이</span><b>+4.2 kg</b></div>
-    </div>
-
-    <div class="info-panel">
-      <div class="info-panel-hd"><span>MEMBERS ONLY</span></div>
-      <p><b>F45삼산 회원</b>에게만 배포합니다. · MADE BY 이코치</p>
+    <div class="tip-bar">
+      <b>잠깐!</b> 카톡 안에서 바로 추가하지 마시고, 꼭 <b>Safari · Chrome</b>으로 열어서 추가해 주세요.
     </div>
   </section>
 
-  <!-- PAGE 2 -->
+  <!-- PAGE 2: 휴식일 vs 운동일 화면 차이 -->
   <section class="slide">
-    <div class="kicker">WHY IT’S DIFFERENT</div>
-    <h2 class="stitle">다른 앱에는 없는<br>네 <em>가지</em></h2>
-    <p class="lead">회원마다 다른 상황을 앱이 알아서 계산하고, <em>회원 목소리를 듣고 계속 고칩니다.</em></p>
-
-    <div class="diff-list">
-      <div class="diff-item">
-        <div class="diff-num">01</div>
-        <div class="diff-body">
-          <div class="diff-title">오늘 무게는 앱이 계산해 둡니다</div>
-          <p class="diff-desc">1RM 기준 6주 사이클로 미리 계산해 둡니다. 컨디션에 따라 바꿔도 됩니다.</p>
-        </div>
-      </div>
-      <div class="diff-item">
-        <div class="diff-num">02</div>
-        <div class="diff-body">
-          <div class="diff-title">강도에 따른 휴식일도 추천합니다</div>
-          <p class="diff-desc">지난 주 강도를 보고 부위별 1~4일 휴식을 캘린더에 표시합니다.</p>
-        </div>
-      </div>
-      <div class="diff-item">
-        <div class="diff-num">03</div>
-        <div class="diff-body">
-          <div class="diff-title">가민 커넥트 파일 연동 <span class="diff-tag">준비 중</span></div>
-          <p class="diff-desc">레이스 기록을 그대로 불러와 페이스를 자동으로 잡습니다.</p>
-        </div>
-      </div>
-      <div class="diff-item">
-        <div class="diff-num">04</div>
-        <div class="diff-body">
-          <div class="diff-title">회원 목소리로 만드는 앱</div>
-          <p class="diff-desc">불편하다고 하면 제보함으로 바로 반영. 템플릿 앱이 아닙니다.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="quote-box">
-      <b>수업만으로도 벅찬데, 개인 운동까지?</b>
-      <p>네. 본업에 지장 없게, 일정과 몸에 맞춰 짭니다. 힘든 주엔 쉬어 가고요.</p>
-    </div>
-
-    <div class="info-panel">
-      <div class="info-panel-hd">
-        <span>NEXT · 대회 모드</span>
-        <span class="info-chip">HYROX</span>
-      </div>
-      <p>대회 준비 회원을 위해 따로 만들고 있습니다.</p>
-      <p><b>가민 커넥트</b> 기록으로 자동 페이스 · 약점 보완 루틴</p>
-    </div>
-  </section>
-
-  <!-- PAGE 3 -->
-  <section class="slide">
-    <div class="kicker">APP PREVIEW · REAL SCREEN</div>
-    <h2 class="stitle">실제 앱은<br><em>이렇게</em> 생겼습니다</h2>
-    <p class="lead">휴식일엔 다음 일정과 F45 수업 집중 안내가, <em>운동일엔 START WORKOUT과 오늘 목표 세트가 자동으로 열립니다.</em></p>
+    <div class="kicker">02 · PREVIEW</div>
+    <h2 class="stitle">휴식일 · 운동일<br><em>자동 전환</em> 화면</h2>
+    <p class="lead">설정한 요일에 맞춰 두 화면이 알아서 바뀝니다.</p>
 
     <div class="scr-grid">
       <div class="scr-col">
-        <div class="scr-lbl">01 · 휴식일 메인</div>
+        <div class="scr-lbl">휴식일 메인</div>
         <div class="scr-frame"><img src="screen-rest.png" alt="휴식일 메인 화면"></div>
+        <div class="scr-sub">다음 일정 + F45 수업 집중</div>
       </div>
       <div class="scr-col">
-        <div class="scr-lbl">02 · 운동일 메인</div>
+        <div class="scr-lbl">운동일 메인</div>
         <div class="scr-frame"><img src="screen-work.png" alt="운동일 메인 화면"></div>
+        <div class="scr-sub">START WORKOUT + 목표 무게</div>
       </div>
     </div>
 
-    <div class="scr-note">
-      <b>하나의 앱, 세 가지 모드</b>
-      <p>입문 베이직부터 5×5 스트랭스, 하이록스 대회 준비까지 터치 한 번으로 바뀝니다.</p>
-    </div>
-
-    <div class="info-panel">
-      <div class="info-panel-hd"><span>F45 SAMSAN · MEMBERS ONLY</span></div>
-      <p>설치 없이 사파리·크롬 홈 화면 추가로 바로 씁니다.</p>
-      <p>매주 회원 피드백을 받아 <b>계속 업데이트</b>됩니다.</p>
+    <div class="diff-pill">
+      <b>컨디션 조절 팁</b> · 설정 → 훈련 모드·사이클에서 강도(살살·표준·강하게)와 요일을 매주 바꿀 수 있어요.
     </div>
   </section>
 
-  <!-- PAGE 4 -->
+  <!-- PAGE 3: 사전 등록 + 앱 열기 -->
   <section class="slide">
-    <div class="kicker">CUSTOMIZE · CONDITION CONTROL</div>
-    <h2 class="stitle">매주 컨디션 따라<br><em>강도·일정</em>을 자유롭게</h2>
-    <p class="lead">무게만 자동으로 정해 주는 게 아닙니다. <em>매주 내 컨디션을 보고 적용 강도(살살·표준·강하게)와 요일을 언제든 바꿀 수 있습니다.</em></p>
+    <div class="kicker">03 · START</div>
+    <h2 class="stitle">이메일 등록 후<br><em>바로 시작</em>하세요</h2>
+    <p class="lead">회원 전용 앱입니다. 이름과 구글 이메일을 남겨 주시면 바로 열어 드립니다.</p>
 
-    <div class="cyc-grid">
-      <div class="cyc-shot">
-        <img src="screen-cycle.png" alt="회원용 훈련 모드 및 사이클 설정 화면">
+    <div class="prereg-box" id="preRegBox">
+      <div class="prereg-inputs">
+        <input id="preRegName" type="text" placeholder="성함 (예: 홍길동)">
+        <input id="preRegEmail" type="email" inputmode="email" placeholder="구글 이메일 (example@gmail.com)">
       </div>
-      <div class="cyc-cards">
-        <div class="cyc-card">
-          <b><span>01</span>매주 3단계 강도 조절</b>
-          <p>살살(65%) · 표준(70%) · 강하게(75%) 중 컨디션 보고 언제든 변경</p>
-        </div>
-        <div class="cyc-card">
-          <b><span>02</span>종목 · 요일 자유 선택</b>
-          <p>내 F45 수업 일정에 맞춰 월~일 원하는 요일만 골라 배치</p>
-        </div>
-        <div class="cyc-card">
-          <b><span>03</span>포지션 · 주차 이동</b>
-          <p>로우바/하이바 선택, 바쁜 주는 주차·시작일도 유연하게 조정</p>
-        </div>
-      </div>
+      <button type="button" class="prereg-btn" id="preRegBtn">사전 등록 신청 보내기</button>
+      <div class="prereg-msg" id="preRegMsg"></div>
     </div>
 
-    <div class="info-panel">
-      <div class="info-panel-hd"><span>F45 SAMSAN · FLEXIBLE</span></div>
-      <p>수업과 병행하기 좋은 기본값은 <b>표준(70%)</b>입니다.</p>
-      <p>피곤한 주엔 살살, 컨디션 좋은 주엔 강하게 바꿔 보세요.</p>
-    </div>
-  </section>
-
-  <!-- PAGE 5 -->
-  <section class="slide">
-    <div class="kicker">TOGETHER · MORE FEATURES</div>
-    <h2 class="stitle">혼자 기록만 하지 않고<br><em>함께</em> 성장합니다</h2>
-    <p class="lead">같은 센터 회원들과 실시간으로 응원하고, <em>기록 카드와 티어·배지로 성장 과정을 눈으로 확인합니다.</em></p>
-
-    <div class="diff-list">
-      <div class="diff-item">
-        <div class="diff-num">01</div>
-        <div class="diff-body">
-          <div class="diff-title">팀보드 · 실시간 응원 · 공동 챌린지</div>
-          <p class="diff-desc">오늘 누가 운동 중이고 완료했는지 실시간으로 보고 응원을 보내며 주간 공동 배지를 함께 땁니다.</p>
-        </div>
-      </div>
-      <div class="diff-item">
-        <div class="diff-num">02</div>
-        <div class="diff-body">
-          <div class="diff-title">완료 즉시 발급되는 기록 카드</div>
-          <p class="diff-desc">마지막 세트를 끝내면 오늘 종목·총 볼륨·배지가 담긴 기록 카드가 자동 생성돼 바로 공유할 수 있습니다.</p>
-        </div>
-      </div>
-      <div class="diff-item">
-        <div class="diff-num">03</div>
-        <div class="diff-body">
-          <div class="diff-title">티어 시스템 &amp; 성장 배지</div>
-          <p class="diff-desc">나이·체중·성별 보정으로 3대·OHP 티어가 올라가고, 꾸준한 훈련마다 다양한 성장 배지가 쌓입니다.</p>
-        </div>
-      </div>
-      <div class="diff-item">
-        <div class="diff-num">04</div>
-        <div class="diff-body">
-          <div class="diff-title">일정 미루기 · 당기기 (최소 휴식일 반영)</div>
-          <p class="diff-desc">바쁜 날엔 오늘 훈련을 다음 날로 미루거나 앞당길 수 있고, 부위별 최소 휴식일까지 자동으로 맞춰 줍니다.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="info-panel">
-      <div class="info-panel-hd"><span>HOW TO USE · 홈 화면 추가 · 설치</span></div>
-      <p><b>아이폰(Safari)</b> 공유 버튼 → '홈 화면에 추가'</p>
-      <p><b>안드로이드(Chrome)</b> 우측 상단 메뉴 → '앱 설치 (권장)'</p>
-      <p>아래 사전 등록을 보내시거나 이코치에게 구글 이메일을 알려 주시면 바로 접속됩니다.</p>
-    </div>
+    <a class="open-app-btn" href="../index.html">
+      <span>이미 등록되셨다면 · 앱 열기</span>
+      <span>→</span>
+    </a>
   </section>
 
   <div class="step-nav" id="stepNav">
     <button type="button" class="step-btn" id="stepPrev">‹ 이전</button>
     <button type="button" class="step-btn pri" id="stepNext">다음 ›</button>
-  </div>
-
-  <div class="cta-foot" id="ctaFoot" style="display:none">
-    <div class="prereg-box" id="preRegBox">
-      <div class="prereg-title">📝 처음 오셨나요? 이코치에게 바로 등록 신청</div>
-      <div class="prereg-sub">성함과 구글(Gmail) 이메일을 보내 두시면 승인 후 바로 로그인됩니다.</div>
-      <div class="prereg-inputs">
-        <input id="preRegName" type="text" placeholder="성함">
-        <input id="preRegEmail" type="email" inputmode="email" placeholder="구글 이메일 (gmail.com)">
-      </div>
-      <button type="button" class="prereg-btn" id="preRegBtn">사전 등록 신청 보내기</button>
-      <div class="prereg-msg" id="preRegMsg"></div>
-    </div>
-    <div class="cta-row">
-      <button type="button" class="prereg-toggle" id="preRegToggle">📝 사전 등록 신청</button>
-      <a class="open-app-btn" href="../index.html">
-        <span>앱 열기</span>
-        <span>→</span>
-      </a>
-    </div>
-  </div>
-
-  <div class="foot-brand">
-    <span>F45 SAMSAN · TRAINING</span>
-    <span>MADE BY 이코치</span>
   </div>
 
 </main>
@@ -494,38 +254,20 @@ h1 em,h2.stitle em{font-style:normal;color:var(--redl)}
   var secs = Array.prototype.slice.call(main.querySelectorAll(":scope > section.slide"));
   if(!secs.length) return;
   var cur = 0;
-  var allMode = false;
 
   var cntEl = document.getElementById("stepCnt");
   var progEl = document.getElementById("stepProg");
-  var modeBtn = document.getElementById("stepModeBtn");
   var prevBtn = document.getElementById("stepPrev");
   var nextBtn = document.getElementById("stepNext");
-  var nav = document.getElementById("stepNav");
-  var ctaFoot = document.getElementById("ctaFoot");
 
   function pad2(n){ return n < 10 ? "0" + n : String(n); }
 
   function paint(){
-    if(allMode){
-      main.classList.remove("step-mode");
-      nav.style.display = "none";
-      if(ctaFoot) ctaFoot.style.display = "";
-      cntEl.textContent = "ALL · 0" + secs.length;
-      progEl.style.width = "100%";
-      modeBtn.textContent = "한 장씩 보기";
-      return;
-    }
-    main.classList.add("step-mode");
-    nav.style.display = "flex";
     secs.forEach(function(s, i){ s.classList.toggle("cur", i === cur); });
     cntEl.textContent = pad2(cur + 1) + " / " + pad2(secs.length);
     progEl.style.width = Math.round(((cur + 1) / secs.length) * 100) + "%";
-    modeBtn.textContent = "전체 보기";
     prevBtn.disabled = cur === 0;
-    var isLast = cur === secs.length - 1;
-    if(ctaFoot) ctaFoot.style.display = isLast ? "" : "none";
-    nextBtn.style.display = isLast ? "none" : "";
+    nextBtn.style.display = (cur === secs.length - 1) ? "none" : "";
   }
 
   prevBtn.onclick = function(){
@@ -534,38 +276,24 @@ h1 em,h2.stitle em{font-style:normal;color:var(--redl)}
   nextBtn.onclick = function(){
     if(cur < secs.length - 1){ cur++; paint(); window.scrollTo({ top:0, behavior:"smooth" }); }
   };
-  modeBtn.onclick = function(){
-    allMode = !allMode;
-    paint();
-    window.scrollTo({ top:0, behavior:"smooth" });
-  };
 
   /* 좌우 스와이프 지원 */
   var tx = 0, ty = 0;
   main.addEventListener("touchstart", function(e){
-    if(allMode || !e.touches[0]) return;
+    if(!e.touches[0]) return;
     tx = e.touches[0].clientX; ty = e.touches[0].clientY;
   }, { passive:true });
   main.addEventListener("touchend", function(e){
-    if(allMode || !e.changedTouches[0]) return;
+    if(!e.changedTouches[0]) return;
     var dx = e.changedTouches[0].clientX - tx;
     var dy = e.changedTouches[0].clientY - ty;
-    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){
-      if(dx < 0 && cur < secs.length - 1){ cur++; paint(); window.scrollTo({ top:0, behavior:"smooth" }); }
-      else if(dx > 0 && cur > 0){ cur--; paint(); window.scrollTo({ top:0, behavior:"smooth" }); }
+    if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0 && cur < secs.length - 1){ cur++; paint(); }
+      else if(dx > 0 && cur > 0){ cur--; paint(); }
     }
   }, { passive:true });
 
   paint();
-
-  var preRegToggle = document.getElementById("preRegToggle");
-  var preRegBox = document.getElementById("preRegBox");
-  if(preRegToggle && preRegBox){
-    preRegToggle.onclick = function(){
-      var open = preRegBox.classList.toggle("open");
-      preRegToggle.textContent = open ? "닫기" : "📝 사전 등록 신청";
-    };
-  }
 
   var regBtn = document.getElementById("preRegBtn");
   var regMsg = document.getElementById("preRegMsg");
@@ -594,7 +322,7 @@ h1 em,h2.stitle em{font-style:normal;color:var(--redl)}
         if(!res.ok) throw new Error("HTTP " + res.status);
         regMsg.style.display = "block";
         regMsg.style.color = "#34D399";
-        regMsg.textContent = "✅ " + nm + "님(" + em + ") 등록 신청 완료! 이코치가 확인·승인하면 아래 '앱 열기'에서 바로 로그인됩니다.";
+        regMsg.textContent = "✅ " + nm + "님(" + em + ") 등록 신청 완료! 승인 후 아래 '앱 열기'에서 바로 로그인됩니다.";
         document.getElementById("preRegName").value = "";
         document.getElementById("preRegEmail").value = "";
         regBtn.textContent = "신청 완료 ✓";
