@@ -3612,7 +3612,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.79";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.80";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3711,15 +3711,21 @@ function fmtCloudTime(ts){
   if(isNaN(d.getTime())) return "";
   return d.getFullYear() + "." + p2(d.getMonth()+1) + "." + p2(d.getDate()) + ". " + p2(d.getHours()) + ":" + p2(d.getMinutes());
 }
+var _cloudSavePending = false;
+function flushCloudSave(){
+  if(!_cloudSavePending || !window.F45Cloud) return;
+  if(cloudSaveT){ clearTimeout(cloudSaveT); cloudSaveT = null; }
+  _cloudSavePending = false;
+  try{
+    var p = window.F45Cloud.save(collectAll());
+    if(p && p.then){ p.then(function(ok){ if(ok) touchLocalMod(cloudSavedAt()); if(typeof refreshCloudBackupInfo === "function") refreshCloudBackupInfo(); }).catch(function(){}); }
+  }catch(e){}
+}
 function scheduleCloudSave(){
   if(!window.F45Cloud) return;
+  _cloudSavePending = true;
   if(cloudSaveT) clearTimeout(cloudSaveT);
-  cloudSaveT = setTimeout(function(){
-    try{
-      var p = window.F45Cloud.save(collectAll());
-      if(p && p.then){ p.then(function(ok){ if(ok) touchLocalMod(cloudSavedAt()); if(typeof refreshCloudBackupInfo === "function") refreshCloudBackupInfo(); }).catch(function(){}); }
-    }catch(e){}
-  }, 2000);
+  cloudSaveT = setTimeout(flushCloudSave, 1200);
 }
 function refreshCloudBackupInfo(){
   var box = document.getElementById("cloudBackupInfo");
@@ -3787,10 +3793,13 @@ window.onF45CloudReady = function(){
   });
 };
 document.addEventListener("visibilitychange", function(){
-  if(document.visibilityState === "visible" && window.F45Cloud && (Date.now() - _cloudLastCheckAt > 15000)){
+  if(document.visibilityState === "hidden"){
+    flushCloudSave();
+  } else if(document.visibilityState === "visible" && window.F45Cloud && (Date.now() - _cloudLastCheckAt > 15000)){
     window.onF45CloudReady();
   }
 });
+window.addEventListener("pagehide", flushCloudSave);
 function isUserSyncKey(k){
   return k !== K.undo && k !== K.appver && k !== K.noticeCache && k !== K.mig;
 }
@@ -13349,7 +13358,15 @@ function textInput(val, type, onSet, step, mode){
   if(step) i.step = step;
   i.inputMode = mode || (type === "number" ? "decimal" : "text");
   i.value = (val === null || val === undefined) ? "" : val;
-  i.addEventListener("change", function(){ onSet(i.value); });
+  var t = null;
+  i.addEventListener("input", function(){
+    if(t) clearTimeout(t);
+    t = setTimeout(function(){ onSet(i.value); }, 450);
+  });
+  i.addEventListener("change", function(){
+    if(t){ clearTimeout(t); t = null; }
+    onSet(i.value);
+  });
   return i;
 }
 function segRow(label, opts, curVal, onPick){
@@ -13875,7 +13892,8 @@ function renderSettings(){
   }
   c1.appendChild(setRow("나이", unitWrap(textInput(S.profile.age || "", "number", function(v){
     var n = Number(v); S.profile.age = (isFinite(n) && n > 10 && n < 100) ? Math.round(n) : null;
-    put(K.profile, S.profile); render(); renderSettings();
+    put(K.profile, S.profile); render();
+    if(!document.activeElement || document.activeElement.tagName !== "INPUT") renderSettings();
   }, "1", "numeric"), "세")));
   c1.appendChild(setRow("키", unitWrap(textInput(S.profile.height || "", "number", function(v){
     var n = Number(v); S.profile.height = (isFinite(n) && n > 80 && n < 250) ? Math.round(n) : null;
@@ -13884,7 +13902,8 @@ function renderSettings(){
   c1.appendChild(setRow("체중", unitWrap(textInput(S.bw === null ? "" : fmtN(round1(S.bw)), "number", function(v){
     var n = Number(v);
     S.bw = (isFinite(n) && n > 0) ? round1(n) : null;
-    put(K.bw, S.bw); render(); renderSettings();
+    put(K.bw, S.bw); render();
+    if(!document.activeElement || document.activeElement.tagName !== "INPUT") renderSettings();
   }, "0.1"), "kg")));
   box.appendChild(c1);
   }
