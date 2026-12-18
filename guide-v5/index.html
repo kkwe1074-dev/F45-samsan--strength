@@ -94,9 +94,9 @@ h1 em,h2.stitle em{font-style:normal;color:var(--redl)}
   display:inline-block;position:relative;font-size:13.5px;font-weight:500;color:#787C86;
   text-decoration:line-through;text-decoration-color:#787C86;margin-bottom:6px;
 }
-.pain-new{display:flex;align-items:center;gap:10px;font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.4}
+.pain-new{position:relative;padding-left:16px;font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.4}
 .pain-new::before{
-  content:"";flex:0 0 6px;height:15px;background:var(--red);transform:skewX(-16deg);border-radius:1px;
+  content:"";position:absolute;left:0;top:4px;width:6px;height:15px;background:var(--red);transform:skewX(-16deg);border-radius:1px;
 }
 .pain-new em{font-style:normal;color:var(--redl)}
 
@@ -233,7 +233,7 @@ h1 em,h2.stitle em{font-style:normal;color:var(--redl)}
   <div class="wrap">
     <div class="top-row">
       <div class="top-brand">
-        <img src="../f45-logo-white.png" alt="F45 SAMSAN">
+        <img src="../flogo-paper.png" alt="F45 SAMSAN">
       </div>
       <div class="top-right">
         <span class="step-cnt" id="stepCnt">01 / 05</span>
