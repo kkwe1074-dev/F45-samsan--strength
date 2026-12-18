@@ -3612,7 +3612,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.75";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.76";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -5651,12 +5651,12 @@ function openQuickModePicker(){
     { key:"admin", title:"🛡️ 관리자 모드 (ADMIN)", desc:"이코치 관제 대시보드 · 회원 현황 · 제보함", col:"#E2E8F0", bd:"rgba(203,213,225,.5)", bg:"rgba(203,213,225,.12)", active: admV, run:function(){ setAdminView(true); } },
     { key:"experienced", title:"🏋️ 5×5 Strength", desc:"1RM 기반 · 자동 증량 · 6주 사이클", col:"#E0A94F", bd:"rgba(224,169,79,.45)", bg:"rgba(224,169,79,.14)", active: (!admV && !beg), run:function(){ setMode("experienced"); } },
     { key:"beginner", title:"🌱 베이직 (BASIC)", desc:"처음 시작 · 자동 무게 · 요일 선택", col:"#34D399", bd:"rgba(52,211,153,.45)", bg:"rgba(52,211,153,.14)", active: (!admV && beg), run:function(){ setMode("beginner"); } },
-    { key:"f45soon", title:"F45 클래스 · 업데이트 예정", desc:"수업 출석 · 인바디 · 업데이트 예정", col:"#60A5FA", bd:"rgba(96,165,250,.55)", bg:"linear-gradient(135deg,rgba(29,78,216,.18) 0%,rgba(227,24,55,.14) 100%)", soon:true, active:false, run:function(){
+    { key:"f45soon", title:"F45 클래스 · 업데이트 예정", desc:"수업 출석 · 인바디", col:"#60A5FA", bd:"rgba(96,165,250,.55)", bg:"linear-gradient(135deg,rgba(29,78,216,.18) 0%,rgba(227,24,55,.14) 100%)", soon:true, active:false, run:function(){
       ov.remove();
       openSettings("mode");
       setTimeout(function(){ var fb = document.querySelector(".modepick .mf45soon"); if(fb) fb.click(); }, 80);
     }},
-    { key:"hyrox", title:"HYROX · 업데이트 예정", desc:"챌린지 · 기록 · 업데이트 예정", col:"#FFE600", bd:"rgba(255,230,0,.45)", bg:"linear-gradient(160deg,#09090B 0%,#15151A 100%)", soon:true, active:false, run:function(){
+    { key:"hyrox", title:"HYROX · 업데이트 예정", desc:"챌린지 · 기록", col:"#FFE600", bd:"rgba(255,230,0,.45)", bg:"linear-gradient(160deg,#09090B 0%,#15151A 100%)", soon:true, active:false, run:function(){
       ov.remove();
       openSettings("mode");
       setTimeout(function(){ var hb = document.querySelector(".modepick .mhyxsoon"); if(hb) hb.click(); }, 80);
@@ -13998,8 +13998,8 @@ function renderSettings(){
   var f45SoonBtn = el("button","mf45soon");
   f45SoonBtn.type = "button";
   f45SoonBtn.title = "F45 클래스 · 업데이트 예정";
-  f45SoonBtn.appendChild(elHTML("b",null, '<span class="f45mi-wrap">' + f45LogoImgs() + '<span>클래스</span></span>'));
-  f45SoonBtn.appendChild(el("span",null,"수업 출석 · 인바디 · 업데이트 예정"));
+  f45SoonBtn.appendChild(elHTML("b",null, '<span class="f45mi-wrap">' + f45LogoImgs() + '<span>클래스</span></span><span style="font-size:9px;font-weight:900;letter-spacing:-.2px;padding:2px 5px;border-radius:99px;border:1px dashed rgba(96,165,250,.65);color:#93C5FD;background:rgba(59,130,246,.10);white-space:nowrap;line-height:1.2">업데이트 예정</span>'));
+  f45SoonBtn.appendChild(el("span",null,"수업 출석 · 인바디"));
   f45SoonBtn.onclick = function(){
     var old = $("f45SoonModal"); if(old) old.remove();
     var ov = el("div","modal on"); ov.id = "f45SoonModal";
@@ -14028,8 +14028,8 @@ function renderSettings(){
   var hyxSoonBtn = el("button","mhyxsoon");
   hyxSoonBtn.type = "button";
   hyxSoonBtn.title = "HYROX · 업데이트 예정";
-  hyxSoonBtn.appendChild(elHTML("b",null, svgIcon("medal") + '<span>HYROX</span><span style="font-size:9.5px;font-weight:900;letter-spacing:-.1px;padding:2px 6px;border-radius:99px;border:1px dashed rgba(255,230,0,.6);color:#FFE600;background:rgba(255,230,0,.08);white-space:nowrap;line-height:1.25">업데이트 예정</span>'));
-  hyxSoonBtn.appendChild(el("span",null,"챌린지 · 기록 · 업데이트 예정"));
+  hyxSoonBtn.appendChild(elHTML("b",null, svgIcon("medal") + '<span>HYROX</span><span style="font-size:9px;font-weight:900;letter-spacing:-.2px;padding:2px 5px;border-radius:99px;border:1px dashed rgba(255,230,0,.6);color:#FFE600;background:rgba(255,230,0,.08);white-space:nowrap;line-height:1.2">업데이트 예정</span>'));
+  hyxSoonBtn.appendChild(el("span",null,"챌린지 · 기록"));
   hyxSoonBtn.onclick = function(){
     var old = $("hyxSoonModal"); if(old) old.remove();
     var ov = el("div","modal on"); ov.id = "hyxSoonModal";
