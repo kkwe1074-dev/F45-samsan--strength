@@ -3061,7 +3061,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.45";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.46";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -5030,6 +5030,14 @@ var HELP_TIPS = {
   beg_intensity: {
     t: "🌱 베이직 적용 강도 안내",
     d: "체중 기준 권장 시작 무게를 컨디션에 맞춰 3단계로 조절할 수 있어요.\n\n• 살살(85%) · 표준(100%) · 강하게(115%)\n5×10 세트·횟수는 유지한 채 목표 무게만 새 비율(2.5kg 단위)로 다시 잡힙니다.\n\n• 기록지 반영 기준\n이미 마친 세트와 지난 날짜 기록은 그대로 남고, 아직 안 한 종목만 새 무게가 반영됩니다."
+  },
+  str_acc: {
+    t: "🔥 스트렝스 휴식일 보조훈련 안내",
+    d: "메인 5×5 스트렝스 회복을 해치지 않는 선에서 약점 보완과 근자극을 채우는 루틴입니다.\n\n• 강도 기준\n실패 지점까지 밀어붙이지 말고 1~2회 여유(RIR 2)를 남기세요. 불완전휴식은 30초 짧은 휴식을 지키는 게 핵심입니다.\n\n• 루틴 로테이션\n날짜마다 A·B·C가 자동으로 바뀌며, 상단 '🔄 다른 루틴' 버튼으로 직접 바꿀 수 있습니다."
+  },
+  beg_acc: {
+    t: "💪 베이직 보조 · 미관 루틴 안내",
+    d: "F45 본 수업 전후나 휴식일에 10~15분만 투자해 팔·어깨·등·힙·복근 라인을 다듬는 루틴입니다.\n\n• 무게 기준\n입력하신 체중을 바탕으로 부담 없는 펌핑용 무게를 추천해 드립니다. 무거운 중량보다 정확한 자극과 자세에 집중하세요.\n\n• 루틴 로테이션\n날짜마다 A·B가 자동으로 바뀌며, '🔄 다른 루틴'으로 언제든 전환할 수 있습니다."
   }
 };
 function helpBtn(key){
@@ -6748,18 +6756,38 @@ function openStrengthAccessoryModal(){
 
   var head = el("div",null);
   head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px";
+  var titleWrap = el("div",null);
+  titleWrap.style.cssText = "display:flex;align-items:center;gap:6px";
   var title = el("div",null,"🔥 스트렝스 휴식일 보조훈련");
   title.style.cssText = "font-size:16px;font-weight:900;color:var(--ink)";
+  titleWrap.appendChild(title);
+  titleWrap.appendChild(helpBtn("str_acc"));
   var xbtn = el("button",null,"✕");
   xbtn.type = "button";
   xbtn.style.cssText = "width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:13px;font-weight:800;cursor:pointer";
   xbtn.onclick = function(){ m.remove(); };
-  head.appendChild(title); head.appendChild(xbtn);
+  head.appendChild(titleWrap); head.appendChild(xbtn);
   card.appendChild(head);
 
   var sub = el("div",null,"덤벨·바벨·슬라이드·미니밴드·풀업렉·스키/로잉 기준 · 날짜마다 A·B·C 루틴이 자동으로 바뀝니다.");
-  sub.style.cssText = "font-size:11.5px;color:var(--dim);line-height:1.45;margin-bottom:12px";
+  sub.style.cssText = "font-size:11.5px;color:var(--dim);line-height:1.45;margin-bottom:8px";
   card.appendChild(sub);
+
+  var guideWrap = el("div",null);
+  guideWrap.style.cssText = "margin-bottom:11px";
+  var guideTog = el("button",null,"💡 진행 가이드 보기 ▾");
+  guideTog.type = "button";
+  guideTog.style.cssText = "width:100%;text-align:left;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:800;cursor:pointer;font-family:var(--sans)";
+  var guideBox = el("div",null);
+  guideBox.style.cssText = "display:none;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,59,74,.06);font-size:11.5px;color:var(--dim);line-height:1.55";
+  guideBox.innerHTML = "• <b>언제:</b> F45 수업 전후 15분이나 컨디션 좋은 휴식일에 1~2개 카테고리만 골라 진행하세요.<br>• <b>강도:</b> 메인 5×5 회복을 해치지 않게 1~2회 여유를 남기고, 불완전휴식은 30초 휴식을 지켜 주세요.<br>• <b>변경:</b> 매일 A·B·C가 자동 회전하며 <b>🔄 다른 루틴</b>으로 바로 바꿀 수 있습니다.";
+  guideTog.onclick = function(){
+    var open = guideBox.style.display === "block";
+    guideBox.style.display = open ? "none" : "block";
+    guideTog.textContent = open ? "💡 진행 가이드 보기 ▾" : "💡 진행 가이드 접기 ▴";
+  };
+  guideWrap.appendChild(guideTog); guideWrap.appendChild(guideBox);
+  card.appendChild(guideWrap);
 
   var tabs = el("div",null);
   tabs.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px";
@@ -6968,18 +6996,38 @@ function openBasicAccessoryModal(){
 
   var head = el("div",null);
   head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px";
+  var titleWrap = el("div",null);
+  titleWrap.style.cssText = "display:flex;align-items:center;gap:6px";
   var title = el("div",null,"💪 베이직 보조 · 미관 루틴");
   title.style.cssText = "font-size:16px;font-weight:900;color:var(--ink)";
+  titleWrap.appendChild(title);
+  titleWrap.appendChild(helpBtn("beg_acc"));
   var xbtn = el("button",null,"✕");
   xbtn.type = "button";
   xbtn.style.cssText = "width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:13px;font-weight:800;cursor:pointer";
   xbtn.onclick = function(){ m.remove(); };
-  head.appendChild(title); head.appendChild(xbtn);
+  head.appendChild(titleWrap); head.appendChild(xbtn);
   card.appendChild(head);
 
-  var sub = el("div",null,"F45 수업 전후나 휴식일에 10~15분 · 메인 근력 회복을 방해하지 않는 가벼운 루틴입니다.");
-  sub.style.cssText = "font-size:11.5px;color:var(--dim);line-height:1.45;margin-bottom:12px";
+  var sub = el("div",null,"F45 수업 전후나 휴식일에 10~15분 · 날짜마다 A·B 루틴이 자동으로 바뀝니다.");
+  sub.style.cssText = "font-size:11.5px;color:var(--dim);line-height:1.45;margin-bottom:8px";
   card.appendChild(sub);
+
+  var guideWrap = el("div",null);
+  guideWrap.style.cssText = "margin-bottom:11px";
+  var guideTog = el("button",null,"💡 진행 가이드 보기 ▾");
+  guideTog.type = "button";
+  guideTog.style.cssText = "width:100%;text-align:left;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:800;cursor:pointer;font-family:var(--sans)";
+  var guideBox = el("div",null);
+  guideBox.style.cssText = "display:none;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(96,150,222,.08);font-size:11.5px;color:var(--dim);line-height:1.55";
+  guideBox.innerHTML = "• <b>언제:</b> F45 수업 전후 10~15분이나 휴식일에 원하는 부위 1~2개만 가볍게 진행하세요.<br>• <b>무게:</b> 체중 기반 권장 무게로 무리 없이 자극·자세에 집중하면 됩니다.<br>• <b>변경:</b> 매일 A·B가 자동 회전하며 <b>🔄 다른 루틴</b>으로 바로 바꿀 수 있습니다.";
+  guideTog.onclick = function(){
+    var open = guideBox.style.display === "block";
+    guideBox.style.display = open ? "none" : "block";
+    guideTog.textContent = open ? "💡 진행 가이드 보기 ▾" : "💡 진행 가이드 접기 ▴";
+  };
+  guideWrap.appendChild(guideTog); guideWrap.appendChild(guideBox);
+  card.appendChild(guideWrap);
 
   var tabs = el("div",null);
   tabs.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px";
