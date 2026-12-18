@@ -1511,6 +1511,168 @@ html[data-theme="light"] .tb-tier-b{background:rgba(154,52,18,.12);color:#9a3412
 .modal-btns{display:flex;gap:8px}
 .modal-b{flex:1;height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-family:var(--sans);font-size:13.5px;font-weight:700;cursor:pointer}
 .modal-b.pri,.modal-b.go{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ============================================================
+   FIRST-IMPRESSION POLISH (로그인 · 메인 리듬 · 차트 · 전환 · 빈 화면)
+   ============================================================ */
+:root{
+  --r-lg:16px; --r-md:14px; --r-sm:12px;
+  --main-gap:12px;
+  --ease-out:cubic-bezier(.2,.9,.25,1);
+}
+
+/* ---------- 1. 로그인 첫 화면 (#authGate) ---------- */
+#authGate{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:flex-start;
+  padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px))}
+#authGate::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(120% 55% at 50% -8%, rgba(224,54,74,.18) 0%, rgba(224,54,74,0) 62%)}
+html[data-theme="light"] #authGate::before{background:radial-gradient(120% 55% at 50% -8%, rgba(154,83,64,.12) 0%, rgba(154,83,64,0) 62%)}
+.agcard{position:relative;margin:auto;width:100%;max-width:392px;text-align:center;
+  background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 20px 20px;
+  box-shadow:0 30px 70px -34px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.05)}
+html[data-theme="light"] .agcard{box-shadow:0 24px 50px -30px rgba(38,33,27,.45), inset 0 1px 0 rgba(255,255,255,.65)}
+.aghero{display:flex;flex-direction:column;align-items:center;text-align:center}
+.aglogo{display:none;height:44px;width:auto;margin:2px auto 12px;-webkit-user-select:none;user-select:none}
+html[data-theme="dark"] .aglogo.logo-w{display:block}
+html[data-theme="light"] .aglogo.logo-b{display:block}
+.agbrand{font-family:'BadgeDisplay',sans-serif;font-size:27px;letter-spacing:.16em;color:var(--ink);line-height:1;text-align:center}
+.agsub{margin:10px 4px 0;font-size:12.5px;line-height:1.65;color:var(--dim);word-break:keep-all;text-align:center}
+.aghero-rule{width:34px;height:3px;border-radius:3px;background:var(--accent);margin:14px auto 0;opacity:.9}
+.agpanel{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;margin-top:16px;text-align:left}
+.agpanel-k{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;
+  font-size:10px;font-weight:900;letter-spacing:1.5px;color:var(--dim2);text-transform:uppercase;line-height:1.2}
+.agpanel-k em{font-style:normal;font-weight:800;letter-spacing:0;text-transform:none;color:var(--dim2);font-size:10.5px}
+#authGate .agbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 14px;
+  border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font-family:var(--sans);font-size:14.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
+  transition:transform .12s ease,border-color .15s ease,background .15s ease}
+#authGate .agbtn:active{transform:scale(.985)}
+#authGate .agbtn.primary{background:linear-gradient(180deg,#ffffff 0%,#e9eaee 100%);color:#17181c;border-color:rgba(255,255,255,.88);
+  box-shadow:0 8px 20px -12px rgba(0,0,0,.65), inset 0 1px 0 #ffffff}
+html[data-theme="light"] #authGate .agbtn.primary{background:linear-gradient(180deg,#2B2824 0%,#1c1a17 100%);color:#F6F4EF;border-color:#2B2824;box-shadow:0 8px 18px -12px rgba(0,0,0,.55)}
+.aggdot{width:18px;height:18px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  background:conic-gradient(#4285F4 0 25%,#34A853 0 50%,#FBBC05 0 75%,#EA4335 0);box-shadow:inset 0 0 0 3px #ffffff}
+html[data-theme="light"] .aggdot{box-shadow:inset 0 0 0 3px #1c1a17}
+.agor{display:flex;align-items:center;gap:10px;margin:14px 2px 0;font-size:10.5px;letter-spacing:.12em;color:var(--dim2);font-weight:800;white-space:nowrap;text-align:center}
+.agor::before,.agor::after{content:"";flex:1 1 auto;height:1px;background:var(--line)}
+#authGate .agfields{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+#authGate .agin{width:100%;margin:0;padding:13px 14px;border-radius:var(--r-sm);border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:14.5px;font-family:var(--sans);
+  transition:border-color .15s ease,box-shadow .15s ease}
+#authGate .agin::placeholder{color:var(--dim2);opacity:1}
+#authGate .agin:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.aghint{margin:9px 2px 11px;font-size:11px;line-height:1.5;color:var(--warn);font-weight:700;text-align:left}
+.aglinks{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.aglinks button{padding:6px 2px;border:0;background:transparent;cursor:pointer;touch-action:manipulation;
+  font-family:var(--sans);font-size:12px;font-weight:700;color:var(--dim);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+#agReqOpen{color:var(--ink)!important;font-weight:800!important}
+.aglinks .agdotsep{width:3px;height:3px;border-radius:50%;background:var(--dim2);opacity:.7}
+.agmsg{margin:12px 0 0;min-height:0;font-size:12px;color:var(--dim);line-height:1.55;text-align:center}
+.agmsg:empty{display:none}
+.agnote{margin:14px 2px 0;font-size:11px;line-height:1.6;color:var(--dim2);word-break:keep-all;text-align:center}
+.agacct{margin:12px 0 0;font-size:11.5px;color:var(--dim2);text-align:center}
+
+/* ---------- 2. 메인 화면 여백 · 톤 통일 ---------- */
+header{padding:14px 0 4px}
+.brandrow{min-height:40px;gap:10px}
+.gear{border-radius:var(--r-sm);border-color:var(--line);background:var(--card);transition:transform .12s ease,border-color .15s ease,background .15s ease}
+.gear:active{transform:scale(.95);border-color:var(--accent)}
+.hrow{margin-top:var(--main-gap)}
+.start-stage{margin:16px 0 14px}
+.side-act{border-radius:var(--r-md);border-color:var(--line);background:var(--card);box-shadow:var(--shadow-card)}
+.quickbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0;overflow:visible}
+.qchip{flex:none;width:100%;min-height:38px;padding:0 4px;border-radius:var(--r-sm);border:1px solid var(--line);
+  background:var(--card);color:var(--dim);font:800 12px/1 var(--sans);letter-spacing:-.1px;text-align:center;
+  transition:transform .12s ease,border-color .15s ease,color .15s ease}
+.qchip:active{transform:scale(.97);border-color:var(--accent);color:var(--ink)}
+html[data-theme="light"] .qchip{box-shadow:var(--shadow-card)}
+.tb-bar{margin:var(--main-gap) 0 0;padding:11px 13px;border-radius:var(--r-md);border:1px solid var(--line);
+  background:var(--card);gap:10px;box-shadow:var(--shadow-card);transition:transform .12s ease,border-color .15s ease}
+.tb-bar:active{transform:scale(.99);border-color:rgba(224,54,74,.45)}
+.tb-bar-l{font-size:13px;font-weight:800;gap:7px}
+.tb-bar-r{color:var(--accent);font-size:11.5px;font-weight:900}
+.notify-banner{margin-top:var(--main-gap)}
+.cycbar{margin-top:var(--main-gap);border-radius:var(--r-lg)}
+.cycbar.compact{margin-top:var(--main-gap);padding:11px 14px;border-radius:var(--r-md)}
+.hist,.form{border-radius:var(--r-md)}
+.note,.lift,.setcard,.nextcard{border-radius:var(--r-lg)}
+.mmbtn{border-radius:var(--r-md)}
+
+/* ---------- 3. 성장 차트 시각화 ---------- */
+.mgraph{position:relative;margin-top:14px}
+.mgraph svg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.16))}
+html[data-theme="light"] .mgraph svg{filter:drop-shadow(0 6px 12px rgba(38,33,27,.10))}
+.mlg em{font-style:normal;font-size:9px;font-weight:900;letter-spacing:-.2px;padding:1px 5px;border-radius:999px;
+  background:rgba(76,175,140,.16);color:#4CAF8C;line-height:1.5}
+.mlg em.down{background:rgba(216,164,94,.16);color:#D8A45E}
+.mlg em.flat{background:var(--card);color:var(--dim2)}
+html[data-theme="light"] .mlg em{background:rgba(42,106,76,.12);color:#2A6A4C}
+html[data-theme="light"] .mlg em.down{background:rgba(122,83,32,.12);color:#7A5320}
+.mgx b{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:10.5px;font-weight:900}
+.mgx b.down{background:var(--warn-soft);color:var(--warn)}
+.mgx b.flat{background:var(--card2);color:var(--dim2)}
+.clgg svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.10))}
+.ldelta{font-style:normal;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:999px;
+  background:var(--done-soft);color:var(--done);white-space:nowrap;line-height:1.3}
+.ldelta.down{background:var(--warn-soft);color:var(--warn)}
+.ldelta.flat{background:var(--card2);color:var(--dim2)}
+.lstl em.ldelta{display:inline-block;margin-top:5px}
+
+/* ---------- 4. 시트 · 모달 전환 손맛 통일 ---------- */
+@keyframes sheetIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes modalBoxIn{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
+.msheet{animation:sheetIn .26s var(--ease-out) both}
+.tb-sheet{animation:sheetIn .26s var(--ease-out) both}
+body.settings-open #settings{animation:sheetIn .26s var(--ease-out) both}
+.focus.on{animation:sheetIn .26s var(--ease-out) both}
+.scard.on{animation:fadeIn .22s ease both}
+.modal{animation:modalBackdropIn .2s ease both}
+.modal-box{animation:modalBoxIn .28s var(--ease-out) both}
+.stopsh-sheet{transform:translateY(16px);transition:transform .26s var(--ease-out)}
+.stopsh.on .stopsh-sheet{transform:none}
+.sethead,.mshead,.tb-hd{min-height:44px}
+.sethead b,.mshead b{font-size:17px;font-weight:900;letter-spacing:-.4px;line-height:1.2}
+.sethead{padding-bottom:12px}
+.mshead{margin-bottom:10px}
+.back,.msx,.fxclose{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  height:38px;min-height:38px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);
+  color:var(--dim);font-family:var(--sans);font-size:12px;font-weight:800;
+  transition:transform .12s ease,border-color .15s ease}
+.back,.fxclose{width:38px;min-width:38px;padding:0;color:var(--ink);font-size:17px}
+.msx{padding:0 13px}
+.msx:active,.back:active,.fxclose:active{transform:scale(.96);border-color:var(--accent)}
+
+/* ---------- 5. 빈 화면(Empty State) 카드 ---------- */
+.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;
+  margin-top:10px;padding:20px 16px 18px;border-radius:var(--r-lg);
+  border:1px dashed var(--line);background:var(--card)}
+html[data-theme="dark"] .empty-state{background:radial-gradient(90% 80% at 50% 0%, rgba(224,54,74,.07) 0%, rgba(224,54,74,0) 72%), var(--card)}
+.empty-state .es-ico{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:var(--accent-soft);color:var(--accent);font-size:19px;line-height:1;margin-bottom:11px}
+.empty-state .es-title{font-size:13.5px;font-weight:900;letter-spacing:-.2px;color:var(--ink);line-height:1.4;word-break:keep-all}
+.empty-state .es-desc{margin-top:5px;font-size:11.5px;font-weight:600;line-height:1.6;color:var(--dim2);word-break:keep-all}
+.empty-state .es-btn{margin-top:13px;min-height:38px;padding:0 16px;border-radius:var(--r-sm);
+  border:1px solid var(--line);background:var(--card2);color:var(--ink);font-family:var(--sans);
+  font-size:12px;font-weight:800;letter-spacing:-.1px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.empty-state .es-btn:active{transform:scale(.97);border-color:var(--accent)}
+.empty-state .es-btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.empty-state.dark{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.empty-state.dark .es-ico{background:rgba(248,113,113,.14);color:#fca5a5}
+.empty-state.dark .es-title{color:#f5f2eb}
+.empty-state.dark .es-desc{color:#a39b8d}
+.empty-state + .empty-state{margin-top:8px}
+.motiv .empty-state{margin-top:12px;padding:18px 14px 16px;background:var(--card2)}
+div.empty:not(.cal-day){padding:20px 14px;border-radius:var(--r-md);border:1px dashed var(--line);background:var(--card);
+  color:var(--dim);font-size:12.5px;font-weight:600;line-height:1.7;text-align:center}
+div.empty:not(.cal-day)::before{content:"✦";display:block;font-size:15px;color:var(--accent);opacity:.8;margin-bottom:6px}
+
+@media (prefers-reduced-motion: reduce){
+  .msheet,.tb-sheet,body.settings-open #settings,.focus.on,.scard.on,.modal,.modal-box{animation:none}
+  .stopsh-sheet{transform:none;transition:none}
+  .qchip,.back,.msx,.fxclose,.gear,.tb-bar,#authGate .agbtn{transition:none}
+}
 </style>
 <!-- rev:31 -->
 </head>
@@ -1523,17 +1685,33 @@ html[data-theme="light"] .tb-tier-b{background:rgba(154,52,18,.12);color:#9a3412
       <b>아이폰:</b> 오른쪽 아래 <b>⋯</b> → <b>Safari로 열기</b><br>
       <b>안드로이드:</b> 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>
     </div>
-    <div class="agbrand">F45 SAMSAN</div>
-    <p class="agsub">F45 삼산 회원 전용 앱입니다.<br>이코치에게 이메일 등록 후 로그인해 주세요.</p>
-    <button class="agbtn primary" id="agGoogle" type="button">Google 계정으로 시작하기</button>
-    <div class="agor">또는</div>
-    <input class="agin" id="agEmail" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
-    <input class="agin" id="agPass" type="password" placeholder="앱 전용 비밀번호 (6자 이상)" autocomplete="current-password" style="margin-top:8px">
-    <p style="margin:6px 0 10px;font-size:11px;line-height:1.4;color:#f5b342;font-weight:700;text-align:center">※ 메일 비번이 아닌, 이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</p>
-    <button class="agbtn" id="agSend" type="button">이메일로 시작 / 로그인</button>
-    <button type="button" id="agReset" style="width:100%;margin-top:2px;padding:8px 16px;background:transparent;border:0;color:#9a958d;font-size:12px;cursor:pointer;text-decoration:underline;touch-action:manipulation">비밀번호를 잊으셨나요?</button>
-    <button type="button" id="agReqOpen" style="width:100%;margin-top:2px;padding:8px 16px;background:transparent;border:0;color:#e5e7eb;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;touch-action:manipulation">명단 등록 요청하기</button>
-    <p class="agmsg" id="agMsg" style="margin:4px 0 0;min-height:16px"></p>
+    <div class="aghero">
+      <img class="aglogo logo-w" src="flogo-paper.png" alt="F45 SAMSAN">
+      <img class="aglogo logo-b" src="flogo-ink.png" alt="F45 SAMSAN">
+      <div class="agbrand">F45 SAMSAN</div>
+      <p class="agsub">F45 삼산 회원 전용 앱입니다.<br>이코치에게 이메일 등록 후 로그인해 주세요.</p>
+      <div class="aghero-rule" aria-hidden="true"></div>
+    </div>
+    <div class="agpanel">
+      <div class="agpanel-k"><span>계정으로 시작</span><em>가장 빠른 로그인</em></div>
+      <button class="agbtn primary" id="agGoogle" type="button"><span class="aggdot" aria-hidden="true"></span>Google 계정으로 시작하기</button>
+    </div>
+    <div class="agor">또는 이메일로</div>
+    <div class="agpanel">
+      <div class="agpanel-k"><span>이메일 로그인</span><em>등록된 회원 전용</em></div>
+      <div class="agfields">
+        <input class="agin" id="agEmail" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
+        <input class="agin" id="agPass" type="password" placeholder="앱 전용 비밀번호 (6자 이상)" autocomplete="current-password">
+      </div>
+      <p class="aghint">※ 메일 비번이 아닌, 이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</p>
+      <button class="agbtn" id="agSend" type="button">이메일로 시작 / 로그인</button>
+      <div class="aglinks">
+        <button type="button" id="agReset">비밀번호를 잊으셨나요?</button>
+        <span class="agdotsep" aria-hidden="true"></span>
+        <button type="button" id="agReqOpen">명단 등록 요청하기</button>
+      </div>
+    </div>
+    <p class="agmsg" id="agMsg"></p>
     <p class="agnote">입력하신 이메일은 회원 확인 및 무단 배포 방지 용도로만 사용되며, 그 외 다른 용도로는 절대 사용하지 않습니다.</p>
     <p class="agacct" id="agAcct"></p>
   </div>
@@ -3200,7 +3378,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.69";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.70";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3512,6 +3690,19 @@ function el(tag, cls, txt){
   return n;
 }
 function clearNode(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+function emptyState(icon, title, desc, label, onclick){
+  var box = el("div","empty-state");
+  box.appendChild(el("div","es-ico", icon || "✦"));
+  if(title) box.appendChild(el("div","es-title", title));
+  if(desc) box.appendChild(el("div","es-desc", desc));
+  if(label){
+    var b = el("button","es-btn", label);
+    b.type = "button";
+    if(typeof onclick === "function") b.onclick = onclick;
+    box.appendChild(b);
+  }
+  return box;
+}
 function has(arr, v){ return arr && arr.indexOf(v) >= 0; }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
@@ -4514,13 +4705,14 @@ function openAdminReportsModal(repRows, focusOpen){
       targetEl.appendChild(card);
   }
   if(!repRows || !repRows.length){
-    body.innerHTML = '<div style="padding:20px 0;text-align:center;color:#999;font-size:13px">접수된 오류 제보가 없습니다.</div>';
+    var es0 = emptyState("🐞", "접수된 오류 제보가 없습니다", "회원이 오류를 제보하면 여기에 모입니다.");
+    es0.classList.add("dark");
+    body.appendChild(es0);
   } else {
     if(!activeList.length){
-      var emptyActive = document.createElement("div");
-      emptyActive.style.cssText = "padding:14px 0;text-align:center;color:#9ca3af;font-size:12.5px";
-      emptyActive.textContent = "미확인 · 보류 제보가 없어요.";
-      body.appendChild(emptyActive);
+      var es1 = emptyState("✓", "미확인 · 보류 제보가 없어요", "새 제보가 들어오면 이곳에 표시됩니다.");
+      es1.classList.add("dark");
+      body.appendChild(es1);
     } else {
       activeList.forEach(function(r){ appendReportCard(body, r); });
     }
@@ -4575,7 +4767,7 @@ function openAdminRequestsModal(rows){
     clearNode(listBox);
     titleEl.textContent = "📥 대기 중인 등록 요청 (" + list.length + "건)";
     if(!list.length){
-      listBox.appendChild(el("div","hintline","대기 중인 요청이 없습니다."));
+      listBox.appendChild(emptyState("⏳", "대기 중인 요청이 없습니다", "새 등록 요청이 도착하면 여기에 표시됩니다."));
       return;
     }
     list.forEach(function(item, idx){
@@ -4751,7 +4943,7 @@ function renderAdminDash(force){
       listBox.style.cssText = "display:flex;flex-direction:column;gap:6px;max-height:58dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y";
       if(isPres){
         if(!presRows.length){
-          listBox.appendChild(el("div","hintline","오늘 아직 운동을 시작한 회원이 없어요."));
+          listBox.appendChild(emptyState("🔥", "오늘 아직 운동을 시작한 회원이 없어요", "회원이 세트를 기록하면 여기에 표시됩니다."));
         } else {
           presRows.forEach(function(p){
             var row = el("div",null);
@@ -4911,7 +5103,7 @@ function renderAdminDash(force){
       });
       todayCard.appendChild(wrap);
     } else {
-      todayCard.appendChild(el("div","hintline","오늘 예정된 회원이 없습니다."));
+      todayCard.appendChild(emptyState("📅", "오늘 예정된 회원이 없습니다", "회원이 일정을 등록하면 여기에 표시됩니다."));
     }
     host.appendChild(todayCard);
 
@@ -6108,7 +6300,11 @@ function renderFocus(){
   }
 
   if(!list.length){
-    box.appendChild(el("div","empty","오늘 예정된 종목이 없습니다. 설정에서 종목과 요일을 정해 주십시오."));
+    box.appendChild(emptyState("🏋️", "오늘 예정된 종목이 없습니다", "설정에서 종목과 요일을 정해 주십시오.", "종목 설정으로 가기", function(){
+      closeFocus();
+      openSettings(isBeginner() ? "eq" : "mode");
+      try{ window.scrollTo(0,0); }catch(e){}
+    }));
   }
 
   list.forEach(function(L){
@@ -6836,7 +7032,10 @@ function renderLifts(){
   if(tp0) clearNode(tp0);
   var ids = sesList();
   if(!ids.length){
-    box.appendChild(el("div","empty","이 세션에 종목이 없습니다. 아래에서 추가해 주십시오."));
+    box.appendChild(emptyState("🏋️", "이 세션에 종목이 없습니다", "설정에서 종목과 요일을 추가해 주십시오.", "종목 설정으로 가기", function(){
+      openSettings(isBeginner() ? "eq" : "mode");
+      try{ window.scrollTo(0,0); }catch(e){}
+    }));
     return;
   }
   var todayL = todayLiftsByDay();
@@ -8515,7 +8714,7 @@ function renderHistory(){
   if(!Array.isArray(accLogs)) accLogs = [];
   if(!rows.length && !accLogs.length){
     histEditMode = false;
-    box.appendChild(el("div","empty","아직 기록이 없습니다. 세트를 채우면 여기에 쌓입니다."));
+    box.appendChild(emptyState("📝", "아직 기록이 없습니다", "세트를 채우면 여기에 쌓입니다."));
     return;
   }
   if(accLogs.length){
@@ -9886,7 +10085,7 @@ function renderTeamBoard(){
       card.appendChild(el("div","tb-ctitle","🔥 오늘 훈련 중 · 완료 회원 (" + rows.length + "명)"));
       card.appendChild(el("div","tb-csub","오늘 1세트 이상 기록하거나 완료한 F45 삼산 회원분들이에요. 서로 🔥 응원을 눌러주세요!"));
       if(!rows.length){
-        card.appendChild(el("div","hintline","아직 오늘 세트를 기록한 회원이 없어요. 첫 번째 주인공이 되어 보세요!"));
+        card.appendChild(emptyState("🔥", "아직 오늘 기록한 회원이 없어요", "첫 번째 주인공이 되어 보세요! 세트를 기록하면 여기에 올라옵니다."));
       } else {
         var myRegName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
         rows.forEach(function(it){
@@ -10287,7 +10486,7 @@ function renderTeamBoard(){
       var allScored = rows.map(scoreRow).filter(Boolean).sort(function(a,b){ return b.score - a.score; });
       var listCard = el("div","tb-card");
       if(!allScored.length){
-        listCard.appendChild(el("div","hintline","아직 이 종목을 공개한 회원이 없어요."));
+        listCard.appendChild(emptyState("🏆", "아직 이 종목을 공개한 회원이 없어요", "1RM을 입력하면 종목별 순위에 바로 반영됩니다."));
       } else {
         allScored.forEach(function(it, idx){
           var row = el("div","tb-row");
@@ -10424,7 +10623,7 @@ function renderTeamBoard(){
       var qlist = el("div","tb-card");
       qlist.appendChild(el("div","tb-ctitle","질문 · 답변 (" + rows.length + ")"));
       if(!rows.length){
-        qlist.appendChild(el("div","hintline","아직 올라온 질문이 없어요."));
+        qlist.appendChild(emptyState("💬", "아직 올라온 질문이 없어요", "궁금한 점을 첫 번째로 남겨 보세요."));
       } else {
         rows.forEach(function(q){
           var item = el("div","tb-qitem");
@@ -11729,6 +11928,11 @@ function cycleHasLog(c){
   return logDates().some(function(d){ return d >= c.start && d < e0; });
 }
 var GRAPH_LIFTS = [["sq","스쿼트"],["bp","벤치"],["ohp","프레스"],["dl","데드"]];
+var GRAPH_COLS = ["#E0364A","#D8A45E","#4CAF8C","#62A6CF"];
+function deltaPill(dKg){
+  var v = round1(S.unit === "lb" ? dKg * LB : dKg);
+  return { txt: (v > 0 ? "+" : (v === 0 ? "±" : "")) + fmtN(v) + S.unit, cls: v > 0 ? "" : (v < 0 ? " down" : " flat") };
+}
 function smoothPath(pts, tension){
   if(!pts.length) return "";
   if(pts.length < 3){
@@ -11767,7 +11971,15 @@ function motivGraphLifts(keys, endLabel, cycNum){
   var W = 300, H = 96, padX = 6, padY = 8;
   var stepX = keys.length > 1 ? (W - padX * 2) / (keys.length - 1) : 0;
   var hit = [];
+  var defsSvg = "";
+  GRAPH_LIFTS.forEach(function(p, di){
+    if(!motivLiftOn[p[0]]) return;
+    defsSvg += '<linearGradient id="mgFill' + di + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="' + GRAPH_COLS[di] + '" stop-opacity=".40"/>'
+      + '<stop offset="100%" stop-color="' + GRAPH_COLS[di] + '" stop-opacity="0"/></linearGradient>';
+  });
   var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="종목별 사이클 1RM 추이">';
+  if(defsSvg) svg += '<defs>' + defsSvg + '</defs>';
   svg += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>';
   svg += '<line x1="0" y1="' + (H - 1) + '" x2="' + W + '" y2="' + (H - 1) + '" stroke="currentColor" stroke-width="1" opacity=".13" vector-effect="non-scaling-stroke"/>';
   defs.forEach(function(df, di){
@@ -11780,9 +11992,19 @@ function motivGraphLifts(keys, endLabel, cycNum){
     });
     if(pts.length < 2) return;
     var d = smoothPath(pts);
-    svg += '<path d="' + d + '" fill="none" stroke="var(--c' + (di+1) + ')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
-    var last = pts[pts.length-1];
-    svg += '<circle cx="' + round1(last.x) + '" cy="' + round1(last.y) + '" r="2.6" fill="var(--c' + (di+1) + ')"/>';
+    var col = GRAPH_COLS[di];
+    var last = pts[pts.length-1], first = pts[0];
+    var area = d + ' L' + round1(last.x) + ' ' + (H - 1) + ' L' + round1(first.x) + ' ' + (H - 1) + ' Z';
+    svg += '<path d="' + area + '" fill="url(#mgFill' + di + ')" pointer-events="none"/>';
+    svg += '<path d="' + d + '" fill="none" stroke="var(--c' + (di+1) + ')" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+    pts.forEach(function(pt, pi){
+      if(pi === pts.length - 1){
+        svg += '<circle cx="' + round1(pt.x) + '" cy="' + round1(pt.y) + '" r="6.2" fill="' + col + '" opacity=".18"/>';
+        svg += '<circle cx="' + round1(pt.x) + '" cy="' + round1(pt.y) + '" r="3.1" fill="' + col + '" stroke="var(--bg)" stroke-width="1.6"/>';
+      } else {
+        svg += '<circle cx="' + round1(pt.x) + '" cy="' + round1(pt.y) + '" r="1.9" fill="var(--bg)" stroke="' + col + '" stroke-width="1.5"/>';
+      }
+    });
     hit.push({ id:df.id, name:df.name, color:di+1, pts:pts });
   });
   svg += '</svg>';
@@ -11831,6 +12053,10 @@ function motivGraphLifts(keys, endLabel, cycNum){
     chip.appendChild(dot);
     chip.appendChild(document.createTextNode(df.name));
     chip.appendChild(el("b", null, filled.length ? fmtW(filled[filled.length-1]) : "-"));
+    if(filled.length >= 2){
+      var dl = deltaPill(filled[filled.length-1] - filled[filled.length-2]);
+      chip.appendChild(el("em", dl.cls, dl.txt));
+    }
     chip.onclick = function(){
       if(on){
         var left = 0;
@@ -11937,10 +12163,22 @@ function motivGraph(weeks, endLabel){
   var d = "";
   pts.forEach(function(pt, i){ d += (i ? " L" : "M") + round1(pt.x) + " " + round1(pt.y); });
   var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="사이클 1RM 추이">';
+  if(pts.length >= 2){
+    var sArea = d + ' L' + round1(pts[pts.length-1].x) + ' ' + (H - 1) + ' L' + round1(pts[0].x) + ' ' + (H - 1) + ' Z';
+    svg += '<defs><linearGradient id="mgSingleFill" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="#E0364A" stop-opacity=".40"/>'
+      + '<stop offset="100%" stop-color="#E0364A" stop-opacity="0"/></linearGradient></defs>';
+    svg += '<path d="' + sArea + '" fill="url(#mgSingleFill)" pointer-events="none"/>';
+  }
   svg += '<line x1="0" y1="' + (H - 1) + '" x2="' + W + '" y2="' + (H - 1) + '" stroke="currentColor" stroke-width="1" opacity=".13" vector-effect="non-scaling-stroke"/>';
-  svg += '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+  svg += '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
   pts.forEach(function(pt, i){
-    svg += '<circle cx="' + round1(pt.x) + '" cy="' + round1(pt.y) + '" r="' + (i === pts.length - 1 ? 3.2 : 2.1) + '" fill="var(--accent)"/>';
+    if(i === pts.length - 1){
+      svg += '<circle cx="' + round1(pt.x) + '" cy="' + round1(pt.y) + '" r="6.2" fill="var(--accent)" opacity=".18"/>';
+      svg += '<circle cx="' + round1(pt.x) + '" cy="' + round1(pt.y) + '" r="3.1" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.6"/>';
+    } else {
+      svg += '<circle cx="' + round1(pt.x) + '" cy="' + round1(pt.y) + '" r="1.9" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>';
+    }
   });
   svg += '</svg>';
   var wrap = el("div","mgraph");
@@ -11948,8 +12186,12 @@ function motivGraph(weeks, endLabel){
   var x = el("div","mgx");
   var lo = el("span", null, mmdd(weeks[0].wk));
   var hi = el("span", null, endLabel || "이번 주");
-  var dv = el("b", null, (pts.length > 1 ? (pts[pts.length-1].v >= pts[0].v ? "+" : "") + round1(pts[pts.length-1].v - pts[0].v) + "kg" : ""));
-  x.appendChild(lo); x.appendChild(dv); x.appendChild(hi);
+  x.appendChild(lo);
+  if(pts.length > 1){
+    var dPill = deltaPill(pts[pts.length-1].v - pts[0].v);
+    x.appendChild(el("b", dPill.cls, dPill.txt));
+  }
+  x.appendChild(hi);
   wrap.appendChild(x);
   return wrap;
 }
@@ -12064,9 +12306,16 @@ function liftGraph(id, name, weeks){
     if(!x.v) return;
     pts.push({ x: padX + stepX * i, y: padY + (H - padY*2) * (1 - (x.v - min) / (max - min)) });
   });
-  var d = "";
-  pts.forEach(function(pt, i){ d += (i ? " L" : "M") + round1(pt.x) + " " + round1(pt.y); });
+  var d = smoothPath(pts, .18);
   var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-label="' + name + ' 12주 1RM 추이">';
+  if(pts.length >= 2){
+    var gid = uid();
+    var cArea = d + ' L' + round1(pts[pts.length-1].x) + ' ' + (H - 2) + ' L' + round1(pts[0].x) + ' ' + (H - 2) + ' Z';
+    svg += '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="#E0364A" stop-opacity=".34"/>'
+      + '<stop offset="100%" stop-color="#E0364A" stop-opacity="0"/></linearGradient></defs>';
+    svg += '<path d="' + cArea + '" fill="url(#' + gid + ')"/>';
+  }
   svg += '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
   svg += '</svg>';
   var g = el("div","clgg");
@@ -12142,11 +12391,21 @@ function rmTrendCard(id, name){
   if(max - min < 2){ var mid = (max + min) / 2; min = mid - 1; max = mid + 1; }
   var stepX = (W - padX * 2) / (weeks2.length - 1);
   var d = "";
+  var rPts = [];
   weeks2.forEach(function(x, i){
     var px = padX + stepX * i, py = padY + (H - padY*2) * (1 - (x.v - min) / (max - min));
-    d += (i ? " L" : "M") + round1(px) + " " + round1(py);
+    rPts.push({ x:px, y:py });
   });
+  d = smoothPath(rPts, .18);
   var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-label="' + name + ' 1RM 추이">';
+  if(rPts.length >= 2){
+    var gid = uid();
+    var rArea = d + ' L' + round1(rPts[rPts.length-1].x) + ' ' + (H - 2) + ' L' + round1(rPts[0].x) + ' ' + (H - 2) + ' Z';
+    svg += '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="#E0364A" stop-opacity=".34"/>'
+      + '<stop offset="100%" stop-color="#E0364A" stop-opacity="0"/></linearGradient></defs>';
+    svg += '<path d="' + rArea + '" fill="url(#' + gid + ')"/>';
+  }
   svg += '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
   svg += '</svg>';
   var g = el("div","clgg");
@@ -12510,7 +12769,7 @@ function renderMotiv(){
   });
   if(anyLift) g = motivGraphLifts(keys, endLbl, graphCyc);
   if(g) box.appendChild(g);
-  else box.appendChild(el("div","mempty","기록이 두 주 쌓이면 1RM 성장 곡선이 그려집니다."));
+  else box.appendChild(emptyState("📈", "1RM 성장 곡선을 준비 중이에요", "기록이 두 주 쌓이면 여기에 그래프가 그려집니다."));
   var cp = motivCyclePanel(cycs.slice().sort(function(x,y){ return x.num - y.num; }));
   if(cp) box.appendChild(cp);
 
@@ -12557,8 +12816,9 @@ function openLiftSheet(id, name, keys, cycNum){
   var vals = keys.map(function(k){ return m[k] ? m[k].w : 0; });
   var filled = vals.filter(function(v){ return v; });
   var best = filled.length ? Math.max.apply(null, filled) : 0;
-  var lastV = 0;
-  for(var i=vals.length-1;i>=0;i--){ if(vals[i]){ lastV = vals[i]; break; } }
+  var lastV = 0, prevV = 0, lastIx = -1;
+  for(var i=vals.length-1;i>=0;i--){ if(vals[i]){ lastV = vals[i]; lastIx = i; break; } }
+  for(var j=lastIx-1;j>=0;j--){ if(vals[j]){ prevV = vals[j]; break; } }
   var firstV = vals.filter(function(v){ return v; })[0] || 0;
 
   $("lsTitle").textContent = name + (cycNum === "all" ? " · 전체 추이" : (cycNum ? " · " + cycNum + "번째 사이클" : ""));
@@ -12568,6 +12828,10 @@ function openLiftSheet(id, name, keys, cycNum){
   var l = el("div","lstl");
   l.appendChild(el("span", null, "최근 기록 무게"));
   l.appendChild(el("b", null, fmtW(lastV)));
+  if(lastV && prevV){
+    var dPrev = deltaPill(lastV - prevV);
+    l.appendChild(el("em", "ldelta " + dPrev.cls, "최근 대비 " + dPrev.txt));
+  }
   top.appendChild(l);
   var r = el("div","lstr");
   r.appendChild(el("span", null, cycNum === "all" ? "전체 최고 무게" : "사이클 최고 무게"));
@@ -12640,7 +12904,7 @@ function renderMemoSheet(targetEl){
   clearNode(body);
   var memos = collectMemos();
   if(!memos.length){
-    body.appendChild(el("div","memohint","아직 적어 둔 메모가 없습니다. MEMO 칸에 적으면 날짜별로 쌓입니다."));
+    body.appendChild(emptyState("🗒️", "아직 적어 둔 메모가 없어요", "MEMO 칸에 적으면 날짜별로 쌓입니다."));
     return;
   }
   memos.forEach(function(m){
@@ -13701,7 +13965,7 @@ function renderSettings(){
   var cardList = el("div","cardlist");
   var days = collectCardDays();
   if(!days.length){
-    cardList.appendChild(el("div","hintline","아직 기록이 없습니다. 세트를 채우면 날짜별 카드가 여기에 쌓입니다."));
+    cardList.appendChild(emptyState("🗂️", "아직 기록이 없습니다", "세트를 채우면 날짜별 카드가 여기에 쌓입니다."));
   }
   days.forEach(function(dd){
     var b = el("div","cardday" + (dd.d === todayIso() ? " today" : ""));
@@ -14265,7 +14529,7 @@ function renderSettings(){
         var uph = up.phone || "";
         return (it.name || "").toLowerCase().indexOf(q) >= 0 || (it.email || "").toLowerCase().indexOf(q) >= 0 || (it.phone || "").toLowerCase().indexOf(q) >= 0 || un.toLowerCase().indexOf(q) >= 0 || uph.toLowerCase().indexOf(q) >= 0;
       });
-      if(!allowRows.length){ alist.appendChild(el("div","hintline","아직 등록된 이메일이 없습니다.")); return; }
+        if(!allowRows.length){ alist.appendChild(emptyState("📋", "아직 등록된 이메일이 없습니다", "아래에서 회원 이메일을 추가해 주세요.")); return; }
       if(!filt.length){ alist.appendChild(el("div","hintline","검색 결과가 없습니다.")); return; }
       filt.forEach(function(item){
         var mail = item.email;
@@ -14511,7 +14775,7 @@ function renderSettings(){
       if(!window.F45Requests){ rlist.appendChild(el("div","hintline","불러오는 중…")); return; }
       window.F45Requests.listPending().then(function(rows){
         clearNode(rlist);
-        if(!rows.length){ rlist.appendChild(el("div","hintline","대기 중인 요청이 없습니다.")); return; }
+        if(!rows.length){ rlist.appendChild(emptyState("⏳", "대기 중인 요청이 없습니다", "새 등록 요청이 도착하면 여기에 표시됩니다.")); return; }
         rows.forEach(function(item){
           var row = el("div","allowrow");
           var info = el("div","allowinfo");
@@ -14706,7 +14970,7 @@ function renderSettings(){
         clearNode(myRepList);
         if(typeof markReportsSeen === "function") markReportsSeen(rows);
         if(!rows || !rows.length){
-          myRepList.appendChild(el("div","hintline","아직 보낸 제보가 없어요."));
+          myRepList.appendChild(emptyState("🐞", "아직 보낸 제보가 없어요", "불편한 점을 위에서 남겨 주시면 이코치가 확인 후 바로 고쳐 드립니다."));
           return;
         }
         rows.forEach(function(r){
@@ -14752,7 +15016,7 @@ function renderSettings(){
       pWrap.appendChild(el("div","hintline","불러오는 중…"));
       window.F45Team.listMemberProgress(todayIso()).then(function(rows){
         clearNode(pWrap);
-        if(!rows || !rows.length){ pWrap.appendChild(el("div","hintline","등록된 회원이 없습니다.")); return; }
+        if(!rows || !rows.length){ pWrap.appendChild(emptyState("👥", "등록된 회원이 없습니다", "회원이 앱을 시작하면 진행 현황이 여기에 표시됩니다.")); return; }
         var strRows = rows.filter(function(r){ return r.mode === "strength"; });
         var begRows = rows.filter(function(r){ return r.mode === "beginner"; });
         var unRows  = rows.filter(function(r){ return r.mode === "unstarted"; });
@@ -14928,7 +15192,7 @@ function renderSettings(){
       rList.appendChild(el("div","hintline","불러오는 중…"));
       window.F45Report.list().then(function(rows){
         clearNode(rList);
-        if(!rows.length){ rList.appendChild(el("div","hintline","아직 들어온 오류 제보가 없습니다.")); return; }
+        if(!rows.length){ rList.appendChild(emptyState("📭", "아직 들어온 오류 제보가 없습니다", "회원 제보가 도착하면 여기에서 처리할 수 있습니다.")); return; }
         var activeRows = [], resolvedRows = [];
         rows.forEach(function(r){
           var s = String(r.status || "open").trim().toLowerCase();
