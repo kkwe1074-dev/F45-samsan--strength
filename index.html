@@ -3204,8 +3204,6 @@ rbtn && rbtn.addEventListener("click", function(){
   <div class="cycbar" id="cycBar"></div>
 
   <div class="foot">
-    기록은 이 기기 브라우저에 저장되고, 로그인 시 내 계정에 자동 백업됩니다<br>
-    <button id="footSettings">설정 · 백업 · 복구</button>
     <div class="maker">만든이 · 이현석 <span>F45 SAMSAN</span><br><span style="font-size:10px;opacity:.72;letter-spacing:.3px">© 2026 이현석. All rights reserved.</span></div>
   </div>
 </div>
@@ -3378,7 +3376,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.71";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.72";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -13308,9 +13306,11 @@ function renderSettings(){
     box.appendChild(mcard);
 
     var foot = el("div","foot");
-    foot.appendChild(document.createTextNode(BRAND.name + " v" + BRAND.ver + " · " + (isBeginner() ? "베이직 근력 기록" : "5×5 근력 기록")));
-    foot.appendChild(document.createElement("br"));
-    foot.appendChild(document.createTextNode("모든 기록은 이 기기 브라우저에 저장되고, 로그인 시 내 계정 클라우드에도 자동 백업됩니다."));
+    var curVer = (typeof APP_VER !== "undefined" && APP_VER) ? APP_VER : BRAND.ver;
+    foot.appendChild(document.createTextNode(BRAND.name + " v" + curVer));
+    var mk = el("div","maker");
+    mk.innerHTML = '만든이 · 이현석 <span>F45 SAMSAN</span><br><span style="font-size:10px;opacity:.72;letter-spacing:.3px">© 2026 이현석. All rights reserved.</span>';
+    foot.appendChild(mk);
     var lw = document.createElement("img"); lw.src = "flogo-paper.png"; lw.alt = "F45 SAMSAN"; lw.className = "set-flogo set-flogo-w";
     var lb = document.createElement("img"); lb.src = "flogo-ink.png"; lb.alt = "F45 SAMSAN"; lb.className = "set-flogo set-flogo-b";
     foot.append(lw, lb);
@@ -15585,7 +15585,7 @@ function boot(){
     }
     openFocus();
   };
-  $("footSettings").onclick = openSettings;
+  if($("footSettings")) $("footSettings").onclick = openSettings;
   var ma = $("memoAll");
   if(ma) ma.onclick = function(){
     var ib = $("memoInlineBox");
