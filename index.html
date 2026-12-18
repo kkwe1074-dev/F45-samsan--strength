@@ -1900,6 +1900,15 @@ html[data-theme="light"] .modepick button.mf45soon{border-color:rgba(29,78,216,.
 html[data-theme="light"] .modepick button.mf45soon b{color:#1D4ED8}
 html[data-theme="light"] .modepick button.mf45soon span{color:#9A3B52}
 
+/* ---------- HYROX · 업데이트 예정 카드 (HYROX 시그니처 네온 옐로우) ---------- */
+.modepick button.mhyxsoon{border-style:dashed;border-color:rgba(255,230,0,.45);background:linear-gradient(160deg,#09090B 0%,#15151A 100%);opacity:.96}
+.modepick button.mhyxsoon b{color:#FFE600;display:inline-flex;align-items:center;gap:5px;letter-spacing:.2px}
+.modepick button.mhyxsoon b .ico-svg{width:15px;height:15px;color:#FFE600}
+.modepick button.mhyxsoon span{color:rgba(255,230,0,.8)}
+html[data-theme="light"] .modepick button.mhyxsoon{border-color:rgba(255,230,0,.5);background:linear-gradient(160deg,#09090B 0%,#15151A 100%)}
+html[data-theme="light"] .modepick button.mhyxsoon b{color:#FFE600}
+html[data-theme="light"] .modepick button.mhyxsoon span{color:rgba(255,230,0,.82)}
+
 </style>
 <!-- rev:31 -->
 </head>
@@ -3603,7 +3612,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.74";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.75";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -5647,26 +5656,31 @@ function openQuickModePicker(){
       openSettings("mode");
       setTimeout(function(){ var fb = document.querySelector(".modepick .mf45soon"); if(fb) fb.click(); }, 80);
     }},
-    { key:"hyrox", title:"🏅 대회 모드 (HYROX · 업데이트 예정)", desc:"루틴 · 가민 분석 · D-7 테이퍼링 미리보기", col:"#9ca3af", bd:"rgba(255,255,255,.14)", bg:"rgba(255,255,255,.04)", active:false, run:function(){
+    { key:"hyrox", title:"HYROX · 업데이트 예정", desc:"챌린지 · 기록 · 업데이트 예정", col:"#FFE600", bd:"rgba(255,230,0,.45)", bg:"linear-gradient(160deg,#09090B 0%,#15151A 100%)", soon:true, active:false, run:function(){
       ov.remove();
       openSettings("mode");
-      setTimeout(function(){ var hb = document.querySelector(".modepick .mhyx"); if(hb) hb.click(); }, 80);
+      setTimeout(function(){ var hb = document.querySelector(".modepick .mhyxsoon"); if(hb) hb.click(); }, 80);
     }}
   ];
   items.forEach(function(it){
     var b = document.createElement("button");
     b.type = "button";
     var isSoon = !!it.soon;
-    b.style.cssText = "text-align:left;padding:11px 12px;border-radius:12px;cursor:pointer;border:1px " + (isSoon ? "dashed " : "solid ") + (it.active ? it.bd : (isSoon ? "rgba(96,165,250,.55)" : "rgba(255,255,255,.12)"))
+    var isHyx = it.key === "hyrox";
+    b.style.cssText = "text-align:left;padding:11px 12px;border-radius:12px;cursor:pointer;border:1px " + (isSoon ? "dashed " : "solid ") + (it.active ? it.bd : (isSoon ? (isHyx ? "rgba(255,230,0,.45)" : "rgba(96,165,250,.55)") : "rgba(255,255,255,.12)"))
       + ";background:" + (it.active ? it.bg : (isSoon ? it.bg : "rgba(255,255,255,.03)"))
       + ";color:#f5f2eb;display:flex;align-items:center;justify-content:space-between;gap:8px";
     var titleHtml;
     if(isSoon){
-      titleHtml = '<span class="f45mi-wrap f45mi-big"><img src="flogo-paper.png" alt="F45" class="f45mi" style="height:17px;width:auto;display:inline-block;vertical-align:middle"><span style="color:#FFFFFF">클래스</span><span style="font-size:9.5px;font-weight:900;letter-spacing:-.1px;padding:2px 6px;border-radius:99px;border:1px dashed rgba(147,197,253,.65);color:#93C5FD;white-space:nowrap">업데이트 예정</span></span>';
+      if(isHyx){
+        titleHtml = '<span class="f45mi-wrap f45mi-big">' + svgIcon("medal") + '<span style="color:#FFE600;letter-spacing:.2px">HYROX</span><span style="font-size:9.5px;font-weight:900;letter-spacing:-.1px;padding:2px 6px;border-radius:99px;border:1px dashed rgba(255,230,0,.6);color:#FFE600;background:rgba(255,230,0,.08);white-space:nowrap;line-height:1.25">업데이트 예정</span></span>';
+      } else {
+        titleHtml = '<span class="f45mi-wrap f45mi-big"><img src="flogo-paper.png" alt="F45" class="f45mi" style="height:17px;width:auto;display:inline-block;vertical-align:middle"><span style="color:#FFFFFF">클래스</span><span style="font-size:9.5px;font-weight:900;letter-spacing:-.1px;padding:2px 6px;border-radius:99px;border:1px dashed rgba(147,197,253,.65);color:#93C5FD;white-space:nowrap">업데이트 예정</span></span>';
+      }
     } else {
       titleHtml = (it.ico ? svgIcon(it.ico) + " " : "") + icoFromText(it.title);
     }
-    b.innerHTML = '<div><div style="font-size:13.5px;font-weight:900;color:' + (it.active ? it.col : (isSoon ? "#FFFFFF" : "#f5f2eb")) + '">' + titleHtml + '</div><div style="font-size:11px;color:' + (isSoon ? "rgba(147,197,253,.82)" : "#9ca3af") + ';margin-top:2px">' + it.desc + '</div></div>'
+    b.innerHTML = '<div><div style="font-size:13.5px;font-weight:900;color:' + (it.active ? it.col : (isSoon ? (isHyx ? "#FFE600" : "#FFFFFF") : "#f5f2eb")) + '">' + titleHtml + '</div><div style="font-size:11px;color:' + (isSoon ? (isHyx ? "rgba(255,230,0,.8)" : "rgba(147,197,253,.82)") : "#9ca3af") + ';margin-top:2px">' + it.desc + '</div></div>'
       + (it.active ? '<span style="font-size:11px;font-weight:900;color:' + it.col + ';flex-shrink:0;display:inline-flex;align-items:center;gap:4px">' + svgIcon("check", "ico-sm") + ' 사용 중</span>' : '<span style="font-size:12px;color:#777;flex-shrink:0">›</span>');
     b.onclick = function(){
       ov.remove();
@@ -5887,7 +5901,7 @@ function workoutGuidePanel(host, startTab){
       var imgWrap = el("div",null);
       imgWrap.style.cssText = "padding:8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);margin-bottom:10px;text-align:center";
       var im = document.createElement("img");
-      im.src = "guide-v5/record-card-example.png?v=2";
+      im.src = "guide-v5/record-card-example.png?v=2975";
       im.alt = "운동 완료 기록 카드 예시";
       im.style.cssText = "display:block;width:100%;max-width:260px;margin:0 auto;border-radius:10px";
       imgWrap.appendChild(im);
@@ -5997,8 +6011,8 @@ function appGuidePanel(host){
     col.appendChild(l); col.appendChild(fr); col.appendChild(sb);
     return col;
   }
-  grid.appendChild(scrCol("휴식일 메인", "guide-v5/screen-rest.png", "휴식일 메인 화면", "다음 일정 + F45 수업 집중"));
-  grid.appendChild(scrCol("운동일 메인", "guide-v5/screen-work.png", "운동일 메인 화면", "START WORKOUT + 목표 무게"));
+  grid.appendChild(scrCol("휴식일 메인", "guide-v5/screen-rest.png?v=2975", "휴식일 메인 화면", "다음 일정 + F45 수업 집중"));
+  grid.appendChild(scrCol("운동일 메인", "guide-v5/screen-work.png?v=2975", "운동일 메인 화면", "START WORKOUT + 목표 무게"));
   c2.appendChild(grid);
   var tip2 = el("div",null,"컨디션 조절 팁 · 설정 → 훈련 모드·사이클에서 강도(살살·표준·강하게)와 요일을 매주 바꿀 수 있어요.");
   tip2.style.cssText = "padding:10px 12px;border-radius:11px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--card2);font-size:12px;line-height:1.55;color:var(--ink);font-weight:700";
@@ -12886,10 +12900,10 @@ function openRewardShowcaseModal(){
     + '<div style="display:flex;flex-direction:column;gap:12px">'
     +   '<div style="padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line)">'
     +     '<div style="font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:6px">1. BASIC · STRENGTH 완료 기록 카드</div>'
-    +     '<div style="font-size:11.5px;color:var(--dim);margin-bottom:8px">모드별 색감(블루·골드)으로 자동 생성되어 이미지 저장·공유가 가능합니다.</div>'
+    +     '<div style="font-size:11.5px;color:var(--dim);margin-bottom:8px">모드별 색감(에메랄드·골드)으로 자동 생성되어 이미지 저장·공유가 가능합니다.</div>'
     +     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-    +       '<img src="guide/basic-card-example.png" alt="BASIC 기록 카드" style="display:block;width:100%;border-radius:10px;border:1px solid var(--line)">'
-    +       '<img src="guide/strength-card-example.png" alt="STRENGTH 기록 카드" style="display:block;width:100%;border-radius:10px;border:1px solid var(--line)">'
+    +       '<img src="guide/basic-card-example.png?v=2975" alt="BASIC 기록 카드" style="display:block;width:100%;border-radius:10px;border:1px solid var(--line)">'
+    +       '<img src="guide/strength-card-example.png?v=2975" alt="STRENGTH 기록 카드" style="display:block;width:100%;border-radius:10px;border:1px solid var(--line)">'
     +     '</div>'
     +   '</div>'
     +   '<div style="padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line)">'
@@ -12900,7 +12914,7 @@ function openRewardShowcaseModal(){
     +   '<div style="padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:12px;line-height:1.55;color:var(--ink)">'
     +     '<div style="font-size:12.5px;font-weight:800;margin-bottom:4px">3. 팀 챌린지 한정 공동 배지 &amp; PR 전광판</div>'
     +     '<div style="font-size:11.5px;color:var(--dim);margin-bottom:8px">주간 팀 챌린지 100% 달성 시 내 기여도(%)가 각인된 한정판 배지가 지급되고, 새 1RM 달성 시 24시간 전광판에 올라갑니다.</div>'
-    +     '<img src="guide/pr-badge-example.png" alt="PR 전광판 및 공동 배지 예시" style="display:block;width:100%;border-radius:10px">'
+    +     '<img src="guide/pr-badge-example.png?v=2975" alt="PR 전광판 및 공동 배지 예시" style="display:block;width:100%;border-radius:10px">'
     +   '</div>'
     + '</div>'
     + '<button type="button" id="rewardShowCloseBtn" class="mbtn ok" style="width:100%;margin-top:14px">닫기</button>';
@@ -14011,10 +14025,11 @@ function renderSettings(){
     document.getElementById("f45SoonClose").onclick = function(){ ov.remove(); };
   };
   modeBox.appendChild(f45SoonBtn);
-  var hyxSoonBtn = el("button","mhyx");
+  var hyxSoonBtn = el("button","mhyxsoon");
   hyxSoonBtn.type = "button";
-  hyxSoonBtn.appendChild(el("b",null,"대회 모드"));
-  hyxSoonBtn.appendChild(el("span",null,"HYROX · 업데이트 예정"));
+  hyxSoonBtn.title = "HYROX · 업데이트 예정";
+  hyxSoonBtn.appendChild(elHTML("b",null, svgIcon("medal") + '<span>HYROX</span><span style="font-size:9.5px;font-weight:900;letter-spacing:-.1px;padding:2px 6px;border-radius:99px;border:1px dashed rgba(255,230,0,.6);color:#FFE600;background:rgba(255,230,0,.08);white-space:nowrap;line-height:1.25">업데이트 예정</span>'));
+  hyxSoonBtn.appendChild(el("span",null,"챌린지 · 기록 · 업데이트 예정"));
   hyxSoonBtn.onclick = function(){
     var old = $("hyxSoonModal"); if(old) old.remove();
     var ov = el("div","modal on"); ov.id = "hyxSoonModal";
@@ -14022,17 +14037,17 @@ function renderSettings(){
     var mb = el("div","modal-box"); mb.style.maxWidth = "380px";
     mb.innerHTML = ''
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
-      +   '<div style="font-size:16px;font-weight:900;color:#34D399;display:inline-flex;align-items:center;gap:6px">' + svgIcon("flag") + '<span>대회 모드 (HYROX)</span></div>'
-      +   '<span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4);color:#34D399">업데이트 예정</span>'
+      +   '<div style="font-size:16px;font-weight:900;color:#FFE600;display:inline-flex;align-items:center;gap:6px">' + svgIcon("medal") + '<span>대회 모드 (HYROX)</span></div>'
+      +   '<span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;background:rgba(255,230,0,.08);border:1px dashed rgba(255,230,0,.6);color:#FFE600;white-space:nowrap">업데이트 예정</span>'
       + '</div>'
       + '<div style="font-size:12.5px;line-height:1.55;color:var(--dim);margin-bottom:12px">F45 본 운동과 함께 HYROX 대회를 준비하는 분들을 위한 전용 모드입니다. 곧 정식 업데이트로 찾아올게요!</div>'
-      + '<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.28);font-size:12px;line-height:1.5;color:var(--ink);margin-bottom:14px">'
-      +   '<div><b>' + icoHtml("calendar", "대회 D-Day &amp; 공식 무게 자동 세팅") + '</b><br><span style="color:var(--dim)">Open(남/여) · Pro(남/여) · Doubles 부문별 규정 무게 자동 적용</span></div>'
+      + '<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:rgba(255,230,0,.06);border:1px dashed rgba(255,230,0,.32);font-size:12px;line-height:1.5;color:var(--ink);margin-bottom:14px">'
+      +   '<div><b>' + icoHtml("calendar", "대회 D-Day & 공식 무게 자동 세팅") + '</b><br><span style="color:var(--dim)">Open(남/여) · Pro(남/여) · Doubles 부문별 규정 무게 자동 적용</span></div>'
       +   '<div><b>' + icoHtml("timer", "목표 기록 맞춤 페이스 배분") + '</b><br><span style="color:var(--dim)">목표 완주 시간에 맞춘 1km 런 8구간 + 8스테이션 추천 페이스</span></div>'
-      +   '<div><b>' + icoHtml("flame", "약점 스테이션 진단 &amp; 15분 보완 루틴") + '</b><br><span style="color:var(--dim)">약점 TOP 2 자동 분석과 10초 준비·버저 알림 전용 타이머</span></div>'
-      +   '<div><b>' + icoHtml("watch", "가민(Garmin) 기록 &amp; 직전 대회 비교") + '</b><br><span style="color:var(--dim)">.tcx/.csv/.gpx 러닝 파일 분석 및 공식 대회·록스존(Roxzone) 비교</span></div>'
-      +   '<div><b>' + icoHtml("leaf", "D-7 테이퍼링 식단 &amp; F45 강도 가이드") + '</b><br><span style="color:var(--dim)">대회 일주일 전부터 탄수화물·수분·F45 컨디셔닝 강도 자동 안내</span></div>'
-      +   '<div><b>' + icoHtml("trophy", "HYROX 전용 완주 기록 카드") + '</b><br><span style="color:var(--dim)">매트 블랙 &amp; 에메랄드 디자인의 챌린지 인증 카드 저장</span></div>'
+      +   '<div><b>' + icoHtml("flame", "약점 스테이션 진단 & 15분 보완 루틴") + '</b><br><span style="color:var(--dim)">약점 TOP 2 자동 분석과 10초 준비·버저 알림 전용 타이머</span></div>'
+      +   '<div><b>' + icoHtml("watch", "가민(Garmin) 기록 & 직전 대회 비교") + '</b><br><span style="color:var(--dim)">.tcx/.csv/.gpx 러닝 파일 분석 및 공식 대회·록스존(Roxzone) 비교</span></div>'
+      +   '<div><b>' + icoHtml("leaf", "D-7 테이퍼링 식단 & F45 강도 가이드") + '</b><br><span style="color:var(--dim)">대회 일주일 전부터 탄수화물·수분·F45 컨디셔닝 강도 자동 안내</span></div>'
+      +   '<div><b>' + icoHtml("trophy", "HYROX 전용 완주 기록 카드") + '</b><br><span style="color:var(--dim)">매트 블랙 &amp; 옐로우 디자인의 챌린지 인증 카드 저장</span></div>'
       + '</div>'
       + '<button type="button" id="hyxSoonClose" class="btn pri wide" style="width:100%">확인</button>';
     ov.appendChild(mb);
