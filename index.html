@@ -3061,7 +3061,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.49";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.50";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -6652,7 +6652,6 @@ function restAccBar(){
   bar.appendChild(left); bar.appendChild(right);
   bar.onclick = isBeg ? openBasicAccessoryModal : openStrengthAccessoryModal;
   return bar;
-}
 }
 function accDaySeed(){
   var d = new Date();
