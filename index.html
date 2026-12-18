@@ -3061,7 +3061,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.43";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.44";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -6615,7 +6615,184 @@ function restCard(){
   pvBtn.style.cssText = "margin-top:14px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:12.5px;font-weight:800;cursor:pointer";
   pvBtn.onclick = function(){ openWorkoutPreviewModal(0); };
   c.appendChild(pvBtn);
+  if(isBeginner()){
+    var accBtn = el("button",null,"💪 오늘의 보조 루틴 ›");
+    accBtn.type = "button";
+    accBtn.style.cssText = "display:block;margin:8px auto 0;padding:9px 16px;border-radius:999px;border:1px solid rgba(96,150,222,.45);background:rgba(96,150,222,.12);color:#77A9E8;font-size:12.5px;font-weight:800;cursor:pointer";
+    accBtn.onclick = openBasicAccessoryModal;
+    c.appendChild(accBtn);
+  }
   return c;
+}
+function openBasicAccessoryModal(){
+  var old = document.getElementById("basicAccModal");
+  if(old) old.remove();
+  var isF = !!(S.profile && S.profile.sex === "F");
+  var bwKg = (S.bw && S.bw > 0) ? Number(S.bw) : (isF ? 55 : 72);
+  var isLb = (S.unit === "lb");
+  function recDb(ratio, perHand){
+    var rawKg = Math.max(2, bwKg * ratio);
+    var stepKg = rawKg < 8 ? 1 : 2.5;
+    var kg = Math.max(2, Math.round(rawKg / stepKg) * stepKg);
+    if(isLb){
+      var lb = Math.max(5, Math.round((kg * 2.20462) / 5) * 5);
+      return (perHand ? "한 손 " : "") + lb + "lb";
+    }
+    return (perHand ? "한 손 " : "") + (kg % 1 === 0 ? kg : kg.toFixed(1)) + "kg";
+  }
+  var GROUPS = [
+    {
+      id:"shoulder", label:"어깨 라인", desc:"직각어깨 · 측면 삼각근 볼륨",
+      items:[
+        { id:"sh1", name:"덤벨 숄더프레스", spec:"3세트 × 12회 · 휴식 60초", wt:recDb(0.11, true), tip:"팔꿈치를 살짝 앞으로 모으고 반동 없이 수직으로 밀기" },
+        { id:"sh2", name:"사이드 레터럴 레이즈", spec:"4세트 × 15회 · 휴식 45초", wt:recDb(0.06, true), tip:"승모근 힘 빼고 팔꿈치를 옆 벽으로 멀리 보낸다는 느낌" },
+        { id:"sh3", name:"리어 델트 플라이", spec:"3세트 × 15회 · 휴식 45초", wt:recDb(0.06, true), tip:"상체를 숙여 어깨 뒤쪽(후면 삼각근)에 자극 집중" }
+      ]
+    },
+    {
+      id:"arm", label:"팔 탄력", desc:"이두 볼륨 · 삼두 군살 정리",
+      items:[
+        { id:"ar1", name:"덤벨 바이셉 컬", spec:"3세트 × 12회 · 휴식 45초", wt:recDb(0.09, true), tip:"팔꿈치 고정하고 내릴 때 천천히 버티며 이완" },
+        { id:"ar2", name:"덤벨 해머 컬", spec:"3세트 × 12회 · 휴식 45초", wt:recDb(0.10, true), tip:"손바닥이 마주 보게 잡고 전완근·이두 바깥 라인 자극" },
+        { id:"ar3", name:"오버헤드 트라이셉 익스텐션", spec:"3세트 × 15회 · 휴식 45초", wt:recDb(0.13, false), tip:"양손으로 덤벨 1개 잡고 팔꿈치 모은 채 머리 뒤로 내리기" }
+      ]
+    },
+    {
+      id:"back", label:"등 · 자세", desc:"상부 등 · 라운드숄더 교정",
+      items:[
+        { id:"bk1", name:"원암 덤벨 로우", spec:"3세트 × 12회(좌우) · 휴식 60초", wt:recDb(0.18, true), tip:"벤치에 한 손 짚고 골반 쪽으로 당기며 등 수축" },
+        { id:"bk2", name:"덤벨 리버스 플라이", spec:"3세트 × 15회 · 휴식 45초", wt:recDb(0.06, true), tip:"날개뼈가 서로 모이도록 팔을 넓게 벌리기" },
+        { id:"bk3", name:"Y-T-W 레이즈", spec:"2세트 × 12회 · 휴식 45초", wt:"맨몸 또는 초경량", tip:"상체 숙이고 Y·T·W 모양을 차례로 만들어 자세 교정" }
+      ]
+    },
+    {
+      id:"hip", label:"힙 · 하체", desc:"둔근 탄력 · 힙업 집중",
+      items:[
+        { id:"hp1", name:"벤치 덤벨 힙 쓰러스트", spec:"3세트 × 15회 · 휴식 60초", wt:recDb(0.28, false), tip:"골반 위에 덤벨 올리고 정점에서 1초 엉덩이 꽉 조이기" },
+        { id:"hp2", name:"불가리안 스플릿 스쿼트", spec:"3세트 × 10회(좌우) · 휴식 60초", wt:recDb(0.10, true), tip:"뒤 발 벤치에 올리고 앞쪽 엉덩이·허벅지 자극 느끼기" },
+        { id:"hp3", name:"덤벨 스티프 데드리프트", spec:"3세트 × 12회 · 휴식 60초", wt:recDb(0.14, true), tip:"무릎 살짝만 굽히고 엉덩이를 뒤로 빼며 햄스트링 늘리기" }
+      ]
+    },
+    {
+      id:"core", label:"코어 · 복근", desc:"복부 라인 · 허리 안정화",
+      items:[
+        { id:"cr1", name:"덤벨 러시안 트위스트", spec:"3세트 × 20회 · 휴식 45초", wt:recDb(0.08, false), tip:"상체 45도 기울이고 복부 힘으로 좌우 천천히 회전" },
+        { id:"cr2", name:"레그 레이즈", spec:"3세트 × 15회 · 휴식 45초", wt:"맨몸", tip:"허리가 바닥에서 뜨지 않게 아랫배 힘으로 다리 올리기" },
+        { id:"cr3", name:"플랭크 홀드", spec:"3세트 × 40초 · 휴식 45초", wt:"맨몸", tip:"엉덩이와 복부에 힘 주고 머리~발끝 일직선 유지" }
+      ]
+    },
+    {
+      id:"erg", label:"스키 · 로잉", desc:"F45 에르고 펌핑 · 상하체 라인",
+      items:[
+        { id:"eg1", name:"스키에르그 (SkiErg)", spec:"4세트 × 250m · 휴식 45초", wt:"삼두·광배·코어", tip:"팔로만 당기지 말고 복부·광배로 눌러 삼두까지 펌핑" },
+        { id:"eg2", name:"로잉머신 (RowErg)", spec:"3세트 × 500m · 휴식 60초", wt:"등·하체·자세", tip:"다리(60%) → 상체 → 팔(명치) 순서로 리듬감 있게 당기기" },
+        { id:"eg3", name:"덤벨 컬 or 사레레", spec:"3세트 × 15회 · 마무리", wt:recDb(0.07, true), tip:"에르고 후 남아 있는 펌핑감에 맞춰 가볍게 마무리" }
+      ]
+    }
+  ];
+  var storeKey = P + "beg_acc_" + todayIso();
+  var doneMap = ls(storeKey, {});
+  if(!doneMap || typeof doneMap !== "object") doneMap = {};
+  var activeIdx = 0;
+
+  var m = el("div","modal on"); m.id = "basicAccModal";
+  var card = el("div","modal-box");
+  card.style.cssText = "max-width:400px;width:92%;max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:18px 16px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line)";
+
+  var head = el("div",null);
+  head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px";
+  var title = el("div",null,"💪 베이직 보조 · 미관 루틴");
+  title.style.cssText = "font-size:16px;font-weight:900;color:var(--ink)";
+  var xbtn = el("button",null,"✕");
+  xbtn.type = "button";
+  xbtn.style.cssText = "width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:13px;font-weight:800;cursor:pointer";
+  xbtn.onclick = function(){ m.remove(); };
+  head.appendChild(title); head.appendChild(xbtn);
+  card.appendChild(head);
+
+  var sub = el("div",null,"F45 수업 전후나 휴식일에 10~15분 · 메인 근력 회복을 방해하지 않는 가벼운 루틴입니다.");
+  sub.style.cssText = "font-size:11.5px;color:var(--dim);line-height:1.45;margin-bottom:12px";
+  card.appendChild(sub);
+
+  var tabs = el("div",null);
+  tabs.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px";
+  card.appendChild(tabs);
+
+  var body = el("div",null);
+  card.appendChild(body);
+
+  var tabBtns = [];
+  function renderGroup(){
+    var g = GROUPS[activeIdx];
+    tabBtns.forEach(function(b, i){
+      var on = (i === activeIdx);
+      b.style.background = on ? "#3b82f6" : "var(--card2)";
+      b.style.borderColor = on ? "#3b82f6" : "var(--line)";
+      b.style.color = on ? "#fff" : "var(--dim)";
+    });
+    clearNode(body);
+
+    var doneCnt = g.items.filter(function(it){ return !!doneMap[it.id]; }).length;
+    var gHead = el("div",null);
+    gHead.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px";
+    var gDesc = el("div",null, g.desc);
+    gDesc.style.cssText = "font-size:12px;font-weight:800;color:#77A9E8";
+    var gProg = el("div",null, doneCnt + "/" + g.items.length + (doneCnt === g.items.length ? " 완료 🎉" : " 완료"));
+    gProg.style.cssText = "font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;border:1px solid " + (doneCnt === g.items.length ? "rgba(74,222,128,.45)" : "var(--line)") + ";color:" + (doneCnt === g.items.length ? "#4ade80" : "var(--dim)");
+    gHead.appendChild(gDesc); gHead.appendChild(gProg);
+    body.appendChild(gHead);
+
+    g.items.forEach(function(it){
+      var isDone = !!doneMap[it.id];
+      var row = el("button",null);
+      row.type = "button";
+      row.style.cssText = "width:100%;text-align:left;display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:13px;border:1px solid " + (isDone ? "rgba(74,222,128,.45)" : "var(--line)") + ";background:" + (isDone ? "rgba(74,222,128,.08)" : "var(--card2)") + ";margin-bottom:8px;cursor:pointer;font-family:var(--sans)";
+      var chk = el("span",null, isDone ? "✓" : "");
+      chk.style.cssText = "flex:0 0 auto;width:22px;height:22px;margin-top:1px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:1.5px solid " + (isDone ? "#4ade80" : "var(--line)") + ";background:" + (isDone ? "#4ade80" : "transparent") + ";color:#0b0c0e";
+      var info = el("div",null);
+      info.style.cssText = "flex:1;min-width:0";
+      var top = el("div",null);
+      top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px";
+      var nm = el("span",null, it.name);
+      nm.style.cssText = "font-size:13px;font-weight:800;color:" + (isDone ? "var(--dim)" : "var(--ink)") + (isDone ? ";text-decoration:line-through" : "");
+      var wt = el("span",null, it.wt);
+      wt.style.cssText = "flex:0 0 auto;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(96,150,222,.14);color:#77A9E8";
+      top.appendChild(nm); top.appendChild(wt);
+      var sp = el("div",null, it.spec);
+      sp.style.cssText = "font-size:11.5px;font-weight:700;color:var(--ink);opacity:.85;margin-bottom:2px";
+      var tp = el("div",null, it.tip);
+      tp.style.cssText = "font-size:11px;color:var(--dim);line-height:1.4";
+      info.appendChild(top); info.appendChild(sp); info.appendChild(tp);
+      row.appendChild(chk); row.appendChild(info);
+      row.onclick = function(){
+        doneMap[it.id] = !doneMap[it.id];
+        put(storeKey, doneMap);
+        renderGroup();
+      };
+      body.appendChild(row);
+    });
+  }
+
+  GROUPS.forEach(function(g, idx){
+    var b = el("button",null, g.label);
+    b.type = "button";
+    b.style.cssText = "padding:8px 4px;border-radius:10px;border:1px solid var(--line);font-size:11.5px;font-weight:800;cursor:pointer;font-family:var(--sans);white-space:nowrap";
+    b.onclick = function(){ activeIdx = idx; renderGroup(); };
+    tabBtns.push(b);
+    tabs.appendChild(b);
+  });
+  renderGroup();
+
+  var foot = el("button",null,"닫기");
+  foot.type = "button";
+  foot.className = "mbtn ok";
+  foot.style.cssText = "width:100%;margin-top:6px";
+  foot.onclick = function(){ m.remove(); };
+  card.appendChild(foot);
+
+  m.appendChild(card);
+  m.onclick = function(e){ if(e.target === m) m.remove(); };
+  document.body.appendChild(m);
 }
 function missedCard(){
   var items = weekFlexLifts();
