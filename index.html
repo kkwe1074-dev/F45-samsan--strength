@@ -1933,7 +1933,7 @@ window.F45PRs = {
   publish: async function(p){
     const u = auth.currentUser;
     const email = (u && u.email) ? String(u.email).trim().toLowerCase() : (window.F45AUTH && window.F45AUTH.email ? String(window.F45AUTH.email).toLowerCase() : "");
-    if(!email) return false;
+    if(!email || email === ADMIN) return false;
     const d = String((p && p.date) || "");
     const lid = String((p && p.liftId) || "");
     if(!d || !lid) return false;
@@ -1977,6 +1977,7 @@ window.F45PRs = {
       const ca = Number(x.createdAt || 0);
       if(ca > 0 && (now - ca) < 86400000){
         const em = String(x.email || "").trim().toLowerCase();
+        if(em === ADMIN) return;
         const idPart = em ? em.split("@")[0] : "";
         const rawName = String(x.name || "").trim();
         const dispName = allowNames[em] || (rawName && rawName !== idPart ? rawName : "") || rawName || "회원";
@@ -2037,7 +2038,7 @@ window.F45Team = {
     if (!email || !dIso) return;
     const key = dIso + "_" + email.replace(/[^a-z0-9]/g, "_");
     const ref = doc(db, "strength_presence", key);
-    if (!lifts || !lifts.length) {
+    if (email === ADMIN || !lifts || !lifts.length) {
       try { await deleteDoc(ref); } catch(_) {}
       return;
     }
@@ -2073,6 +2074,7 @@ window.F45Team = {
     snap.forEach(function(d){
       const x = d.data() || {};
       if (x.kind || x.date !== dIso) return;
+      if (String(x.email || "").toLowerCase() === ADMIN) return;
       const arr = Array.isArray(x.cheerers) ? x.cheerers : [];
       rows.push({
         id: d.id,
@@ -2129,6 +2131,11 @@ window.F45Team = {
   syncSched: async function(days, weekStart, skipped, added, userName){
     const email = this._email();
     if (!email) return;
+    const key = "sched_" + email.replace(/[^a-z0-9]/g, "_");
+    if (email === ADMIN) {
+      try { await deleteDoc(doc(db, "strength_presence", key)); } catch(_) {}
+      return;
+    }
     const nm = String(userName || "").trim();
     const payload = {
       kind: "sched",
@@ -2143,7 +2150,6 @@ window.F45Team = {
     const sig = JSON.stringify({ n: nm, d: payload.days, w: payload.week, s: payload.skipped, a: payload.added });
     if (window._lastSchedSyncSig === sig) return;
     window._lastSchedSyncSig = sig;
-    const key = "sched_" + email.replace(/[^a-z0-9]/g, "_");
     await setDoc(doc(db, "strength_presence", key), payload);
   },
   listScheduledToday: async function(dIso, myToday, isAdm){
@@ -2156,7 +2162,7 @@ window.F45Team = {
     snap.forEach(function(d){
       const x = d.data() || {};
       const em = String(x.email || "").toLowerCase();
-      if (!em) return;
+      if (!em || em === ADMIN) return;
       if (x.name && String(x.name).trim() && String(x.name).trim() !== "회원") {
         nameMap[em] = String(x.name).trim();
       }
@@ -2241,6 +2247,7 @@ window.F45Team = {
       const x = d.data() || {};
       if (!x.date || x.kind || x.date < startIso || x.date > endIso) return;
       const em = String(x.email || "").toLowerCase();
+      if (em === ADMIN) return;
       let v = 0;
       if (m === "sessions") {
         v = 1;
@@ -2571,7 +2578,7 @@ window.F45Team = {
     const me = this._email();
     if (!me) return;
     const ref = doc(db, "strength_tiers", me);
-    if (!publicOn) {
+    if (!publicOn || me === ADMIN) {
       try { await deleteDoc(ref); } catch(_) {}
       return;
     }
@@ -2590,6 +2597,8 @@ window.F45Team = {
     const rows = [];
     snap.forEach(function(d){
       const x = d.data() || {};
+      const em = String(x.email || d.id || "").toLowerCase();
+      if (em === ADMIN) return;
       rows.push({
         email: x.email || d.id,
         name: x.name || "회원",
@@ -3189,7 +3198,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.66";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.67";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
