@@ -3612,7 +3612,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.76";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.77";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -14013,10 +14013,11 @@ function renderSettings(){
       + '<div style="font-size:16px;font-weight:900;color:var(--ink);margin:2px 0 8px">F45 클래스 모드 업데이트 예정</div>'
       + '<div style="font-size:12.5px;line-height:1.55;color:var(--dim);margin-bottom:12px">F45 수업 출석과 인바디 기록을 한곳에서 챙길 수 있는 전용 모드를 준비하고 있습니다. 곧 정식 업데이트로 찾아올게요!</div>'
       + '<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:linear-gradient(135deg,rgba(29,78,216,.10) 0%,rgba(227,24,55,.08) 100%);border:1px dashed rgba(96,165,250,.45);font-size:12px;line-height:1.5;color:var(--ink);margin-bottom:14px">'
-      +   '<div><b>오늘의 F45 수업 · 원터치 출석 체크</b><br><span style="color:var(--dim)">요일별 수업명과 유산소·근력·하이브리드 형식을 한눈에</span></div>'
-      +   '<div><b>주간 출석 스탬프 · 누적 배지</b><br><span style="color:var(--dim)">주간 출석 목표와 1·10·45·100회 누적 배지</span></div>'
-      +   '<div><b>인바디 한 줄 기록</b><br><span style="color:var(--dim)">체중 · 골격근량 · 체지방률 추이와 목표 관리</span></div>'
-      +   '<div><b>센터 운영 · 휴무일 안내</b><br><span style="color:var(--dim)">정기 휴무와 임시 휴무일을 반영한 출석 안내</span></div>'
+      +   '<div><b>' + icoHtml("target", "오늘의 F45 수업 · 이코치 브리핑") + '</b><br><span style="color:var(--dim)">요일별 프로그램과 페이스·무게·5×5 병행 팁을 한눈에</span></div>'
+      +   '<div style="padding-top:8px;border-top:1px solid rgba(96,165,250,.18)"><b>' + icoHtml("checkCircle", "원터치 출석 체크 · 주간 스탬프") + '</b><br><span style="color:var(--dim)">주간 출석 목표와 1·10·45·100회 누적 배지</span></div>'
+      +   '<div style="padding-top:8px;border-top:1px solid rgba(96,165,250,.18)"><b>' + icoHtml("chart", "인바디 한 줄 기록") + '</b><br><span style="color:var(--dim)">체중 · 골격근량 · 체지방률 추이와 목표 관리</span></div>'
+      +   '<div style="padding-top:8px;border-top:1px solid rgba(96,165,250,.18)"><b>' + icoHtml("calendar", "Phase 주간 수업표 · 휴무 안내") + '</b><br><span style="color:var(--dim)">페이즈별 요일 수업 확인 및 정기·임시 휴무 자동 반영</span></div>'
+      +   '<div style="padding-top:8px;border-top:1px solid rgba(96,165,250,.18)"><b>' + icoHtml("trophy", "F45 전용 출석·기록 카드") + '</b><br><span style="color:var(--dim)">수업 완료와 누적 배지를 한 장의 인증 카드로 저장</span></div>'
       + '</div>'
       + '<button type="button" id="f45SoonClose" class="btn pri wide" style="width:100%">확인</button>';
     ov.appendChild(mb);
@@ -14047,7 +14048,7 @@ function renderSettings(){
       +   '<div><b>' + icoHtml("flame", "약점 스테이션 진단 & 15분 보완 루틴") + '</b><br><span style="color:var(--dim)">약점 TOP 2 자동 분석과 10초 준비·버저 알림 전용 타이머</span></div>'
       +   '<div><b>' + icoHtml("watch", "가민(Garmin) 기록 & 직전 대회 비교") + '</b><br><span style="color:var(--dim)">.tcx/.csv/.gpx 러닝 파일 분석 및 공식 대회·록스존(Roxzone) 비교</span></div>'
       +   '<div><b>' + icoHtml("leaf", "D-7 테이퍼링 식단 & F45 강도 가이드") + '</b><br><span style="color:var(--dim)">대회 일주일 전부터 탄수화물·수분·F45 컨디셔닝 강도 자동 안내</span></div>'
-      +   '<div><b>' + icoHtml("trophy", "HYROX 전용 완주 기록 카드") + '</b><br><span style="color:var(--dim)">매트 블랙 &amp; 옐로우 디자인의 챌린지 인증 카드 저장</span></div>'
+      +   '<div><b>' + icoHtml("trophy", "HYROX 전용 완주 기록 카드") + '</b><br><span style="color:var(--dim)">매트 블랙 & 옐로우 디자인의 챌린지 인증 카드 저장</span></div>'
       + '</div>'
       + '<button type="button" id="hyxSoonClose" class="btn pri wide" style="width:100%">확인</button>';
     ov.appendChild(mb);
