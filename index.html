@@ -1088,29 +1088,28 @@ html[data-theme="light"] .notice-hero{border-color:rgba(217,59,18,.38);backgroun
 .pp-day{padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:700;cursor:pointer;text-align:center}
 .pp-day.on{border-color:var(--red);background:rgba(230,57,70,.18);color:#ff858d}
 
-.startbtn.f45{--pulse:255,59,74;background:#0B0B0C;background-image:none;
-  border:1px solid rgba(var(--pulse),.55);box-shadow:var(--shadow-card),0 0 18px 2px rgba(var(--pulse),.18)}
-.startbtn.f45 .amt,.startbtn.f45 b,.startbtn.f45 .sub{position:relative;z-index:2}
-.startbtn.f45 .amt{font-family:"Barlow Condensed",var(--sans);font-size:13px;font-weight:700;letter-spacing:2.2px;color:#FF3B4A;line-height:1;text-transform:uppercase;
-  opacity:1;margin-top:0}
-.startbtn.f45 b{font-family:"Black Han Sans",var(--sans);font-size:23px;font-weight:400;letter-spacing:.5px;line-height:1.18;
-  font-style:normal;color:#fff;margin-top:5px;position:relative}
-.startbtn.f45 .sub{font-family:var(--sans);font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:rgba(255,255,255,.62);margin-top:3px}
+.startbtn.f45{--pulse:255,59,74;width:178px;height:178px;margin:18px auto 12px;padding:14px;border-radius:50%;overflow:visible;
+  background:radial-gradient(120% 100% at 50% 0%,#20232B 0%,#0C0D10 70%);
+  border:1.5px solid rgba(255,255,255,.13);
+  box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 28px 2px rgba(var(--pulse),.24),inset 0 1px 1px rgba(255,255,255,.18)}
+.startbtn.f45:active{transform:scale(.97)}
+.startbtn.f45 .splay,.startbtn.f45 .amt,.startbtn.f45 b,.startbtn.f45 .sub{position:relative;z-index:2}
+.startbtn.f45 .splay{width:0;height:0;margin-bottom:6px;border-style:solid;border-width:8px 0 8px 14px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 0 6px rgba(var(--pulse),.55))}
+.startbtn.f45 .amt{font-family:"Barlow Condensed",var(--sans);font-size:21px;font-weight:800;letter-spacing:2.4px;color:#fff;line-height:1;text-transform:uppercase;opacity:1;margin-top:0}
+.startbtn.f45 b{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:-.2px;line-height:1.25;font-style:normal;color:rgba(255,255,255,.72);margin-top:4px}
+.startbtn.f45 .sub{font-family:"Barlow Condensed",var(--sans);font-size:10.5px;font-weight:800;letter-spacing:2px;color:rgb(var(--pulse));margin-top:5px;text-transform:uppercase}
 .startbtn.f45.bgn{--pulse:96,150,222}
-.startbtn.f45.bgn .amt{color:#77A9E8}
-.startbtn.f45.rm6{--pulse:245,179,66;border-color:rgba(245,179,66,.55)}
-.startbtn.f45.rm6 .amt{color:#F5B342}
-.startbtn.f45::after{content:"";position:absolute;top:-20%;left:-55%;width:34%;height:140%;pointer-events:none;
-  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.40),rgba(255,255,255,0));
-  transform:skewX(-20deg);animation:btnSweep 2.6s cubic-bezier(.45,0,.55,1) infinite}
-.startbtn.f45::before{content:"";position:absolute;inset:1px;border-radius:15px;pointer-events:none;
-  background:radial-gradient(120% 160% at 50% 130%,rgba(var(--pulse),.50),rgba(var(--pulse),0) 62%);
-  animation:breatheX 5.2s ease-in-out infinite}
-@keyframes breatheX{0%,100%{opacity:.55}50%{opacity:1}}
-@keyframes btnSweep{0%{left:-60%}55%{left:120%}100%{left:120%}}
+.startbtn.f45.bgn .sub{color:#77A9E8}
+.startbtn.f45.rm6{--pulse:245,179,66}
+.startbtn.f45.rm6 .sub{color:#F5B342}
+.startbtn.f45::before{content:"";position:absolute;inset:-10px;border-radius:50%;pointer-events:none;
+  border:2.5px solid transparent;border-top-color:rgba(var(--pulse),.95);border-bottom-color:rgba(var(--pulse),.95);
+  animation:spinDial 16s linear infinite}
+.startbtn.f45::after{content:"";position:absolute;inset:6px;border-radius:50%;pointer-events:none;
+  border:1.5px solid transparent;border-top-color:rgba(255,255,255,.26)}
+@keyframes spinDial{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){
-  .startbtn,.startbtn.f45,.startbtn.f45 b,.startbtn.f45 .amt,.startbtn.f45::after,.startbtn.f45::before{animation:none}
-  .startbtn.f45::after{display:none}
+  .startbtn,.startbtn.f45,.startbtn.f45::before,.startbtn.f45::after{animation:none}
 }
 .focus{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
 .focus.on{display:block}
@@ -2847,7 +2846,7 @@ rbtn && rbtn.addEventListener("click", function(){
       <div class="main-uslot" id="mainUnitSlot"></div>
     </div>
     <div class="ses" id="sesTabs"></div>
-    <button class="startbtn" id="startBtn"><span class="amt">START WORKOUT</span><b>해낸다는 마인드로</b><span class="sub">세트 시작</span></button>
+    <button class="startbtn" id="startBtn"><span class="splay" aria-hidden="true"></span><span class="amt">START</span><b>해낸다는 마인드로</b><span class="sub">WORKOUT</span></button>
     <div class="subact-row" id="subactRow" style="display:none">
       <button class="postpone-btn" id="postponeBtn" type="button" style="display:none">📅 오늘 일정 미루기</button>
       <button class="postpone-btn" id="guidePreviewBtn" type="button" style="display:none">📖 진행 · 기록카드 안내</button>
@@ -3045,7 +3044,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.36";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.37";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4817,9 +4816,9 @@ function render(){
     sb0.classList.toggle("bgn", bgn);
     sb0.classList.toggle("rm6", isRm6 || isChk6);
     var amt0 = sb0.querySelector(".amt"), lb0 = sb0.querySelector("b"), sub0 = sb0.querySelector(".sub");
-    if(amt0){ amt0.style.display = ""; amt0.textContent = isRm6 ? "1RM TEST DAY · 6주차" : (isChk6 ? "CHECK WEEK · 6주차" : "START WORKOUT"); }
+    if(amt0){ amt0.style.display = ""; amt0.textContent = isRm6 ? "1RM TEST" : (isChk6 ? "CHECK WEEK" : "START"); }
     if(lb0) lb0.textContent = isRm6 ? "무조건 올라간다는 마인드로" : (isChk6 ? "무리하지 않는 선에서 최대 무게 확인" : "해낸다는 마인드로");
-    if(sub0) sub0.textContent = isRm6 ? "1RM 측정 시작" : (isChk6 ? "체크 주간 시작" : "세트 시작");
+    if(sub0) sub0.textContent = isRm6 ? "6주차 측정" : (isChk6 ? "6주차 체크" : "WORKOUT");
   }
   var showSubAct = !!(todayLiftsByDay().length && !isPaused());
   var srEl = $("subactRow");
