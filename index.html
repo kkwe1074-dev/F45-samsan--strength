@@ -1368,15 +1368,6 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
 }
 
 
-/* ---------- 문의 · 건의 ---------- */
-var manHelpDraft = "";
-function helpBody(txt){
-  var t = String(txt || "").trim();
-  var head = "[F45 삼산 스트랭스 v" + BRAND.ver + "]";
-  var who = S.profile && S.profile.name ? " · " + S.profile.name : "";
-  return head + who + "\n" + (t ? t : "문의드립니다.");
-}
-
 /* ---------- 지난 훈련 수기 입력 ---------- */
 .manchips{display:flex;flex-wrap:wrap;gap:7px;padding:10px 2px 4px}
 .manchip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:13px;font-family:var(--sans)}
@@ -3612,7 +3603,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.73";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.74";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
