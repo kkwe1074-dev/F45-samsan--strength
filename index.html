@@ -944,10 +944,7 @@ html[data-theme="light"] .seg button.on.mexp small{color:#8A5C18}
 .unitpick button.on{background:var(--accent);color:#fff}
 
 /* settings screen */
-#settings{display:none;max-width:600px;margin:0 auto;padding:0 15px calc(40px + env(safe-area-inset-bottom,0px))}
-body.settings-open,html:has(body.settings-open){overflow-y:auto!important}
-body.settings-open .wrap{display:none}
-body.settings-open .timer-dock{display:none}
+#settings{display:none;position:fixed;inset:0;z-index:45;background:var(--bg);padding:0 max(15px,calc((100% - 600px)/2)) calc(48px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 body.settings-open #settings{display:block}
 body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .sethead{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 10px}
@@ -3061,7 +3058,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.54";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.55";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3551,23 +3548,47 @@ function openIntensityModal(v){
 }
 function isDeload(){ return !!(S.cyc && S.cyc.week === 5); }
 function isRmWeek(){ return !!(S.cyc && S.cyc.week === 6 && !isBeginner()); }
-function target1RM(id){
+function target1RMInfo(id){
   var isF = (S.profile && S.profile.gender) === "f";
   var bw = (S.bw && S.bw > 0) ? S.bw : (isF ? 58 : 75);
   var age = (S.profile && S.profile.age) ? Number(S.profile.age) : 32;
   var hcm = (S.profile && S.profile.height) ? Number(S.profile.height) : (isF ? 162 : 175);
-  var ratios = isF ? { sq:1.10, bp:0.70, ohp:0.45, dl:1.30, pu:0.20 } : { sq:1.50, bp:1.10, ohp:0.70, dl:1.80, pu:0.40 };
-  var r = ratios[id] || (isF ? 0.90 : 1.25);
+  var tiersMap = isF ? {
+    sq:[1.10, 1.30, 1.50, 1.75],
+    bp:[0.70, 0.85, 1.00, 1.15],
+    ohp:[0.45, 0.55, 0.70, 0.85],
+    dl:[1.30, 1.50, 1.75, 2.00],
+    pu:[0.20, 0.35, 0.50, 0.65]
+  } : {
+    sq:[1.50, 1.75, 2.00, 2.25],
+    bp:[1.10, 1.25, 1.50, 1.75],
+    ohp:[0.70, 0.85, 1.00, 1.15],
+    dl:[1.80, 2.00, 2.25, 2.50],
+    pu:[0.40, 0.60, 0.80, 1.00]
+  };
+  var tiers = tiersMap[id] || (isF ? [0.90, 1.10, 1.30] : [1.25, 1.50, 1.75]);
   var ageF = age < 20 ? 0.92 : (age <= 35 ? 1.0 : (age <= 45 ? 0.95 : (age <= 55 ? 0.88 : 0.80)));
   var refH = isF ? 162 : 175;
   var hF = Math.max(0.90, Math.min(1.06, 1 - (hcm - refH) * 0.003));
   var step = stepOf(moveDef(id));
-  var stdKg = snapToStep(bw * r * ageF * hF, step);
   var curRm = (moveState(id).rm || 0);
-  if(curRm > 0 && stdKg <= curRm){
-    return snapToStep(curRm * 1.05, step);
+  var chosenMult = tiers[0];
+  var chosenKg = snapToStep(bw * chosenMult * ageF * hF, step);
+  for(var i = 0; i < tiers.length; i++){
+    var candKg = snapToStep(bw * tiers[i] * ageF * hF, step);
+    chosenMult = tiers[i];
+    chosenKg = candKg;
+    if(!(curRm > 0 && candKg <= curRm)) break;
   }
-  return stdKg;
+  if(curRm > 0 && chosenKg <= curRm){
+    chosenKg = snapToStep(curRm * 1.05, step);
+    chosenMult = Math.round((chosenKg / (bw * ageF * hF)) * 100) / 100;
+  }
+  var prevGoalKg = (curRm > 0) ? snapToStep(Math.max(curRm * 1.05, curRm + step), step) : null;
+  return { bwGoal: chosenKg, bwMult: chosenMult, prevGoal: prevGoalKg };
+}
+function target1RM(id){
+  return target1RMInfo(id).bwGoal;
 }
 function rmWeightFor(id){
   var m = moveState(id);
@@ -4997,9 +5018,13 @@ function cycleWeekGrid(host){
       b.appendChild(el("span",null, wk===5 ? "디로드" : wk===6 ? "1RM" : "증량 주"));
       b.appendChild(el("i",null, mmdd(weekStartIso(wk))));
       b.onclick = function(){
-        setWeek(wk);
-        renderSettings();
+        var allW = wks.querySelectorAll(".cyc-wk");
+        for(var wi = 0; wi < allW.length; wi++) allW[wi].classList.remove("on");
+        b.classList.add("on");
         toast("지금 진행 주차를 " + wk + "주차로 맞췄습니다.");
+        requestAnimationFrame(function(){
+          setWeek(wk);
+        });
       };
       wks.appendChild(b);
     })(w);
@@ -5777,15 +5802,22 @@ function renderFocus(){
       card.appendChild(convEl);
 
       var prevRmVal = moveState(id).rm;
-      var goalRmVal = target1RM(id);
+      var rmInfo = target1RMInfo(id);
       var info = el("div","fxrm-info");
       var c1 = el("div","col");
       c1.appendChild(el("span",null,"이전 1RM"));
       c1.appendChild(el("b",null, (prevRmVal && prevRmVal > 0) ? fmtW(prevRmVal) : "미기록"));
+      if(rmInfo.prevGoal && rmInfo.prevGoal > 0){
+        var cMid = el("div","col");
+        cMid.appendChild(el("span",null,"이번 목표 (+5%)"));
+        cMid.appendChild(el("b",null, fmtW(rmInfo.prevGoal)));
+        info.append(c1, cMid);
+      } else {
+        info.appendChild(c1);
+      }
       var c2 = el("div","col rt");
-      c2.appendChild(el("span",null,"목표 1RM (맞춤 기준)"));
-      c2.appendChild(el("b",null, (goalRmVal && goalRmVal > 0) ? fmtW(goalRmVal) : "–"));
-      info.appendChild(c1);
+      c2.appendChild(el("span",null,"체중 목표 (" + rmInfo.bwMult.toFixed(2).replace(/\.?0+$/,"") + "배)"));
+      c2.appendChild(el("b",null, (rmInfo.bwGoal && rmInfo.bwGoal > 0) ? fmtW(rmInfo.bwGoal) : "–"));
       info.appendChild(c2);
       card.appendChild(info);
 
