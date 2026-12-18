@@ -1088,18 +1088,18 @@ html[data-theme="light"] .notice-hero{border-color:rgba(217,59,18,.38);backgroun
 .pp-day{padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:700;cursor:pointer;text-align:center}
 .pp-day.on{border-color:var(--red);background:rgba(230,57,70,.18);color:#ff858d}
 
-.startbtn.f45{--pulse:228,0,43;background:linear-gradient(180deg,#E4002B 0%,#9A0822 100%);
-  border:1px solid rgba(255,95,110,.78);box-shadow:0 8px 26px rgba(228,0,43,.34),var(--shadow-card)}
+.startbtn.f45{--pulse:255,59,74;background:#0B0B0C;background-image:none;
+  border:1px solid rgba(var(--pulse),.55);box-shadow:var(--shadow-card),0 0 18px 2px rgba(var(--pulse),.18)}
 .startbtn.f45 .amt,.startbtn.f45 b,.startbtn.f45 .sub{position:relative;z-index:2}
-.startbtn.f45 .amt{font-family:"Barlow Condensed",var(--sans);font-size:13.5px;font-weight:800;letter-spacing:2.4px;color:rgba(255,255,255,.92);line-height:1;text-transform:uppercase;
+.startbtn.f45 .amt{font-family:"Barlow Condensed",var(--sans);font-size:13px;font-weight:700;letter-spacing:2.2px;color:#FF3B4A;line-height:1;text-transform:uppercase;
   opacity:1;margin-top:0}
-.startbtn.f45 b{font-family:"Black Han Sans",var(--sans);font-size:24px;font-weight:400;letter-spacing:.5px;line-height:1.18;
-  font-style:normal;color:#fff;margin-top:5px;position:relative;text-shadow:0 2px 8px rgba(0,0,0,.28)}
-.startbtn.f45 .sub{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:1.4px;color:rgba(255,255,255,.82);margin-top:3px}
-.startbtn.f45.bgn{--pulse:59,130,246;background:linear-gradient(180deg,#3B82F6 0%,#1D4ED8 100%);border-color:rgba(147,197,253,.72);box-shadow:0 8px 26px rgba(59,130,246,.32),var(--shadow-card)}
-.startbtn.f45.bgn .amt{color:rgba(255,255,255,.92)}
-.startbtn.f45.rm6{--pulse:245,158,11;background:linear-gradient(180deg,#F59E0B 0%,#B45309 100%);border-color:rgba(253,224,71,.72);box-shadow:0 8px 26px rgba(245,158,11,.32),var(--shadow-card)}
-.startbtn.f45.rm6 .amt{color:rgba(255,255,255,.92)}
+.startbtn.f45 b{font-family:"Black Han Sans",var(--sans);font-size:23px;font-weight:400;letter-spacing:.5px;line-height:1.18;
+  font-style:normal;color:#fff;margin-top:5px;position:relative}
+.startbtn.f45 .sub{font-family:var(--sans);font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:rgba(255,255,255,.62);margin-top:3px}
+.startbtn.f45.bgn{--pulse:96,150,222}
+.startbtn.f45.bgn .amt{color:#77A9E8}
+.startbtn.f45.rm6{--pulse:245,179,66;border-color:rgba(245,179,66,.55)}
+.startbtn.f45.rm6 .amt{color:#F5B342}
 .startbtn.f45::after{content:"";position:absolute;top:-20%;left:-55%;width:34%;height:140%;pointer-events:none;
   background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.40),rgba(255,255,255,0));
   transform:skewX(-20deg);animation:btnSweep 2.6s cubic-bezier(.45,0,.55,1) infinite}
@@ -1230,8 +1230,8 @@ html[data-theme="light"] .modepick button.madm b{color:#047857}
 html[data-theme="light"] .modepick button.on.madm{border-color:#059669;background:rgba(5,150,105,.12);box-shadow:0 0 0 1px #059669 inset}
 html[data-theme="light"] .modepick button.on.madm b{color:#047857}
 html[data-theme="light"] .modepick button.mhyx b{color:#047857}
-html[data-theme="light"] .bgn .rmtag{color:#1d4ed8}
-html[data-theme="light"] .startbtn.f45.bgn .amt{color:rgba(255,255,255,.92)}
+html[data-theme="light"] .bgn .rmtag,
+html[data-theme="light"] .startbtn.f45.bgn .amt{color:#1d4ed8}
 html[data-theme="light"] .pp-day.on{border-color:var(--accent);background:var(--accent-soft);color:#b91c1c}
 html[data-theme="light"] .prban-tag{color:#9A5B13}
 html[data-theme="light"] .prban-clap.on{background:rgba(154,91,19,.18);border-color:#9A5B13;color:#78350f}
@@ -3045,7 +3045,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.35";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.36";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
