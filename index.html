@@ -1916,8 +1916,8 @@ html[data-theme="light"] .modepick button.mhyxsoon span{color:rgba(255,230,0,.82
 <div id="authGate" class="on">
   <div class="agcard">
     <div id="kakaoInAppWarn" style="display:none;margin-bottom:14px;padding:12px 13px;border-radius:14px;background:rgba(245,158,11,.15);border:1.5px solid rgba(245,158,11,.6);text-align:left;font-size:12px;line-height:1.55;color:var(--ink)">
-      <div style="font-weight:900;color:#fbbf24;margin-bottom:4px;display:flex;align-items:center;gap:6px"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4L2.6 17.2a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0z"/><path d="M12 9.5V14 M12 17.3h.01"/></svg><span>카카오톡 안에서 열렸어요!</span></div>
-      카톡 내 창에서는 Google 로그인이 막히고 기록이 따로 저장될 수 있어요.<br>
+      <div style="font-weight:900;color:#fbbf24;margin-bottom:4px;display:flex;align-items:center;gap:6px"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4L2.6 17.2a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0z"/><path d="M12 9.5V14 M12 17.3h.01"/></svg><span>카카오톡 안에서 열렸습니다!</span></div>
+      카톡 내 창에서는 Google 로그인이 막히고 기록이 따로 저장될 수 있습니다.<br>
       <b>아이폰:</b> 오른쪽 아래 <b>⋯</b> → <b>Safari로 열기</b><br>
       <b>안드로이드:</b> 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>
     </div>
@@ -1925,7 +1925,7 @@ html[data-theme="light"] .modepick button.mhyxsoon span{color:rgba(255,230,0,.82
       <img class="aglogo logo-w" src="flogo-paper.png" alt="F45 SAMSAN">
       <img class="aglogo logo-b" src="flogo-ink.png" alt="F45 SAMSAN">
       <div class="agbrand">F45 SAMSAN</div>
-      <p class="agsub">F45 삼산 회원 전용 앱입니다.<br>F45(Glofox)에 등록된 이메일로 로그인해 주세요.</p>
+      <p class="agsub">F45 삼산 회원 전용 앱입니다.<br>F45(Glofox)에 등록된 이메일로 로그인해 주십시오.</p>
       <div class="aghero-rule" aria-hidden="true"></div>
     </div>
     <div class="agpanel">
@@ -1942,7 +1942,7 @@ html[data-theme="light"] .modepick button.mhyxsoon span{color:rgba(255,230,0,.82
       <p class="aghint">※ 메일 비번이 아닌, 이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</p>
       <button class="agbtn" id="agSend" type="button">이메일로 시작 / 로그인</button>
       <div class="aglinks">
-        <button type="button" id="agReset">비밀번호를 잊으셨나요?</button>
+        <button type="button" id="agReset">비밀번호를 잊으셨습니까?</button>
         <span class="agdotsep" aria-hidden="true"></span>
         <button type="button" id="agReqOpen">명단 등록 요청하기</button>
       </div>
@@ -2848,7 +2848,7 @@ window.F45Team = {
   sendBroadcastNote: async function(title, text){
     const ttl = String(title || "📢 이코치 전체 공지").trim();
     const msg = String(text || "").trim();
-    if (!msg) throw new Error("공지 내용을 입력해 주세요.");
+    if (!msg) throw new Error("공지 내용을 입력해 주십시오.");
     await setDoc(doc(db, "strength_presence", "coachmsg_all"), {
       kind: "coachmsg_all",
       id: String(Date.now()),
@@ -3131,13 +3131,13 @@ async function handleAuthUser(user){
       try { localStorage.removeItem(KEY); } catch(e) {}
       if (isPausedAcc) {
         lock("");
-        showAuthPopup("멤버십 확인 필요", "F45 삼산 멤버십이 활성화되어 있어야 앱 사용이 가능합니다.\n\n휴회·만료 등 이용이 일시 중지된 상태라면 이코치에게 문의해 주세요.", function(){
+        showAuthPopup("멤버십 확인 필요", "F45 삼산 멤버십이 활성화되어 있어야 앱 사용이 가능합니다.\n\n휴회·만료 등 이용이 일시 중지된 상태라면 이코치에게 문의해 주십시오.", function(){
           openPausedInquiryModal(deniedEmail);
         }, "문의하기", "확인", function(){
           try { signOut(auth); } catch(e) {}
         });
       } else {
-        var denyMsg = deniedEmail + " 계정은 허용 명단에 없습니다. 혹시 Glofox에 네이버 등 다른 이메일로 가입하셨다면 아래 '이메일 로그인'을 이용해 주세요. (지인은 명단 등록 요청)";
+        var denyMsg = deniedEmail + " 계정은 허용 명단에 없습니다. 혹시 Glofox에 네이버 등 다른 이메일로 가입하셨다면 아래 '이메일 로그인'을 이용해 주십시오. (지인은 명단 등록 요청)";
         lock("");
         showAuthPopup("허용 명단 확인 필요", denyMsg, function(){
           openReqModal(deniedEmail);
@@ -3187,21 +3187,21 @@ function openReqModal(prefillEmail){
       rm = document.createElement("div");
       rm.id = "agReqModal";
       rm.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:24px";
-      rm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px;text-align:center">명단 등록 요청</div><p style="margin:0 0 14px;font-size:12.5px;line-height:1.5;color:#b8bec9;text-align:center">성함과 로그인하실 이메일을 입력해 주세요.<br>확인 후 승인되면 바로 로그인하실 수 있어요.</p><input id="agReqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:8px"><input id="agReqEmail" type="email" inputmode="email" placeholder="이메일 주소 (예: name@gmail.com)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:12px"><div style="display:flex;gap:8px"><button type="button" id="agReqCancel" style="flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="agReqSend" style="flex:1;height:44px;border-radius:10px;border:0;background:#e63946;color:#fff;font-size:14px;font-weight:800;cursor:pointer">요청 보내기</button></div></div>';
+      rm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px;text-align:center">명단 등록 요청</div><p style="margin:0 0 14px;font-size:12.5px;line-height:1.5;color:#b8bec9;text-align:center">성함과 로그인하실 이메일을 입력해 주십시오.<br>확인 후 승인되면 바로 로그인하실 수 있습니다.</p><input id="agReqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:8px"><input id="agReqEmail" type="email" inputmode="email" placeholder="이메일 주소 (예: name@gmail.com)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:12px"><div style="display:flex;gap:8px"><button type="button" id="agReqCancel" style="flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="agReqSend" style="flex:1;height:44px;border-radius:10px;border:0;background:#e63946;color:#fff;font-size:14px;font-weight:800;cursor:pointer">요청 보내기</button></div></div>';
       document.body.appendChild(rm);
       document.getElementById("agReqCancel").onclick = function(){ rm.style.display = "none"; };
       document.getElementById("agReqSend").onclick = async function(){
         var nm = String(document.getElementById("agReqName").value || "").trim();
         var em = String(document.getElementById("agReqEmail").value || "").trim().toLowerCase();
-        if (!nm) { showAuthPopup("성함 입력 필요", "성함을 입력해 주세요."); return; }
-        if (!em || em.indexOf("@") < 0) { showAuthPopup("이메일 입력 필요", "이메일 주소를 정확히 입력해 주세요."); return; }
+        if (!nm) { showAuthPopup("성함 입력 필요", "성함을 입력해 주십시오."); return; }
+        if (!em || em.indexOf("@") < 0) { showAuthPopup("이메일 입력 필요", "이메일 주소를 정확히 입력해 주십시오."); return; }
         var sb = document.getElementById("agReqSend");
         sb.disabled = true; sb.textContent = "전송 중…";
         try {
           await window.F45Requests.submit(nm, em);
           rm.style.display = "none";
           document.getElementById("agReqName").value = "";
-          showAuthPopup("요청 완료", em + " 계정으로 명단 등록 요청을 보냈습니다. 승인 후 바로 로그인하실 수 있어요.");
+          showAuthPopup("요청 완료", em + " 계정으로 명단 등록 요청을 보냈습니다. 승인 후 바로 로그인하실 수 있습니다.");
         } catch (e) {
           showAuthPopup("전송 실패", "요청을 보내지 못했습니다 (" + ((e && e.code) || "") + ")");
         } finally {
@@ -3218,7 +3218,7 @@ var reqOpenBtn = document.getElementById("agReqOpen");
 reqOpenBtn && reqOpenBtn.addEventListener("click", function(){ openReqModal(""); });
 
 gbtn && gbtn.addEventListener("click", function(){
-  showAuthPopup("이메일 사전 등록 확인", "Glofox 등록 이메일 또는 이코치에게 등록한 이메일이 맞나요?", doGoogleLogin, "네, 등록했어요", "아직이요", function(){
+  showAuthPopup("이메일 사전 등록 확인", "Glofox 등록 이메일 또는 이코치에게 등록한 이메일이 맞습니까?", doGoogleLogin, "네, 등록했습니다", "아직입니다", function(){
     openReqModal();
   });
 });
@@ -3230,8 +3230,8 @@ const rbtn = document.getElementById("agReset");
 sbtn && sbtn.addEventListener("click", async function(){
   const email = String((ein && ein.value) || "").trim().toLowerCase();
   const pass = String((pin && pin.value) || "");
-  if (!email || email.indexOf("@") < 0) { say("이메일 주소를 정확히 적어 주세요."); return; }
-  if (pass.length < 6) { say("비밀번호를 6자 이상 입력해 주세요."); return; }
+  if (!email || email.indexOf("@") < 0) { say("이메일 주소를 정확히 적어 주십시오."); return; }
+  if (pass.length < 6) { say("비밀번호를 6자 이상 입력해 주십시오."); return; }
   say("로그인 확인 중…");
   try {
     const cred = await signInWithEmailAndPassword(auth, email, pass);
@@ -3246,10 +3246,10 @@ sbtn && sbtn.addEventListener("click", async function(){
       } catch (ce) {
         const cc = (ce && ce.code) || "";
         if (cc === "auth/email-already-in-use") {
-          say("비밀번호가 맞지 않습니다. 다시 입력하거나 아래 '비밀번호를 잊으셨나요?'를 눌러 주세요.");
+          say("비밀번호가 맞지 않습니다. 다시 입력하거나 아래 '비밀번호를 잊으셨습니까?'를 눌러 주십시오.");
           return;
         }
-        if (cc === "auth/weak-password") { say("비밀번호는 6자 이상으로 입력해 주세요."); return; }
+        if (cc === "auth/weak-password") { say("비밀번호는 6자 이상으로 입력해 주십시오."); return; }
         say("로그인에 실패했습니다 (" + cc + ")");
         return;
       }
@@ -3319,15 +3319,15 @@ function openPausedInquiryModal(email){
   sEl.onclick = async function(){
     var nm = allowNm || String((nEl && nEl.value) || "").trim() || fixedName;
     var tx = String((tEl && tEl.value) || "").trim();
-    if (!nm) { eEl.textContent = "성함을 입력해 주세요."; return; }
-    if (!tx) { eEl.textContent = "문의 내용을 입력해 주세요."; return; }
+    if (!nm) { eEl.textContent = "성함을 입력해 주십시오."; return; }
+    if (!tx) { eEl.textContent = "문의 내용을 입력해 주십시오."; return; }
     sEl.disabled = true; sEl.textContent = "보내는 중…";
     try {
       await window.F45Report.submit({ category: "멤버십 문의", name: nm, email: email || "", message: tx, ver: (window.BRAND && window.BRAND.ver) || "" });
       m.style.display = "none";
       sEl.disabled = false; sEl.textContent = "문의 보내기";
       try { await signOut(auth); } catch(e) {}
-      showAuthPopup("접수 완료", "문의 내용이 이코치에게 전달되었습니다. 확인 후 안내해 드릴게요.");
+      showAuthPopup("접수 완료", "문의 내용이 이코치에게 전달되었습니다. 확인 후 안내해 드리겠습니다.");
     } catch (err) {
       sEl.disabled = false; sEl.textContent = "문의 보내기";
       eEl.textContent = "전송하지 못했습니다 (" + ((err && err.code) || "오류") + ")";
@@ -3337,16 +3337,16 @@ function openPausedInquiryModal(email){
 rbtn && rbtn.addEventListener("click", function(){
   const email = String((ein && ein.value) || "").trim().toLowerCase();
   if (!email || email.indexOf("@") < 0) {
-    say("먼저 위 칸에 이메일 주소를 적어 주세요.");
-    showAuthPopup("이메일 입력 필요", "먼저 위 칸에 비밀번호를 재설정할 이메일 주소를 적어 주세요.");
+    say("먼저 위 칸에 이메일 주소를 적어 주십시오.");
+    showAuthPopup("이메일 입력 필요", "먼저 위 칸에 비밀번호를 재설정할 이메일 주소를 적어 주십시오.");
     try { ein && ein.focus(); } catch(_){}
     return;
   }
-  showAuthPopup("재설정 메일 발송", email + " 메일함으로 앱 전용 비밀번호 재설정 링크를 보낼까요?", async function(){
+  showAuthPopup("재설정 메일 발송", email + " 메일함으로 앱 전용 비밀번호 재설정 링크를 보내시겠습니까?", async function(){
     say("재설정 메일 보내는 중…");
     try {
       await sendPasswordResetEmail(auth, email);
-      var okMsg = email + " 메일함으로 비밀번호 재설정 링크를 보냈습니다. (스팸함도 함께 확인해 주세요)";
+      var okMsg = email + " 메일함으로 비밀번호 재설정 링크를 보냈습니다. (스팸함도 함께 확인해 주십시오)";
       say(okMsg);
       showAuthPopup("발송 완료", okMsg);
     } catch (e) {
@@ -3364,7 +3364,7 @@ rbtn && rbtn.addEventListener("click", function(){
   if (!email) { try { email = localStorage.getItem(EMAILKEY) || ""; } catch(e) {} }
   email = String(email || "").trim().toLowerCase();
   if (!email) {
-    say("아래 칸에 링크를 받은 이메일을 적고 다시 눌러 주세요.");
+    say("아래 칸에 링크를 받은 이메일을 적고 다시 눌러 주십시오.");
     return;
   }
   say("로그인 확인 중…");
@@ -3612,7 +3612,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.77";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.78";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3912,7 +3912,7 @@ function openCoachNoteModal(m){
   var inp = document.createElement("textarea");
   inp.rows = 3;
   inp.maxLength = 300;
-  inp.placeholder = "개별 메시지 (예: 3주차 화이팅! 오늘 스쿼트 좋아요)";
+  inp.placeholder = "개별 메시지 (예: 3주차 화이팅! 오늘 스쿼트 좋았습니다)";
   inp.style.cssText = "width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;line-height:1.5;margin-bottom:10px;box-sizing:border-box;resize:vertical";
   bx.appendChild(inp);
   var row = el("div","btnrow");
@@ -3923,7 +3923,7 @@ function openCoachNoteModal(m){
   noteB.style.cssText = "border-color:rgba(96,165,250,.45);color:#60A5FA";
   noteB.onclick = function(){
     var txt = (inp.value || "").trim();
-    if(!txt){ toast("보낼 쪽지 내용을 입력해 주세요."); return; }
+    if(!txt){ toast("보낼 쪽지 내용을 입력해 주십시오."); return; }
     noteB.disabled = true; sendB.disabled = true;
     window.F45Team.sendCoachNote(m.email, txt, false, todayIso()).then(function(){
       ov.remove();
@@ -3937,7 +3937,7 @@ function openCoachNoteModal(m){
   sendB.type = "button";
   sendB.onclick = function(){
     var txt = (inp.value || "").trim();
-    if(!txt){ toast("보낼 메시지를 입력해 주세요."); return; }
+    if(!txt){ toast("보낼 메시지를 입력해 주십시오."); return; }
     noteB.disabled = true; sendB.disabled = true;
     window.F45Team.sendCoachNote(m.email, txt, true, todayIso()).then(function(){
       ov.remove();
@@ -3975,7 +3975,7 @@ function openBroadcastModal(){
   var inp = document.createElement("textarea");
   inp.rows = 4;
   inp.maxLength = 400;
-  inp.placeholder = "전체 회원에게 띄울 공지 내용을 입력하세요.";
+  inp.placeholder = "전체 회원에게 띄울 공지 내용을 입력하십시오.";
   inp.style.cssText = "width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;line-height:1.5;margin-bottom:10px;box-sizing:border-box;resize:vertical";
   bx.appendChild(inp);
   var row = el("div","btnrow");
@@ -3986,7 +3986,7 @@ function openBroadcastModal(){
   sendB.onclick = function(){
     var ttl = (tIn.value || "").trim() || "이코치 전체 공지";
     var txt = (inp.value || "").trim();
-    if(!txt){ toast("공지 내용을 입력해 주세요."); return; }
+    if(!txt){ toast("공지 내용을 입력해 주십시오."); return; }
     sendB.disabled = true;
     window.F45Team.sendBroadcastNote(ttl, txt).then(function(){
       ov.remove();
@@ -4185,7 +4185,7 @@ function openBegIntensityModal(v){
     bx.appendChild(box);
     bx.appendChild(el("div","mbody","아직 안 한 종목은 새 무게로 채워지고, 이미 마친 세트 기록은 그대로 둡니다."));
   } else {
-    bx.appendChild(el("div","mbody","체중 정보가 없거나 맨몸 종목만 있어 무게가 바뀌지 않습니다. 신체 정보에서 체중을 먼저 확인해 주세요."));
+    bx.appendChild(el("div","mbody","체중 정보가 없거나 맨몸 종목만 있어 무게가 바뀌지 않습니다. 신체 정보에서 체중을 먼저 확인해 주십시오."));
   }
   var row = el("div","btnrow");
   var go = document.createElement("button");
@@ -4244,7 +4244,7 @@ function openIntensityModal(v){
     bx.appendChild(box);
     bx.appendChild(el("div","mbody","아직 안 한 종목은 새 무게로 채워지고, 이미 마친 세트 기록은 그대로 둡니다."));
   } else {
-    bx.appendChild(el("div","mbody","1RM을 넣은 종목이 없어서 무게는 바뀌지 않습니다. 종목별 1RM을 먼저 넣어 주세요."));
+    bx.appendChild(el("div","mbody","1RM을 넣은 종목이 없어서 무게는 바뀌지 않습니다. 종목별 1RM을 먼저 넣어 주십시오."));
   }
   var row = el("div","btnrow");
   var go = document.createElement("button");
@@ -5023,15 +5023,15 @@ function openAdminReportsModal(repRows, focusOpen){
             var applyStatus = function(){
               window.F45Report.setStatus(r.id, opt[0], r.email).then(function(){
                 r.status = opt[0];
-                toast("'" + opt[1] + "' 상태로 바꿨어요.");
+                toast("'" + opt[1] + "' 상태로 바꿨습니다.");
                 ov.remove();
                 openAdminReportsModal(repRows);
                 renderAdminDash(true);
-              }).catch(function(){ toast("상태 변경에 실패했어요."); });
+              }).catch(function(){ toast("상태 변경에 실패했습니다."); });
             };
             if(opt[0] === "resolved"){
               var verInfo = r.ver ? (" (제보 버전: " + r.ver + " / 현재: " + (window.BRAND && BRAND.ver ? BRAND.ver : "-") + ")") : "";
-              confirmAdminNav("✓ 업데이트 반영 확인", "실제 최신 앱에 이 제보 내용이 반영되었는지 한 번 더 확인하셨나요?" + verInfo + "\n회원의 '내가 보낸 제보 현황'에 '✓ 업데이트 반영됨'으로 표시됩니다.", applyStatus);
+              confirmAdminNav("✓ 업데이트 반영 확인", "실제 최신 앱에 이 제보 내용이 반영되었는지 한 번 더 확인하셨습니까?" + verInfo + "\n회원의 '내가 보낸 제보 현황'에 '✓ 업데이트 반영됨'으로 표시됩니다.", applyStatus);
             } else {
               applyStatus();
             }
@@ -5048,7 +5048,7 @@ function openAdminReportsModal(repRows, focusOpen){
     body.appendChild(es0);
   } else {
     if(!activeList.length){
-      var es1 = emptyState("✓", "미확인 · 보류 제보가 없어요", "새 제보가 들어오면 이곳에 표시됩니다.");
+      var es1 = emptyState("✓", "미확인 · 보류 제보가 없습니다", "새 제보가 들어오면 이곳에 표시됩니다.");
       es1.classList.add("dark");
       body.appendChild(es1);
     } else {
@@ -5095,7 +5095,7 @@ function openAdminRequestsModal(rows){
   titleEl.style.margin = "0";
   hd.appendChild(titleEl);
   bx.appendChild(hd);
-  bx.appendChild(el("div","modal-d","새 회원이 입장 요청을 보냈습니다. 여기서 바로 승인하거나 거절할 수 있어요."));
+  bx.appendChild(el("div","modal-d","새 회원이 입장 요청을 보냈습니다. 여기서 바로 승인하거나 거절할 수 있습니다."));
 
   var listBox = document.createElement("div");
   listBox.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:10px 0 14px";
@@ -5281,7 +5281,7 @@ function renderAdminDash(force){
       listBox.style.cssText = "display:flex;flex-direction:column;gap:6px;max-height:58dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y";
       if(isPres){
         if(!presRows.length){
-          listBox.appendChild(emptyState("🔥", "오늘 아직 운동을 시작한 회원이 없어요", "회원이 세트를 기록하면 여기에 표시됩니다."));
+          listBox.appendChild(emptyState("🔥", "오늘 아직 운동을 시작한 회원이 없습니다", "회원이 세트를 기록하면 여기에 표시됩니다."));
         } else {
           presRows.forEach(function(p){
             var row = el("div",null);
@@ -5298,7 +5298,7 @@ function renderAdminDash(force){
         }
       } else {
         if(!schedObj.list || !schedObj.list.length){
-          listBox.appendChild(el("div","hintline","오늘 예정된 회원이 없어요."));
+          listBox.appendChild(el("div","hintline","오늘 예정된 회원이 없습니다."));
         } else {
           schedObj.list.forEach(function(s){
             var row = el("div",null);
@@ -5333,7 +5333,7 @@ function renderAdminDash(force){
       openAdminAllMembersModal(progRows);
     }));
     grid.appendChild(mkStat("처리 대기", todoCnt + "건", todoCnt ? cRed : "var(--dim)", function(){
-      if(!todoCnt){ toast("처리 대기 중인 요청이 없어요."); return; }
+      if(!todoCnt){ toast("처리 대기 중인 요청이 없습니다."); return; }
       var td = document.getElementById("admTodoCard");
       if(td) td.scrollIntoView({ behavior:"smooth", block:"center" });
     }));
@@ -5350,13 +5350,13 @@ function renderAdminDash(force){
       return b;
     }
     actRow.appendChild(mkAct("📢 전체 공지", cGldBg, cGldBd, cGld, function(){
-      confirmAdminNav("📢 전체 회원 공지", "모든 회원에게 띄울 전체 공지 팝업 작성창을 열까요?", function(){ if(typeof openBroadcastModal === "function") openBroadcastModal(); });
+      confirmAdminNav("📢 전체 회원 공지", "모든 회원에게 띄울 전체 공지 팝업 작성창을 여시겠습니까?", function(){ if(typeof openBroadcastModal === "function") openBroadcastModal(); });
     }));
     actRow.appendChild(mkAct("👥 허용 명단", "var(--card2)", "var(--line)", "var(--ink)", function(){
-      confirmAdminNav("👥 허용 명단 관리", "회원 등록·승인·잠금·쪽지를 관리하는 허용 명단 화면으로 이동할까요?", function(){ openAdminDirectSub("allow"); });
+      confirmAdminNav("👥 허용 명단 관리", "회원 등록·승인·잠금·쪽지를 관리하는 허용 명단 화면으로 이동하시겠습니까?", function(){ openAdminDirectSub("allow"); });
     }));
     actRow.appendChild(mkAct("📊 현황판", "var(--card2)", "var(--line)", "var(--ink)", function(){
-      confirmAdminNav("📊 회원 진행 현황판", "1~6주차별 필터와 회원별 진행 위치·세션 수를 확인하는 현황판으로 이동할까요?", function(){ openAdminDirectSub("progress"); });
+      confirmAdminNav("📊 회원 진행 현황판", "1~6주차별 필터와 회원별 진행 위치·세션 수를 확인하는 현황판으로 이동하시겠습니까?", function(){ openAdminDirectSub("progress"); });
     }));
     actRow.appendChild(mkAct("🐞 오류 제보함" + (openReps.length ? (" (" + openReps.length + ")") : ""), openReps.length ? cRedBg : "var(--card2)", openReps.length ? cRedBd : "var(--line)", openReps.length ? cRedTxt : "var(--ink)", function(){
       openAdminReportsModal(repRows);
@@ -5369,7 +5369,7 @@ function renderAdminDash(force){
       var todoCard = el("div","setcard");
       todoCard.id = "admTodoCard";
       todoCard.style.cssText = "margin-bottom:12px;border-color:" + cRedBd + ";background:" + cRedBg;
-      todoCard.innerHTML = '<div style="font-size:13px;font-weight:900;color:' + cRedTxt + ';margin-bottom:8px">' + icoHtml("zap", "바로 확인이 필요해요 (" + todoCnt + "건)") + '</div>';
+      todoCard.innerHTML = '<div style="font-size:13px;font-weight:900;color:' + cRedTxt + ';margin-bottom:8px">' + icoHtml("zap", "바로 확인이 필요합니다 (" + todoCnt + "건)") + '</div>';
       function addTodo(label, cnt, fn){
         if(!cnt) return;
         var r = document.createElement("button");
@@ -5386,7 +5386,7 @@ function renderAdminDash(force){
         openAdminReportsModal(repRows, true);
       });
       addTodo("💬 팀보드 1:1 Q&A 미답변", openQna.length, function(){
-        confirmAdminNav("💬 팀보드 1:1 Q&A", "미답변 회원 질문이 있는 팀보드 Q&A 탭으로 이동할까요?", function(){ _tbTab = "qna"; openTeamBoard(); });
+        confirmAdminNav("💬 팀보드 1:1 Q&A", "미답변 회원 질문이 있는 팀보드 Q&A 탭으로 이동하시겠습니까?", function(){ _tbTab = "qna"; openTeamBoard(); });
       });
       host.appendChild(todoCard);
     }
@@ -5405,7 +5405,7 @@ function renderAdminDash(force){
     todayCard.id = "admTodayCard";
     todayCard.style.marginBottom = "12px";
     todayCard.innerHTML = '<div style="font-size:13px;font-weight:900;color:var(--ink);margin-bottom:4px">' + icoHtml("flame", "오늘 현장 · 예정 회원") + '</div>'
-      + '<div style="font-size:11px;color:var(--dim);margin-bottom:10px">회원 카드를 누르면 바로 응원·쪽지를 보낼 수 있어요.</div>';
+      + '<div style="font-size:11px;color:var(--dim);margin-bottom:10px">회원 카드를 누르면 바로 응원·쪽지를 보낼 수 있습니다.</div>';
     if(presRows.length){
       var pSub = el("div","","오늘 운동 중 · 완료 (" + presRows.length + "명)");
       pSub.style.cssText = "font-size:11.5px;font-weight:800;color:" + cGrn + ";margin-bottom:6px";
@@ -5532,7 +5532,7 @@ function renderAdminDash(force){
     host.appendChild(wkCard);
     var gp = document.getElementById("admGoProg");
     if(gp) gp.onclick = function(){
-      confirmAdminNav("📊 회원 진행 현황판", "전체 회원의 주차별 진행 현황판 화면으로 이동할까요?", function(){ openAdminDirectSub("progress"); });
+      confirmAdminNav("📊 회원 진행 현황판", "전체 회원의 주차별 진행 현황판 화면으로 이동하시겠습니까?", function(){ openAdminDirectSub("progress"); });
     };
   });
 }
@@ -5784,11 +5784,11 @@ var HELP_TIPS = {
   },
   cal_rec: {
     t: "💪 부위별 회복 권장일",
-    d: "최근 운동에서 다룬 무게가 내 체중 대비 얼마나 무거웠는지(고·중·저 강도)를 계산해 하체·가슴·어깨·등의 권장 휴식일(1~4일)을 표시합니다.\n\nF45 본 수업과 개인 근력 운동을 함께 병행할 때 무리하지 않도록 참고해 주세요."
+    d: "최근 운동에서 다룬 무게가 내 체중 대비 얼마나 무거웠는지(고·중·저 강도)를 계산해 하체·가슴·어깨·등의 권장 휴식일(1~4일)을 표시합니다.\n\nF45 본 수업과 개인 근력 운동을 함께 병행할 때 무리하지 않도록 참고해 주십시오."
   },
   rm_intensity: {
     t: "⚖️ 1RM 적용 강도 안내",
-    d: "매주 컨디션과 F45 수업 일정에 따라 자유롭게 바꿔도 됩니다.\n\n• 살살(65%) · 표준(70%) · 강하게(75%)\n수업이 몰리거나 피곤한 주엔 살살, 평소엔 표준, 여유 있을 땐 강하게로 조절하세요.\n\n• 기록지 반영 기준\n강도를 바꾸면 오늘 아직 시작하지 않은 종목의 목표 무게만 새 비율(2.5kg 단위)로 다시 잡힙니다. 이미 마친 세트와 지난 날짜 기록은 바뀌지 않습니다.\n\n• 기록지 표시\n최근 기록 날짜 옆에 그날 적용한 강도(살살 · 표준 · 강하게)가 함께 남아, 무게가 달라진 이유를 나중에 바로 확인할 수 있습니다."
+    d: "매주 컨디션과 F45 수업 일정에 따라 자유롭게 바꿔도 됩니다.\n\n• 살살(65%) · 표준(70%) · 강하게(75%)\n수업이 몰리거나 피곤한 주엔 살살, 평소엔 표준, 여유 있을 땐 강하게로 조절하십시오.\n\n• 기록지 반영 기준\n강도를 바꾸면 오늘 아직 시작하지 않은 종목의 목표 무게만 새 비율(2.5kg 단위)로 다시 잡힙니다. 이미 마친 세트와 지난 날짜 기록은 바뀌지 않습니다.\n\n• 기록지 표시\n최근 기록 날짜 옆에 그날 적용한 강도(살살 · 표준 · 강하게)가 함께 남아, 무게가 달라진 이유를 나중에 바로 확인할 수 있습니다."
   },
   rm6_goal: {
     t: "🎯 6주차 목표 1RM 기준 안내",
@@ -5796,15 +5796,15 @@ var HELP_TIPS = {
   },
   beg_intensity: {
     t: "🌱 베이직 적용 강도 안내",
-    d: "체중 기준 권장 시작 무게를 컨디션에 맞춰 3단계로 조절할 수 있어요.\n\n• 살살(85%) · 표준(100%) · 강하게(115%)\n5×10 세트·횟수는 유지한 채 목표 무게만 새 비율(2.5kg 단위)로 다시 잡힙니다.\n\n• 기록지 반영 기준\n이미 마친 세트와 지난 날짜 기록은 그대로 남고, 아직 안 한 종목만 새 무게가 반영됩니다."
+    d: "체중 기준 권장 시작 무게를 컨디션에 맞춰 3단계로 조절할 수 있습니다.\n\n• 살살(85%) · 표준(100%) · 강하게(115%)\n5×10 세트·횟수는 유지한 채 목표 무게만 새 비율(2.5kg 단위)로 다시 잡힙니다.\n\n• 기록지 반영 기준\n이미 마친 세트와 지난 날짜 기록은 그대로 남고, 아직 안 한 종목만 새 무게가 반영됩니다."
   },
   str_acc: {
     t: "🔥 스트렝스 휴식일 보조훈련 안내",
-    d: "메인 5×5 스트렝스 회복을 해치지 않는 선에서 약점 보완과 근자극을 채우는 루틴입니다.\n\n• 강도 기준\n실패 지점까지 밀어붙이지 말고 1~2회 여유(RIR 2)를 남기세요. 불완전휴식은 30초 짧은 휴식을 지키는 게 핵심입니다.\n\n• 루틴 로테이션\n날짜마다 A·B·C가 자동으로 바뀌며, 상단 '다른 루틴' 버튼으로 직접 바꿀 수 있습니다."
+    d: "메인 5×5 스트렝스 회복을 해치지 않는 선에서 약점 보완과 근자극을 채우는 루틴입니다.\n\n• 강도 기준\n실패 지점까지 밀어붙이지 말고 1~2회 여유(RIR 2)를 남기십시오. 불완전휴식은 30초 짧은 휴식을 지키는 게 핵심입니다.\n\n• 루틴 로테이션\n날짜마다 A·B·C가 자동으로 바뀌며, 상단 '다른 루틴' 버튼으로 직접 바꿀 수 있습니다."
   },
   beg_acc: {
     t: "💪 베이직 보조 · 미관 루틴 안내",
-    d: "F45 본 수업 전후나 휴식일에 10~15분만 투자해 팔·어깨·등·힙·복근 라인을 다듬는 루틴입니다.\n\n• 무게 기준\n입력하신 체중을 바탕으로 부담 없는 펌핑용 무게를 추천해 드립니다. 무거운 중량보다 정확한 자극과 자세에 집중하세요.\n\n• 루틴 로테이션\n날짜마다 A·B가 자동으로 바뀌며, '다른 루틴'으로 언제든 전환할 수 있습니다."
+    d: "F45 본 수업 전후나 휴식일에 10~15분만 투자해 팔·어깨·등·힙·복근 라인을 다듬는 루틴입니다.\n\n• 무게 기준\n입력하신 체중을 바탕으로 부담 없는 펌핑용 무게를 추천해 드립니다. 무거운 중량보다 정확한 자극과 자세에 집중하십시오.\n\n• 루틴 로테이션\n날짜마다 A·B가 자동으로 바뀌며, '다른 루틴'으로 언제든 전환할 수 있습니다."
   }
 };
 function helpBtn(key){
@@ -5821,7 +5821,7 @@ function workoutGuidePanel(host, startTab){
   var isBeg = isBeginner();
   var isTrainNow = !!(todayLiftsByDay().length && !isPaused());
   var modeNm = isBeg ? "베이직 모드(5×10)" : "5×5 스트랭스 모드";
-  var sub = el("div",null, isTrainNow ? (modeNm + " 기준으로 오늘 운동을 어떻게 세팅하고 진행하는지 한눈에 보세요.") : ("오늘은 휴식일이에요. " + modeNm + " 기준으로 운동하는 날 화면이 어떻게 바뀌고 뭘 누르면 되는지 미리 살펴보세요."));
+  var sub = el("div",null, isTrainNow ? (modeNm + " 기준으로 오늘 운동을 어떻게 세팅하고 진행하는지 한눈에 보십시오.") : ("오늘은 휴식일입니다. " + modeNm + " 기준으로 운동하는 날 화면이 어떻게 바뀌고 뭘 누르면 되는지 미리 살펴보십시오."));
   sub.style.cssText = "font-size:12px;color:var(--dim);line-height:1.55;margin-bottom:12px";
   host.appendChild(sub);
 
@@ -5887,13 +5887,13 @@ function workoutGuidePanel(host, startTab){
       }
     } else if(tab === 1){
       if(isBeg){
-        body.appendChild(mkStepBox("1단계", "무게·강도 확인 (필요할 때만)", "오늘 계산된 무게가 무겁거나 가벼우면 종목 카드의 − / ＋ 나 무게 숫자를 눌러 오늘만 바로 바꿀 수 있어요.\n\n전체 강도를 조절하고 싶다면 오른쪽 위 설정 → 훈련 모드·사이클 → 베이직 적용 강도(살살·표준·강하게)에서 변경합니다."));
-        body.appendChild(mkStepBox("2단계", "START WORKOUT 누르고 집중 모드", "운동 시작할 때 START WORKOUT 버튼을 누르면 오늘 종목만 모아 한눈에 보이는 집중 모드로 들어갑니다.\n\n휴식 타이머 방식(직접 조절 / 1분·90초·2분·3분)은 설정 → 훈련 모드·사이클에서 바꿀 수 있어요."));
-        body.appendChild(mkStepBox("3단계", "세트마다 터치해 횟수 입력", "한 세트를 마칠 때마다 1세트·2세트 칸(또는 '세트 완료' 버튼)을 눌러 실제 든 횟수(목표 10회)를 입력하세요. 입력 즉시 휴식 타이머가 시작됩니다."));
+        body.appendChild(mkStepBox("1단계", "무게·강도 확인 (필요할 때만)", "오늘 계산된 무게가 무겁거나 가벼우면 종목 카드의 − / ＋ 나 무게 숫자를 눌러 오늘만 바로 바꿀 수 있습니다.\n\n전체 강도를 조절하고 싶다면 오른쪽 위 설정 → 훈련 모드·사이클 → 베이직 적용 강도(살살·표준·강하게)에서 변경합니다."));
+        body.appendChild(mkStepBox("2단계", "START WORKOUT 누르고 집중 모드", "운동 시작할 때 START WORKOUT 버튼을 누르면 오늘 종목만 모아 한눈에 보이는 집중 모드로 들어갑니다.\n\n휴식 타이머 방식(직접 조절 / 1분·90초·2분·3분)은 설정 → 훈련 모드·사이클에서 바꿀 수 있습니다."));
+        body.appendChild(mkStepBox("3단계", "세트마다 터치해 횟수 입력", "한 세트를 마칠 때마다 1세트·2세트 칸(또는 '세트 완료' 버튼)을 눌러 실제 든 횟수(목표 10회)를 입력하십시오. 입력 즉시 휴식 타이머가 시작됩니다."));
       } else {
-        body.appendChild(mkStepBox("1단계", "무게·강도 확인 (필요할 때만)", "오늘 계산된 무게가 무겁거나 가벼우면 종목 카드의 − / ＋ 나 무게 숫자를 눌러 오늘만 바로 바꿀 수 있어요.\n\n전체 강도를 조절하고 싶다면 오른쪽 위 설정 → 훈련 모드·사이클 → 1RM 적용 강도(살살 65%·표준 70%·강하게 75%)에서 변경합니다."));
+        body.appendChild(mkStepBox("1단계", "무게·강도 확인 (필요할 때만)", "오늘 계산된 무게가 무겁거나 가벼우면 종목 카드의 − / ＋ 나 무게 숫자를 눌러 오늘만 바로 바꿀 수 있습니다.\n\n전체 강도를 조절하고 싶다면 오른쪽 위 설정 → 훈련 모드·사이클 → 1RM 적용 강도(살살 65%·표준 70%·강하게 75%)에서 변경합니다."));
         body.appendChild(mkStepBox("2단계", "START WORKOUT 누르고 집중 모드", "운동 시작할 때 빨간 START WORKOUT 버튼을 누르면 오늘 종목만 모아 한눈에 보이는 집중 모드로 들어갑니다.\n(버튼을 안 누르고 메인 화면 세트 칸을 바로 눌러 기록해도 됩니다.)"));
-        body.appendChild(mkStepBox("3단계", "세트마다 터치해 횟수 입력", "한 세트를 마칠 때마다 1세트·2세트 칸(또는 '세트 완료' 버튼)을 눌러 실제 든 횟수(목표 5회)를 입력하세요. 상단 경과 시간을 보며 충분히 회복한 뒤 다음 세트를 진행하면 됩니다."));
+        body.appendChild(mkStepBox("3단계", "세트마다 터치해 횟수 입력", "한 세트를 마칠 때마다 1세트·2세트 칸(또는 '세트 완료' 버튼)을 눌러 실제 든 횟수(목표 5회)를 입력하십시오. 상단 경과 시간을 보며 충분히 회복한 뒤 다음 세트를 진행하면 됩니다."));
       }
       body.appendChild(mkStepBox("참고", "일정 미루기 · 중간 종료", "당일 운동이 어려우면 원형 START 버튼 왼쪽의 '일정 미루기'로 이번 주 다른 요일로 옮길 수 있고, 도중에 마치고 싶으면 '여기까지'로 한 데까지만 저장할 수 있습니다."));
     } else {
@@ -5988,7 +5988,7 @@ function appGuidePanel(host){
   }
   c1.appendChild(instCard("아이폰 (Safari)", "전체화면", "하단 공유 버튼 → 홈 화면에 추가"));
   c1.appendChild(instCard("안드로이드 (Chrome)", "권장", "오른쪽 위 메뉴(⋮) → 앱 설치"));
-  var tip1 = el("div",null,"잠깐! 카톡 안에서 바로 추가하지 마시고, 꼭 Safari · Chrome으로 열어서 추가해 주세요.");
+  var tip1 = el("div",null,"잠깐! 카톡 안에서 바로 추가하지 마시고, 꼭 Safari · Chrome으로 열어서 추가해 주십시오.");
   tip1.style.cssText = "margin-top:10px;padding:10px 12px;border-radius:11px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.10);font-size:12px;line-height:1.55;color:var(--ink);font-weight:700";
   c1.appendChild(tip1);
   host.appendChild(c1);
@@ -6014,7 +6014,7 @@ function appGuidePanel(host){
   grid.appendChild(scrCol("휴식일 메인", "guide-v5/screen-rest.png?v=2975", "휴식일 메인 화면", "다음 일정 + F45 수업 집중"));
   grid.appendChild(scrCol("운동일 메인", "guide-v5/screen-work.png?v=2975", "운동일 메인 화면", "START WORKOUT + 목표 무게"));
   c2.appendChild(grid);
-  var tip2 = el("div",null,"컨디션 조절 팁 · 설정 → 훈련 모드·사이클에서 강도(살살·표준·강하게)와 요일을 매주 바꿀 수 있어요.");
+  var tip2 = el("div",null,"컨디션 조절 팁 · 설정 → 훈련 모드·사이클에서 강도(살살·표준·강하게)와 요일을 매주 바꿀 수 있습니다.");
   tip2.style.cssText = "padding:10px 12px;border-radius:11px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--card2);font-size:12px;line-height:1.55;color:var(--ink);font-weight:700";
   c2.appendChild(tip2);
   host.appendChild(c2);
@@ -6022,9 +6022,9 @@ function appGuidePanel(host){
   var c3 = el("div");
   c3.style.cssText = cardStyle;
   c3.appendChild(el("div",null,"03 · START")).style.cssText = kickStyle;
-  c3.appendChild(el("div",null,"이메일 등록 후 바로 시작하세요")).style.cssText = hStyle;
+  c3.appendChild(el("div",null,"이메일 등록 후 바로 시작하십시오")).style.cssText = hStyle;
   c3.appendChild(el("div",null,"회원 전용 앱입니다. 이름과 구글 이메일을 남겨 주시면 바로 열어 드립니다.")).style.cssText = leadStyle;
-  var note3 = el("div",null,"이미 등록되셨다면 로그인만 하면 돼요. 새로 등록이 필요하면 전체 안내장에서 신청할 수 있습니다.");
+  var note3 = el("div",null,"이미 등록되셨다면 로그인만 하면 됩니다. 새로 등록이 필요하면 전체 안내장에서 신청할 수 있습니다.");
   note3.style.cssText = "padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card2);font-size:12px;line-height:1.55;color:var(--ink);margin-bottom:10px";
   c3.appendChild(note3);
   var openBtn = el("button","btn wide","전체 안내장 보기");
@@ -6302,7 +6302,7 @@ function showRestNoticeModal(id, rem, lastIso){
   var desc = el("div","modal-d");
   desc.style.whiteSpace = "pre-line";
   desc.style.lineHeight = "1.6";
-  desc.textContent = "직전 훈련일" + (lastIso ? "(" + lastIso + ")" : "") + "과 최소 2일 회복기간 기준이 적용됩니다.\n\n충분히 회복되지 않은 상태에서 연달아 훈련하면 부상 위험이 커지고 다음 증량에도 무리가 갑니다.\n\n" + rem + "일 뒤부터 진행할 수 있으니, 오늘은 쉬면서 충분히 회복해 주세요!";
+  desc.textContent = "직전 훈련일" + (lastIso ? "(" + lastIso + ")" : "") + "과 최소 2일 회복기간 기준이 적용됩니다.\n\n충분히 회복되지 않은 상태에서 연달아 훈련하면 부상 위험이 커지고 다음 증량에도 무리가 갑니다.\n\n" + rem + "일 뒤부터 진행할 수 있으니, 오늘은 쉬면서 충분히 회복해 주십시오!";
   box.appendChild(desc);
   var btns = el("div","modal-btns");
   var ok = el("button","modal-b pri","알겠습니다");
@@ -6415,7 +6415,7 @@ function openSkipTodayModal(){
   var curLifts = todayLiftsByDay();
   if(!curLifts.length) return;
   var availLifts = curLifts.filter(function(L){ var it = todayItem(L.id); return !(it && doneCountOf(it) > 0); });
-  if(!availLifts.length){ toast("이미 모든 종목의 세트를 시작해 오늘은 쉬기로 바꿀 수 없어요."); return; }
+  if(!availLifts.length){ toast("이미 모든 종목의 세트를 시작해 오늘은 쉬기로 바꿀 수 없습니다."); return; }
   var selIds = {};
   availLifts.forEach(function(L){ selIds[L.id] = true; });
   var ov = document.createElement("div");
@@ -6425,10 +6425,10 @@ function openSkipTodayModal(){
   box.appendChild(elHTML("div","modal-t", icoHtml("moon", "오늘 훈련 쉬기")));
   var liftNames = availLifts.map(function(L){ return L.name; }).join(" · ");
   var msg = availLifts.length > 1
-    ? "오늘 쉬어갈 종목을 고르세요. (기본 전체 선택)\n캘린더에도 쉬어감으로 남고, 남은 종목이 없으면 휴식 모드로 바뀝니다."
-    : ("오늘 예정된 [" + liftNames + "] 훈련을 쉬어가기로 표시할까요?\n캘린더에도 쉬어감으로 남고, 오늘 화면은 휴식 모드로 바뀝니다.");
+    ? "오늘 쉬어갈 종목을 고르십시오. (기본 전체 선택)\n캘린더에도 쉬어감으로 남고, 남은 종목이 없으면 휴식 모드로 바뀝니다."
+    : ("오늘 예정된 [" + liftNames + "] 훈련을 쉬어가기로 표시하시겠습니까?\n캘린더에도 쉬어감으로 남고, 오늘 화면은 휴식 모드로 바뀝니다.");
   if(isNextWeekSoon(today)){
-    msg += "\n\n※ 내일부터 다음 주차 일정이 시작돼 이번 주 안에는 다시 하기 어려워요. 오늘은 푹 쉬고 다음 주차에 열심히 해요!";
+    msg += "\n\n※ 내일부터 다음 주차 일정이 시작돼 이번 주 안에는 다시 하기 어렵습니다. 오늘은 푹 쉬고 다음 주차에 열심히 하시기 바랍니다!";
   }
   box.appendChild(el("div","modal-d", msg));
   if(availLifts.length > 1){
@@ -6439,7 +6439,7 @@ function openSkipTodayModal(){
       lb.type = "button";
       lb.onclick = function(){
         var cnt = Object.keys(selIds).filter(function(k){ return selIds[k]; }).length;
-        if(selIds[L.id] && cnt <= 1){ toast("최소 1개 종목은 선택해야 해요."); return; }
+        if(selIds[L.id] && cnt <= 1){ toast("최소 1개 종목은 선택해야 합니다."); return; }
         selIds[L.id] = !selIds[L.id];
         lb.classList.toggle("on", !!selIds[L.id]);
         lb.innerHTML = (selIds[L.id] ? svgIcon("checkbox") : svgIcon("box")) + " " + esc(L.name);
@@ -6463,7 +6463,7 @@ function openSkipTodayModal(){
     rd[today] = true;
     put(P + "restDays", rd);
     ov.remove();
-    toast(picked.map(function(L){ return L.name; }).join("·") + " 훈련을 쉬어가기로 기록했어요.");
+    toast(picked.map(function(L){ return L.name; }).join("·") + " 훈련을 쉬어가기로 기록했습니다.");
     render();
     if(typeof syncMySchedToTeam === "function") syncMySchedToTeam();
   };
@@ -6480,7 +6480,7 @@ function openPostponeModal(){
   var curLifts = todayLiftsByDay();
   if(!curLifts.length) return;
   var availLifts = curLifts.filter(function(L){ var it = todayItem(L.id); return !(it && doneCountOf(it) > 0); });
-  if(!availLifts.length){ toast("이미 모든 종목의 세트를 시작해 오늘 일정은 미룰 수 없어요."); return; }
+  if(!availLifts.length){ toast("이미 모든 종목의 세트를 시작해 오늘 일정은 미룰 수 없습니다."); return; }
   var cand = [];
   for(var i = 1; i <= 6; i++){
     var d = addDaysIso(today, i);
@@ -6495,7 +6495,7 @@ function openPostponeModal(){
   box.appendChild(elHTML("div","modal-t", icoHtml("calendar", "훈련 일정 미루기")));
   var liftNames = availLifts.map(function(L){ return L.name; }).join(" · ");
   if(!cand.length || isNextWeekSoon(today)){
-    box.appendChild(el("div","modal-d","내일부터 다음 주차 일정이 시작돼서 이번 주 안으로 일정을 옮길 수 없어요.\n다음 일정과 겹치니 오늘은 그냥 푹 쉬고, 다음 주차에 열심히 해봐요!"));
+    box.appendChild(el("div","modal-d","내일부터 다음 주차 일정이 시작돼서 이번 주 안으로 일정을 옮길 수 없습니다.\n다음 일정과 겹치니 오늘은 그냥 푹 쉬고, 다음 주차에 열심히 하시기 바랍니다!"));
     var btns0 = el("div","modal-btns");
     var ok0 = el("button","modal-b pri","확인"); ok0.type = "button";
     ok0.onclick = function(){ ov.remove(); };
@@ -6507,8 +6507,8 @@ function openPostponeModal(){
   availLifts.forEach(function(L){ selIds[L.id] = true; });
   var selDate = cand[0];
   var desc = el("div","modal-d", availLifts.length > 1
-    ? "이번 주 다른 날로 미룰 종목과 날짜를 고르세요."
-    : ("오늘 예정된 [" + liftNames + "] 훈련을 이번 주 어느 날로 미룰까요?"));
+    ? "이번 주 다른 날로 미룰 종목과 날짜를 고르십시오."
+    : ("오늘 예정된 [" + liftNames + "] 훈련을 이번 주 어느 날로 미루시겠습니까?"));
   desc.style.marginBottom = "6px";
   box.appendChild(desc);
   if(availLifts.length > 1){
@@ -6519,7 +6519,7 @@ function openPostponeModal(){
       lb.type = "button";
       lb.onclick = function(){
         var cnt = Object.keys(selIds).filter(function(k){ return selIds[k]; }).length;
-        if(selIds[L.id] && cnt <= 1){ toast("최소 1개 종목은 선택해야 해요."); return; }
+        if(selIds[L.id] && cnt <= 1){ toast("최소 1개 종목은 선택해야 합니다."); return; }
         selIds[L.id] = !selIds[L.id];
         lb.classList.toggle("on", !!selIds[L.id]);
         lb.innerHTML = (selIds[L.id] ? svgIcon("checkbox") : svgIcon("box")) + " " + esc(L.name);
@@ -6536,12 +6536,12 @@ function openPostponeModal(){
     b.onclick = function(){
       selDate = d;
       dBtns.forEach(function(x){ x.classList.toggle("on", x === b); });
-      cfTxt.textContent = "선택한 " + d.slice(5).replace("-","/") + " (" + DOW[dowOf(d)] + "요일)로 이동할까요?";
+      cfTxt.textContent = "선택한 " + d.slice(5).replace("-","/") + " (" + DOW[dowOf(d)] + "요일)로 이동하시겠습니까?";
     };
     dBtns.push(b); grid.appendChild(b);
   });
   box.appendChild(grid);
-  var cfTxt = el("div","modal-d","선택한 " + selDate.slice(5).replace("-","/") + " (" + DOW[dowOf(selDate)] + "요일)로 이동할까요?");
+  var cfTxt = el("div","modal-d","선택한 " + selDate.slice(5).replace("-","/") + " (" + DOW[dowOf(selDate)] + "요일)로 이동하시겠습니까?");
   cfTxt.style.fontSize = "12.5px"; cfTxt.style.marginBottom = "12px";
   box.appendChild(cfTxt);
   var btns = el("div","modal-btns");
@@ -6561,7 +6561,7 @@ function openPostponeModal(){
     st.added[selDate] = addArr;
     savePostponeState(st);
     ov.remove();
-    toast(selDate.slice(5).replace("-","/") + " (" + DOW[dowOf(selDate)] + ")로 일정을 미뤘어요.");
+    toast(selDate.slice(5).replace("-","/") + " (" + DOW[dowOf(selDate)] + ")로 일정을 미뤘습니다.");
     render();
     if(typeof syncMySchedToTeam === "function") syncMySchedToTeam();
   };
@@ -6785,7 +6785,7 @@ function renderFocus(){
         }
         var entered = kgOf(rmInp.value);
         if(entered === null || entered <= 0){
-          toast("측정한 무게를 입력해 주세요.");
+          toast("측정한 무게를 입력해 주십시오.");
           try{ rmInp.focus(); }catch(e){}
           return;
         }
@@ -6861,7 +6861,7 @@ function renderFocus(){
     }
 
     if(liftSkipped(id)){
-      card.appendChild(el("div","skipdone","여기서 마쳤어요 · " + n + "/" + setsFor(L) + "세트"));
+      card.appendChild(el("div","skipdone","여기서 마쳤습니다 · " + n + "/" + setsFor(L) + "세트"));
     }
 
     var go = el("button","fxgo" + (n >= setsFor(L) ? " dim" : ""), n >= setsFor(L) ? "다음 운동으로" : ((n+1) + "세트 완료"));
@@ -7594,7 +7594,7 @@ function restCard(){
   if(nx){
     c.appendChild(el("div","rn", (nx.gap === 1 ? "내일" : nx.gap + "일 뒤") + " " + DOW[nx.dow] + "요일 · " + nx.names.join("·")));
   }
-  var pvBtn = elHTML("button",null, icoHtml("book", "운동하는 날엔 이렇게 진행해요 ›"));
+  var pvBtn = elHTML("button",null, icoHtml("book", "운동하는 날엔 이렇게 진행합니다 ›"));
   pvBtn.type = "button";
   pvBtn.style.cssText = "margin-top:14px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:12.5px;font-weight:800;cursor:pointer";
   pvBtn.onclick = function(){ openWorkoutPreviewModal(0); };
@@ -7866,7 +7866,7 @@ function renderAccModalEngine(cfg){
       if(!isFocus){
         box.onclick = function(){
           var pickedCount = vr.items.filter(function(x){ return state.picked[x.id] !== false; }).length;
-          if(isPicked && pickedCount <= 1){ toast("최소 1개 종목은 선택해 주세요"); return; }
+          if(isPicked && pickedCount <= 1){ toast("최소 1개 종목은 선택해 주십시오"); return; }
           state.picked[it.id] = !isPicked;
           saveAccState();
           renderView();
@@ -7986,7 +7986,7 @@ function renderAccModalEngine(cfg){
       }
     });
     if(!doneItems.length){
-      toast("완료한 세트를 1개 이상 체크해 주세요");
+      toast("완료한 세트를 1개 이상 체크해 주십시오");
       return;
     }
     var logs = ls(P + "acc_logs", []);
@@ -8024,8 +8024,8 @@ function openStrengthAccessoryModal(){
     helpKey: "str_acc",
     title: "🔥 스트렝스 휴식일 보조훈련",
     timerLabel: "⏱ 세션 총 소요시간",
-    sub: "덤벨·바벨·슬라이드·미니밴드·풀업렉·스키/로잉 기준 · 원하는 종목만 골라 시작하고 ▶ 시작 버튼으로 시간을 측정하세요.",
-    guideHtml: "• <b>언제:</b> F45 수업 전후 15~20분이나 컨디션 좋은 휴식일에 진행하세요.<br>• <b>강도:</b> 메인 5×5 회복을 해치지 않게 1~2회 여유를 남기고, 불완전휴식은 30초 휴식을 지켜 주세요.<br>• <b>기록:</b> 세트와 횟수를 체크하고 아래 <b>완료 · 기록 저장</b>을 누르면 메모·기록에 남습니다.",
+    sub: "덤벨·바벨·슬라이드·미니밴드·풀업렉·스키/로잉 기준 · 원하는 종목만 골라 시작하고 ▶ 시작 버튼으로 시간을 측정하십시오.",
+    guideHtml: "• <b>언제:</b> F45 수업 전후 15~20분이나 컨디션 좋은 휴식일에 진행하십시오.<br>• <b>강도:</b> 메인 5×5 회복을 해치지 않게 1~2회 여유를 남기고, 불완전휴식은 30초 휴식을 지켜 주십시오.<br>• <b>기록:</b> 세트와 횟수를 체크하고 아래 <b>완료 · 기록 저장</b>을 누르면 메모·기록에 남습니다.",
     accentBorder: "rgba(255,59,74,.4)",
     accentBg: "rgba(255,59,74,.1)",
     accentSolid: "var(--accent)",
@@ -8126,8 +8126,8 @@ function openBasicAccessoryModal(){
     modeKey: "basic",
     helpKey: "beg_acc",
     title: "💪 베이직 보조 · 미관 루틴",
-    sub: "F45 수업 전후·휴식일 15~20분 코스 · 원하는 종목만 골라 시작하고 ▶ 시작 버튼으로 시간을 측정하세요.",
-    guideHtml: "• <b>언제:</b> F45 수업 전후 15분이나 휴식일에 원하는 부위 1개를 골라 진행하세요.<br>• <b>무게:</b> 체중 기반 권장 무게로 무리 없이 자극·자세에 집중하면 됩니다.<br>• <b>기록:</b> 세트와 횟수를 체크하고 <b>완료 · 기록 저장</b>을 누르면 메모·기록에 남습니다.",
+    sub: "F45 수업 전후·휴식일 15~20분 코스 · 원하는 종목만 골라 시작하고 ▶ 시작 버튼으로 시간을 측정하십시오.",
+    guideHtml: "• <b>언제:</b> F45 수업 전후 15분이나 휴식일에 원하는 부위 1개를 골라 진행하십시오.<br>• <b>무게:</b> 체중 기반 권장 무게로 무리 없이 자극·자세에 집중하면 됩니다.<br>• <b>기록:</b> 세트와 횟수를 체크하고 <b>완료 · 기록 저장</b>을 누르면 메모·기록에 남습니다.",
     accentBorder: "rgba(52,211,153,.45)",
     accentBg: "rgba(52,211,153,.12)",
     accentSolid: "#10B981",
@@ -8231,7 +8231,7 @@ function missedCard(){
   var c = el("div","misscard");
   c.appendChild(el("div","mc-k", wk + "주차 · 요일 조정"));
   c.appendChild(el("div","mc-t", hasMissed && hasAhead ? wk + "주차 못 한 운동 · 미리 당겨 하기" : (hasMissed ? wk + "주차에 아직 못 한 운동이 있습니다" : wk + "주차 예정 운동을 미리 당겨 할 수 있습니다")));
-  c.appendChild(el("div","mc-s", nextSoon ? "내일부터 다음 주차가 시작돼 다음 일정과 겹치므로, 쉬어간 날은 그냥 푹 쉬고 다음 주차에 열심히 해요!" : "앞전 같은 종목 훈련일로부터 최소 2일 회복한 경우에만 오늘 바로 시작할 수 있습니다."));
+  c.appendChild(el("div","mc-s", nextSoon ? "내일부터 다음 주차가 시작돼 다음 일정과 겹치므로, 쉬어간 날은 그냥 푹 쉬고 다음 주차에 열심히 하시기 바랍니다!" : "앞전 같은 종목 훈련일로부터 최소 2일 회복한 경우에만 오늘 바로 시작할 수 있습니다."));
   var list = el("div","misslist");
   items.forEach(function(m){
     var row = el("div","missrow");
@@ -8250,7 +8250,7 @@ function missedCard(){
     if(m.restRemain > 0 || blocked) btn.style.opacity = "0.55";
     if(blocked){
       btn.disabled = true;
-      btn.onclick = function(){ toast("다음 일정과 겹쳐요. 그냥 쉬고 다음 주차에 열심히 해요!"); };
+      btn.onclick = function(){ toast("다음 일정과 겹칩니다. 그냥 쉬고 다음 주차에 열심히 하시기 바랍니다!"); };
     } else {
       btn.onclick = function(){ pullLiftToday(m.lift.id); };
     }
@@ -8349,9 +8349,9 @@ function liftCard(L){
     return card;
   }
 
-  /* 요일은 설정에서만 정해요 */
+  /* 요일은 설정에서만 정합니다 */
 
-  /* 종목별 변형 선택은 카드에서 빼 두었어요 */
+  /* 종목별 변형 선택은 카드에서 빼 두었습니다 */
   /* 운동을 시작하면 무게는 운동 화면에서만 조절합니다 */
   var sessLock = focusOn || sessRunning() || doneN > 0;
   if(sessLock){
@@ -8429,10 +8429,10 @@ function liftCard(L){
     card.appendChild(pv);
   }
 
-  /* 세트 칸은 운동 화면에서만 기록해요 */
+  /* 세트 칸은 운동 화면에서만 기록합니다 */
 
   if(liftSkipped(id)){
-    card.appendChild(el("div","skipdone","여기서 마쳤어요 · " + Math.min(setsFor(L), doneCount(todayItem(id))) + "/" + setsFor(L) + "세트"));
+    card.appendChild(el("div","skipdone","여기서 마쳤습니다 · " + Math.min(setsFor(L), doneCount(todayItem(id))) + "/" + setsFor(L) + "세트"));
   }
 
   /* 메시지 */
@@ -8472,7 +8472,7 @@ function liftCard(L){
   card.appendChild(lm);
 
 
-  /* 1RM은 설정에서만 입력해요 */
+  /* 1RM은 설정에서만 입력합니다 */
   var est = isBeginner() ? estOneRM(id, def.id) : null;
 
   /* 디로드 주 안내 */
@@ -8494,7 +8494,7 @@ function liftCard(L){
     var th = el("div","dlhint");
     if(isBeginner()){
       th.appendChild(el("b",null,"6주차 체크 · 다음 사이클 기준 무게 확인"));
-      th.appendChild(document.createTextNode(" · 충분히 워밍업 후 무리하지 않는 선에서 가능한 무게를 확인해 보세요." + (est ? " (예상 1RM " + fmtW(est) + ")" : "")));
+      th.appendChild(document.createTextNode(" · 충분히 워밍업 후 무리하지 않는 선에서 가능한 무게를 확인해 보십시오." + (est ? " (예상 1RM " + fmtW(est) + ")" : "")));
     } else {
       th.textContent = (est ? "예상 1RM " + fmtW(est) + " · " : "") + "이번 주는 1RM 측정 주 · 1회 최대 무게 측정 후 기입";
     }
@@ -8561,11 +8561,11 @@ function renderNut(){
   if(adv){
     modeNut.style.cssText = "padding:12px 13px;border-radius:14px;background:" + (nutLt ? "rgba(154,91,19,.10)" : "rgba(224,169,79,.12)") + ";border:1.5px solid " + (nutLt ? "rgba(154,91,19,.38)" : "rgba(224,169,79,.45)") + ";margin-bottom:12px";
     modeNut.innerHTML = '<div style="font-size:13px;font-weight:900;color:' + (nutLt ? "#9A5B13" : "#E0A94F") + ';margin-bottom:4px">' + icoHtml("flame", "F45 본 운동 + 5×5 스트렝스 병행 회복") + '</div>'
-      + '<div style="font-size:12px;line-height:1.55;color:var(--ink)">F45 본 수업에 고중량 5×5를 함께 소화하는 중입니다. 피로가 겹치지 않게 <b>탄수화물·단백질 회복량</b>을 넉넉히 챙기고, 본 수업 강도가 높은 날은 무리한 증량보다 <b>수분·수면 회복</b>을 우선하세요.</div>';
+      + '<div style="font-size:12px;line-height:1.55;color:var(--ink)">F45 본 수업에 고중량 5×5를 함께 소화하는 중입니다. 피로가 겹치지 않게 <b>탄수화물·단백질 회복량</b>을 넉넉히 챙기고, 본 수업 강도가 높은 날은 무리한 증량보다 <b>수분·수면 회복</b>을 우선하십시오.</div>';
   } else {
     modeNut.style.cssText = "padding:12px 13px;border-radius:14px;background:" + (nutLt ? "rgba(5,150,105,.08)" : "rgba(52,211,153,.12)") + ";border:1.5px solid " + (nutLt ? "rgba(5,150,105,.35)" : "rgba(52,211,153,.45)") + ";margin-bottom:12px";
     modeNut.innerHTML = '<div style="font-size:13px;font-weight:900;color:' + (nutLt ? "#047857" : "#34D399") + ';margin-bottom:4px">' + icoHtml("leaf", "F45 본 운동 + 기본 근력 영양") + '</div>'
-      + '<div style="font-size:12px;line-height:1.55;color:var(--ink)">F45 본 수업에 스쿼트 기본기만 가볍게 더하는 단계입니다. 무리한 증량 식단보다 <b>수분·단백질 기본량과 충분한 수면</b>으로 컨디션을 유지하세요.</div>';
+      + '<div style="font-size:12px;line-height:1.55;color:var(--ink)">F45 본 수업에 스쿼트 기본기만 가볍게 더하는 단계입니다. 무리한 증량 식단보다 <b>수분·단백질 기본량과 충분한 수면</b>으로 컨디션을 유지하십시오.</div>';
   }
   box.appendChild(modeNut);
 
@@ -9089,7 +9089,7 @@ function renderHistory(){
   }
   if(!rows.length) return;
   var bar = el("div","hist-bar");
-  bar.appendChild(el("span",null, histEditMode ? "수정하거나 삭제할 기록을 선택하세요" : "RECENT LOG"));
+  bar.appendChild(el("span",null, histEditMode ? "수정하거나 삭제할 기록을 선택하십시오" : "RECENT LOG"));
   var tbtn = el("button","hsc", histEditMode ? "완료" : "수정");
   tbtn.onclick = function(){ histEditMode = !histEditMode; renderHistory(); };
   bar.appendChild(tbtn);
@@ -9707,7 +9707,7 @@ function badgeImageFallback(c, name, t){
   a.href = url; a.download = name;
   document.body.appendChild(a); a.click();
   setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 4000);
-  toast("이미지를 내려 두었습니다. 사진 앨범에서 확인하세요.");
+  toast("이미지를 내려 두었습니다. 사진 앨범에서 확인하십시오.");
 }
 function badgeShare(){
   var t = lastBadgeT || "새 배지";
@@ -9903,8 +9903,8 @@ function maybePromptUserName(){
     ov.style.display = "flex";
     ov.style.zIndex = "950";
     var box = el("div","modal-box");
-    box.appendChild(elHTML("div","modal-t", icoHtml("hand", "기본 정보를 알려주세요")));
-    box.appendChild(el("div","modal-d","회원 확인과 안내를 위해 이름과 전화번호를 확인해 주세요. 입력하시면 내 정보에 바로 저장됩니다."));
+    box.appendChild(elHTML("div","modal-t", icoHtml("hand", "기본 정보를 알려주십시오")));
+    box.appendChild(el("div","modal-d","회원 확인과 안내를 위해 이름과 전화번호를 확인해 주십시오. 입력하시면 내 정보에 바로 저장됩니다."));
     var inp = document.createElement("input");
     inp.className = "agin";
     inp.type = "text";
@@ -9930,8 +9930,8 @@ function maybePromptUserName(){
     bSave.onclick = function(){
       var v = String(inp.value || "").trim().slice(0,20);
       var pv = String(pInp.value || "").trim().slice(0,24);
-      if(!v){ toast("이름을 입력해 주세요."); inp.focus(); return; }
-      if(!pv){ toast("전화번호를 입력해 주세요."); pInp.focus(); return; }
+      if(!v){ toast("이름을 입력해 주십시오."); inp.focus(); return; }
+      if(!pv){ toast("전화번호를 입력해 주십시오."); pInp.focus(); return; }
       S.profile.name = v;
       S.profile.phone = pv;
       put(K.profile, S.profile);
@@ -10021,9 +10021,9 @@ function refreshTeamBar(force){
             if(myRow.coachCheered){
               msg = "이코치가 항상 응원하고 있습니다!" + (cNames.length ? (" (+회원 " + cNames.length + "명)") : "");
             } else if(cNames.length){
-              msg = cNames[cNames.length - 1] + "님" + (cNames.length > 1 ? (" 외 " + (cNames.length - 1) + "명") : "") + "이 오늘 훈련을 응원했어요!";
+              msg = cNames[cNames.length - 1] + "님" + (cNames.length > 1 ? (" 외 " + (cNames.length - 1) + "명") : "") + "이 오늘 훈련을 응원했습니다!";
             } else {
-              msg = "오늘 훈련에 응원 " + myRow.cheers + "개가 도착했어요!";
+              msg = "오늘 훈련에 응원 " + myRow.cheers + "개가 도착했습니다!";
             }
             setTimeout(function(){ toast(msg); }, 400);
           }
@@ -10202,7 +10202,7 @@ function applyNotifyBadges(counts){
   if(qn > 0){
     var b1 = document.createElement("button");
     b1.type = "button";
-    b1.innerHTML = '<span>' + icoHtml("message", '이코치가 내 질문에 답변했어요' + (qn > 1 ? (' (' + qn + '건)') : '')) + '</span><span class="nb-go">확인하기 ›</span>';
+    b1.innerHTML = '<span>' + icoHtml("message", '이코치가 내 질문에 답변했습니다' + (qn > 1 ? (' (' + qn + '건)') : '')) + '</span><span class="nb-go">확인하기 ›</span>';
     b1.onclick = function(){
       if(document.body.classList.contains("settings-open")) closeSettings();
       openTeamBoard("qna");
@@ -10212,7 +10212,7 @@ function applyNotifyBadges(counts){
   if(rn > 0){
     var b2 = document.createElement("button");
     b2.type = "button";
-    b2.innerHTML = '<span>' + icoHtml("bug", '내 오류 제보 처리 상태가 업데이트됐어요' + (rn > 1 ? (' (' + rn + '건)') : '')) + '</span><span class="nb-go">확인하기 ›</span>';
+    b2.innerHTML = '<span>' + icoHtml("bug", '내 오류 제보 처리 상태가 업데이트되었습니다' + (rn > 1 ? (' (' + rn + '건)') : '')) + '</span><span class="nb-go">확인하기 ›</span>';
     b2.onclick = function(){
       closeTeamBoardSheet();
       openSettings("report");
@@ -10405,7 +10405,7 @@ function renderTeamBoard(){
         scTog.style.cssText = "font-size:11.5px;font-weight:800;color:#E0A94F;flex-shrink:0";
         if(canExpandSched) scTop.appendChild(scTog);
         scCard.appendChild(scTop);
-        var scSub = el("div","tb-csub", canExpandSched ? "오늘 스트렝스 루틴 일정이 잡혀 있는 회원입니다. 이름 카드를 누르면 응원·쪽지를 보낼 수 있어요." : "오늘 스트렝스 루틴 일정이 잡혀 있는 F45 삼산 회원 수예요.");
+        var scSub = el("div","tb-csub", canExpandSched ? "오늘 스트렝스 루틴 일정이 잡혀 있는 회원입니다. 이름 카드를 누르면 응원·쪽지를 보낼 수 있습니다." : "오늘 스트렝스 루틴 일정이 잡혀 있는 F45 삼산 회원 수입니다.");
         scSub.style.marginBottom = "0";
         scCard.appendChild(scSub);
         if(canExpandSched){
@@ -10436,9 +10436,9 @@ function renderTeamBoard(){
       }
       var card = el("div","tb-card");
       card.appendChild(elHTML("div","tb-ctitle", icoHtml("flame", "오늘 훈련 중 · 완료 회원 (" + rows.length + "명)")));
-      card.appendChild(elHTML("div","tb-csub", "오늘 1세트 이상 기록하거나 완료한 F45 삼산 회원분들이에요. 서로 " + svgIcon("flame","ico-sm") + " 응원을 눌러주세요!"));
+      card.appendChild(elHTML("div","tb-csub", "오늘 1세트 이상 기록하거나 완료한 F45 삼산 회원분들입니다. 서로 " + svgIcon("flame","ico-sm") + " 응원을 눌러주십시오!"));
       if(!rows.length){
-        card.appendChild(emptyState("🔥", "아직 오늘 기록한 회원이 없어요", "첫 번째 주인공이 되어 보세요! 세트를 기록하면 여기에 올라옵니다."));
+        card.appendChild(emptyState("🔥", "아직 오늘 기록한 회원이 없습니다", "첫 번째 주인공이 되어 보십시오! 세트를 기록하면 여기에 올라옵니다."));
       } else {
         var myRegName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
         rows.forEach(function(it){
@@ -10541,7 +10541,7 @@ function renderTeamBoard(){
       if(!chEnabled && !isAdm){
         var pauseCard = el("div","tb-card");
         pauseCard.appendChild(elHTML("div","tb-ctitle", icoHtml("trophy", "다음 챌린지 준비 중")));
-        var psub = el("div","tb-csub","현재는 쉬어가는 기간이에요. 새로운 팀 챌린지가 열리면 여기서 바로 함께할 수 있습니다.");
+        var psub = el("div","tb-csub","현재는 쉬어가는 기간입니다. 새로운 팀 챌린지가 열리면 여기서 바로 함께할 수 있습니다.");
         psub.style.marginBottom = "0";
         pauseCard.appendChild(psub);
         body.appendChild(pauseCard);
@@ -10569,7 +10569,7 @@ function renderTeamBoard(){
       var myLine = el("div","tb-note");
       myLine.style.marginTop = "10px";
       myLine.style.marginBottom = "0";
-      myLine.innerHTML = '<b>' + icoHtml("flame", "내 이번 주 기여도") + '</b><p>' + (myKg > 0 ? (myKg.toLocaleString() + unitLbl + ' 기여 · 전체의 ' + myPct + '%') : '이번 주 운동을 완료하면 내 기여도가 쌓여요!') + '</p>';
+      myLine.innerHTML = '<b>' + icoHtml("flame", "내 이번 주 기여도") + '</b><p>' + (myKg > 0 ? (myKg.toLocaleString() + unitLbl + ' 기여 · 전체의 ' + myPct + '%') : '이번 주 운동을 완료하면 내 기여도가 쌓입니다!') + '</p>';
       var tbLt = document.documentElement.getAttribute("data-theme") === "light";
       var tbGold = tbLt ? "#9A5B13" : "#fcd34d";
       if(vol.totalKg >= goal && myKg > 0){
@@ -10643,7 +10643,7 @@ function renderTeamBoard(){
               }
             }).catch(function(){ recTxt.textContent = ""; });
           }
-          recBtn.onclick = function(){ applySuggest(true); toast("추천 목표를 채웠어요."); };
+          recBtn.onclick = function(){ applySuggest(true); toast("추천 목표를 채웠습니다."); };
           recRow.appendChild(recTxt); recRow.appendChild(recBtn);
           [["volume","전체 볼륨"],["lift","종목 테마"],["sessions","출석(세션)"]].forEach(function(mp){
             var mb = el("button","tb-tab" + (selMode === mp[0] ? " on" : ""), mp[1]);
@@ -10745,10 +10745,10 @@ function renderTeamBoard(){
         var nextOn = !isPublic;
         var curRatios = myTierRatios();
         var curWeights = myTierWeights();
-        if(nextOn && !Object.keys(curRatios).length){ toast("먼저 내 정보(체중)와 1RM을 입력해 주세요."); return; }
+        if(nextOn && !Object.keys(curRatios).length){ toast("먼저 내 정보(체중)와 1RM을 입력해 주십시오."); return; }
         try{ localStorage.setItem(P + "tierPublic", nextOn ? "1" : "0"); }catch(e){}
         window.F45Team.setMyTier(nextOn, regName, curRatios, curWeights, myMeta).then(function(){
-          toast(nextOn ? "팀보드에 내 티어가 공개되었어요." : "비공개로 바꿨습니다.");
+          toast(nextOn ? "팀보드에 내 티어가 공개되었습니다." : "비공개로 바꿨습니다.");
         }).catch(function(){ toast("변경 실패"); });
       };
       swWrap.appendChild(tg);
@@ -10757,14 +10757,14 @@ function renderTeamBoard(){
       var stdBadge = elHTML("div",null, icoHtml("ruler", "환산 기준 · 나이 · 체중 · 성별"));
       stdBadge.style.cssText = "display:inline-block;margin:2px 0 6px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:900;background:" + (tLt ? "rgba(154,91,19,.14)" : "rgba(224,169,79,.16)") + ";color:" + (tLt ? "#9A5B13" : "#fcd34d") + ";border:1px solid " + (tLt ? "rgba(154,91,19,.35)" : "rgba(224,169,79,.4)");
       top.appendChild(stdBadge);
-      var subDesc = el("div","tb-csub","절대 무게가 아니라 내 나이·체중·성별을 반영한 체중 대비 1RM 비율로 공정하게 티어를 비교해요. 기본은 공개이며 원할 때 언제든 비공개로 끌 수 있습니다.");
+      var subDesc = el("div","tb-csub","절대 무게가 아니라 내 나이·체중·성별을 반영한 체중 대비 1RM 비율로 공정하게 티어를 비교합니다. 기본은 공개이며 원할 때 언제든 비공개로 끌 수 있습니다.");
       subDesc.style.marginBottom = "0";
       subDesc.style.color = "var(--ink)";
       top.appendChild(subDesc);
       body.appendChild(top);
       if(isBeginnerSafe()){
         var begNote = el("div","tb-note");
-        begNote.innerHTML = '<b>' + icoHtml("flame", "지금은 기본기를 쌓는 베이직 모드예요") + '</b><p>열심히 훈련해서 5×5 스트렝스 모드로 올라오면 내 체중 대비 티어도 함께 겨룰 수 있습니다. 조금만 더 쌓아 봅시다!</p>';
+        begNote.innerHTML = '<b>' + icoHtml("flame", "지금은 기본기를 쌓는 베이직 모드입니다") + '</b><p>열심히 훈련해서 5×5 스트렝스 모드로 올라오면 내 체중 대비 티어도 함께 겨룰 수 있습니다. 조금만 더 쌓아 봅시다!</p>';
         body.appendChild(begNote);
       }
 
@@ -10840,7 +10840,7 @@ function renderTeamBoard(){
       var allScored = rows.map(scoreRow).filter(Boolean).sort(function(a,b){ return b.score - a.score; });
       var listCard = el("div","tb-card");
       if(!allScored.length){
-        listCard.appendChild(emptyState("🏆", "아직 이 종목을 공개한 회원이 없어요", "1RM을 입력하면 종목별 순위에 바로 반영됩니다."));
+        listCard.appendChild(emptyState("🏆", "아직 이 종목을 공개한 회원이 없습니다", "1RM을 입력하면 종목별 순위에 바로 반영됩니다."));
       } else {
         allScored.forEach(function(it, idx){
           var row = el("div","tb-row");
@@ -10879,10 +10879,10 @@ function renderTeamBoard(){
         if(!(bwNow > 0) || !hasAnyRmNow){
           guideCard = el("div","tb-card");
           guideCard.style.border = "1.5px dashed rgba(224,169,79,.55)";
-          guideCard.appendChild(el("div","tb-ctitle","내 순위가 아직 표시되지 않아요"));
-          if(!(bwNow > 0)) guideCard.appendChild(el("div","tb-csub","내 체중을 입력하면 체중 대비 기록을 계산할 수 있어요."));
-          if(!hasAnyRmNow) guideCard.appendChild(el("div","tb-csub","1RM을 입력하면 종합·종목별 순위에 바로 반영돼요."));
-          if(isBeginnerSafe()) guideCard.appendChild(el("div","tb-csub","베이직 모드에서는 5×5 스트렝스 모드로 올라오면 1RM을 입력해 티어 순위에 참여할 수 있어요."));
+          guideCard.appendChild(el("div","tb-ctitle","내 순위가 아직 표시되지 않습니다"));
+          if(!(bwNow > 0)) guideCard.appendChild(el("div","tb-csub","내 체중을 입력하면 체중 대비 기록을 계산할 수 있습니다."));
+          if(!hasAnyRmNow) guideCard.appendChild(el("div","tb-csub","1RM을 입력하면 종합·종목별 순위에 바로 반영됩니다."));
+          if(isBeginnerSafe()) guideCard.appendChild(el("div","tb-csub","베이직 모드에서는 5×5 스트렝스 모드로 올라오면 1RM을 입력해 티어 순위에 참여할 수 있습니다."));
           gbtnRow = el("div","btnrow");
           gbtnRow.style.marginTop = "10px";
           gbtnRow.style.flexWrap = "wrap";
@@ -10892,21 +10892,21 @@ function renderTeamBoard(){
         } else if(!isPublic || !mine){
           guideCard = el("div","tb-card");
           guideCard.style.border = "1.5px dashed rgba(224,169,79,.55)";
-          guideCard.appendChild(el("div","tb-ctitle","내 기록이 비공개 상태예요"));
+          guideCard.appendChild(el("div","tb-ctitle","내 기록이 비공개 상태입니다"));
           guideCard.appendChild(el("div","tb-csub","아래 버튼을 누르면 팀보드 순위에 바로 공개됩니다."));
           gbtnRow = el("div","btnrow");
           gbtnRow.style.marginTop = "10px";
           addGuideBtn("내 기록 공개하기", function(){
             try{ localStorage.setItem(P + "tierPublic", "1"); }catch(e){}
             window.F45Team.setMyTier(true, regName, ratios, weights, myMeta).then(function(){
-              toast("팀보드에 내 티어가 공개되었어요.");
+              toast("팀보드에 내 티어가 공개되었습니다.");
             }).catch(function(){ toast("변경 실패"); });
           }, true);
           guideCard.appendChild(gbtnRow);
         } else if(_tbLift !== "total" && !hasLiftRm && !isBeginnerSafe()){
           guideCard = el("div","tb-card");
           guideCard.style.border = "1.5px dashed rgba(224,169,79,.55)";
-          guideCard.appendChild(el("div","tb-ctitle","이 종목 1RM이 아직 없어요"));
+          guideCard.appendChild(el("div","tb-ctitle","이 종목 1RM이 아직 없습니다"));
           guideCard.appendChild(el("div","tb-csub","1RM을 입력하면 이 종목 순위에 바로 반영됩니다."));
           gbtnRow = el("div","btnrow");
           gbtnRow.style.marginTop = "10px";
@@ -10957,13 +10957,13 @@ function renderTeamBoard(){
 
       var askCard = el("div","tb-card");
       askCard.appendChild(elHTML("div","tb-ctitle", icoHtml("message", "이코치에게 1:1 비공개 질문")));
-      askCard.appendChild(el("div","tb-csub","남긴 질문은 본인과 이코치님만 볼 수 있어요."));
-      var qi = document.createElement("textarea"); qi.className = "agin"; qi.id = "tbAskIn"; qi.rows = 2; qi.placeholder = "운동 자세, 무게 조절 등 궁금한 점을 적어 주세요"; qi.style.marginTop = "6px";
+      askCard.appendChild(el("div","tb-csub","남긴 질문은 본인과 이코치님만 볼 수 있습니다."));
+      var qi = document.createElement("textarea"); qi.className = "agin"; qi.id = "tbAskIn"; qi.rows = 2; qi.placeholder = "운동 자세, 무게 조절 등 궁금한 점을 적어 주십시오"; qi.style.marginTop = "6px";
       if(drafts.ask) qi.value = drafts.ask;
       var qb = el("button","btn wide","질문 올리기"); qb.style.marginTop = "8px";
       qb.onclick = function(){
         var qtxt = String(qi.value || "").trim();
-        if(!qtxt){ toast("질문을 입력해 주세요."); return; }
+        if(!qtxt){ toast("질문을 입력해 주십시오."); return; }
         qb.disabled = true;
         var qName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
         window.F45Team.askQna(qName, qtxt).then(function(){
@@ -10977,7 +10977,7 @@ function renderTeamBoard(){
       var qlist = el("div","tb-card");
       qlist.appendChild(el("div","tb-ctitle","질문 · 답변 (" + rows.length + ")"));
       if(!rows.length){
-        qlist.appendChild(emptyState("💬", "아직 올라온 질문이 없어요", "궁금한 점을 첫 번째로 남겨 보세요."));
+        qlist.appendChild(emptyState("💬", "아직 올라온 질문이 없습니다", "궁금한 점을 첫 번째로 남겨 보십시오."));
       } else {
         rows.forEach(function(q){
           var item = el("div","tb-qitem");
@@ -11658,14 +11658,14 @@ function renderOnboard(){
   wrap.appendChild(bar);
 
   if(ob.step === 1){
-    wrap.appendChild(el("h1","onb-h","처음이신가요, 진행 중이신가요?"));
+    wrap.appendChild(el("h1","onb-h","처음이십니까, 진행 중이십니까?"));
     wrap.appendChild(el("p","onb-p","진행 상태에 맞춰 필요한 설정만 빠르게 도와드립니다."));
     var fk = el("div","field");
     var segk = el("div","seg");
     segk.style.gridTemplateColumns = "1fr";
     [
-      ["new","이제 시작하려 해요","새로 시작 · 내 정보, 종목, 시작일 세팅"],
-      ["ongoing","현재 프로그램 진행 중이에요","기존 진행 · 사이클·주차, 1RM(선택) 바로 연결"]
+      ["new","이제 시작하려 합니다","새로 시작 · 내 정보, 종목, 시작일 세팅"],
+      ["ongoing","현재 프로그램 진행 중입니다","기존 진행 · 사이클·주차, 1RM(선택) 바로 연결"]
     ].forEach(function(p){
       var b = el("button", (ob.kind === p[0] ? "on " : "") + (p[0] === "new" ? "mbeg" : "mexp"));
       b.style.textAlign = "left"; b.style.padding = "16px 15px";
@@ -11749,7 +11749,7 @@ function renderOnboard(){
   }
 
   if(ob.step === 3){
-    wrap.appendChild(el("h1","onb-h","어떤 모드로 진행할까요?"));
+    wrap.appendChild(el("h1","onb-h","어떤 모드로 진행하시겠습니까?"));
     wrap.appendChild(el("p","onb-p","베이직은 시작 무게를 자동으로 잡아 드리고, 5×5 Strength는 1RM 기준으로 증량합니다."));
     wrap.appendChild(el("div","infobox","5×5 Strength는 설정 › 모드 설정에서 강도를 살살 65% · 표준 70% · 강하게 75% 중에 고를 수 있습니다. 수업과 병행하는 주에는 살살이나 표준을 권합니다."));
     var fs = el("div","field");
@@ -11770,11 +11770,11 @@ function renderOnboard(){
     if(ob.mode === "beginner"){
       cpSel = { ids: ["sq"] };
       wrap.appendChild(el("h1","onb-h","스쿼트 요일 선택"));
-      wrap.appendChild(el("p","onb-p","이번 사이클에 스쿼트를 진행할 요일을 골라 주세요."));
+      wrap.appendChild(el("p","onb-p","이번 사이클에 스쿼트를 진행할 요일을 골라 주십시오."));
       wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["sq"], true, true));
       var bGuide = el("div","infobox");
       bGuide.style.marginTop = "12px";
-      bGuide.innerHTML = '<b>' + icoHtml("lightbulb", "첫 사이클은 스쿼트 한 종목으로 적응해요") + '</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들을 하나씩 추가해 나가는 방향으로 진행합니다.<br><br>F45 프로그램도 벅차고 개인 운동 시간을 따로 빼기 여의치 않다면, <b>가장 중요하고 평생 해야 할 동작인 스쿼트 한 종목만 꾸준히 하셔도 충분합니다.</b>';
+      bGuide.innerHTML = '<b>' + icoHtml("lightbulb", "첫 사이클은 스쿼트 한 종목으로 적응합니다") + '</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들을 하나씩 추가해 나가는 방향으로 진행합니다.<br><br>F45 프로그램도 벅차고 개인 운동 시간을 따로 빼기 여의치 않다면, <b>가장 중요하고 평생 해야 할 동작인 스쿼트 한 종목만 꾸준히 하셔도 충분합니다.</b>';
       wrap.appendChild(bGuide);
     } else {
       if(!cpSel) cpSel = { ids: [] };
@@ -11785,7 +11785,7 @@ function renderOnboard(){
   }
 
   if(ob.step === 4 && ob.kind === "ongoing"){
-    wrap.appendChild(el("h1","onb-h","몇 번째 사이클, 몇 주차인가요?"));
+    wrap.appendChild(el("h1","onb-h","몇 번째 사이클, 몇 주차입니까?"));
     wrap.appendChild(el("p","onb-p","지금 진행 중인 사이클과 주차를 고르면 거기에 맞춰 바로 이어집니다."));
     var cycBox = el("div","setcard");
     var cr = el("div","setrow");
@@ -11828,7 +11828,7 @@ function renderOnboard(){
 
   if(ob.step === 5 && ob.kind === "new"){
     if(!ob.cycStart) ob.cycStart = todayIso();
-    wrap.appendChild(el("h1","onb-h","언제부터 시작할까요?"));
+    wrap.appendChild(el("h1","onb-h","언제부터 시작하시겠습니까?"));
     wrap.appendChild(el("p","onb-p","사이클 시작일을 정하면 주차와 요일 일정이 자동으로 잡힙니다."));
     var sc = el("div","setcard");
     var sr = el("div","setrow");
@@ -11849,16 +11849,16 @@ function renderOnboard(){
     if(ob.mode === "beginner"){
       cpSel = { ids: ["sq"] };
       wrap.appendChild(el("h1","onb-h","스쿼트 요일 선택"));
-      wrap.appendChild(el("p","onb-p","이번 사이클에 스쿼트를 진행할 요일을 골라 주세요."));
+      wrap.appendChild(el("p","onb-p","이번 사이클에 스쿼트를 진행할 요일을 골라 주십시오."));
       wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }, ["sq"], true, true));
       var bGuide2 = el("div","infobox");
       bGuide2.style.marginTop = "12px";
-      bGuide2.innerHTML = '<b>' + icoHtml("lightbulb", "첫 사이클은 스쿼트 한 종목으로 적응해요") + '</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들을 하나씩 추가해 나가는 방향으로 진행합니다.<br><br>F45 프로그램도 벅차고 개인 운동 시간을 따로 빼기 여의치 않다면, <b>가장 중요하고 평생 해야 할 동작인 스쿼트 한 종목만 꾸준히 하셔도 충분합니다.</b>';
+      bGuide2.innerHTML = '<b>' + icoHtml("lightbulb", "첫 사이클은 스쿼트 한 종목으로 적응합니다") + '</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들을 하나씩 추가해 나가는 방향으로 진행합니다.<br><br>F45 프로그램도 벅차고 개인 운동 시간을 따로 빼기 여의치 않다면, <b>가장 중요하고 평생 해야 할 동작인 스쿼트 한 종목만 꾸준히 하셔도 충분합니다.</b>';
       wrap.appendChild(bGuide2);
       wrap.appendChild(el("div","infobox","지난 훈련 기록은 시작 후 설정 › 지난 훈련 입력에서 날짜별로 직접 적을 수 있습니다."));
     } else {
       wrap.appendChild(el("h1","onb-h","종목 · 요일 · 1RM 기록"));
-      wrap.appendChild(el("p","onb-p","종목과 요일을 고르고, 1RM은 알고 계시면 적어 주세요(비워 두고 넘어가도 됩니다)."));
+      wrap.appendChild(el("p","onb-p","종목과 요일을 고르고, 1RM은 알고 계시면 적어 주십시오(비워 두고 넘어가도 됩니다)."));
       wrap.appendChild(el("div","infobox","1RM을 넣으면 설정한 강도로 훈련 무게를 잡아 드립니다. 기본은 표준 70%이고, 나중에 설정에서 바꿀 수 있습니다."));
       var unitBar = el("div","setcard");
       unitBar.style.marginBottom = "8px";
@@ -12415,7 +12415,7 @@ function motivGraphLifts(keys, endLabel, cycNum){
       if(on){
         var left = 0;
         GRAPH_LIFTS.forEach(function(q){ if(motivLiftOn[q[0]]) left++; });
-        if(left <= 1){ toast("한 종목은 남겨 두세요."); return; }
+        if(left <= 1){ toast("한 종목은 남겨 두십시오."); return; }
         motivLiftOn[id] = 0;
       } else motivLiftOn[id] = 1;
       renderMotiv();
@@ -12805,7 +12805,7 @@ function openRMWeek(after){
   clearNode(box);
   var wrap = el("div","field");
   wrap.appendChild(el("h1","onb-h","1RM 측정"));
-  wrap.appendChild(el("p","onb-p","이번 주는 다음 사이클 시작 무게를 정하는 1RM 측정 주입니다. 충분히 준비운동 후 점진적으로 중량을 올려 1회 최대 무게를 측정하고, 성공한 무게를 적어 주세요."));
+  wrap.appendChild(el("p","onb-p","이번 주는 다음 사이클 시작 무게를 정하는 1RM 측정 주입니다. 충분히 준비운동 후 점진적으로 중량을 올려 1회 최대 무게를 측정하고, 성공한 무게를 적어 주십시오."));
   box.appendChild(wrap);
 
   var ch = el("div","rmchips");
@@ -13011,7 +13011,7 @@ function renderColl(){
       }
       cell.onclick = function(){
         if(b.on){ badgeShareImage(b.t); }
-        else { toast("아직이에요 · " + b.t); }
+        else { toast("아직입니다 · " + b.t); }
       };
       grid.appendChild(cell);
       pendingCells.push([slot, b.t]);
@@ -13123,7 +13123,7 @@ function renderMotiv(){
   });
   if(anyLift) g = motivGraphLifts(keys, endLbl, graphCyc);
   if(g) box.appendChild(g);
-  else box.appendChild(emptyState("📈", "1RM 성장 곡선을 준비 중이에요", "기록이 두 주 쌓이면 여기에 그래프가 그려집니다."));
+  else box.appendChild(emptyState("📈", "1RM 성장 곡선을 준비 중입니다", "기록이 두 주 쌓이면 여기에 그래프가 그려집니다."));
   var cp = motivCyclePanel(cycs.slice().sort(function(x,y){ return x.num - y.num; }));
   if(cp) box.appendChild(cp);
 
@@ -13258,7 +13258,7 @@ function renderMemoSheet(targetEl){
   clearNode(body);
   var memos = collectMemos();
   if(!memos.length){
-    body.appendChild(emptyState("🗒️", "아직 적어 둔 메모가 없어요", "MEMO 칸에 적으면 날짜별로 쌓입니다."));
+    body.appendChild(emptyState("🗒️", "아직 적어 둔 메모가 없습니다", "MEMO 칸에 적으면 날짜별로 쌓입니다."));
     return;
   }
   memos.forEach(function(m){
@@ -13272,7 +13272,7 @@ function renderMemoSheet(targetEl){
     delB.setAttribute("aria-label","메모 지우기");
     var armed = false;
     delB.onclick = function(){
-      if(!armed){ armed = true; delB.textContent = "지울까요?"; delB.className = "memodel arm";
+      if(!armed){ armed = true; delB.textContent = "지우시겠습니까?"; delB.className = "memodel arm";
         setTimeout(function(){ armed = false; if(delB.isConnected){ delB.textContent = "✕"; delB.className = "memodel"; } }, 2500); return; }
       del(K.note(m.date));
       if(m.date === todayIso()){
@@ -13453,7 +13453,7 @@ function openManMissingModal(missing, maxR){
       var b = document.querySelector("#settings .manitem[data-lift='" + first.id + "'] .manrep-btn[data-idx='" + first.idx + "']");
       if(b){ b.classList.add("attn"); b.scrollIntoView({ block:"center", behavior:"smooth" }); setTimeout(function(){ b.classList.remove("attn"); }, 1400); }
     }catch(e){}
-    toast("세트 버튼을 눌러 횟수를 적어 주세요.");
+    toast("세트 버튼을 눌러 횟수를 적어 주십시오.");
   };
   bGo.onclick = function(){ ov.remove(); manSave({ forceDefault:true }); };
   btns.appendChild(bCan); btns.appendChild(bGo);
@@ -13464,7 +13464,7 @@ function openManMissingModal(missing, maxR){
 }
 function manSave(opts){
   var forceDefault = !!(opts && opts.forceDefault);
-  if(!manDate || !manSel){ toast("먼저 날짜를 골라 주세요."); return; }
+  if(!manDate || !manSel){ toast("먼저 날짜를 골라 주십시오."); return; }
   var maxR = isBeginner() ? 10 : 5;
   var items = {};
   var cnt = 0;
@@ -13476,7 +13476,7 @@ function manSave(opts){
     if(!n) return;
     cnt++;
   });
-  if(!cnt){ toast("종목을 하나 이상 골라 주세요."); return; }
+  if(!cnt){ toast("종목을 하나 이상 골라 주십시오."); return; }
   var missing = manMissingInfo();
   if(missing.length && !forceDefault){
     openManMissingModal(missing, maxR);
@@ -13761,7 +13761,7 @@ function renderSettings(){
       card.appendChild(bd);
       box.appendChild(card);
     });
-    box.appendChild(el("div","hintline","궁금한 점이나 건의사항은 설정 › 문의 · 건의에서 이코치에게 바로 연락 주세요."));
+    box.appendChild(el("div","hintline","궁금한 점이나 건의사항은 설정 › 문의 · 건의에서 이코치에게 바로 연락 주십시오."));
   }
 
   if(setSub === "guide"){
@@ -13866,7 +13866,7 @@ function renderSettings(){
     rmWarnBox.innerHTML = '<b style="color:#E0A94F">' + icoHtml("lightbulb", "1RM 수정 안내") + '</b><br>이 숫자를 바꾸면 <b>다음 훈련부터 추천 세트 무게와 1RM 배지 기준이 함께 재계산</b>됩니다.';
     box.appendChild(rmWarnBox);
     box.appendChild(el("div","hintline",
-      "6주차는 1RM 측정 주입니다. 1RM은 한 번 들 수 있는 최대 무게입니다. 충분히 준비운동을 하고, 점진적으로 중량을 올려가면서 1RM을 측정해 보세요. 6주차 1RM 측정 세션을 마치고 기입하면 자동 갱신됩니다."));
+      "6주차는 1RM 측정 주입니다. 1RM은 한 번 들 수 있는 최대 무게입니다. 충분히 준비운동을 하고, 점진적으로 중량을 올려가면서 1RM을 측정해 보십시오. 6주차 1RM 측정 세션을 마치고 기입하면 자동 갱신됩니다."));
     var rmCardAll = el("div","setcard rmlist");
     rmCardAll.appendChild(segRow("단위", [["kg","KG"],["lb","LB"]], S.unit, function(u){
       S.unit = u; put(K.unit, u); render(); renderSettings();
@@ -13966,7 +13966,7 @@ function renderSettings(){
       +   info.items.join('<br>')
       + '</div>'
       + '<div style="font-size:12px;line-height:1.55;color:var(--ink);padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:14px">'
-      +   svgIcon("save") + ' <b>안심하세요!</b> 각 모드의 기록과 설정은 서로 <b>분리되어 그대로 저장</b>됩니다. 나중에 기존 모드로 돌아오셔도 이전 기록은 사라지지 않아요.'
+      +   svgIcon("save") + ' <b>안심하십시오!</b> 각 모드의 기록과 설정은 서로 <b>분리되어 그대로 저장</b>됩니다. 나중에 기존 모드로 돌아오셔도 이전 기록은 사라지지 않습니다.'
       + '</div>'
       + '<div style="display:flex;gap:8px">'
       +   '<button type="button" id="msCancel" class="btn" style="flex:1">취소</button>'
@@ -14011,7 +14011,7 @@ function renderSettings(){
       +   '<span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;background:rgba(59,130,246,.14);border:1px dashed rgba(96,165,250,.55);color:#93C5FD;white-space:nowrap">업데이트 예정</span>'
       + '</div>'
       + '<div style="font-size:16px;font-weight:900;color:var(--ink);margin:2px 0 8px">F45 클래스 모드 업데이트 예정</div>'
-      + '<div style="font-size:12.5px;line-height:1.55;color:var(--dim);margin-bottom:12px">F45 수업 출석과 인바디 기록을 한곳에서 챙길 수 있는 전용 모드를 준비하고 있습니다. 곧 정식 업데이트로 찾아올게요!</div>'
+      + '<div style="font-size:12.5px;line-height:1.55;color:var(--dim);margin-bottom:12px">F45 수업 출석과 인바디 기록을 한곳에서 챙길 수 있는 전용 모드를 준비하고 있습니다. 곧 정식 업데이트로 찾아오겠습니다!</div>'
       + '<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:linear-gradient(135deg,rgba(29,78,216,.10) 0%,rgba(227,24,55,.08) 100%);border:1px dashed rgba(96,165,250,.45);font-size:12px;line-height:1.5;color:var(--ink);margin-bottom:14px">'
       +   '<div><b>' + icoHtml("target", "오늘의 F45 수업 · 이코치 브리핑") + '</b><br><span style="color:var(--dim)">요일별 프로그램과 페이스·무게·5×5 병행 팁을 한눈에</span></div>'
       +   '<div style="padding-top:8px;border-top:1px solid rgba(96,165,250,.18)"><b>' + icoHtml("checkCircle", "원터치 출석 체크 · 주간 스탬프") + '</b><br><span style="color:var(--dim)">주간 출석 목표와 1·10·45·100회 누적 배지</span></div>'
@@ -14041,7 +14041,7 @@ function renderSettings(){
       +   '<div style="font-size:16px;font-weight:900;color:#FFE600;display:inline-flex;align-items:center;gap:6px">' + svgIcon("medal") + '<span>대회 모드 (HYROX)</span></div>'
       +   '<span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;background:rgba(255,230,0,.08);border:1px dashed rgba(255,230,0,.6);color:#FFE600;white-space:nowrap">업데이트 예정</span>'
       + '</div>'
-      + '<div style="font-size:12.5px;line-height:1.55;color:var(--dim);margin-bottom:12px">F45 본 운동과 함께 HYROX 대회를 준비하는 분들을 위한 전용 모드입니다. 곧 정식 업데이트로 찾아올게요!</div>'
+      + '<div style="font-size:12.5px;line-height:1.55;color:var(--dim);margin-bottom:12px">F45 본 운동과 함께 HYROX 대회를 준비하는 분들을 위한 전용 모드입니다. 곧 정식 업데이트로 찾아오겠습니다!</div>'
       + '<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:rgba(255,230,0,.06);border:1px dashed rgba(255,230,0,.32);font-size:12px;line-height:1.5;color:var(--ink);margin-bottom:14px">'
       +   '<div><b>' + icoHtml("calendar", "대회 D-Day & 공식 무게 자동 세팅") + '</b><br><span style="color:var(--dim)">Open(남/여) · Pro(남/여) · Doubles 부문별 규정 무게 자동 적용</span></div>'
       +   '<div><b>' + icoHtml("timer", "목표 기록 맞춤 페이스 배분") + '</b><br><span style="color:var(--dim)">목표 완주 시간에 맞춘 1km 런 8구간 + 8스테이션 추천 페이스</span></div>'
@@ -14341,11 +14341,11 @@ function renderSettings(){
         dRow.appendChild(db);
       });
       dCard.appendChild(dRow);
-      dCard.appendChild(el("div","hintline","베이직 모드에서 운동할 요일을 선택하세요. 선택한 요일만 캘린더에 표시됩니다."));
+      dCard.appendChild(el("div","hintline","베이직 모드에서 운동할 요일을 선택하십시오. 선택한 요일만 캘린더에 표시됩니다."));
     } else {
       var selLifts = sesList().map(function(id){ return liftById(id); }).filter(Boolean);
       if(!selLifts.length){
-        dCard.appendChild(el("div","hintline","위에서 먼저 종목을 선택해 주세요."));
+        dCard.appendChild(el("div","hintline","위에서 먼저 종목을 선택해 주십시오."));
       } else {
         selLifts.forEach(function(L){
           var wrapL = el("div",null);
@@ -14434,7 +14434,7 @@ function renderSettings(){
       return function(ev){
         ev.stopPropagation();
         if(!armed){
-          armed = true; node.textContent = "지울까요?"; node.className = "cddel arm";
+          armed = true; node.textContent = "지우시겠습니까?"; node.className = "cddel arm";
           setTimeout(function(){ armed = false; if(node.isConnected){ node.textContent = "✕"; node.className = "cddel"; } }, 2500);
           return;
         }
@@ -14456,7 +14456,7 @@ function renderSettings(){
   /* 지난 훈련 수기 입력 */
   box.appendChild(el("div","settitle","지난 훈련 입력"));
   var mcard2 = el("div","setcard");
-  mcard2.appendChild(el("div","setnote","날짜·사이클·종목을 고른 뒤 각 세트 버튼을 눌러 횟수를 맞추고 저장하세요. 저장하면 다음 입력을 위해 종목 선택이 자동 초기화됩니다."));
+  mcard2.appendChild(el("div","setnote","날짜·사이클·종목을 고른 뒤 각 세트 버튼을 눌러 횟수를 맞추고 저장하십시오. 저장하면 다음 입력을 위해 종목 선택이 자동 초기화됩니다."));
 
   if(!manDate){
     manDate = addDaysIso(todayIso(), -1);
@@ -14533,7 +14533,7 @@ function renderSettings(){
   if(!manSel) manSel = manBuild(manDate);
 
   var pickRow = el("div");
-  pickRow.appendChild(el("div","setnote","한 종목씩 눌러 고르고, 무게와 세트 수를 적어 주세요."));
+  pickRow.appendChild(el("div","setnote","한 종목씩 눌러 고르고, 무게와 세트 수를 적어 주십시오."));
   var chips = el("div","manchips");
   lifts.forEach(function(L){
     var id = L.id;
@@ -14616,7 +14616,7 @@ function renderSettings(){
     }
     mcard2.appendChild(itemWrap);
   });
-  if(!anyPick) mcard2.appendChild(el("div","hintline","고른 종목이 없습니다. 위에서 종목을 눌러 주세요."));
+  if(!anyPick) mcard2.appendChild(el("div","hintline","고른 종목이 없습니다. 위에서 종목을 눌러 주십시오."));
 
   var mSave = el("button","mansave","이 날 기록 저장");
   mSave.onclick = function(){ manSave(); };
@@ -14632,7 +14632,7 @@ function renderSettings(){
   hc.className = "setcard helpcard helpcardtap";
   hc.setAttribute("href", "tel:" + CONTACT.phone);
   hc.onclick = function(ev){ ev.preventDefault(); window.location.href = "tel:" + CONTACT.phone; };
-  hc.appendChild(el("div","setnote","오류 신고나 건의사항은 아래 번호로 문자를 보내거나 전화해 주세요."));
+  hc.appendChild(el("div","setnote","오류 신고나 건의사항은 아래 번호로 문자를 보내거나 전화해 주십시오."));
   hc.appendChild(el("b","helpnum","010-2852-5572"));
   hc.appendChild(el("span","helpwho","F45 삼산 · 이현석"));
   box.appendChild(hc);
@@ -14697,7 +14697,7 @@ function renderSettings(){
     window.F45Cloud.save(collectAll()).then(function(ok){
       cbNow.disabled = false;
       if(ok){ toast("클라우드에 백업했습니다."); }
-      else { toast("클라우드 백업에 실패했습니다. 로그인 상태를 확인해 주세요."); }
+      else { toast("클라우드 백업에 실패했습니다. 로그인 상태를 확인해 주십시오."); }
       refreshCloudBackupInfo();
     }).catch(function(){ cbNow.disabled = false; toast("클라우드 백업에 실패했습니다."); });
   };
@@ -14779,7 +14779,7 @@ function renderSettings(){
       openStrConfirmModal({
         title: "⏸️ 휴식 · 일시 정지",
         color: "#fbbf24",
-        bodyHtml: "부상·여행 등으로 운동을 쉬는 동안 켜 두세요.<br><br>연속 기록이나 사이클이 꼬이지 않고, 나중에 다시 시작하면 <b>쉰 날짜만큼 자동으로 밀어 이어갑니다.</b>",
+        bodyHtml: "부상·여행 등으로 운동을 쉬는 동안 켜 두십시오.<br><br>연속 기록이나 사이클이 꼬이지 않고, 나중에 다시 시작하면 <b>쉰 날짜만큼 자동으로 밀어 이어갑니다.</b>",
         okLabel: "휴식 시작",
         onOk: function(){ pauseCycle(); }
       });
@@ -14798,7 +14798,7 @@ function renderSettings(){
     openStrConfirmModal({
       title: "📂 백업 파일(.json) 복구",
       color: "#60a5fa",
-      bodyHtml: "백업 파일을 불러오면 <b>현재 기기의 기록이 파일 시점으로 바뀝니다.</b><br><br>복구 후에도 설정에서 직전 상태로 한 번 되돌릴 수 있으니 안심하세요.",
+      bodyHtml: "백업 파일을 불러오면 <b>현재 기기의 기록이 파일 시점으로 바뀝니다.</b><br><br>복구 후에도 설정에서 직전 상태로 한 번 되돌릴 수 있으니 안심하십시오.",
       okLabel: "파일 선택하기",
       onOk: function(){ $("fileInp").click(); }
     });
@@ -15004,7 +15004,7 @@ function renderSettings(){
         var uph = up.phone || "";
         return (it.name || "").toLowerCase().indexOf(q) >= 0 || (it.email || "").toLowerCase().indexOf(q) >= 0 || (it.phone || "").toLowerCase().indexOf(q) >= 0 || un.toLowerCase().indexOf(q) >= 0 || uph.toLowerCase().indexOf(q) >= 0;
       });
-        if(!allowRows.length){ alist.appendChild(emptyState("📋", "아직 등록된 이메일이 없습니다", "아래에서 회원 이메일을 추가해 주세요.")); return; }
+        if(!allowRows.length){ alist.appendChild(emptyState("📋", "아직 등록된 이메일이 없습니다", "아래에서 회원 이메일을 추가해 주십시오.")); return; }
       if(!filt.length){ alist.appendChild(el("div","hintline","검색 결과가 없습니다.")); return; }
       filt.forEach(function(item){
         var mail = item.email;
@@ -15122,7 +15122,7 @@ function renderSettings(){
               drawAllow();
             }).catch(function(e){
               bSave.disabled = false;
-              toast(e && e.message === "bad-email" ? "올바른 이메일을 입력해 주세요." : "수정 실패");
+              toast(e && e.message === "bad-email" ? "올바른 이메일을 입력해 주십시오." : "수정 실패");
             });
           };
           bCan.onclick = function(){ renderAllowRows(); };
@@ -15138,7 +15138,7 @@ function renderSettings(){
           var mb = el("div","modal-box"); mb.style.maxWidth = "340px";
           mb.innerHTML = ''
             + '<div style="font-size:15px;font-weight:900;color:' + (item.paused ? '#4ade80' : '#fca5a5') + ';margin-bottom:8px">' + (item.paused ? icoHtml("unlock", "일시잠금 해제") : icoHtml("lock", "계정 일시잠금")) + '</div>'
-            + '<div style="font-size:12.5px;line-height:1.6;color:var(--ink);margin-bottom:14px"><b>' + who + '</b> 님의 계정을 ' + (item.paused ? '다시 사용 가능하게 해제할까요?' : '일시잠금 처리할까요?<br><span style="font-size:11.5px;color:var(--dim)">잠긴 계정은 멤버십 안내 화면이 표시됩니다.</span>') + '</div>'
+            + '<div style="font-size:12.5px;line-height:1.6;color:var(--ink);margin-bottom:14px"><b>' + who + '</b> 님의 계정을 ' + (item.paused ? '다시 사용 가능하게 해제하시겠습니까?' : '일시잠금 처리하시겠습니까?<br><span style="font-size:11.5px;color:var(--dim)">잠긴 계정은 멤버십 안내 화면이 표시됩니다.</span>') + '</div>'
             + '<div style="display:flex;gap:8px"><button type="button" id="lkNo" class="btn" style="flex:1">취소</button><button type="button" id="lkYes" class="btn pri" style="flex:1">' + (item.paused ? '해제하기' : '잠그기') + '</button></div>';
           ov.appendChild(mb); document.body.appendChild(ov);
           ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
@@ -15159,7 +15159,7 @@ function renderSettings(){
           var mb = el("div","modal-box"); mb.style.maxWidth = "340px";
           mb.innerHTML = ''
             + '<div style="font-size:15px;font-weight:900;color:#fca5a5;margin-bottom:8px">' + icoHtml("trash", "허용 명단 삭제") + '</div>'
-            + '<div style="font-size:12.5px;line-height:1.6;color:var(--ink);margin-bottom:14px"><b>' + who + '</b> 님을 허용 명단에서 완전히 삭제할까요?<br><span style="font-size:11.5px;color:var(--dim)">삭제 후에는 앱 접속이 차단됩니다.</span></div>'
+            + '<div style="font-size:12.5px;line-height:1.6;color:var(--ink);margin-bottom:14px"><b>' + who + '</b> 님을 허용 명단에서 완전히 삭제하시겠습니까?<br><span style="font-size:11.5px;color:var(--dim)">삭제 후에는 앱 접속이 차단됩니다.</span></div>'
             + '<div style="display:flex;gap:8px"><button type="button" id="rmNo" class="btn" style="flex:1">취소</button><button type="button" id="rmYes" class="btn pri" style="flex:1">삭제하기</button></div>';
           ov.appendChild(mb); document.body.appendChild(ov);
           ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
@@ -15199,7 +15199,7 @@ function renderSettings(){
               ov.remove();
               toast(d > 0 ? (d + "일 사용 기간으로 설정했습니다.") : "무기한 사용으로 설정했습니다.");
               drawAllow();
-            }).catch(function(){ toast("설정 저장에 실패했어요."); });
+            }).catch(function(){ toast("설정 저장에 실패했습니다."); });
           }
           document.getElementById("expInf").onclick = function(){ applyDays(0); };
           var qRow = document.getElementById("expQuick");
@@ -15212,7 +15212,7 @@ function renderSettings(){
           });
           document.getElementById("expApply").onclick = function(){
             var v = parseInt(document.getElementById("expDaysIn").value || "0", 10);
-            if(!v || v < 1){ toast("1일 이상 숫자를 입력해 주세요."); return; }
+            if(!v || v < 1){ toast("1일 이상 숫자를 입력해 주십시오."); return; }
             applyDays(v);
           };
         };
@@ -15229,7 +15229,7 @@ function renderSettings(){
 
     bb.onclick = async function(){
       var lines = String(bulk.value || "").split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
-      if(!lines.length){ toast("추가할 이메일을 적어 주세요."); return; }
+      if(!lines.length){ toast("추가할 이메일을 적어 주십시오."); return; }
       if(!window.F45Allow) return;
       bb.disabled = true; bb.textContent = "추가 중…";
       var okN = 0, failN = 0;
@@ -15315,7 +15315,7 @@ function renderSettings(){
         if(code === "permission-denied" && window.F45AUTH_LOCK){
           var rb = el("button","btn wide","관리자 계정 다시 인증하기");
           rb.style.marginTop = "8px";
-          rb.onclick = function(){ window.F45AUTH_LOCK("명단 관리를 위해 한 번만 다시 로그인해 주세요."); };
+          rb.onclick = function(){ window.F45AUTH_LOCK("명단 관리를 위해 한 번만 다시 로그인해 주십시오."); };
           alist.appendChild(rb);
         }
       });
@@ -15326,7 +15326,7 @@ function renderSettings(){
       var n = String(an.value || "").trim();
       var v = String(ai.value || "").trim().toLowerCase();
       var p = String(ap.value || "").trim();
-      if(!v || v.indexOf("@") < 0){ toast("이메일 주소를 정확히 적어 주세요."); return; }
+      if(!v || v.indexOf("@") < 0){ toast("이메일 주소를 정확히 적어 주십시오."); return; }
       ab.textContent = "추가 중…";
       window.F45Allow.add(v, n, p, addDays, addRole).then(function(added){
         an.value = "";
@@ -15341,7 +15341,7 @@ function renderSettings(){
         ab.textContent = "명단에 추가";
         var code = (e && e.code) || "";
         if(code === "permission-denied" && window.F45AUTH_LOCK){
-          window.F45AUTH_LOCK("명단 관리를 위해 한 번만 다시 로그인해 주세요.");
+          window.F45AUTH_LOCK("명단 관리를 위해 한 번만 다시 로그인해 주십시오.");
           return;
         }
         toast("추가하지 못했습니다 (" + code + ")");
@@ -15358,7 +15358,7 @@ function renderSettings(){
     rta.className = "allowbulk-ta";
     rta.style.marginTop = "10px";
     rta.rows = 4;
-    rta.placeholder = "어떤 화면에서 어떤 문제가 있었는지 편하게 적어 주세요.";
+    rta.placeholder = "어떤 화면에서 어떤 문제가 있었는지 편하게 적어 주십시오.";
     rCard.appendChild(rta);
     var shotDataUrl = "";
     var shotWrap = document.createElement("div");
@@ -15407,7 +15407,7 @@ function renderSettings(){
     rBtn.style.marginTop = "10px";
     rBtn.onclick = function(){
       var msg = String(rta.value || "").trim();
-      if(!msg){ toast("내용을 적어 주세요."); return; }
+      if(!msg){ toast("내용을 적어 주십시오."); return; }
       if(!window.F45Report){ toast("연결을 확인하는 중입니다."); return; }
       rBtn.disabled = true; rBtn.textContent = "보내는 중…";
       window.F45Report.submit({
@@ -15445,7 +15445,7 @@ function renderSettings(){
         clearNode(myRepList);
         if(typeof markReportsSeen === "function") markReportsSeen(rows);
         if(!rows || !rows.length){
-          myRepList.appendChild(emptyState("🐞", "아직 보낸 제보가 없어요", "불편한 점을 위에서 남겨 주시면 이코치가 확인 후 바로 고쳐 드립니다."));
+          myRepList.appendChild(emptyState("🐞", "아직 보낸 제보가 없습니다", "불편한 점을 위에서 남겨 주시면 이코치가 확인 후 바로 고쳐 드립니다."));
           return;
         }
         rows.forEach(function(r){
@@ -15470,7 +15470,7 @@ function renderSettings(){
         });
       }).catch(function(){
         clearNode(myRepList);
-        myRepList.appendChild(el("div","hintline","내 제보 내역을 불러오지 못했어요."));
+        myRepList.appendChild(el("div","hintline","내 제보 내역을 불러오지 못했습니다."));
       });
     }
     loadMyReports();
@@ -15611,7 +15611,7 @@ function renderSettings(){
       var inp = document.createElement("input");
       inp.type = "text";
       inp.maxLength = 120;
-      inp.placeholder = "한 줄 메시지 (예: 3주차 화이팅! 스쿼트 좋아요)";
+      inp.placeholder = "한 줄 메시지 (예: 3주차 화이팅! 스쿼트 좋았습니다)";
       inp.style.cssText = "width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;margin-bottom:10px;box-sizing:border-box";
       bx.appendChild(inp);
       var row = el("div","btnrow");
@@ -15620,7 +15620,7 @@ function renderSettings(){
       noteB.style.cssText = "border-color:rgba(96,165,250,.45);color:#60A5FA";
       noteB.onclick = function(){
         var txt = (inp.value || "").trim();
-        if(!txt){ toast("보낼 쪽지 내용을 입력해 주세요."); return; }
+        if(!txt){ toast("보낼 쪽지 내용을 입력해 주십시오."); return; }
         noteB.disabled = true; sendB.disabled = true;
         window.F45Team.sendCoachNote(m.email, txt, false, todayIso()).then(function(){
           ov.remove();
@@ -15631,7 +15631,7 @@ function renderSettings(){
       sendB.type = "button";
       sendB.onclick = function(){
         var txt = (inp.value || "").trim();
-        if(!txt){ toast("보낼 한 줄 메시지를 입력해 주세요."); return; }
+        if(!txt){ toast("보낼 한 줄 메시지를 입력해 주십시오."); return; }
         noteB.disabled = true; sendB.disabled = true;
         window.F45Team.sendCoachNote(m.email, txt, true, todayIso()).then(function(){
           ov.remove();
@@ -15727,14 +15727,14 @@ function renderSettings(){
               if(active) return;
               var applyStatus = function(){
                 window.F45Report.setStatus(r.id, opt[0], r.email).then(function(){
-                  toast("'" + opt[1] + "' 상태로 바꿨어요.");
+                  toast("'" + opt[1] + "' 상태로 바꿨습니다.");
                   drawReports();
                   if(typeof renderAdminDash === "function") renderAdminDash(true);
-                }).catch(function(){ toast("상태 변경에 실패했어요."); });
+                }).catch(function(){ toast("상태 변경에 실패했습니다."); });
               };
               if(opt[0] === "resolved"){
                 var verInfo = r.ver ? (" (제보 버전: " + r.ver + " / 현재: " + (window.BRAND && BRAND.ver ? BRAND.ver : "-") + ")") : "";
-                confirmAdminNav("✓ 업데이트 반영 확인", "실제 최신 앱에 이 제보 내용이 반영되었는지 한 번 더 확인하셨나요?" + verInfo + "\n회원의 '내가 보낸 제보 현황'에 '✓ 업데이트 반영됨'으로 표시됩니다.", applyStatus);
+                confirmAdminNav("✓ 업데이트 반영 확인", "실제 최신 앱에 이 제보 내용이 반영되었는지 한 번 더 확인하셨습니까?" + verInfo + "\n회원의 '내가 보낸 제보 현황'에 '✓ 업데이트 반영됨'으로 표시됩니다.", applyStatus);
               } else {
                 applyStatus();
               }
@@ -15753,7 +15753,7 @@ function renderSettings(){
           target.appendChild(card);
         }
         if(!activeRows.length){
-          rList.appendChild(el("div","hintline","미확인 · 보류 제보가 없어요."));
+          rList.appendChild(el("div","hintline","미확인 · 보류 제보가 없습니다."));
         } else {
           activeRows.forEach(function(r){ appendReportItem(rList, r); });
         }
@@ -16104,7 +16104,7 @@ function boot(){
   var rc = $("rpCancel"); if(rc) rc.onclick = closeRepSheet;
   var s3 = $("ssCancel"); if(s3) s3.onclick = closeStopSheet;
 
-  /* 날짜가 바뀌면 카드를 새로 그려요 */
+  /* 날짜가 바뀌면 카드를 새로 그립니다 */
   var dayStamp = todayIso();
   function checkDay(){
     var t = todayIso();
@@ -16201,7 +16201,7 @@ boot();
   try{
     var seen = ls(P + "appver", "");
     if(seen && seen !== APP_VER){
-      setTimeout(function(){ toast("새 버전으로 업데이트됐어요 (" + APP_VER + ")"); }, 900);
+      setTimeout(function(){ toast("새 버전으로 업데이트되었습니다 (" + APP_VER + ")"); }, 900);
     }
     put(P + "appver", APP_VER);
   }catch(e){}
