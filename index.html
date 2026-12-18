@@ -1547,12 +1547,12 @@ html[data-theme="light"] .aglogo.logo-b{display:block}
   font-family:var(--sans);font-size:14.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
   transition:transform .12s ease,border-color .15s ease,background .15s ease}
 #authGate .agbtn:active{transform:scale(.985)}
-#authGate .agbtn.primary{background:linear-gradient(180deg,#ffffff 0%,#e9eaee 100%);color:#17181c;border-color:rgba(255,255,255,.88);
-  box-shadow:0 8px 20px -12px rgba(0,0,0,.65), inset 0 1px 0 #ffffff}
-html[data-theme="light"] #authGate .agbtn.primary{background:linear-gradient(180deg,#2B2824 0%,#1c1a17 100%);color:#F6F4EF;border-color:#2B2824;box-shadow:0 8px 18px -12px rgba(0,0,0,.55)}
+#authGate .agbtn.primary{background:var(--card);color:var(--ink);border-color:rgba(255,255,255,.16);
+  box-shadow:0 6px 16px -12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04)}
+html[data-theme="light"] #authGate .agbtn.primary{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 6px 14px -12px rgba(0,0,0,.18)}
 .aggdot{width:18px;height:18px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
-  background:conic-gradient(#4285F4 0 25%,#34A853 0 50%,#FBBC05 0 75%,#EA4335 0);box-shadow:inset 0 0 0 3px #ffffff}
-html[data-theme="light"] .aggdot{box-shadow:inset 0 0 0 3px #1c1a17}
+  background:conic-gradient(#4285F4 0 25%,#34A853 0 50%,#FBBC05 0 75%,#EA4335 0);box-shadow:inset 0 0 0 3px var(--card)}
+html[data-theme="light"] .aggdot{box-shadow:inset 0 0 0 3px var(--card)}
 .agor{display:flex;align-items:center;gap:10px;margin:14px 2px 0;font-size:10.5px;letter-spacing:.12em;color:var(--dim2);font-weight:800;white-space:nowrap;text-align:center}
 .agor::before,.agor::after{content:"";flex:1 1 auto;height:1px;background:var(--line)}
 #authGate .agfields{display:flex;flex-direction:column;gap:8px;margin-top:2px}
@@ -1689,18 +1689,18 @@ div.empty:not(.cal-day)::before{content:"✦";display:block;font-size:15px;color
       <img class="aglogo logo-w" src="flogo-paper.png" alt="F45 SAMSAN">
       <img class="aglogo logo-b" src="flogo-ink.png" alt="F45 SAMSAN">
       <div class="agbrand">F45 SAMSAN</div>
-      <p class="agsub">F45 삼산 회원 전용 앱입니다.<br>이코치에게 이메일 등록 후 로그인해 주세요.</p>
+      <p class="agsub">F45 삼산 회원 전용 앱입니다.<br>F45(Glofox)에 등록된 이메일로 로그인해 주세요.</p>
       <div class="aghero-rule" aria-hidden="true"></div>
     </div>
     <div class="agpanel">
-      <div class="agpanel-k"><span>계정으로 시작</span><em>가장 빠른 로그인</em></div>
+      <div class="agpanel-k"><span>계정으로 시작</span><em>Glofox가 Gmail인 경우</em></div>
       <button class="agbtn primary" id="agGoogle" type="button"><span class="aggdot" aria-hidden="true"></span>Google 계정으로 시작하기</button>
     </div>
     <div class="agor">또는 이메일로</div>
     <div class="agpanel">
-      <div class="agpanel-k"><span>이메일 로그인</span><em>등록된 회원 전용</em></div>
+      <div class="agpanel-k"><span>이메일 로그인</span><em>네이버 · 다음 등 다른 메일</em></div>
       <div class="agfields">
-        <input class="agin" id="agEmail" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
+        <input class="agin" id="agEmail" type="email" inputmode="email" placeholder="Glofox 등록 이메일 (네이버·다음 등)" autocomplete="email">
         <input class="agin" id="agPass" type="password" placeholder="앱 전용 비밀번호 (6자 이상)" autocomplete="current-password">
       </div>
       <p class="aghint">※ 메일 비번이 아닌, 이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</p>
@@ -2901,7 +2901,7 @@ async function handleAuthUser(user){
           try { signOut(auth); } catch(e) {}
         });
       } else {
-        var denyMsg = deniedEmail + " 계정은 허용 명단에 없습니다. 이코치에게 말씀해 주세요.";
+        var denyMsg = deniedEmail + " 계정은 허용 명단에 없습니다. 혹시 Glofox에 네이버 등 다른 이메일로 가입하셨다면 아래 '이메일 로그인'을 이용해 주세요. (지인은 명단 등록 요청)";
         lock("");
         showAuthPopup("허용 명단 확인 필요", denyMsg, function(){
           openReqModal(deniedEmail);
@@ -2982,7 +2982,7 @@ var reqOpenBtn = document.getElementById("agReqOpen");
 reqOpenBtn && reqOpenBtn.addEventListener("click", function(){ openReqModal(""); });
 
 gbtn && gbtn.addEventListener("click", function(){
-  showAuthPopup("이메일 사전 등록 확인", "Google 이메일 주소를 미리 등록하셨나요?", doGoogleLogin, "네, 등록했어요", "아직이요", function(){
+  showAuthPopup("이메일 사전 등록 확인", "Glofox 등록 이메일 또는 이코치에게 등록한 이메일이 맞나요?", doGoogleLogin, "네, 등록했어요", "아직이요", function(){
     openReqModal();
   });
 });
@@ -3378,7 +3378,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.70";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.71";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
