@@ -4418,7 +4418,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.3";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.4";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -7870,9 +7870,9 @@ function openQuickModePicker(){
   var items = [
     { key:"admin", title:"🛡️ 관리자 모드 (ADMIN)", desc:"이코치 관제 대시보드 · 회원 현황 · 제보함", col:"#E2E8F0", bd:"rgba(203,213,225,.5)", bg:"rgba(203,213,225,.12)", active: admV, run:function(){ setAdminView(true); } },
     { key:"memberPreview", ico:"eye", title:"회원 시점으로 보기", desc:"회원 화면 그대로 미리보기 · 상단에서 관리자 복귀", col:"#60A5FA", bd:"rgba(96,165,250,.55)", bg:"rgba(96,165,250,.12)", active:false, run:function(){ setMemberPreview(true); } },
+    { key:"f45", title:"F45 클래스", desc:"수업 출석 · 주간 스탬프 · 인바디 · Transition Phase", col:"#FFFFFF", bd:"rgba(96,165,250,.65)", bg:"linear-gradient(135deg,#00205B 0%,#1D4ED8 48%,#E31837 100%)", active: (!admV && isF45()), run:function(){ setMode("f45"); } },
     { key:"experienced", title:"🏋️ 5×5 Strength", desc:"1RM 기반 · 자동 증량 · 6주 사이클", col:"#E0A94F", bd:"rgba(224,169,79,.45)", bg:"rgba(224,169,79,.14)", active: (!admV && !beg && !isF45() && !isHyrox()), run:function(){ setMode("experienced"); } },
     { key:"beginner", title:"🌱 베이직 (BASIC)", desc:"처음 시작 · 자동 무게 · 요일 선택", col:"#34D399", bd:"rgba(52,211,153,.45)", bg:"rgba(52,211,153,.14)", active: (!admV && beg), run:function(){ setMode("beginner"); } },
-    { key:"f45", title:"F45 클래스", desc:"수업 출석 · 주간 스탬프 · 인바디 · Transition Phase", col:"#FFFFFF", bd:"rgba(96,165,250,.65)", bg:"linear-gradient(135deg,#00205B 0%,#1D4ED8 48%,#E31837 100%)", active: (!admV && isF45()), run:function(){ setMode("f45"); } },
     { key:"hyrox", title:"HYROX · 업데이트 예정", desc:"챌린지 · 기록", col:"#FFE600", bd:"rgba(255,230,0,.45)", bg:"linear-gradient(160deg,#09090B 0%,#15151A 100%)", soon:true, active:false, run:function(){
       ov.remove();
       openSettings("mode");
@@ -14361,20 +14361,7 @@ function renderOnboard(){
 
   if(ob.step === 3){
     wrap.appendChild(el("h1","onb-h","어떤 모드로 진행하시겠습니까?"));
-    wrap.appendChild(el("p","onb-p","베이직은 시작 무게를 자동으로 잡아 드리고, 5×5 Strength는 1RM 기준으로 증량합니다. F45 클래스는 수업 출석과 인바디를 기록합니다."));
-    var fs = el("div","field");
-    var seg2 = el("div","seg");
-    [["beginner","베이직","근력 운동이 처음"],["experienced","5×5 Strength","바벨 운동이 익숙"]].forEach(function(p){
-      var b = el("button", (ob.mode === p[0] ? "on " : "") + (p[0] === "beginner" ? "mbeg" : "mexp"));
-      b.type = "button";
-      b.id = p[0] === "beginner" ? "onbModeBeginner" : "onbModeExp";
-      b.appendChild(document.createTextNode(p[1]));
-      b.appendChild(el("small",null,p[2]));
-      b.onclick = function(){ ob.mode = p[0]; ob.err = ""; renderOnboard(); };
-      seg2.appendChild(b);
-    });
-    fs.appendChild(seg2);
-    wrap.appendChild(fs);
+    wrap.appendChild(el("p","onb-p","F45 클래스는 수업 출석과 인바디를 기록하고, 5×5 Strength는 1RM 기준으로 증량하며, 베이직은 시작 무게를 자동으로 잡아 드립니다."));
 
     /* F45 클래스 · 정식 선택 카드 */
     var f45b = el("button","onb-f45btn" + (ob.mode === "f45" ? " on" : ""));
@@ -14390,6 +14377,20 @@ function renderOnboard(){
     f45b.appendChild(f45chk);
     f45b.onclick = function(){ ob.mode = "f45"; ob.err = ""; renderOnboard(); };
     wrap.appendChild(f45b);
+
+    var fs = el("div","field");
+    var seg2 = el("div","seg");
+    [["experienced","5×5 Strength","바벨 운동이 익숙"],["beginner","베이직","근력 운동이 처음"]].forEach(function(p){
+      var b = el("button", (ob.mode === p[0] ? "on " : "") + (p[0] === "beginner" ? "mbeg" : "mexp"));
+      b.type = "button";
+      b.id = p[0] === "beginner" ? "onbModeBeginner" : "onbModeExp";
+      b.appendChild(document.createTextNode(p[1]));
+      b.appendChild(el("small",null,p[2]));
+      b.onclick = function(){ ob.mode = p[0]; ob.err = ""; renderOnboard(); };
+      seg2.appendChild(b);
+    });
+    fs.appendChild(seg2);
+    wrap.appendChild(fs);
 
     /* HYROX 대회 모드 · 업데이트 예정 */
     var hyb = el("button","onb-soonbtn");
