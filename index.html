@@ -1935,7 +1935,11 @@ html[data-theme="light"] .f45-badge.on .ic{color:#BE123C}
 
 /* ================= 5×5 STRENGTH · BASIC · F45 · HYROX 시그니처 마감 ================= */
 html[data-mode="f45"]{
+  --sig:#60A5FA; --sig-soft:rgba(59,130,246,.15); --sig-line:rgba(244,63,94,.36);
+}
 html[data-theme="light"][data-mode="f45"]{
+  --sig:#1D4ED8; --sig-soft:rgba(29,78,216,.11); --sig-line:rgba(227,24,55,.32);
+}
 html[data-mode="strength"]{
   --sig:#E0A94F; --sig-hi:#FDE68A; --sig-lo:#C9822B;
   --sig-soft:rgba(224,169,79,.12); --sig-soft2:rgba(224,169,79,.22);
@@ -4414,7 +4418,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.0";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.1";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -5118,7 +5122,8 @@ var F45_PHASE_DEFAULT = "Transition Phase";
 function f45PhaseLabel(ph){
   var p = String(ph || F45_PHASE_DEFAULT || "").trim();
   if(!p) return "F45 Phase";
-  return /^phase\b/i.test(p) ? p : ("Phase " + p);
+  if(/^phase\b/i.test(p) || /\bphase$/i.test(p)) return p;
+  return "Phase " + p;
 }
 var F45_FMT = {
   cardio:     { label:"유산소",     en:"CARDIO" },
