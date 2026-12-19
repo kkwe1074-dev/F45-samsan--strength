@@ -4464,7 +4464,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.9";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.10";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -18232,9 +18232,14 @@ function renderSettings(){
     if(!ops.monthly.length){
       mcard.appendChild(el("div","hintline","등록된 정기 휴무가 없습니다."));
     } else {
+      mcard.style.borderColor = "rgba(244,63,94,.32)";
+      mcard.style.background = "rgba(244,63,94,.04)";
       ops.monthly.forEach(function(r, idx){
         var row = el("div","f45ops-row");
-        row.appendChild(el("span","lbl", "매월 " + r.n + "번째 " + DOW[r.dow] + "요일 휴무"));
+        var lblEl = el("span","lbl", "매월 " + r.n + "번째 " + DOW[r.dow] + "요일 휴무");
+        lblEl.style.color = "#FB7185";
+        lblEl.style.fontWeight = "800";
+        row.appendChild(lblEl);
         if(isAdmO){
           var delB = el("button","f45ops-del","삭제");
           delB.type = "button";
@@ -18277,15 +18282,23 @@ function renderSettings(){
     if(!ops.temp.length && !fixedClos.length){
       tcard.appendChild(el("div","hintline","등록된 임시 휴무가 없습니다."));
     } else {
+      tcard.style.borderColor = "rgba(244,63,94,.32)";
+      tcard.style.background = "rgba(244,63,94,.04)";
       fixedClos.forEach(function(dIsoStr){
         var row = el("div","f45ops-row");
-        row.appendChild(el("span","lbl", dIsoStr.replace(/-/g,".") + " (" + DOW[dowOf(dIsoStr)] + ") · " + F45_FIXED_CLOSURES[dIsoStr]));
+        var lblEl = el("span","lbl", dIsoStr.replace(/-/g,".") + " (" + DOW[dowOf(dIsoStr)] + ") · " + F45_FIXED_CLOSURES[dIsoStr]);
+        lblEl.style.color = "#FB7185";
+        lblEl.style.fontWeight = "800";
+        row.appendChild(lblEl);
         row.appendChild(el("span","f45ops-fixed","기본"));
         tcard.appendChild(row);
       });
       ops.temp.slice().sort().forEach(function(dIsoStr){
         var row = el("div","f45ops-row");
-        row.appendChild(el("span","lbl", dIsoStr.replace(/-/g,".") + " (" + DOW[dowOf(dIsoStr)] + ")"));
+        var lblEl = el("span","lbl", dIsoStr.replace(/-/g,".") + " (" + DOW[dowOf(dIsoStr)] + ")");
+        lblEl.style.color = "#FB7185";
+        lblEl.style.fontWeight = "800";
+        row.appendChild(lblEl);
         if(isAdmO){
           var tb = el("button","f45ops-del","삭제");
           tb.type = "button";
