@@ -1007,6 +1007,8 @@ html[data-theme="light"] .onb-f45goal button.on{color:#1D4ED8}
 /* settings screen */
 #settings{display:none;position:fixed;inset:0;z-index:45;background:var(--bg);padding:0 max(15px,calc((100% - 600px)/2)) calc(48px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 body.settings-open #settings{display:block}
+body.settings-open{overflow:hidden}
+body.settings-open .wrap{visibility:hidden !important;pointer-events:none}
 body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .sethead{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 10px}
 .back{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;display:flex;align-items:center;justify-content:center}
@@ -4463,7 +4465,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.12";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.13";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
