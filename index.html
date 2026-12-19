@@ -95,6 +95,18 @@ html[data-theme="light"] .notify-banner .nb-go{color:#0369a1}
 .nbadge{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px var(--card)}
 .nrefresh{width:100%;height:44px;margin:0 0 12px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;font-weight:800}
 #nextSlot:not(:empty){margin-top:8px}
+/* 회원 시점 미리보기 상단 바 */
+.mpv-bar{display:none;position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid rgba(224,169,79,.38);padding:calc(env(safe-area-inset-top,0px) + 7px) 15px 7px}
+.mpv-bar.on{display:block}
+.mpv-in{max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mpv-tag{display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:11.5px;font-weight:800;letter-spacing:-.1px;color:#E0A94F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpv-tag .ico-svg{width:14px;height:14px;flex:0 0 auto}
+.mpv-exit{flex:0 0 auto;padding:5px 10px;border-radius:999px;border:1px solid rgba(224,169,79,.5);background:rgba(224,169,79,.14);color:#E0A94F;font-size:11.5px;font-weight:900;white-space:nowrap;cursor:pointer}
+.mpv-exit:active{transform:scale(.97)}
+html[data-mpv="1"] .wrap{padding-top:0}
+html[data-theme="light"] .mpv-bar{background:var(--card);border-bottom-color:rgba(154,91,19,.30)}
+html[data-theme="light"] .mpv-tag,html[data-theme="light"] .mpv-exit{color:#9A5B13}
+html[data-theme="light"] .mpv-exit{border-color:rgba(154,91,19,.38);background:rgba(154,91,19,.08)}
 .quickbar{display:flex;gap:6px;margin:6px 0 0;overflow-x:auto;scrollbar-width:none}
 .quickbar::-webkit-scrollbar{display:none}
 .qchip{flex:1 0 auto;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2,transparent);color:var(--muted);font:600 11.5px/1 var(--sans);cursor:pointer;white-space:nowrap}
@@ -3395,6 +3407,12 @@ rbtn && rbtn.addEventListener("click", function(){
   }
 })();
 </script>
+<div id="memberPreviewBar" class="mpv-bar" aria-hidden="true">
+  <div class="mpv-in">
+    <span class="mpv-tag"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>회원 시점 미리보기 중</span></span>
+    <button type="button" id="memberPreviewExit" class="mpv-exit">관리자 복귀 ›</button>
+  </div>
+</div>
 <div class="wrap">
   <header>
     <div class="brandrow">
@@ -3629,7 +3647,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.82";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.83";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3914,7 +3932,8 @@ var ICONS = {
   checkbox: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8 12.2l2.8 2.8L16 9.4"/>',
   box: '<rect x="4" y="4" width="16" height="16" rx="3.5"/>',
   timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.8l2.5 1.6 M9.5 2.5h5 M12 2.5V6 M18.5 7.5l1.5-1.5"/>',
-  watch: '<circle cx="12" cy="12" r="5.5"/><path d="M9 6.8L9.5 2.5h5l.5 4.3 M9 17.2l.5 4.3h5l.5-4.3 M12 9.5V12l1.8 1"/>'
+  watch: '<circle cx="12" cy="12" r="5.5"/><path d="M9 6.8L9.5 2.5h5l.5 4.3 M9 17.2l.5 4.3h5l.5-4.3 M12 9.5V12l1.8 1"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'
 };
 function svgIcon(name, cls){
   var p = ICONS[name];
@@ -4929,12 +4948,36 @@ function estOneRM(id, varId){
 var armNewCycle = false, lastSetDone = null;
 var nutDay = "";
 
+if(typeof window._memberPreviewMode !== "boolean") window._memberPreviewMode = false; /* 새로고침 시 기본값(꺼짐)으로 복원 */
+function isAdminAccount(){ return !!(window.F45AUTH && window.F45AUTH.admin); }
+function isMemberPreview(){ return isAdminAccount() && window._memberPreviewMode === true; }
+function isAdminUI(){ return isAdminAccount() && !isMemberPreview(); } /* 화면·설정·팀보드용 관리자 판별 (미리보기 중에는 회원과 동일) */
 function isAdminView(){
-  if(!(window.F45AUTH && window.F45AUTH.admin)) return false;
+  if(!isAdminAccount()) return false;
+  if(isMemberPreview()) return false;
   try{ return localStorage.getItem("f45s_admin_view") === "1"; }catch(_){ return false; }
 }
+function renderMemberPreviewBar(){
+  var on = isMemberPreview();
+  var bar = $("memberPreviewBar");
+  if(bar){
+    if(on) bar.classList.add("on"); else bar.classList.remove("on");
+    bar.setAttribute("aria-hidden", on ? "false" : "true");
+  }
+  try{ document.documentElement.setAttribute("data-mpv", on ? "1" : "0"); }catch(_){}
+}
+function setMemberPreview(on){
+  if(on && !isAdminAccount()) return;
+  window._memberPreviewMode = !!on;
+  try{ localStorage.setItem("f45s_admin_view", "1"); }catch(_){}
+  window._admDashLastTs = 0;
+  render();
+  if(document.body.classList.contains("settings-open")) closeSettings();
+  toast(on ? "회원 시점 미리보기를 시작했습니다." : "관리자 모드로 복귀했습니다.");
+}
 function setAdminView(on){
-  if(on && !(window.F45AUTH && window.F45AUTH.admin)) return;
+  if(on && !isAdminAccount()) return;
+  if(!on) window._memberPreviewMode = false;
   try{ localStorage.setItem("f45s_admin_view", on ? "1" : "0"); }catch(_){}
   window._admDashLastTs = 0;
   render();
@@ -5317,6 +5360,13 @@ function renderAdminDash(force){
     refB.onclick = function(){ renderAdminDash(true); };
     topHd.appendChild(refB);
     topCard.appendChild(topHd);
+    var pvBtn = document.createElement("button");
+    pvBtn.type = "button";
+    pvBtn.id = "admMemberPreviewBtn";
+    pvBtn.innerHTML = svgIcon("eye", "ico-sm") + "<span>회원 시점으로 보기</span>";
+    pvBtn.style.cssText = "width:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;padding:9px 10px;border-radius:10px;border:1px solid " + (isLt ? "rgba(29,78,216,.30)" : "rgba(96,165,250,.42)") + ";background:" + (isLt ? "rgba(29,78,216,.07)" : "rgba(96,165,250,.12)") + ";color:" + (isLt ? "#1D4ED8" : "#93C5FD") + ";font-size:12px;font-weight:900;cursor:pointer";
+    pvBtn.onclick = function(){ setMemberPreview(true); };
+    topCard.appendChild(pvBtn);
 
     var grid = document.createElement("div");
     grid.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px";
@@ -5603,12 +5653,18 @@ function renderAdminDash(force){
 
 function render(){
   clearLogCache();
+  renderMemberPreviewBar();
   var admV = isAdminView();
   try{ document.documentElement.setAttribute("data-mode", admV ? "admin" : (isBeginnerSafe() ? "basic" : "strength")); }catch(e){}
   ["sesTabs","startStage","quickBar","todayProg","lifts","cycBar"].forEach(function(id){
     var eln = $(id);
     if(eln) eln.style.display = admV ? "none" : "";
   });
+  var ns0 = $("nextSlot");
+  if(ns0){
+    if(admV){ ns0.style.display = "none"; clearNode(ns0); }
+    else { ns0.style.display = ""; }
+  }
   if(admV){
     syncTodayWeights();
     renderHead();
@@ -5713,6 +5769,7 @@ function openQuickModePicker(){
   var beg = isBeginner();
   var items = [
     { key:"admin", title:"🛡️ 관리자 모드 (ADMIN)", desc:"이코치 관제 대시보드 · 회원 현황 · 제보함", col:"#E2E8F0", bd:"rgba(203,213,225,.5)", bg:"rgba(203,213,225,.12)", active: admV, run:function(){ setAdminView(true); } },
+    { key:"memberPreview", ico:"eye", title:"회원 시점으로 보기", desc:"회원 화면 그대로 미리보기 · 상단에서 관리자 복귀", col:"#60A5FA", bd:"rgba(96,165,250,.55)", bg:"rgba(96,165,250,.12)", active:false, run:function(){ setMemberPreview(true); } },
     { key:"experienced", title:"🏋️ 5×5 Strength", desc:"1RM 기반 · 자동 증량 · 6주 사이클", col:"#E0A94F", bd:"rgba(224,169,79,.45)", bg:"rgba(224,169,79,.14)", active: (!admV && !beg), run:function(){ setMode("experienced"); } },
     { key:"beginner", title:"🌱 베이직 (BASIC)", desc:"처음 시작 · 자동 무게 · 요일 선택", col:"#34D399", bd:"rgba(52,211,153,.45)", bg:"rgba(52,211,153,.14)", active: (!admV && beg), run:function(){ setMode("beginner"); } },
     { key:"f45soon", title:"F45 클래스 · 업데이트 예정", desc:"수업 출석 · 인바디", col:"#60A5FA", bd:"rgba(96,165,250,.55)", bg:"linear-gradient(135deg,rgba(29,78,216,.18) 0%,rgba(227,24,55,.14) 100%)", soon:true, active:false, run:function(){
@@ -5761,7 +5818,7 @@ function openQuickModePicker(){
 function renderHead(){
   var admV = isAdminView();
   var beg = isBeginner();
-  var isAdmAcc = !!(window.F45AUTH && window.F45AUTH.admin);
+  var isAdmAcc = isAdminUI();
   var bn = $("brandName");
   if(bn){
     bn.textContent = (admV ? "ADMIN" : (beg ? "BASIC" : "STRENGTH")) + (isAdmAcc ? " ▾" : "");
@@ -5769,7 +5826,7 @@ function renderHead(){
     bn.style.cursor = "pointer";
     bn.title = "눌러서 훈련 모드 변경";
     bn.onclick = function(){
-      if(window.F45AUTH && window.F45AUTH.admin) openQuickModePicker();
+      if(isAdminUI()) openQuickModePicker();
       else { openSettings("mode"); }
     };
   }
@@ -9894,7 +9951,7 @@ function renderPrBanner(){
       }).catch(function(){});
     };
     hd.appendChild(cb);
-    if(window.F45AUTH && window.F45AUTH.admin){
+    if(isAdminUI()){
       var del1 = el("button", "prban-clap", "×");
       del1.type = "button";
       del1.title = "PR 배너에서 지우기";
@@ -9933,7 +9990,7 @@ function renderPrBanner(){
         }).catch(function(){});
       };
       row.appendChild(btn);
-      if(window.F45AUTH && window.F45AUTH.admin){
+      if(isAdminUI()){
         var delBtn = el("button", "prban-clap", "삭제");
         delBtn.type = "button";
         delBtn.style.marginLeft = "4px";
@@ -10052,7 +10109,7 @@ function refreshTeamBar(force){
   }catch(_){}
   var ti = todayIso();
   var myTodayOn = mySchedSummary().todayOn;
-  var isAdm = !!(window.F45AUTH && window.F45AUTH.admin);
+  var isAdm = isAdminUI();
   var _lastBarSchedCnt = null;
   function paintTeamBoardBar(rows, schedCnt){
     if(!txt) return;
@@ -10439,7 +10496,7 @@ function renderTeamBoard(){
   if(window._tbFocusout){ try{ body.removeEventListener("focusout", window._tbFocusout); }catch(_){} window._tbFocusout = null; }
   clearNode(body);
   body.appendChild(el("div","hintline","불러오는 중…"));
-  var isAdm = !!(window.F45AUTH && window.F45AUTH.admin);
+  var isAdm = isAdminUI();
   syncMySchedToTeam();
 
   if(_tbTab === "today"){
@@ -13838,7 +13895,7 @@ function renderSettings(){
     guideMenuRow.appendChild(el("span","setmenu-r","›"));
     guideMenuRow.onclick = function(){ setSub = "guide"; renderSettings(); try{ window.scrollTo(0,0); }catch(e){} };
     mcard.appendChild(guideMenuRow);
-    if(window.F45AUTH && window.F45AUTH.admin){
+    if(isAdminUI()){
       addSec("관리자");
       addMenu("progress", "chart", "회원 진행 현황판", "스트렝스 1~6주차별 진행 현황 한눈에 보기");
       addMenu("allow", "users", "명단 · 등록 요청 관리", "등록 요청 승인/거절 및 허용 명단 관리");
@@ -14199,7 +14256,7 @@ function renderSettings(){
   };
   modeBox.appendChild(hyxSoonBtn);
 
-  if(window.F45AUTH && window.F45AUTH.admin){
+  if(isAdminUI()){
     var admOn = isAdminView();
     var admModeBtn = el("button", (admOn ? "on " : "") + "madm");
     admModeBtn.type = "button";
@@ -16157,6 +16214,8 @@ function boot(){
   });
 
   $("btnSettings").onclick = openSettings;
+  var mpvEx = $("memberPreviewExit");
+  if(mpvEx) mpvEx.onclick = function(){ setMemberPreview(false); };
   var betaBtn = $("btnBeta");
   if(betaBtn){
     betaBtn.onclick = function(){ openSettings("report"); };
