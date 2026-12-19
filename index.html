@@ -4466,7 +4466,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.14";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.15";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -7128,8 +7128,9 @@ function openF45PhaseModal(phaseLbl){
       + '<div>• <b style="color:var(--ink,#fff)">베이스 체력 확보:</b> 1월 4일 새 Series 1을 부상 없이 최상 컨디션으로 맞이하기</div>'
     : '<div>• <b style="color:var(--ink,#fff)">주간 목표 출석:</b> 주 3~5회 규칙적 출석으로 4주 변화 카드 해금</div>'
       + '<div>• <b style="color:var(--ink,#fff)">포맷별 페이스:</b> 근력은 정확한 가동범위, 유산소·하이브리드는 꾸준한 심박 유지</div>';
+  var safeLbl = String(phaseLbl || "Transition Phase").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">'
-    + '<span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid rgba(96,165,250,.45);background:rgba(29,78,216,.18);color:#93C5FD">' + escHtml(phaseLbl) + '</span>'
+    + '<span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid rgba(96,165,250,.45);background:rgba(29,78,216,.18);color:#93C5FD">' + safeLbl + '</span>'
     + '<span style="font-size:11.5px;color:var(--muted,#94a3b8);font-weight:600">' + periodTxt + '</span>'
     + '</div>'
     + '<div style="font-size:15.5px;font-weight:900;margin-bottom:10px;letter-spacing:-.2px">페이즈 특징 · 주요 훈련 목표</div>'
@@ -7235,7 +7236,7 @@ function renderF45Main(){
   kick.appendChild(el("span", null, "TODAY · F45 CLASS"));
   var phBtn = el("button","ph");
   phBtn.type = "button";
-  phBtn.style.cssText = "cursor:pointer;display:inline-flex;align-items:center;gap:4px";
+  phBtn.style.cssText = "position:relative;z-index:2;cursor:pointer;display:inline-flex;align-items:center;gap:4px";
   phBtn.setAttribute("aria-label", phaseLbl + " 특징 및 훈련 목표 보기");
   phBtn.textContent = phaseLbl + " ";
   var phDot = document.createElement("span");
