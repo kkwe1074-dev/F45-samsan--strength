@@ -1831,7 +1831,7 @@ html[data-theme="light"] .cal-day.f45hit .cal-tags{color:#BE123C}
 .f45g-row .v{font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;min-width:0}
 .f45g-row .dl{margin-left:auto;font-weight:900;font-size:10.5px;color:var(--dim2);white-space:nowrap}
 .f45g-svg{width:100%;height:auto;display:block;margin-top:2px}
-.f45goal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+.f45goal-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
 .f45goal-btn{padding:12px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-family:var(--sans);font-size:13px;font-weight:900}
 .f45goal-btn.on{border-color:var(--f45-blue);background:var(--f45-blue-soft);color:#93C5FD;box-shadow:0 0 0 1px var(--f45-blue) inset}
 html[data-theme="light"] .f45goal-btn.on{color:#1D4ED8}
@@ -4464,7 +4464,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.7";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.8";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -18288,7 +18288,7 @@ function renderSettings(){
     gcard.appendChild(el("div","setnote","일주일에 몇 번 F45 수업에 출석할지 정하십시오. 메인 화면의 이번 주 스탬프와 진행 바에 바로 반영됩니다."));
     var gcur = f45WeeklyGoal();
     var ggrid = el("div","f45goal-grid");
-    for(var gn=1; gn<=7; gn++){
+    for(var gn=1; gn<=6; gn++){
       (function(n){
         var gb = el("button", "f45goal-btn" + (n === gcur ? " on" : ""), String(n));
         gb.type = "button";
