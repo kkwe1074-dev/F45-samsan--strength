@@ -4418,7 +4418,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.2";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.3";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -17010,7 +17010,7 @@ function renderSettings(){
     };
   }
   var curModePick = isBeginner() ? "beginner" : (isF45() ? "f45" : (isHyrox() ? "hyrox" : "experienced"));
-  [["beginner","베이직","처음 시작 · 자동 무게"],["experienced","5×5 Strength","1RM 기반 · 증량"],["f45","🔥 F45 클래스","수업 출석 · 인바디"]].forEach(function(p){
+  [["f45","🔥 F45 클래스","수업 출석 · 인바디"],["experienced","5×5 Strength","1RM 기반 · 증량"],["beginner","베이직","처음 시작 · 자동 무게"]].forEach(function(p){
     var on = !isAdminView() && (curModePick === p[0]);
     var b = el("button", (on ? "on " : "") + (p[0] === "beginner" ? "mbeg" : (p[0] === "f45" ? "mf45" : "mexp")));
     if(p[0] === "f45") b.appendChild(elHTML("b",null, '<span class="f45mi-wrap">' + f45LogoImgs() + '<span>클래스</span></span>'));
