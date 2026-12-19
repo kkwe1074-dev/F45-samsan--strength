@@ -2291,6 +2291,52 @@ html[data-theme="light"] .hof-row-r{color:#9A5B13}
 .recap-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .recap-actions .btn{min-height:44px;white-space:nowrap;font-size:12.5px;padding:10px 6px}
 .recap-actions .btn.recap-close{grid-column:1 / -1;min-height:38px;background:transparent;color:var(--dim)}
+.recap-entry{width:100%;margin-top:12px;padding:14px 15px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;font-family:var(--sans);color:inherit;-webkit-appearance:none;appearance:none}
+.recap-entry.locked{border:1.5px solid rgba(156,163,175,.42);background:linear-gradient(135deg,rgba(156,163,175,.12) 0%,rgba(224,169,79,.05) 100%)}
+.recap-entry.unlocked{border:1.5px solid rgba(224,169,79,.62);background:linear-gradient(135deg,rgba(224,169,79,.24) 0%,rgba(224,169,79,.08) 100%);box-shadow:0 8px 22px -16px rgba(224,169,79,.6)}
+html[data-theme="light"] .recap-entry.unlocked{border-color:rgba(154,91,19,.55);background:linear-gradient(135deg,rgba(154,91,19,.14) 0%,rgba(154,91,19,.04) 100%)}
+.recap-entry-main{min-width:0;flex:1}
+.recap-entry-t{display:flex;align-items:center;font-size:13.5px;font-weight:900;line-height:1.35}
+.recap-entry-t .ico-svg{width:16px;height:16px}
+.recap-entry.locked .recap-entry-t{color:var(--ink)}
+.recap-entry.unlocked .recap-entry-t{color:#E0A94F}
+html[data-theme="light"] .recap-entry.unlocked .recap-entry-t{color:#9A5B13}
+.recap-entry-s{font-size:11.5px;font-weight:700;color:var(--dim);margin-top:3px;line-height:1.45;word-break:keep-all}
+.recap-entry.unlocked .recap-entry-s{color:#F5C451;font-weight:800}
+html[data-theme="light"] .recap-entry.unlocked .recap-entry-s{color:#9A5B13}
+.recap-entry-admin{font-size:10.5px;font-weight:800;color:#60A5FA;margin-top:3px}
+.recap-entry-pill{flex-shrink:0;padding:6px 11px;border-radius:99px;font-size:11.5px;font-weight:900;white-space:nowrap}
+.recap-entry.locked .recap-entry-pill{background:rgba(156,163,175,.14);border:1px solid rgba(156,163,175,.42);color:var(--dim)}
+.recap-entry.unlocked .recap-entry-pill{background:#E0A94F;border:1px solid #E0A94F;color:#1A1408}
+.recap-bar{height:6px;border-radius:99px;background:rgba(156,163,175,.22);overflow:hidden;margin-top:8px}
+.recap-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E0A94F 0%,#F5C451 100%);transition:width .35s ease}
+.recap-modal-box.unlocked{border-color:rgba(224,169,79,.62);box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 1px rgba(224,169,79,.18) inset}
+.recap-prog{margin:2px 0 10px;padding:11px 12px;border-radius:14px;border:1px solid rgba(224,169,79,.4);background:rgba(224,169,79,.10)}
+html[data-theme="light"] .recap-prog{border-color:rgba(154,91,19,.36);background:rgba(154,91,19,.07)}
+.recap-prog-t{font-size:12px;font-weight:800;color:var(--ink);line-height:1.5;word-break:keep-all}
+.recap-unlocked-tag{margin:2px 0 10px;padding:10px 11px;border-radius:12px;border:1px solid rgba(224,169,79,.52);background:rgba(224,169,79,.15);color:#F5C451;font-size:12px;font-weight:900;line-height:1.4;text-align:center;word-break:keep-all}
+.recap-unlocked-tag .ico-inline{justify-content:center;gap:6px}
+html[data-theme="light"] .recap-unlocked-tag{color:#9A5B13;border-color:rgba(154,91,19,.45);background:rgba(154,91,19,.09)}
+.recap-prev-wrap{position:relative;display:block;width:-webkit-fit-content;width:fit-content;max-width:100%;margin:12px auto}
+.recap-prev-wrap .recap-prev{margin:0 auto;max-height:48dvh}
+.recap-prev-wrap.locked .recap-prev{filter:blur(7px) saturate(.55) brightness(.62);pointer-events:none;user-select:none;-webkit-user-select:none}
+.recap-lockmask{position:absolute;inset:0;border-radius:14px;background:rgba(8,9,12,.42);display:flex;align-items:center;justify-content:center;padding:14px}
+.recap-lockbadge{display:flex;flex-direction:column;align-items:center;gap:6px;padding:15px 17px;border-radius:16px;border:1px solid rgba(224,169,79,.58);background:rgba(15,16,19,.82);box-shadow:0 12px 30px rgba(0,0,0,.45);text-align:center}
+.recap-lockbadge .ico-svg{width:28px;height:28px;color:#E0A94F}
+.recap-lockbadge b{font-size:12.5px;font-weight:900;color:#F5C451;line-height:1.35}
+.recap-lockbadge span{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.74);line-height:1.4;word-break:keep-all}
+.recap-admin-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 8px}
+.recap-admin-note{font-size:10.5px;font-weight:800;color:#60A5FA}
+.recap-admin-btn{padding:7px 11px;min-height:34px;border-radius:10px;border:1px dashed rgba(96,165,250,.55);background:rgba(96,165,250,.10);color:#60A5FA;font-family:var(--sans);font-size:11px;font-weight:800;cursor:pointer}
+html[data-theme="light"] .recap-admin-btn,html[data-theme="light"] .recap-admin-note{color:#1D4ED8}
+.recap-off-wrap{position:relative;display:flex}
+.recap-off-wrap .btn{flex:1;width:100%}
+.recap-actions .btn.recap-off{opacity:.4;pointer-events:none}
+.recap-off-hit{position:absolute;inset:0;border-radius:12px;cursor:not-allowed}
+.f45goal-warn{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(224,169,79,.5);background:rgba(224,169,79,.12);color:#F5C451;font-size:11px;font-weight:800;line-height:1.5;word-break:keep-all}
+.f45goal-warn .ico-inline{align-items:flex-start;gap:6px}
+.f45goal-warn .ico-svg{width:14px;height:14px;margin-top:2px}
+html[data-theme="light"] .f45goal-warn{color:#9A5B13;border-color:rgba(154,91,19,.45);background:rgba(154,91,19,.08)}
 
 </style>
 <!-- rev:32 -->
@@ -4418,7 +4464,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.4";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.5";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -7380,13 +7426,97 @@ function f45SparkSvg(recs, key, color, label){
   wrap.appendChild(svg);
   return wrap;
 }
-/* ---------- 6주 완주 · 인바디 변화 카드 ---------- */
+/* ---------- 변화·완주 리포트 카드 (모드별 주수 + 출석/세션 해금 잠금) ---------- */
 var RECAP_LIFTS = [["sq","스쿼트"],["bp","벤치"],["dl","데드"],["ohp","밀프"]];
+window._recapAdminUnlock = false; /* 관리자 테스트용 해금 미리보기 토글 */
 function recapRawDisp(kg){
   if(kg === null || kg === undefined || !isFinite(kg)) return null;
   return S.unit === "lb" ? Math.round(kg * LB * 10) / 10 : Math.round(kg * 10) / 10;
 }
+function recapRule(){
+  if(isF45()){
+    return { key:"f45", title:"4주 · 인바디 변화 카드", weeks:4, reqWeeks:0, reqSessions:12,
+      tag:"4W CLASS REPORT", heroSub:"출석 · 인바디 변화 리포트", rightTag:"4 WEEKS",
+      modalDesc:"최근 4주(28일)의 F45 출석과 인바디 변화를 한 장으로 정리했습니다.",
+      lockHint:"4주 출석 12회를 채우면 저장·공유할 수 있습니다." };
+  }
+  if(isBeginner()){
+    return { key:"beginner", title:"5주 · 1RM 변화 카드", weeks:5, reqWeeks:5, reqSessions:5,
+      tag:"5W CYCLE REPORT", heroSub:"1RM · 인바디 변화 리포트", rightTag:"5W CYCLE",
+      modalDesc:"이번 5주 사이클의 1RM·중량 변화, 완료 세션, 인바디 기록을 한 장으로 정리했습니다.",
+      lockHint:"목표 세션과 주수를 채우면 저장·공유할 수 있습니다." };
+  }
+  return { key:"experienced", title:"6주 · 1RM 변화 카드", weeks:6, reqWeeks:6, reqSessions:6,
+    tag:"6W CYCLE REPORT", heroSub:"1RM · 인바디 변화 리포트", rightTag:"6W CYCLE",
+    modalDesc:"이번 사이클의 1RM·중량 변화, 완료 세션, 인바디 기록을 한 장으로 정리했습니다.",
+    lockHint:"목표 세션과 주수를 채우면 저장·공유할 수 있습니다." };
+}
+function recapProgress(){
+  var rule = recapRule();
+  var today = todayIso();
+  var cyc = S.cyc || { num:1, week:1, start:today };
+  var admin = (typeof isAdminAccount === "function") ? isAdminAccount() : false;
+  var adminUnlock = !!(admin && window._recapAdminUnlock === true);
+  if(rule.key === "f45"){
+    var start = addDaysIso(today, -(rule.weeks * 7 - 1));
+    var att = f45AttMap();
+    var cnt = 0;
+    Object.keys(att).forEach(function(k){ if(att[k] && k >= start && k <= today) cnt++; });
+    var sessionOk = cnt >= rule.reqSessions;
+    return {
+      rule: rule, today: today, cyc: cyc, week: rule.weeks, weeks: rule.weeks,
+      sessions: cnt, count: cnt, reqSessions: rule.reqSessions, reqWeeks: 0,
+      weekOk: true, sessionOk: sessionOk, unlocked: sessionOk,
+      admin: admin, adminUnlock: adminUnlock, effectiveUnlocked: sessionOk || adminUnlock,
+      pct: Math.max(0, Math.min(100, Math.round(cnt / rule.reqSessions * 100))),
+      remain: Math.max(0, rule.reqSessions - cnt), start: start, end: today
+    };
+  }
+  var data = cycleRecapData();
+  var sessions = Number(data.sessions) || 0;
+  var week = Math.max(1, Math.min(rule.weeks, Number(cyc.week) || 1));
+  var weekOk = week >= rule.reqWeeks;
+  var sessionOk2 = sessions >= rule.reqSessions;
+  var unlocked = weekOk && sessionOk2;
+  var wr = rule.reqWeeks ? Math.min(1, week / rule.reqWeeks) : 1;
+  var sr = Math.min(1, sessions / rule.reqSessions);
+  return {
+    rule: rule, today: today, cyc: cyc, week: week, weeks: rule.weeks,
+    sessions: sessions, count: sessions, reqSessions: rule.reqSessions, reqWeeks: rule.reqWeeks,
+    weekOk: weekOk, sessionOk: sessionOk2, unlocked: unlocked,
+    admin: admin, adminUnlock: adminUnlock, effectiveUnlocked: unlocked || adminUnlock,
+    pct: Math.max(0, Math.min(100, Math.round(Math.min(wr, sr) * 100))),
+    remain: Math.max(0, rule.reqSessions - sessions), start: data.start, end: data.end, data: data
+  };
+}
+function recapEntryProgressText(pr){
+  var rule = pr.rule;
+  if(rule.key === "f45"){
+    return "현재 " + pr.count + " / " + rule.reqSessions + "회 출석 · " + pr.remain + "회 더 채우면 잠금 해제";
+  }
+  if(pr.weekOk && !pr.sessionOk){
+    return "현재 " + pr.sessions + " / " + rule.reqSessions + " 세션 완료 · " + pr.remain + "세션 더 채우면 잠금 해제";
+  }
+  return "현재 " + pr.sessions + " / " + rule.reqSessions + " 세션 완료 · " + rule.reqWeeks + "주차 완주 시 잠금 해제";
+}
+function recapBannerText(pr){
+  var rule = pr.rule;
+  if(rule.key === "f45"){
+    return "최근 28일 F45 출석 " + rule.reqSessions + "회 달성 시 카드가 열립니다 (현재 " + pr.count + "/" + rule.reqSessions + "회)";
+  }
+  return rule.reqWeeks + "주 & " + rule.reqSessions + "세션 달성 시 카드가 열립니다 (현재 " + pr.week + "/" + rule.reqWeeks + "주차 · " + pr.sessions + "/" + rule.reqSessions + "세션)";
+}
+function recapLockBadgeSub(pr){
+  var rule = pr.rule;
+  if(rule.key === "f45") return "최근 28일 F45 출석 " + rule.reqSessions + "회를 채우면 열립니다";
+  return rule.reqWeeks + "주 완주 · " + rule.reqSessions + "세션을 채우면 열립니다";
+}
+function recapBarHtml(pct, cls){
+  var p = Math.max(0, Math.min(100, Number(pct) || 0));
+  return '<div class="recap-bar' + (cls ? ' ' + cls : '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><i style="width:' + p + '%"></i></div>';
+}
 function cycleRecapData(cycOpt){
+  var rule = recapRule();
   var cyc = cycOpt || S.cyc || { num:1, week:1, start:todayIso() };
   var start = cyc.start || todayIso();
   var weeks = cycleWeeks();
@@ -7394,6 +7524,14 @@ function cycleRecapData(cycOpt){
   var today = todayIso();
   var isCurrent = !cycOpt || !!(S.cyc && Number(cyc.num) === Number(S.cyc.num));
   var until = (isCurrent && today < cycleEnd) ? today : cycleEnd;
+  var f45Win = (rule.key === "f45" && !cycOpt);
+  if(f45Win){
+    weeks = rule.weeks;
+    start = addDaysIso(today, -(weeks * 7 - 1));
+    cycleEnd = today;
+    until = today;
+    isCurrent = true;
+  }
   if(start > until) until = start;
   var liftData = {};
   RECAP_LIFTS.forEach(function(p){ liftData[p[0]] = { id:p[0], name:p[1], base:0, cur:0, firstLog:0, week1:0, logBest:0, delta:0 }; });
@@ -7484,11 +7622,12 @@ function cycleRecapData(cycOpt){
   }catch(_){}
   var nm = (S.profile && String(S.profile.name || "").trim()) || "회원";
   var num = Number(cyc.num) || 1;
-  var wk = Number(cyc.week) || 1;
-  return { name:nm, num:num, week:wk, weeks:weeks, start:start, end:cycleEnd, until:until, sessions:sessions, rows:rows, f45Count:f45Count, f45Total:f45TotalAll, stampWeeks:stampWeeks, ib:ib, isCurrent:isCurrent };
+  var wk = f45Win ? weeks : (Number(cyc.week) || 1);
+  return { name:nm, num:num, week:wk, weeks:weeks, start:start, end:cycleEnd, until:until, sessions:sessions, rows:rows, f45Count:f45Count, f45Total:f45TotalAll, stampWeeks:stampWeeks, ib:ib, isCurrent:isCurrent, f45Win:f45Win, ruleKey:rule.key };
 }
 function buildRecapCanvas(data){
   data = data || cycleRecapData();
+  var rule = recapRule();
   var dark = document.documentElement.getAttribute("data-theme") !== "light";
   var C = {
     bg: dark ? "#0F1013" : "#E3DFD7", ink: dark ? "#F2F1EE" : "#2B2824", dim: dark ? "#9CA2AA" : "#5C5751",
@@ -7514,44 +7653,52 @@ function buildRecapCanvas(data){
   var logo = dark ? CARD_LOGO : CARD_LOGO_INK;
   var lx = 72, ly = 68;
   if(logo && logo.naturalWidth){ var lh = 78, lw = lh * (logo.naturalWidth / logo.naturalHeight); ctx.drawImage(logo, lx, ly, lw, lh); lx += lw + 22; }
-  tx("6W CYCLE REPORT", lx, ly + 36, '700 30px "Barlow Condensed", Pretendard', C.gold, "left", 3);
+  tx(rule.tag, lx, ly + 36, '700 30px "Barlow Condensed", Pretendard', C.gold, "left", 3);
   tx(String(data.until || "").replace(/-/g, " . "), W - 72, ly + 36, '700 28px "Barlow Condensed", Pretendard', C.dim, "right", 2);
   tx(data.name, 72, 252, '900 78px Pretendard', C.ink);
-  var sub = data.num + "번째 사이클 · " + String(data.start).slice(5).replace("-", ".") + " ~ " + String(data.end).slice(5).replace("-", ".") + " · " + data.week + "/" + data.weeks + "주차";
+  var sub = data.f45Win
+    ? ("최근 4주 · " + String(data.start).slice(5).replace("-", ".") + " ~ " + String(data.end).slice(5).replace("-", ".") + " · 28일")
+    : (data.num + "번째 사이클 · " + String(data.start).slice(5).replace("-", ".") + " ~ " + String(data.end).slice(5).replace("-", ".") + " · " + data.week + "/" + data.weeks + "주차");
   tx(sub, 72, 314, '700 30px Pretendard', C.dim);
   var hy = 372;
   ctx.fillStyle = dark ? "rgba(224,169,79,.12)" : "rgba(154,91,19,.09)"; rr(ctx, 72, hy, 936, 180, 28); ctx.fill();
   ctx.strokeStyle = "rgba(224,169,79,.42)"; ctx.lineWidth = 2; rr(ctx, 72, hy, 936, 180, 28); ctx.stroke();
-  tx(data.week >= data.weeks ? "6주 완주" : (data.week + "주차 진행"), 106, hy + 78, '900 68px Pretendard', C.gold);
-  tx("인바디 · 기록 변화 리포트", 108, hy + 130, '800 32px Pretendard', C.ink);
-  tx(data.week >= data.weeks ? "COMPLETE" : "KEEP GOING", W - 106, hy + 108, '800 30px "Barlow Condensed", Pretendard', C.gold, "right", 3);
+  var heroBig = data.f45Win ? "4주 출석 리포트" : (data.week >= data.weeks ? (data.weeks + "주 완주") : (data.week + "주차 진행"));
+  var heroRight = data.f45Win ? rule.rightTag : (data.week >= data.weeks ? "COMPLETE" : "KEEP GOING");
+  tx(heroBig, 106, hy + 78, '900 68px Pretendard', C.gold);
+  tx(rule.heroSub, 108, hy + 130, '800 32px Pretendard', C.ink);
+  tx(heroRight, W - 106, hy + 108, '800 30px "Barlow Condensed", Pretendard', C.gold, "right", 3);
 
   var y = 612;
-  tx("1RM · 대표 중량 변화", 72, y + 30, '900 34px Pretendard', C.ink);
-  tx("1주차 대비 현재", W - 72, y + 30, '700 24px Pretendard', C.dim2, "right");
-  y += 54;
-  var liftRows = data.rows.slice(0, 4);
-  if(!liftRows.length){
-    ctx.fillStyle = C.card; rr(ctx, 72, y, 936, 150, 22); ctx.fill();
-    tx("아직 이번 사이클 기록이 없습니다.", 108, y + 64, '800 30px Pretendard', C.dim);
-    tx("운동을 기록하면 여기에 1RM · 중량 변화가 표시됩니다.", 108, y + 108, '600 24px Pretendard', C.dim2);
-    y += 178;
-  } else {
-    liftRows.forEach(function(r){
-      ctx.fillStyle = C.card; rr(ctx, 72, y, 936, 112, 20); ctx.fill();
-      ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; rr(ctx, 72, y, 936, 112, 20); ctx.stroke();
-      tx(r.name, 104, y + 70, '900 38px Pretendard', C.ink);
-      var baseTxt = r.base > 0 ? (fmtN(recapRawDisp(r.base)) + S.unit) : "첫 기록";
-      var curTxt = fmtN(recapRawDisp(r.cur)) + S.unit;
-      tx(baseTxt + "  →  " + curTxt, 358, y + 68, '700 32px "Barlow Condensed", Pretendard', C.dim);
-      var dTxt = r.delta > 0 ? ("▲ +" + fmtN(recapRawDisp(r.delta)) + S.unit) : (r.delta < 0 ? ("▼ " + fmtN(recapRawDisp(Math.abs(r.delta))) + S.unit) : (r.cur > 0 ? "유지" : "—"));
-      var dCol = r.delta > 0 ? C.green : (r.delta < 0 ? C.red : C.dim2);
-      tx(dTxt, W - 104, y + 70, '900 34px Pretendard', dCol, "right");
-      y += 126;
-    });
+  if(!data.f45Win){
+    tx("1RM · 대표 중량 변화", 72, y + 30, '900 34px Pretendard', C.ink);
+    tx("1주차 대비 현재", W - 72, y + 30, '700 24px Pretendard', C.dim2, "right");
+    y += 54;
+    var liftRows = data.rows.slice(0, 4);
+    if(!liftRows.length){
+      ctx.fillStyle = C.card; rr(ctx, 72, y, 936, 150, 22); ctx.fill();
+      tx("아직 이번 사이클 기록이 없습니다.", 108, y + 64, '800 30px Pretendard', C.dim);
+      tx("운동을 기록하면 여기에 1RM · 중량 변화가 표시됩니다.", 108, y + 108, '600 24px Pretendard', C.dim2);
+      y += 178;
+    } else {
+      liftRows.forEach(function(r){
+        ctx.fillStyle = C.card; rr(ctx, 72, y, 936, 112, 20); ctx.fill();
+        ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; rr(ctx, 72, y, 936, 112, 20); ctx.stroke();
+        tx(r.name, 104, y + 70, '900 38px Pretendard', C.ink);
+        var baseTxt = r.base > 0 ? (fmtN(recapRawDisp(r.base)) + S.unit) : "첫 기록";
+        var curTxt = fmtN(recapRawDisp(r.cur)) + S.unit;
+        tx(baseTxt + "  →  " + curTxt, 358, y + 68, '700 32px "Barlow Condensed", Pretendard', C.dim);
+        var dTxt = r.delta > 0 ? ("▲ +" + fmtN(recapRawDisp(r.delta)) + S.unit) : (r.delta < 0 ? ("▼ " + fmtN(recapRawDisp(Math.abs(r.delta))) + S.unit) : (r.cur > 0 ? "유지" : "—"));
+        var dCol = r.delta > 0 ? C.green : (r.delta < 0 ? C.red : C.dim2);
+        tx(dTxt, W - 104, y + 70, '900 34px Pretendard', dCol, "right");
+        y += 126;
+      });
+    }
+    y += 18;
   }
-  y += 18;
-  var stats = [["완료 세션", data.sessions + "회"], ["F45 CLASS", data.f45Count + "회"], ["주간 스탬프", data.stampWeeks + "주"]];
+  var stats = data.f45Win
+    ? [["4주 출석", data.f45Count + "회"], ["주간 스탬프", data.stampWeeks + "주"], ["목표 출석", rule.reqSessions + "회"]]
+    : [["완료 세션", data.sessions + "회"], ["F45 CLASS", data.f45Count + "회"], ["주간 스탬프", data.stampWeeks + "주"]];
   var tw = (936 - 24) / 3;
   stats.forEach(function(p, i){
     var bx = 72 + i * (tw + 12);
@@ -7589,19 +7736,27 @@ function buildRecapCanvas(data){
     }
     y += deltas ? 276 : 196;
   }
+  var footTag = data.f45Win ? "4W CLASS" : (data.week >= data.weeks ? (data.weeks + "W COMPLETE") : (data.weeks + "W CYCLE"));
   if(y < H - 210){
     tx("한 주 한 주 쌓인 기록이 몸의 변화를 만듭니다.", W / 2, H - 190, '800 28px Pretendard', C.ink, "center");
-    tx("F45 SAMSAN · " + (data.week >= data.weeks ? "6W COMPLETE" : "6W CYCLE"), W / 2, H - 146, '800 24px Pretendard', C.gold, "center", 3);
+    tx("F45 SAMSAN · " + footTag, W / 2, H - 146, '800 24px Pretendard', C.gold, "center", 3);
   } else {
-    tx("F45 SAMSAN · 6W CYCLE", W / 2, H - 84, '800 24px Pretendard', C.gold, "center", 3);
+    tx("F45 SAMSAN · " + footTag, W / 2, H - 84, '800 24px Pretendard', C.gold, "center", 3);
   }
   var safeNm = String(data.name || "회원").replace(/[^0-9A-Za-z가-힣]/g, "") || "회원";
-  return { canvas: cv, name: "F45-6주완주-" + safeNm + "-" + todayIso().replace(/-/g, "") + ".png" };
+  return { canvas: cv, name: "F45-" + data.weeks + "주변화-" + safeNm + "-" + todayIso().replace(/-/g, "") + ".png" };
 }
 function recapDataUrl(out){
   try{ return out.canvas.toDataURL("image/png"); }catch(e){ return null; }
 }
+function recapLockedGuard(){
+  var pr = recapProgress();
+  if(pr.effectiveUnlocked) return false;
+  toast(pr.rule.lockHint);
+  return true;
+}
 function saveCycleRecapImage(){
+  if(recapLockedGuard()) return;
   var out = window._lastRecap || buildRecapCanvas();
   var url = recapDataUrl(out);
   if(!url){ toast("이미지를 만들지 못했습니다."); return; }
@@ -7612,22 +7767,48 @@ function saveCycleRecapImage(){
   toast("공유 시트에서 '이미지 저장'을 고르면 사진 앨범에 들어갑니다.");
 }
 function shareCycleRecapImage(){
+  if(recapLockedGuard()) return;
   var out = window._lastRecap || buildRecapCanvas();
   var url = recapDataUrl(out);
   if(!url){ toast("이미지를 만들지 못했습니다."); return; }
+  var rule = recapRule();
   var file = null;
   try{ file = new File([dataUrlToBlob(url)], out.name, { type:"image/png" }); }catch(e){ file = null; }
   if(file && navigator.share && navigator.canShare && navigator.canShare({ files:[file] })){
-    navigator.share({ files:[file], title:"F45 삼산 스트렝스 · 6주 완주" }).catch(function(){});
+    navigator.share({ files:[file], title:"F45 삼산 스트렝스 · " + rule.title }).catch(function(){});
     return;
   }
   if(navigator.share){
-    navigator.share({ title:"F45 삼산 스트렝스 · 6주 완주", text:"6주 사이클 기록을 확인해 보십시오!" }).catch(function(){});
+    navigator.share({ title:"F45 삼산 스트렝스 · " + rule.title, text:rule.title + "를 확인해 보십시오!" }).catch(function(){});
     return;
   }
   saveCycleRecapImage();
 }
+function recapAdminSet(on){
+  window._recapAdminUnlock = !!on;
+  try{
+    if($("menuSheet") && $("menuSheet").classList.contains("on") && $("panel-motiv") && $("panel-motiv").classList.contains("on")) renderMotiv();
+  }catch(e){}
+  try{ if(document.body.classList.contains("settings-open") && typeof renderSettings === "function") renderSettings(); }catch(e){}
+  openCycleRecapModal();
+}
+function recapLockedActionBtn(btn, hint){
+  btn.disabled = true;
+  btn.classList.add("recap-off");
+  btn.setAttribute("aria-disabled", "true");
+  var w = el("div","recap-off-wrap");
+  w.appendChild(btn);
+  var hit = el("span","recap-off-hit");
+  hit.setAttribute("role", "button");
+  hit.setAttribute("aria-label", "목표 달성 후 사용할 수 있습니다");
+  hit.onclick = function(){ toast(hint); };
+  w.appendChild(hit);
+  return w;
+}
 function openCycleRecapModal(){
+  var pr = recapProgress();
+  var rule = pr.rule;
+  var locked = !pr.effectiveUnlocked;
   var data = cycleRecapData();
   var out = buildRecapCanvas(data);
   var url = recapDataUrl(out);
@@ -7635,33 +7816,90 @@ function openCycleRecapModal(){
   window._lastRecap = out;
   var oldM = $("cycleRecapModal"); if(oldM) oldM.remove();
   var ov = el("div","modal on"); ov.id = "cycleRecapModal"; ov.style.display = "flex"; ov.style.zIndex = "10045";
-  var bx = el("div","recap-modal-box");
-  bx.appendChild(elHTML("div","modal-t", icoHtml("trophy", "6주 완주 · 인바디 변화 카드")));
-  bx.appendChild(el("div","modal-d", "이번 사이클의 1RM·중량 변화, 완료 세션, F45 출석, 인바디 기록을 한 장으로 정리했습니다."));
-  var img = document.createElement("img"); img.className = "recap-prev"; img.alt = "6주 완주 · 인바디 변화 카드 미리보기"; img.src = url;
-  bx.appendChild(img);
+  var bx = el("div","recap-modal-box" + (locked ? "" : " unlocked"));
+  bx.appendChild(elHTML("div","modal-t", icoHtml(locked ? "lock" : "trophy", rule.title)));
+  bx.appendChild(el("div","modal-d", rule.modalDesc));
+  if(locked){
+    var pb = el("div","recap-prog"); pb.id = "recapProgBanner";
+    pb.appendChild(el("div","recap-prog-t", recapBannerText(pr)));
+    var barTmp = el("div"); barTmp.innerHTML = recapBarHtml(pr.pct);
+    if(barTmp.firstChild) pb.appendChild(barTmp.firstChild);
+    bx.appendChild(pb);
+    if(pr.admin){
+      var arL = el("div","recap-admin-row");
+      var abL = el("button","recap-admin-btn","관리자 해금 미리보기"); abL.type = "button"; abL.id = "recapAdminUnlockBtn";
+      abL.onclick = function(){ recapAdminSet(true); };
+      arL.appendChild(abL); bx.appendChild(arL);
+    }
+  } else if(pr.admin && !pr.unlocked && pr.adminUnlock){
+    var arN = el("div","recap-admin-row");
+    arN.appendChild(el("span","recap-admin-note","관리자 해금 미리보기 중"));
+    var abN = el("button","recap-admin-btn","잠금 상태로 보기"); abN.type = "button"; abN.id = "recapAdminLockBtn";
+    abN.onclick = function(){ recapAdminSet(false); };
+    arN.appendChild(abN); bx.appendChild(arN);
+  } else {
+    var ut = el("div","recap-unlocked-tag");
+    ut.id = "recapUnlockedTag";
+    ut.innerHTML = icoHtml("trophy", "리포트 카드 잠금 해제! 지금 확인·저장하십시오");
+    bx.appendChild(ut);
+  }
+  var wrap = el("div","recap-prev-wrap" + (locked ? " locked" : ""));
+  var img = document.createElement("img"); img.className = "recap-prev"; img.alt = rule.title + " 미리보기"; img.src = url;
+  if(locked) img.setAttribute("aria-hidden", "true");
+  wrap.appendChild(img);
+  if(locked){
+    var mask = el("div","recap-lockmask"); mask.id = "recapLockMask";
+    var badge = el("div","recap-lockbadge");
+    badge.innerHTML = svgIcon("lock") + '<b>목표 달성 후 잠금 해제</b><span>' + esc(recapLockBadgeSub(pr)) + '</span>';
+    mask.appendChild(badge);
+    wrap.appendChild(mask);
+  }
+  bx.appendChild(wrap);
   bx.appendChild(el("div","hintline", "인스타 스토리 · 카톡 공유용 세로 카드 (1080×1920)"));
   var act = el("div","recap-actions");
   var saveB = elHTML("button","btn primary", icoHtml("download", "이미지 저장")); saveB.type = "button"; saveB.id = "recapSaveBtn"; saveB.onclick = saveCycleRecapImage;
   var shareB = elHTML("button","btn", icoHtml("message", "공유하기")); shareB.type = "button"; shareB.id = "recapShareBtn"; shareB.onclick = shareCycleRecapImage;
-  var closeB = el("button","btn recap-close","닫기"); closeB.type = "button"; closeB.onclick = function(){ ov.remove(); };
-  act.appendChild(saveB); act.appendChild(shareB); act.appendChild(closeB); bx.appendChild(act);
+  if(locked){
+    act.appendChild(recapLockedActionBtn(saveB, rule.lockHint));
+    act.appendChild(recapLockedActionBtn(shareB, rule.lockHint));
+  } else {
+    act.appendChild(saveB);
+    act.appendChild(shareB);
+  }
+  var closeB = el("button","btn recap-close","닫기"); closeB.type = "button"; closeB.id = "recapCloseBtn"; closeB.onclick = function(){ ov.remove(); };
+  act.appendChild(closeB); bx.appendChild(act);
   ov.appendChild(bx);
   ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
   document.body.appendChild(ov);
 }
 function recapEntryButton(){
+  var pr = recapProgress();
+  var rule = pr.rule;
+  var unlocked = pr.effectiveUnlocked;
   var b = document.createElement("button");
   b.type = "button"; b.id = "recapCardBtn";
-  b.style.cssText = "width:100%;margin-top:12px;padding:14px 15px;border-radius:16px;border:1.5px solid rgba(96,165,250,.45);background:linear-gradient(135deg,rgba(96,165,250,.15) 0%,rgba(224,169,79,.07) 100%);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer";
-  b.innerHTML = '<div style="min-width:0;flex:1">'
-    + '<div style="font-size:13.5px;font-weight:900;color:var(--ink)">' + icoHtml("trophy", "6주 · 인바디 변화 카드") + '</div>'
-    + '<div style="font-size:11.5px;color:var(--dim);margin-top:3px">1주차 대비 기록 변화를 한 장으로 저장 · 공유</div>'
-    + '</div>'
-    + '<span style="flex-shrink:0;padding:6px 11px;border-radius:99px;background:rgba(96,165,250,.20);border:1px solid rgba(96,165,250,.48);font-size:11.5px;font-weight:900;color:#60A5FA">보기 ›</span>';
+  b.className = "recap-entry " + (unlocked ? "unlocked" : "locked");
+  b.setAttribute("data-state", unlocked ? "unlocked" : "locked");
+  b.setAttribute("data-rule", rule.key);
+  var sub = unlocked ? "리포트 카드 잠금 해제! 지금 확인·저장하십시오" : recapEntryProgressText(pr);
+  var pill = unlocked ? "열기 ›" : "미리보기 ›";
+  var ico = unlocked ? "trophy" : "lock";
+  var html = '<div class="recap-entry-main">'
+    + '<div class="recap-entry-t">' + icoHtml(ico, rule.title) + '</div>'
+    + '<div class="recap-entry-s">' + esc(sub) + '</div>';
+  if(unlocked){
+    if(pr.admin && !pr.unlocked) html += '<div class="recap-entry-admin">관리자 해금 미리보기 중</div>';
+  } else {
+    html += recapBarHtml(pr.pct);
+  }
+  html += '</div><span class="recap-entry-pill">' + pill + '</span>';
+  b.innerHTML = html;
   b.onclick = openCycleRecapModal;
   return b;
 }
+window.cycleRecapData = cycleRecapData;
+window.recapProgress = recapProgress;
+window.recapRule = recapRule;
 function renderMotivF45(box){
   var total = f45Total();
   var goal = f45WeeklyGoal();
@@ -13892,8 +14130,9 @@ function dayDoneFx(){
   }
   var recapB = $("dfxRecap");
   if(recapB){
-    var showRecap = !!(S.cyc && Number(S.cyc.week) >= cycleWeeks());
-    recapB.style.display = showRecap ? "" : "none";
+    var rpr = recapProgress();
+    recapB.innerHTML = icoHtml("trophy", rpr.rule.title);
+    recapB.style.display = rpr.effectiveUnlocked ? "" : "none";
   }
   d.classList.add("on");
   d.setAttribute("aria-hidden","false");
@@ -14434,6 +14673,11 @@ function renderOnboard(){
       ggrid.appendChild(gb);
     });
     goalCard.appendChild(ggrid);
+    if(gcurOnb <= 2){
+      var onbGw = elHTML("div","f45goal-warn", icoHtml("alert", "주 " + gcurOnb + "회(4주 " + (gcurOnb * 4) + "회)는 4주 변화 카드 해금 기준(12회)보다 적습니다. 주 3회 이상을 권장합니다."));
+      onbGw.id = "onbF45GoalWarn";
+      goalCard.appendChild(onbGw);
+    }
     goalCard.appendChild(el("div","onb-f45sum","지금 주 " + gcurOnb + "회 목표 · F45는 보통 주 3~5회를 권장합니다. 목표를 채우면 주간 스탬프 진행 바가 가득 찹니다."));
     wrap.appendChild(goalCard);
 
@@ -18030,6 +18274,11 @@ function renderSettings(){
       })(gn);
     }
     gcard.appendChild(ggrid);
+    if(gcur <= 2){
+      var setGw = elHTML("div","f45goal-warn", icoHtml("alert", "주 " + gcur + "회(4주 " + (gcur * 4) + "회)는 4주 변화 카드 해금 기준(12회)보다 적습니다. 주 3회 이상을 권장합니다."));
+      setGw.id = "f45GoalWarn";
+      gcard.appendChild(setGw);
+    }
     gcard.appendChild(el("div","f45goal-cap", "지금 주 " + gcur + "회 목표 · 이번 주 " + f45WeekCount(todayIso()) + "회 출석 · 누적 " + f45Total() + "회"));
     box.appendChild(gcard);
     box.appendChild(el("div","hintline", "F45는 보통 주 3~5회를 권장합니다. 목표를 채우면 주간 스탬프 진행 바가 가득 찹니다."));
