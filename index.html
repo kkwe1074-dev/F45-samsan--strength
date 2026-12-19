@@ -979,6 +979,27 @@ html[data-theme="light"] .onb-hof{border-color:rgba(154,91,19,.35);background:rg
 html[data-theme="light"] .onb-hof-t{color:#9A5B13}
 .onb-hof-d{font-size:11.5px;color:var(--dim);line-height:1.6;margin-bottom:2px;word-break:keep-all}
 .onb-quick{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;padding:13px 12px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-family:var(--sans);font-size:13px;font-weight:900;cursor:pointer}
+/* onboarding · F45 클래스 선택 카드 · HYROX 업데이트 예정 카드 · F45 맞춤 설정 */
+.onb-f45btn{width:100%;margin-top:9px;display:flex;align-items:center;gap:11px;padding:14px 14px;border-radius:14px;border:1px solid rgba(96,165,250,.55);background:linear-gradient(135deg,#00205B 0%,#1D4ED8 48%,#E31837 100%);color:#fff;font-family:var(--sans);text-align:left;cursor:pointer;box-shadow:0 8px 18px -12px rgba(29,78,216,.7)}
+.onb-f45-l{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.onb-f45-t{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:900;letter-spacing:-.3px;color:#fff}
+.onb-f45-t .f45mi{height:17px}
+.onb-f45btn small{font-size:11px;font-weight:700;color:rgba(255,255,255,.86);letter-spacing:-.2px}
+.onb-f45-chk{flex:0 0 auto;width:24px;height:24px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);display:inline-flex;align-items:center;justify-content:center;color:transparent}
+.onb-f45-chk .ico-svg{width:14px;height:14px}
+.onb-f45btn.on{border-color:#93C5FD;box-shadow:0 0 0 1.5px #93C5FD inset,0 8px 18px -12px rgba(29,78,216,.7)}
+.onb-f45btn.on .onb-f45-chk{background:#fff;border-color:#fff;color:#1D4ED8}
+html[data-theme="light"] .onb-f45btn{border-color:rgba(29,78,216,.55);background:linear-gradient(135deg,#1E3A8A 0%,#1D4ED8 48%,#E31837 100%)}
+html[data-theme="light"] .onb-f45btn.on{border-color:#1E40AF;box-shadow:0 0 0 1.5px #1E40AF inset}
+.onb-soonbtn{width:100%;margin-top:9px;display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:14px;border:1px dashed rgba(255,230,0,.5);background:linear-gradient(160deg,#09090B 0%,#15151A 100%);color:#FFE600;font-family:var(--sans);text-align:left;cursor:pointer;opacity:.94}
+.onb-soonbtn .onb-f45-t{font-size:15px;letter-spacing:-.2px;color:#FFE600}
+.onb-soonbtn small{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.72);letter-spacing:-.2px}
+.onb-soon-pill{flex:0 0 auto;padding:4px 9px;border-radius:99px;border:1px dashed rgba(255,230,0,.6);background:rgba(255,230,0,.08);color:#FFE600;font-size:10px;font-weight:900;letter-spacing:-.1px;white-space:nowrap}
+.onb-f45goal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.onb-f45goal button{padding:13px 0;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-family:var(--sans);font-size:13.5px;font-weight:900;cursor:pointer}
+.onb-f45goal button.on{border-color:var(--f45-blue);background:var(--f45-blue-soft);color:#93C5FD;box-shadow:0 0 0 1px var(--f45-blue) inset}
+html[data-theme="light"] .onb-f45goal button.on{color:#1D4ED8}
+.onb-f45sum{margin-top:10px;font-size:12px;font-weight:800;color:var(--dim);line-height:1.5}
 .unitpick{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;margin-left:8px;vertical-align:middle}
 .unitpick button{padding:9px 16px;border-radius:8px;font-size:12px;font-weight:900;color:var(--dim)}
 .unitpick button.on{background:var(--accent);color:#fff}
@@ -1716,6 +1737,159 @@ div.empty:not(.cal-day)::before{content:"✦";display:block;font-size:15px;color
   .qchip,.back,.msx,.fxclose,.gear,.tb-bar,#authGate .agbtn{transition:none}
 }
 
+/* ================= F45 클래스 모드 ================= */
+:root{
+  --f45-navy:#00205B; --f45-blue:#1D4ED8; --f45-red:#E31837; --f45-rose:#F43F5E;
+  --f45-blue-soft:rgba(29,78,216,.17); --f45-red-soft:rgba(227,24,55,.15);
+  --f45-blue-line:rgba(96,165,250,.45); --f45-red-line:rgba(244,63,94,.48);
+}
+html[data-theme="light"]{
+  --f45-blue-soft:rgba(29,78,216,.10); --f45-red-soft:rgba(227,24,55,.09);
+}
+.brandtx b.btx.mode-f45{background:linear-gradient(115deg,#FFFFFF 0%,#60A5FA 45%,#F43F5E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(244,63,94,.36))}
+html[data-theme="light"] .brandtx b.btx.mode-f45{background:linear-gradient(115deg,#00205B 0%,#1D4ED8 55%,#E31837 100%);-webkit-background-clip:text;background-clip:text;filter:none}
+#f45Main{margin-top:4px}
+.f45-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 15px 14px;margin-top:12px;overflow:hidden}
+.f45-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--f45-blue),var(--f45-red));opacity:.9}
+.f45-hero{background:linear-gradient(145deg,rgba(0,32,91,.55) 0%,rgba(23,26,30,.92) 52%,rgba(227,24,55,.22) 100%);border-color:rgba(96,165,250,.35)}
+html[data-theme="light"] .f45-hero{background:linear-gradient(145deg,#DDE7FB 0%,var(--card) 55%,#FBE1E6 100%);border-color:rgba(29,78,216,.30)}
+.f45-kick{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9.5px;font-weight:900;letter-spacing:1.8px;color:var(--dim2)}
+.f45-kick .ph{padding:3px 8px;border-radius:99px;border:1px solid var(--f45-blue-line);background:var(--f45-blue-soft);color:#93C5FD;font-size:9.5px;letter-spacing:.4px;white-space:nowrap}
+html[data-theme="light"] .f45-kick .ph{color:#1D4ED8}
+.f45-title-row{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.f45-class{font-size:24px;font-weight:900;letter-spacing:-.7px;line-height:1.1;color:var(--ink);min-width:0}
+.f45-fmt{font-size:10.5px;font-weight:900;letter-spacing:.3px;padding:4px 9px;border-radius:99px;white-space:nowrap;flex:0 0 auto}
+.f45-fmt.cardio{color:#FDA4AF;background:var(--f45-red-soft);border:1px solid var(--f45-red-line)}
+.f45-fmt.strength,.f45-fmt.resistance{color:#93C5FD;background:var(--f45-blue-soft);border:1px solid var(--f45-blue-line)}
+.f45-fmt.hybrid{color:var(--warn);background:var(--warn-soft);border:1px solid rgba(216,164,94,.45)}
+html[data-theme="light"] .f45-fmt.cardio{color:#BE123C}
+html[data-theme="light"] .f45-fmt.strength,html[data-theme="light"] .f45-fmt.resistance{color:#1D4ED8}
+.f45-sub{font-size:11.5px;font-weight:700;color:var(--dim);margin-top:5px;line-height:1.45;word-break:keep-all}
+.f45-check{width:100%;margin-top:12px;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid transparent;background:linear-gradient(120deg,var(--f45-blue) 0%,var(--f45-navy) 55%,var(--f45-red) 100%);color:#fff;font-family:var(--sans);font-size:14.5px;font-weight:900;letter-spacing:-.2px;display:flex;align-items:center;justify-content:center;gap:8px}
+.f45-check:active{transform:scale(.985)}
+.f45-check.on{background:var(--done-soft);border-color:rgba(76,175,140,.5);color:var(--done);box-shadow:none}
+.f45-link{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-family:var(--sans);font-size:10.5px;font-weight:800;white-space:nowrap;margin-left:auto}
+.f45-sec-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.f45-sec-h b{font-size:13.5px;font-weight:900;letter-spacing:-.3px;color:var(--ink)}
+.f45-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.f45-day{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.f45-day .dw{font-size:10px;font-weight:800;color:var(--dim2)}
+.f45-day .st{width:100%;max-width:42px;aspect-ratio:1/1;border-radius:50%;border:1.5px dashed var(--line);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--dim2);font-weight:900}
+.f45-day.on .st{border:1.5px solid var(--f45-red);background:var(--f45-red-soft);color:#FB7185}
+html[data-theme="light"] .f45-day.on .st{color:#BE123C}
+.f45-day.today .dw{color:var(--ink)}
+.f45-day.today .st{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--f45-blue)}
+.f45-prog{height:7px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:11px}
+.f45-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--f45-blue),var(--f45-rose));transition:width .3s ease}
+.f45-progtx{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:var(--dim);margin-top:6px}
+.f45-progtx b{color:var(--ink)}
+.f45-total{display:flex;align-items:center;gap:10px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.f45-total .num{font-family:"Barlow Condensed",var(--sans);font-size:34px;font-weight:800;line-height:.9;letter-spacing:.5px;color:#FB7185}
+html[data-theme="light"] .f45-total .num{color:#BE123C}
+.f45-total .lbl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.f45-total .lbl b{font-size:12px;font-weight:900;color:var(--ink)}
+.f45-total .lbl span{font-size:10.5px;font-weight:700;color:var(--dim2)}
+.f45-badges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:11px}
+.f45-badge{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 3px;border-radius:11px;border:1px solid var(--line);background:var(--card2);min-width:0;text-align:center}
+.f45-badge .ic{font-size:16px;line-height:1.1;filter:grayscale(1);opacity:.45}
+.f45-badge b{font-size:10.5px;font-weight:900;color:var(--dim2);white-space:nowrap}
+.f45-badge span:not(.ic){font-size:9px;font-weight:700;color:var(--dim2);white-space:nowrap}
+.f45-badge.on{border-color:var(--f45-red-line);background:var(--f45-red-soft)}
+.f45-badge.on .ic{filter:none;opacity:1}
+.f45-badge.on b{color:var(--ink)}
+.f45-badge.on span:not(.ic){color:#FB7185}
+html[data-theme="light"] .f45-badge.on span:not(.ic){color:#BE123C}
+.f45-ib-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.f45-ib{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f45-ib label{font-size:10px;font-weight:800;color:var(--dim2);letter-spacing:.2px;display:flex;justify-content:space-between;gap:4px;align-items:baseline}
+.f45-ib label em{font-style:normal;font-weight:700;color:var(--dim2);opacity:.8}
+.f45-ib input{width:100%;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-size:16px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.f45-ib input:focus{outline:none;border-color:var(--f45-blue)}
+.f45-ib input::placeholder{color:var(--dim2);font-weight:700;font-size:12px}
+.f45-ib-save{width:100%;margin-top:10px;height:42px;border-radius:12px;border:1px solid var(--f45-blue-line);background:var(--f45-blue-soft);color:#93C5FD;font-family:var(--sans);font-size:13px;font-weight:900}
+html[data-theme="light"] .f45-ib-save{color:#1D4ED8}
+.f45-ib-save:active{transform:scale(.985)}
+.f45-ib-delta{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.f45-dp{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-size:10.5px;font-weight:800;color:var(--dim);white-space:nowrap}
+.f45-dp b{color:#FB7185}
+html[data-theme="light"] .f45-dp b{color:#BE123C}
+.f45-ib-note{font-size:10.5px;font-weight:700;color:var(--dim2);margin-top:8px;line-height:1.5;word-break:keep-all}
+.f45-ib-note b{color:var(--dim);font-weight:800}
+.cal-day.f45hit{background:var(--f45-red-soft);border-color:var(--f45-red-line)}
+.cal-day.f45hit .cal-tags{color:#FB7185}
+html[data-theme="light"] .cal-day.f45hit .cal-tags{color:#BE123C}
+.f45g-top{display:flex;gap:8px;margin-bottom:4px}
+.f45g-kpi{flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 10px}
+.f45g-kpi b{display:block;font-family:"Barlow Condensed",var(--sans);font-size:28px;font-weight:800;line-height:1;color:var(--ink);white-space:nowrap}
+.f45g-kpi b em{font-style:normal;font-size:11px;font-family:var(--sans);font-weight:800;color:var(--dim2);margin-left:2px}
+.f45g-kpi span{display:block;font-size:10px;font-weight:800;color:var(--dim2);margin-top:4px;white-space:nowrap}
+.f45g-ttl{font-size:11px;font-weight:900;letter-spacing:1.6px;color:var(--dim);margin:18px 4px 8px;text-transform:uppercase}
+.f45g-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+.f45g-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11.5px;flex-wrap:wrap}
+.f45g-row:last-child{border-bottom:none}
+.f45g-row .d{font-weight:900;color:var(--ink);min-width:46px}
+.f45g-row .v{font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;min-width:0}
+.f45g-row .dl{margin-left:auto;font-weight:900;font-size:10.5px;color:var(--dim2);white-space:nowrap}
+.f45g-svg{width:100%;height:auto;display:block;margin-top:2px}
+.f45goal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+.f45goal-btn{padding:12px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-family:var(--sans);font-size:13px;font-weight:900}
+.f45goal-btn.on{border-color:var(--f45-blue);background:var(--f45-blue-soft);color:#93C5FD;box-shadow:0 0 0 1px var(--f45-blue) inset}
+html[data-theme="light"] .f45goal-btn.on{color:#1D4ED8}
+.f45goal-cap{margin-top:10px;font-size:11.5px;font-weight:800;color:var(--dim)}
+.f45s-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px}
+.f45s-top b{font-family:"Barlow Condensed",var(--sans);font-size:22px;font-weight:800;letter-spacing:.4px;color:#93C5FD}
+html[data-theme="light"] .f45s-top b{color:#1D4ED8}
+.f45s-editbtn{padding:6px 12px;border-radius:99px;border:1px solid var(--f45-red-line);background:var(--f45-red-soft);color:#FB7185;font-family:var(--sans);font-size:11.5px;font-weight:900}
+.f45s-row{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.f45s-row:last-child{border-bottom:none}
+.f45s-row b{font-weight:900;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f45s-row.today .f45s-day{color:var(--ink);border-color:var(--f45-blue);background:var(--f45-blue-soft)}
+.f45s-day{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.f45s-rest{font-size:11.5px;font-weight:700;color:var(--dim2)}
+.f45s-phrow{display:flex;align-items:center;gap:8px;padding:4px 0 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.f45s-phrow span{font-size:12px;font-weight:800;color:var(--dim)}
+.f45s-phrow input{flex:1 1 auto;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;font-weight:800;color:var(--ink);text-align:center}
+.f45s-erow{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
+.f45s-erow:last-of-type{border-bottom:none}
+.f45s-erow select{flex:0 0 88px;min-width:0;background-color:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 16px 9px 4px;font-size:12px;font-weight:800;color:var(--ink);text-align:center;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 10px) 16px,calc(100% - 6px) 16px;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
+.f45s-erow input{flex:1 1 auto;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 8px;font-size:13px;font-weight:800;color:var(--ink)}
+.f45s-erow select:focus,.f45s-erow input:focus,.f45s-phrow input:focus{outline:none;border-color:var(--f45-blue)}
+.modepick button.mf45{border-color:rgba(96,165,250,.55);background:linear-gradient(135deg,#00205B 0%,#1D4ED8 48%,#E31837 100%);box-shadow:0 6px 16px -10px rgba(29,78,216,.65)}
+.modepick button.mf45 b{color:#FFFFFF}
+.modepick button.mf45 span,.modepick button.on.mf45 span{color:rgba(255,255,255,.86);opacity:1}
+.modepick button.mf45 .f45mi{height:16px}
+.modepick button.on.mf45{border-color:#93C5FD;background:linear-gradient(135deg,#00205B 0%,#1D4ED8 48%,#E31837 100%);box-shadow:0 0 0 1.5px #93C5FD inset,0 6px 16px -10px rgba(29,78,216,.65)}
+.modepick button.on.mf45 b{color:#FFFFFF}
+html[data-theme="light"] .modepick button.mf45{border-color:rgba(29,78,216,.55);background:linear-gradient(135deg,#1E3A8A 0%,#1D4ED8 48%,#E31837 100%)}
+html[data-theme="light"] .modepick button.on.mf45{border-color:#1E40AF;box-shadow:0 0 0 1.5px #1E40AF inset}
+/* 센터 운영 요일 · 휴무일 */
+.f45-hero.is-closed{background:linear-gradient(145deg,rgba(31,41,55,.75) 0%,rgba(23,26,30,.94) 55%,rgba(23,26,30,.9) 100%);border-color:var(--line)}
+html[data-theme="light"] .f45-hero.is-closed{background:linear-gradient(145deg,#E9E6DF 0%,var(--card) 60%,#EFECE6 100%)}
+.f45-class.f45-closed-title{font-size:20px;letter-spacing:-.5px}
+.f45-fmt.closed{color:var(--dim);background:var(--card2);border:1px solid var(--line)}
+.f45-closed-note{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:var(--card2);font-size:11.5px;font-weight:700;color:var(--dim);line-height:1.5;word-break:keep-all}
+.f45-day.closed .st{border-style:solid;border-color:var(--line);background:transparent;color:var(--dim2);font-size:11.5px}
+.f45-day.closed .dw{color:var(--dim2)}
+.f45-day.closed.today .st{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--dim2)}
+.f45-day.closed.on .st{border:1.5px solid var(--f45-red);background:var(--f45-red-soft);color:#FB7185}
+.cal-day.f45closed{background:rgba(154,154,158,.08);border-style:dashed;border-color:var(--line);color:var(--dim2)}
+.cal-day.f45closed .cal-tags{color:var(--dim2)}
+.f45ops-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.f45ops-day{padding:11px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-family:var(--sans);font-size:12.5px;font-weight:900}
+.f45ops-day.on{border-color:var(--f45-blue);background:var(--f45-blue-soft);color:#93C5FD;box-shadow:0 0 0 1px var(--f45-blue) inset}
+html[data-theme="light"] .f45ops-day.on{color:#1D4ED8}
+.f45ops-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.f45ops-row:last-of-type{border-bottom:none}
+.f45ops-row .lbl{flex:1 1 auto;min-width:0;font-weight:800;color:var(--ink)}
+.f45ops-del{flex:0 0 auto;padding:5px 10px;border-radius:8px;border:1px solid var(--f45-red-line);background:var(--f45-red-soft);color:#FB7185;font-family:var(--sans);font-size:11px;font-weight:900}
+.f45ops-del:active{transform:scale(.97)}
+.f45ops-fixed{flex:0 0 auto;padding:4px 8px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-family:var(--sans);font-size:10px;font-weight:900;white-space:nowrap}
+.f45ops-addrow{display:flex;align-items:center;gap:6px;margin-top:10px}
+.f45ops-addrow select{flex:1 1 0;min-width:0;background-color:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 14px 9px 6px;font-size:12px;font-weight:800;color:var(--ink);text-align:center;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 10px) 16px,calc(100% - 6px) 16px;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
+.f45ops-addrow input[type=date]{flex:1 1 auto;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 8px;font-size:12.5px;font-weight:800;color:var(--ink);text-align:center}
+.f45ops-add{flex:0 0 auto;padding:9px 13px;border-radius:9px;border:1px solid var(--f45-blue-line);background:var(--f45-blue-soft);color:#93C5FD;font-family:var(--sans);font-size:12px;font-weight:900}
+html[data-theme="light"] .f45ops-add{color:#1D4ED8}
+@media (max-width:359px){ .f45-class{font-size:21px} .f45g-kpi b{font-size:24px} }
 .f45mi{height:15px;width:auto;display:inline-block;vertical-align:middle}
 html[data-theme="light"] .f45mi-w{display:none}
 html:not([data-theme="light"]) .f45mi-b{display:none}
@@ -1738,21 +1912,30 @@ html:not([data-theme="light"]) .f45mi-b{display:none}
 .ico-inline>span{min-width:0}
 .ico-line .ico-svg{vertical-align:0}
 .empty-state .es-ico .ico-svg{width:24px;height:24px;vertical-align:middle}
+.f45-badge .ic{display:flex;align-items:center;justify-content:center;height:22px}
+.f45-badge .ic .ico-svg{width:20px;height:20px;vertical-align:middle}
+.f45-badge.on .ic{color:#FB7185}
+html[data-theme="light"] .f45-badge.on .ic{color:#BE123C}
 .tb-bar-ico{display:inline-flex;align-items:center;color:#fb7185}
 .tb-bar-ico .ico-svg{width:16px;height:16px;vertical-align:0}
-.cal-detail-hd .ico-svg,.hintline .ico-svg,.tb-csub .ico-svg,.modal-d .ico-svg{vertical-align:-.18em}
+.cal-detail-hd .ico-svg,.hintline .ico-svg,.tb-csub .ico-svg,.modal-d .ico-svg,.f45-kick .ico-svg{vertical-align:-.18em}
+.f45-day .st .ico-svg{width:17px;height:17px;vertical-align:middle}
 .cal-tags .ico-svg{width:11px;height:11px;vertical-align:-.14em}
 .side-act i .ico-svg{width:17px;height:17px;vertical-align:middle}
 .notice-hero-ico .ico-svg{width:18px;height:18px;vertical-align:middle}
+.f45-check span{display:inline-flex;align-items:center;gap:7px}
+.f45-check .ico-svg{width:18px;height:18px;vertical-align:0}
 .tb-btn .ico-svg{width:1em;height:1em;vertical-align:-.14em}
 .prban-ico .ico-svg{width:20px;height:20px;vertical-align:middle}
 .prban-clap .ico-svg{width:1em;height:1em;vertical-align:-.15em}
 .tb-tab .ico-svg{width:1.05em;height:1.05em;vertical-align:-.16em}
-.settitle .ico-svg,.modal-t .ico-svg,.tb-ctitle .ico-svg{width:1.15em;height:1.15em;vertical-align:-.2em}
+.settitle .ico-svg,.modal-t .ico-svg,.tb-ctitle .ico-svg,.f45g-ttl .ico-svg{width:1.15em;height:1.15em;vertical-align:-.2em}
 .setmenu-l b .ico-svg{width:26px;height:26px;padding:5px;border-radius:8px;background:var(--sig-soft,rgba(224,169,79,.13));border:1px solid var(--sig-line,rgba(224,169,79,.28));color:var(--sig,#E0A94F);flex-shrink:0;vertical-align:middle;box-sizing:border-box}
 .ico-tone{color:inherit}
 
 /* ================= 5×5 STRENGTH · BASIC · F45 · HYROX 시그니처 마감 ================= */
+html[data-mode="f45"]{
+html[data-theme="light"][data-mode="f45"]{
 html[data-mode="strength"]{
   --sig:#E0A94F; --sig-hi:#FDE68A; --sig-lo:#C9822B;
   --sig-soft:rgba(224,169,79,.12); --sig-soft2:rgba(224,169,79,.22);
@@ -1936,14 +2119,6 @@ html[data-theme="light"][data-mode="strength"] .cycbar.compact .cq-tag.tst, html
 @keyframes manAttn{ 0%,100%{ box-shadow:0 0 0 0 var(--sig-soft2, var(--warn-soft)); } 50%{ box-shadow:0 0 0 4px var(--sig-soft2, var(--warn-soft)); } }
 
 
-/* ---------- F45 클래스 · 업데이트 예정 카드 ---------- */
-.modepick button.mf45soon{border-style:dashed;border-color:rgba(96,165,250,.55);background:linear-gradient(140deg,rgba(29,78,216,.12) 0%,rgba(227,24,55,.12) 100%);opacity:.96}
-.modepick button.mf45soon b{color:#60A5FA;display:inline-flex;align-items:center;gap:6px}
-.modepick button.mf45soon span{color:rgba(147,197,253,.82)}
-html[data-theme="light"] .modepick button.mf45soon{border-color:rgba(29,78,216,.5);background:linear-gradient(140deg,rgba(29,78,216,.09) 0%,rgba(227,24,55,.08) 100%)}
-html[data-theme="light"] .modepick button.mf45soon b{color:#1D4ED8}
-html[data-theme="light"] .modepick button.mf45soon span{color:#9A3B52}
-
 /* ---------- HYROX · 업데이트 예정 카드 (HYROX 시그니처 네온 옐로우) ---------- */
 .modepick button.mhyxsoon{border-style:dashed;border-color:rgba(255,230,0,.45);background:linear-gradient(160deg,#09090B 0%,#15151A 100%);opacity:.96}
 .modepick button.mhyxsoon b{color:#FFE600;display:inline-flex;align-items:center;gap:5px;letter-spacing:.2px}
@@ -1952,6 +2127,86 @@ html[data-theme="light"] .modepick button.mf45soon span{color:#9A3B52}
 html[data-theme="light"] .modepick button.mhyxsoon{border-color:rgba(255,230,0,.5);background:linear-gradient(160deg,#09090B 0%,#15151A 100%)}
 html[data-theme="light"] .modepick button.mhyxsoon b{color:#FFE600}
 html[data-theme="light"] .modepick button.mhyxsoon span{color:rgba(255,230,0,.82)}
+/* F45 프로그램 훈련 관점 브리핑: 제목 옆 ? 버튼 & 모달 */
+.f45-titlebtn{
+  position:relative;
+  display:inline-flex; align-items:center; gap:7px; min-width:0; max-width:100%; margin:0; padding:2px 2px 2px 0;
+  border:0; background:none; color:inherit; font-family:var(--sans); text-align:left; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; border-radius:10px;
+}
+.f45-titlebtn::after{ content:""; position:absolute; inset:-9px -8px; border-radius:12px; }
+.f45-titlebtn:active{ transform:scale(.985); }
+.f45-titlebtn .f45-class{ pointer-events:none; }
+.f45-q{
+  flex:0 0 auto; width:22px; height:22px; min-width:22px; border-radius:50%; padding:0;
+  border:1px solid var(--f45-blue-line); background:var(--f45-blue-soft); color:#93C5FD;
+  font-family:var(--sans); font-size:12px; font-weight:900; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition:transform .12s ease, background .15s ease, border-color .15s ease;
+}
+html[data-theme="light"] .f45-q{ color:#1D4ED8; }
+.f45-titlebtn:active .f45-q{ transform:scale(.92); background:var(--f45-red-soft); border-color:var(--f45-red-line); }
+.f45c-box{
+  width:100%; max-width:360px; max-height:92dvh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain; background:var(--card); border:1px solid var(--f45-blue-line);
+  border-radius:20px; padding:13px 15px 12px; box-shadow:0 20px 50px rgba(0,0,0,.55);
+  background-image:linear-gradient(180deg, rgba(29,78,216,.12) 0%, rgba(227,24,55,0) 38%, rgba(227,24,55,.07) 100%);
+}
+html[data-theme="light"] .f45c-box{ border-color:rgba(29,78,216,.35); }
+.f45c-kick{
+  display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:99px;
+  font-size:9.5px; font-weight:900; letter-spacing:1.2px; color:#93C5FD;
+  background:var(--f45-blue-soft); border:1px solid var(--f45-blue-line);
+}
+.f45c-kick .ico-svg{ width:12px; height:12px; vertical-align:0; }
+html[data-theme="light"] .f45c-kick{ color:#1D4ED8; }
+.f45c-t{ font-size:19px; font-weight:900; letter-spacing:-.4px; line-height:1.18; color:var(--ink); margin-top:7px; word-break:keep-all; }
+.f45c-note{
+  display:flex; align-items:center; gap:5px; margin-top:4px;
+  font-size:11.2px; font-weight:800; letter-spacing:-.1px; color:#93C5FD; line-height:1.38; word-break:keep-all;
+}
+.f45c-note .ico-svg{ width:12px; height:12px; flex:0 0 auto; color:#F43F5E; }
+html[data-theme="light"] .f45c-note{ color:#1D4ED8; }
+html[data-theme="light"] .f45c-note .ico-svg{ color:#E31837; }
+.f45c-sub{ font-size:10.5px; font-weight:800; color:var(--dim2); margin-top:4px; word-break:keep-all; }
+.f45c-list{ margin-top:7px; }
+.f45c-pt{ padding-top:7px; margin-top:7px; border-top:1px solid var(--line); }
+.f45c-pt:first-child{ padding-top:0; margin-top:0; border-top:0; }
+.f45c-pt-h{ display:flex; align-items:center; gap:6px; }
+.f45c-num{
+  font-family:"Barlow Condensed","Helvetica Neue",Arial,var(--sans);
+  font-size:14px; font-weight:800; letter-spacing:.06em; line-height:1; color:#93C5FD; min-width:19px;
+}
+html[data-theme="light"] .f45c-num{ color:#1D4ED8; }
+.f45c-ic{
+  display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; border-radius:7px;
+  background:var(--f45-blue-soft); border:1px solid var(--f45-blue-line); color:#93C5FD; flex:0 0 auto;
+}
+.f45c-ic .ico-svg{ width:12px; height:12px; vertical-align:0; }
+html[data-theme="light"] .f45c-ic{ color:#1D4ED8; }
+.f45c-lb{ font-size:12.2px; font-weight:900; letter-spacing:-.2px; color:var(--ink); }
+.f45c-d{ font-size:11.6px; font-weight:600; color:var(--dim); line-height:1.44; white-space:pre-line; margin-top:3px; word-break:keep-all; }
+.f45c-call{
+  display:flex; flex-direction:column; gap:5px; margin-top:9px; padding:9px 11px;
+  border-radius:13px; border:2px solid #F43F5E;
+  background:linear-gradient(120deg, rgba(29,78,216,.26) 0%, rgba(227,24,55,.24) 100%);
+  box-shadow:0 0 0 3px rgba(244,63,94,.14), 0 10px 22px -14px rgba(227,24,55,.65);
+}
+.f45c-call-h{
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:12.5px; font-weight:900; letter-spacing:-.2px; color:#FDA4AF;
+}
+.f45c-call-h .ico-svg{ width:14px; height:14px; flex:0 0 auto; color:#FB7185; }
+html[data-theme="light"] .f45c-call{ background:linear-gradient(120deg, rgba(29,78,216,.14) 0%, rgba(227,24,55,.14) 100%); }
+html[data-theme="light"] .f45c-call-h{ color:#BE123C; }
+html[data-theme="light"] .f45c-call-h .ico-svg{ color:#BE123C; }
+.f45c-call-tx{ font-size:11.6px; font-weight:800; letter-spacing:-.2px; line-height:1.42; color:var(--ink); word-break:keep-all; white-space:pre-line; }
+.f45c-close{
+  width:100%; height:42px; margin-top:10px; border-radius:12px; border:0;
+  background:linear-gradient(120deg,var(--f45-blue) 0%,var(--f45-navy) 55%,var(--f45-red) 100%);
+  color:#fff; font-family:var(--sans); font-size:13.5px; font-weight:900; letter-spacing:-.1px;
+}
+.f45c-close:active{ transform:translateY(1px); }
 
 /* ---------- 이코치 1:1 피드백 배너 · 명예의 전당 · 6주 완주 카드 ---------- */
 .coach-fb-banner{width:100%;margin:8px 0 0;padding:13px 13px 12px;border-radius:16px;border:1.5px solid rgba(224,169,79,.68);background:linear-gradient(135deg,rgba(224,169,79,.22) 0%,rgba(224,169,79,.07) 55%,rgba(224,54,74,.10) 100%);color:var(--ink);display:flex;align-items:center;gap:10px;text-align:left;box-shadow:0 8px 22px rgba(0,0,0,.16);cursor:pointer}
@@ -2642,6 +2897,32 @@ window.F45Team = {
     });
     this._invalidatePresenceCache();
   },
+  /* 월간 F45 출석 일수(YYYY-MM)를 strength_presence 문서에 함께 보관 */
+  syncF45Month: async function(ym, count, userName){
+    const email = this._email();
+    if (!email || !ym) return;
+    const key = "f45month_" + email.replace(/[^a-z0-9]/g, "_");
+    if (email === ADMIN) {
+      try { await deleteDoc(doc(db, "strength_presence", key)); } catch(_) {}
+      this._invalidatePresenceCache();
+      return;
+    }
+    const nm = String(userName || "").trim();
+    const cnt = Math.max(0, Math.round(Number(count) || 0));
+    const sig = JSON.stringify({ y: ym, c: cnt, n: nm });
+    if (window._lastF45MonthSyncSig === sig) return;
+    window._lastF45MonthSyncSig = sig;
+    await setDoc(doc(db, "strength_presence", key), {
+      kind: "f45month",
+      email: email,
+      name: nm,
+      month: ym,
+      count: cnt,
+      updatedAt: Date.now()
+    });
+    this._invalidatePresenceCache();
+    return true;
+  },
   _parsePresenceSnap: function(snap, dIso){
     const rows = [];
     const me = this._email();
@@ -3215,48 +3496,64 @@ window.F45Team = {
       let profName = String(a.name || "").trim();
       if (p) {
         if (p.name && !profName) profName = String(p.name).trim();
-        mode = (p.mode === "beginner") ? "beginner" : "strength";
-        cycleNum = Number(p.cycleNum || 1);
-        startIso = String(p.startIso || "");
-        if (startIso) {
-          const sMs = new Date(startIso + "T00:00:00").getTime();
-          week = Math.max(1, Math.min(6, Math.floor((tMs - sMs) / (7 * 86400000)) + 1));
+        mode = (p.mode === "beginner") ? "beginner" : (p.mode === "f45" ? "f45" : "strength");
+        if (mode === "f45") {
+          sessions = Number(p.sessions || 0);
+          lastDone = String(p.lastDone || "");
         } else {
-          week = Math.max(1, Math.min(6, Number(p.week || 1)));
-        }
-        sessions = Number(p.sessions || 0);
-        lastDone = String(p.lastDone || "");
-      } else if (raw) {
-        try {
-          const pr = raw.st55_profile ? JSON.parse(raw.st55_profile) : null;
-          if (pr && pr.name && !profName) profName = String(pr.name).trim();
-        } catch(_) {}
-        try {
-          const m = raw.st55_mode ? JSON.parse(raw.st55_mode) : "strength";
-          mode = (m === "beginner") ? "beginner" : "strength";
-        } catch(_) { mode = "strength"; }
-        try {
-          const cyc = raw.st55_cyc ? JSON.parse(raw.st55_cyc) : null;
-          if (cyc) {
-            cycleNum = Number(cyc.num || 1);
-            startIso = String(cyc.start || "");
-            if (startIso) {
-              const sMs = new Date(startIso + "T00:00:00").getTime();
-              const diffW = Math.floor((tMs - sMs) / (7 * 86400000)) + 1;
-              week = Math.max(1, Math.min(6, diffW));
-            } else {
-              week = Math.max(1, Math.min(6, Number(cyc.week || 1)));
-            }
+          cycleNum = Number(p.cycleNum || 1);
+          startIso = String(p.startIso || "");
+          if (startIso) {
+            const sMs = new Date(startIso + "T00:00:00").getTime();
+            week = Math.max(1, Math.min(6, Math.floor((tMs - sMs) / (7 * 86400000)) + 1));
           } else {
-            cycleNum = 1; week = 1;
+            week = Math.max(1, Math.min(6, Number(p.week || 1)));
           }
-        } catch(_) { cycleNum = 1; week = 1; }
+          sessions = Number(p.sessions || 0);
+          lastDone = String(p.lastDone || "");
+        }
+      } else if (raw) {
+        let rawProf = null;
         try {
-          const hist = raw.st55_hist ? JSON.parse(raw.st55_hist) : {};
-          const keys = Object.keys(hist || {}).filter(function(k){ return hist[k] && (hist[k].done || (hist[k].sets && hist[k].sets.length)); }).sort();
-          sessions = keys.length;
-          if (keys.length) lastDone = keys[keys.length - 1];
+          rawProf = raw.st55_profile ? JSON.parse(raw.st55_profile) : null;
+          if (rawProf && rawProf.name && !profName) profName = String(rawProf.name).trim();
         } catch(_) {}
+        if (rawProf && rawProf.mode === "f45") {
+          mode = "f45";
+          try {
+            const fa = raw.st55_f45att ? JSON.parse(raw.st55_f45att) : {};
+            const fks = Object.keys(fa || {}).filter(function(k){ return fa[k]; }).sort();
+            sessions = fks.length;
+            lastDone = fks.length ? fks[fks.length - 1] : "";
+          } catch(_) {}
+        } else {
+          try {
+            const m = raw.st55_mode ? JSON.parse(raw.st55_mode) : "strength";
+            mode = (m === "beginner") ? "beginner" : "strength";
+          } catch(_) { mode = "strength"; }
+          try {
+            const cyc = raw.st55_cyc ? JSON.parse(raw.st55_cyc) : null;
+            if (cyc) {
+              cycleNum = Number(cyc.num || 1);
+              startIso = String(cyc.start || "");
+              if (startIso) {
+                const sMs = new Date(startIso + "T00:00:00").getTime();
+                const diffW = Math.floor((tMs - sMs) / (7 * 86400000)) + 1;
+                week = Math.max(1, Math.min(6, diffW));
+              } else {
+                week = Math.max(1, Math.min(6, Number(cyc.week || 1)));
+              }
+            } else {
+              cycleNum = 1; week = 1;
+            }
+          } catch(_) { cycleNum = 1; week = 1; }
+          try {
+            const hist = raw.st55_hist ? JSON.parse(raw.st55_hist) : {};
+            const keys = Object.keys(hist || {}).filter(function(k){ return hist[k] && (hist[k].done || (hist[k].sets && hist[k].sets.length)); }).sort();
+            sessions = keys.length;
+            if (keys.length) lastDone = keys[keys.length - 1];
+          } catch(_) {}
+        }
       }
       rows.push({
         email: em,
@@ -3368,7 +3665,7 @@ window.F45Team = {
     try { presSnap = await this._getPresenceSnap(); } catch(_) {}
     try { tierSnap = await getDocs(collection(db, "strength_tiers")); } catch(_) {}
     try { userSnap = await getDocs(collection(db, "strength_userdata")); } catch(_) {}
-    const names = {}, f45 = {}, strength = {}, prefs = {}, finish = {};
+    const names = {}, f45 = {}, strength = {}, prefs = {}, finish = {}, monthCnt = {};
     const setNm = function(em, nm){
       if(!em || !nm) return;
       nm = String(nm).trim();
@@ -3384,6 +3681,11 @@ window.F45Team = {
       if(x.kind){
         if(x.kind === "hofpref"){
           prefs[em] = { mode: x.mode === "anon" ? "anon" : "nick", nickname: String(x.nickname || "").trim() };
+        }
+        if(x.kind === "f45month" && String(x.month || "") === ym){
+          setNm(em, x.name);
+          const c = Math.max(0, Math.round(Number(x.count) || 0));
+          monthCnt[em] = Math.max(monthCnt[em] || 0, c);
         }
         return;
       }
@@ -3483,6 +3785,10 @@ window.F45Team = {
           }
         }
       }catch(_){}
+    });
+    Object.keys(monthCnt).forEach(function(em){
+      if(!em || em === ADMIN) return;
+      f45[em] = monthCnt[em];
     });
     if(me){
       try{
@@ -3928,6 +4234,7 @@ rbtn && rbtn.addEventListener("click", function(){
   </button>
   <div id="notifyBanner" class="notify-banner" hidden></div>
   <div id="adminDash" style="display:none;margin-top:8px"></div>
+  <div id="f45Main" style="display:none"></div>
   <div id="todayProg"></div>
   <div id="lifts"></div>
   <div class="cycbar" id="cycBar"></div>
@@ -4107,11 +4414,12 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.90";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.0";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
   undo: P+"undoSnapshot", mig: P+"mig", lastSet: P+"lastSet", badges: P+"badges", rmhist: P+"rmhist", pull: P+"pull",
+  f45att: P+"f45att", f45inbody: P+"f45inbody", f45goal: P+"f45goal", f45sched: P+"f45sched", f45ops: P+"f45ops",
   log:  function(d){ return P+"log."+d; },
   note: function(d){ return P+"note."+d; }
 };
@@ -4575,7 +4883,7 @@ function openAdminCoachComposeModal(m){
   var bx = el("div","modal-box");
   bx.style.maxWidth = "380px";
   bx.appendChild(elHTML("div","mtitle", icoHtml("medal", name + "님에게 응원 · 쪽지")));
-  var stDesc = m.mode === "strength" ? (m.cycleNum + "사이클 " + m.week + "주차") : (m.mode === "beginner" ? "베이직 모드" : (m.mode ? "등록 회원" : "허용 명단 회원"));
+  var stDesc = m.mode === "strength" ? (m.cycleNum + "사이클 " + m.week + "주차") : (m.mode === "beginner" ? "베이직 모드" : (m.mode === "f45" ? "F45 클래스 모드" : (m.mode ? "등록 회원" : "허용 명단 회원")));
   bx.appendChild(el("div","mbody", stDesc + " · 회원이 앱을 열면 메인 상단 1:1 피드백 알림 배너로 바로 표시됩니다."));
   var stBox = el("div");
   stBox.id = "admCoachStatus";
@@ -4779,7 +5087,8 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 /* ---------- 상태 ---------- */
 var S = {
   onboarded:false, profile:null, bw:null, unit:"kg", theme:"system",
-  moves:{}, vars:{}, next:{}, cyc:null, tdur:0, restmode:"self", rmpct:70, begpct:100, lifts:null, ses:null, rmhist:{}
+  moves:{}, vars:{}, next:{}, cyc:null, tdur:0, restmode:"self", rmpct:70, begpct:100, lifts:null, ses:null, rmhist:{},
+  f45att:{}, f45inbody:[], f45goal:{ weekly:4, bw:null, smm:null, bf:null }, f45sched:null, f45ops:null,
 };
 var lifts = [], ses = { A:[], B:[] };
 function sesList(){ return ses.A || (ses.A = []); }
@@ -4800,7 +5109,265 @@ var pendingRestore = null;
 
 var LB = 2.20462;
 
-function isBeginner(){ return !S.profile || S.profile.mode !== "experienced"; }
+function isF45(){ return !!(S.profile && S.profile.mode === "f45"); }
+function isHyrox(){ return !!(S.profile && S.profile.mode === "hyrox"); }
+function isBeginner(){ return !S.profile || (S.profile.mode !== "experienced" && S.profile.mode !== "f45" && S.profile.mode !== "hyrox"); }
+
+/* ---------- F45 클래스 모드 데이터 ---------- */
+var F45_PHASE_DEFAULT = "Transition Phase";
+function f45PhaseLabel(ph){
+  var p = String(ph || F45_PHASE_DEFAULT || "").trim();
+  if(!p) return "F45 Phase";
+  return /^phase\b/i.test(p) ? p : ("Phase " + p);
+}
+var F45_FMT = {
+  cardio:     { label:"유산소",     en:"CARDIO" },
+  resistance: { label:"근력",       en:"RESISTANCE" },
+  strength:   { label:"근력",       en:"STRENGTH" },
+  hybrid:     { label:"하이브리드", en:"HYBRID" }
+};
+var F45_BADGES = [
+  { n:1,   ic:"flame",    name:"첫 출석", desc:"F45 시작!" },
+  { n:10,  ic:"dumbbell", name:"10회",    desc:"루틴 자리잡기" },
+  { n:45,  ic:"trophy",   name:"45회",    desc:"F45 마니아" },
+  { n:100, ic:"crown",    name:"100회",   desc:"센터 터줏대감" }
+];
+var F45_DOW_ORDER = [1,2,3,4,5,6,0];
+var f45Draft = null;
+function f45DefaultSched(){
+  return {
+    phase: F45_PHASE_DEFAULT,
+    days: {
+      1: { name:"Mont Blanc", fmt:"hybrid" },
+      2: { name:"Major 6",    fmt:"resistance" },
+      3: { name:"Docklands",  fmt:"cardio" },
+      4: { name:"ZEUS",       fmt:"resistance" },
+      5: { name:"MVP",        fmt:"hybrid" },
+      6: { name:"Hollywood",  fmt:"hybrid" }
+    }
+  };
+}
+function f45Sched(){
+  var s = S.f45sched;
+  if(!s || typeof s !== "object" || !s.days) return f45DefaultSched();
+  return s;
+}
+function f45DayInfo(dIso){
+  if(f45ClosureInfo(dIso)) return null;
+  var s = f45Sched();
+  var it = s.days ? s.days[dowOf(dIso)] : null;
+  if(!it || !String(it.name || "").trim()) return null;
+  var fmt = F45_FMT[it.fmt] ? it.fmt : "hybrid";
+  return { name: String(it.name).trim(), fmt: fmt };
+}
+var F45_OPS_DEFAULT = { openDays:[1,2,3,4,5,6], monthly:[{ n:3, dow:6 }], temp:[] };
+/* 기본 휴무일 — 연중 고정으로 센터가 쉬는 날 (삼산점: 2026년 성탄절 12/25 휴무) */
+var F45_FIXED_CLOSURES = { "2026-12-25": "성탄절 휴무" };
+function f45OpsDefault(){
+  return {
+    openDays: F45_OPS_DEFAULT.openDays.slice(),
+    monthly: F45_OPS_DEFAULT.monthly.map(function(r){ return { n:r.n, dow:r.dow }; }),
+    temp: []
+  };
+}
+function f45Ops(){
+  var o = S.f45ops;
+  if(!o || typeof o !== "object"){ o = S.f45ops = f45OpsDefault(); return o; }
+  if(!Array.isArray(o.openDays)) o.openDays = F45_OPS_DEFAULT.openDays.slice();
+  o.openDays = o.openDays.map(Number).filter(function(d, i, a){ return isFinite(d) && d >= 0 && d <= 6 && a.indexOf(d) === i; });
+  if(!Array.isArray(o.monthly)) o.monthly = [];
+  o.monthly = o.monthly.map(function(r){
+    if(!r) return null;
+    var n = Math.round(Number(r.n)), dw = Math.round(Number(r.dow));
+    if(!isFinite(n) || !isFinite(dw) || n < 1 || n > 5 || dw < 0 || dw > 6) return null;
+    return { n:n, dow:dw };
+  }).filter(Boolean);
+  if(!Array.isArray(o.temp)) o.temp = [];
+  o.temp = o.temp.filter(function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(String(x)); }).sort();
+  return o;
+}
+function f45NthDowOfMonth(dIso){
+  var d = parseIso(dIso);
+  return Math.floor((d.getDate() - 1) / 7) + 1;
+}
+function f45ClosureInfo(dIso){
+  if(F45_FIXED_CLOSURES[dIso]) return { closed:true, reason:"fixed", label:F45_FIXED_CLOSURES[dIso] };
+  var ops = f45Ops();
+  if(ops.temp.indexOf(dIso) >= 0) return { closed:true, reason:"temp", label:"임시 휴무일" };
+  var dw = dowOf(dIso);
+  if(ops.openDays.indexOf(dw) < 0) return { closed:true, reason:"weekly", label:DOW[dw] + "요일 정기 휴무" };
+  var nth = f45NthDowOfMonth(dIso);
+  for(var i=0;i<ops.monthly.length;i++){
+    var r = ops.monthly[i];
+    if(r && r.n === nth && r.dow === dw) return { closed:true, reason:"monthly", label:"매월 " + r.n + "번째 " + DOW[r.dow] + "요일 정기 휴무" };
+  }
+  return null;
+}
+function f45Closed(dIso){ return !!f45ClosureInfo(dIso); }
+function f45OpsSummary(){
+  var ops = f45Ops();
+  var dn = [1,2,3,4,5,6,0].filter(function(d){ return ops.openDays.indexOf(d) >= 0; }).map(function(d){ return DOW[d]; });
+  var t = "운영 " + (dn.length ? dn.join("·") : "없음");
+  if(ops.monthly.length){
+    t += " · 정기 " + ops.monthly.map(function(r){ return "매월 " + r.n + "번째 " + DOW[r.dow]; }).join(", ");
+  }
+  if(ops.temp.length || Object.keys(F45_FIXED_CLOSURES).length) t += " · 임시 " + (ops.temp.length + Object.keys(F45_FIXED_CLOSURES).length) + "일";
+  return t;
+}
+function f45AttMap(){
+  if(!S.f45att || typeof S.f45att !== "object" || Array.isArray(S.f45att)) S.f45att = {};
+  return S.f45att;
+}
+function f45Checked(dIso){ return !!f45AttMap()[dIso]; }
+function f45Total(){ return Object.keys(f45AttMap()).filter(function(k){ return f45Checked(k); }).length; }
+function f45WeekDays(baseIso){
+  var ws = weekStartOf(baseIso || todayIso());
+  var out = [];
+  for(var i=0;i<7;i++) out.push(addDaysIso(ws, i));
+  return out;
+}
+function f45WeekCount(baseIso){
+  return f45WeekDays(baseIso).filter(function(k){ return f45Checked(k); }).length;
+}
+function f45WeeklyGoal(){
+  var g = S.f45goal || {};
+  var n = Number(g.weekly);
+  return (isFinite(n) && n >= 1 && n <= 7) ? Math.round(n) : 4;
+}
+function f45ToggleCheck(){
+  var t = todayIso(), att = f45AttMap();
+  if(f45ClosureInfo(t)){ toast("오늘은 센터 휴무일입니다. 충분한 회복을 취하십시오."); return; }
+  if(att[t]){
+    delete att[t];
+    put(K.f45att, att);
+    syncF45Presence();
+    toast("오늘 F45 출석 체크를 취소했습니다.");
+    render();
+    return;
+  }
+  var info = f45DayInfo(t) || { name:"F45 클래스", fmt:"hybrid" };
+  att[t] = { name: info.name, fmt: info.fmt, ts: Date.now() };
+  put(K.f45att, att);
+  syncF45Presence();
+  toast("F45 " + info.name + " 출석 완료!");
+  render();
+}
+function f45InBodyList(){
+  if(!Array.isArray(S.f45inbody)) S.f45inbody = [];
+  return S.f45inbody;
+}
+function f45InBodyByDate(dIso){
+  var list = f45InBodyList();
+  for(var i=0;i<list.length;i++) if(list[i] && list[i].d === dIso) return list[i];
+  return null;
+}
+function f45LastInBody(){ var l = f45InBodyList(); return l.length ? l[l.length-1] : null; }
+function f45InBodyPair(){
+  var l = f45InBodyList();
+  if(!l.length) return { cur:null, prev:null };
+  return { cur: l[l.length-1], prev: l.length > 1 ? l[l.length-2] : null };
+}
+function f45NumOrNull(v, min, max){
+  if(v === null || v === undefined || String(v).trim() === "") return null;
+  var n = Number(v);
+  if(!isFinite(n)) return null;
+  if(min !== undefined && n < min) return null;
+  if(max !== undefined && n > max) return null;
+  return Math.round(n * 10) / 10;
+}
+function f45DraftVals(){
+  var t = todayIso();
+  if(f45Draft && f45Draft.d === t) return f45Draft;
+  var rec = f45InBodyByDate(t) || f45LastInBody();
+  f45Draft = {
+    d: t,
+    w: (rec && rec.w !== null && rec.w !== undefined) ? String(rec.w) : "",
+    smm: (rec && rec.smm !== null && rec.smm !== undefined) ? String(rec.smm) : "",
+    bf: (rec && rec.bf !== null && rec.bf !== undefined) ? String(rec.bf) : ""
+  };
+  return f45Draft;
+}
+function f45SaveInBody(){
+  var d = f45DraftVals();
+  var rawW = String(d.w || "").trim(), rawS = String(d.smm || "").trim(), rawB = String(d.bf || "").trim();
+  if(!rawW && !rawS && !rawB){ toast("인바디 값을 입력해 주십시오."); return; }
+  var w = f45NumOrNull(rawW, 20, 300);
+  var smm = f45NumOrNull(rawS, 5, 120);
+  var bf = f45NumOrNull(rawB, 1, 80);
+  if(rawW && w === null){ toast("체중은 20~300kg 사이로 입력해 주십시오."); return; }
+  if(rawS && smm === null){ toast("골격근량은 5~120kg 사이로 입력해 주십시오."); return; }
+  if(rawB && bf === null){ toast("체지방률은 1~80% 사이로 입력해 주십시오."); return; }
+  var t = todayIso(), list = f45InBodyList();
+  var rec = f45InBodyByDate(t);
+  if(rec){ rec.w = w; rec.smm = smm; rec.bf = bf; rec.ts = Date.now(); }
+  else { list.push({ d: t, w: w, smm: smm, bf: bf, ts: Date.now() }); }
+  list.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+  if(list.length > 400) list.splice(0, list.length - 400);
+  S.f45inbody = list;
+  put(K.f45inbody, list);
+  f45Draft = { d: t, w: w === null ? "" : String(w), smm: smm === null ? "" : String(smm), bf: bf === null ? "" : String(bf) };
+  toast("오늘 인바디 기록을 저장했습니다.");
+  render();
+}
+function f45RegName(){
+  return (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
+}
+function f45PresenceText(rec){
+  return "🔥 F45 " + ((rec && rec.name) || "클래스") + " 완료";
+}
+function strengthPresenceData(){
+  var lNow = getLog(todayIso());
+  var pLifts = [], pVol = 0, pLiftVols = {};
+  if (lNow && lNow.items) {
+    Object.keys(lNow.items).forEach(function(k){
+      var xit = lNow.items[k];
+      var dc = doneCountOf(xit);
+      if (dc > 0) {
+        var xL = liftById(k);
+        if (xL) pLifts.push(xL.name);
+        var sumReps = 0;
+        (xit.reps || []).slice(0, dc).forEach(function(rv){ sumReps += Number(rv || 0); });
+        var lv = Number(xit.w || 0) * sumReps;
+        pVol += lv;
+        pLiftVols[k] = Math.round(lv);
+      }
+    });
+  }
+  return { name: f45RegName(), lifts: pLifts, vol: pVol, liftVols: pLiftVols, completed: allTodayDone() };
+}
+function syncF45Presence(skipRefresh){
+  try{
+    syncF45Month();
+    if (!window.F45Team || !window.F45Team.syncPresence) return;
+    var t = todayIso(), rec = f45AttMap()[t];
+    var p;
+    if(rec){
+      p = window.F45Team.syncPresence(t, f45RegName(), [f45PresenceText(rec)], 0, {}, true);
+    } else {
+      var d = strengthPresenceData();
+      p = window.F45Team.syncPresence(t, d.name, d.lifts, d.vol, d.liftVols, d.completed);
+    }
+    if(p && p.then) p.then(function(){ if(!skipRefresh && typeof refreshTeamBar === "function") refreshTeamBar(true); }).catch(function(){});
+  }catch(_){}
+}
+function f45LastAttDate(){
+  var ks = Object.keys(f45AttMap()).filter(function(k){ return f45Checked(k); }).sort();
+  return ks.length ? ks[ks.length-1] : "";
+}
+/* 해당 월(YYYY-MM)의 실제 출석 일수 — f45AttMap 기준 */
+function f45MonthCount(ym){
+  ym = ym || todayIso().slice(0, 7);
+  var att = f45AttMap();
+  return Object.keys(att).filter(function(k){ return k.indexOf(ym) === 0 && att[k]; }).length;
+}
+/* 월간 출석 일수를 클라우드 Presence/팀보드 문서(f45month)에 동기화 — 명예의 전당 출석왕 TOP 3에 바로 반영 */
+function syncF45Month(){
+  try{
+    if(!window.F45Team || !window.F45Team.syncF45Month) return;
+    var ym = todayIso().slice(0, 7);
+    window.F45Team.syncF45Month(ym, f45MonthCount(ym), f45RegName());
+  }catch(_){}
+}
 
 function cut1(x){ if(!isFinite(x)) return x; return Math.floor((x + 1e-9) * 10) / 10; }
 function snapLb(x){ if(!isFinite(x)) return x; return Math.round(x / 2.5) * 2.5; }
@@ -5468,27 +6035,12 @@ function closeStopSheet(){
 }
 function syncTodayPresence(completedOverride, skipRefresh){
   try {
+    if (isF45()) return;   /* F45 모드에서는 F45 출석이 팀보드 오늘 기록을 담당합니다 */
+    if (isHyrox()) return; /* HYROX 모드에서는 HYROX 훈련 완료가 팀보드 오늘 기록을 담당합니다 */
     if (!window.F45Team || !window.F45Team.syncPresence) return;
-    var lNow = getLog(todayIso());
-    var pLifts = [], pVol = 0, pLiftVols = {};
-    if (lNow && lNow.items) {
-      Object.keys(lNow.items).forEach(function(k){
-        var xit = lNow.items[k];
-        var dc = doneCountOf(xit);
-        if (dc > 0) {
-          var xL = liftById(k);
-          if (xL) pLifts.push(xL.name);
-          var sumReps = 0;
-          (xit.reps || []).slice(0, dc).forEach(function(rv){ sumReps += Number(rv || 0); });
-          var lv = Number(xit.w || 0) * sumReps;
-          pVol += lv;
-          pLiftVols[k] = Math.round(lv);
-        }
-      });
-    }
-    var pRegName = (S.profile && String(S.profile.name || "").trim()) || (window.F45AUTH && window.F45AUTH.name) || (function(){ try{ return localStorage.getItem("f45_allow_name") || ""; }catch(e){ return ""; } })() || "회원";
-    var isDone = (completedOverride !== undefined) ? !!completedOverride : allTodayDone();
-    window.F45Team.syncPresence(todayIso(), pRegName, pLifts, pVol, pLiftVols, isDone)
+    var spd = strengthPresenceData();
+    var isDone = (completedOverride !== undefined) ? !!completedOverride : spd.completed;
+    window.F45Team.syncPresence(todayIso(), spd.name, spd.lifts, spd.vol, spd.liftVols, isDone)
       .then(function(){ if(!skipRefresh && typeof refreshTeamBar === "function") refreshTeamBar(); })
       .catch(function(){});
   } catch(_){}
@@ -5685,6 +6237,8 @@ function openAdminAllMembersModal(progRows){
     sub.style.cssText = "font-size:11px;color:#a39b8d;margin-top:2px";
     if(r.mode === "strength"){
       sub.textContent = (r.cycleNum || 1) + "사이클 " + (r.week || 1) + "주차 · 완료 " + (r.sessions || 0) + "회" + (r.lastDone ? (" · " + r.lastDone) : "");
+    } else if(r.mode === "f45"){
+      sub.textContent = "F45 클래스 · 출석 " + (r.sessions || 0) + "회" + (r.lastDone ? (" · 최근 " + r.lastDone) : "");
     } else if(r.mode === "beginner"){
       sub.textContent = "베이직 · 완료 " + (r.sessions || 0) + "회" + (r.lastDone ? (" · " + r.lastDone) : "");
     } else {
@@ -6251,10 +6805,11 @@ function renderAdminDash(force){
     var wkCard = el("div","setcard");
     wkCard.style.marginBottom = "12px";
     wkCard.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;font-weight:900;color:var(--ink)">' + icoHtml("chart", "주차별 회원 분포") + '</span><button type="button" id="admGoProg" style="background:none;border:none;color:' + cGld + ';font-size:11.5px;font-weight:800;cursor:pointer">전체 보기 ›</button></div>';
-    var byWk = {1:0,2:0,3:0,4:0,5:0,6:0}, begC = 0, unC = 0;
+    var byWk = {1:0,2:0,3:0,4:0,5:0,6:0}, begC = 0, f45C = 0, unC = 0;
     progRows.forEach(function(r){
       if(r.mode === "strength"){ var w = Math.max(1, Math.min(6, r.week || 1)); byWk[w]++; }
       else if(r.mode === "beginner") begC++;
+      else if(r.mode === "f45") f45C++;
       else unC++;
     });
     var wkDetail = document.createElement("div");
@@ -6274,11 +6829,12 @@ function renderAdminDash(force){
       });
       var list = progRows.filter(function(r){
         if(key === "beg") return r.mode === "beginner";
-        if(key === "un") return r.mode !== "strength" && r.mode !== "beginner";
+        if(key === "f45") return r.mode === "f45";
+        if(key === "un") return r.mode !== "strength" && r.mode !== "beginner" && r.mode !== "f45";
         var wn = Math.max(1, Math.min(6, r.week || 1));
         return r.mode === "strength" && ("w" + wn) === key;
       });
-      var lbl = key === "beg" ? "베이직 모드" : (key === "un" ? "미시작 회원" : (key.slice(1) + "주차 회원"));
+      var lbl = key === "beg" ? "베이직 모드" : (key === "f45" ? "F45 클래스 모드" : (key === "un" ? "미시작 회원" : (key.slice(1) + "주차 회원")));
       wkDetail.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:' + cGld + ';margin-bottom:6px">' + lbl + ' (' + list.length + '명)</div>';
       if(!list.length){
         wkDetail.appendChild(el("div","hintline","해당하는 회원이 없습니다."));
@@ -6295,6 +6851,8 @@ function renderAdminDash(force){
           sub.style.cssText = "font-size:11px;color:var(--dim);margin-top:1px";
           if(r.mode === "strength"){
             sub.textContent = (r.cycleNum || 1) + "사이클 · 완료 " + (r.sessions || 0) + "회" + (r.lastDone ? (" · 최근 " + r.lastDone) : "");
+          } else if(r.mode === "f45"){
+            sub.textContent = "F45 클래스 · 출석 " + (r.sessions || 0) + "회" + (r.lastDone ? (" · 최근 " + r.lastDone) : "");
           } else if(r.mode === "beginner"){
             sub.textContent = "베이직 · 완료 " + (r.sessions || 0) + "회" + (r.lastDone ? (" · 최근 " + r.lastDone) : "");
           } else {
@@ -6327,6 +6885,7 @@ function renderAdminDash(force){
       wGrid.appendChild(mkWkBtn("w" + w, byWk[w], w + "주차", cGld));
     }
     wGrid.appendChild(mkWkBtn("beg", begC, "베이직", cBlu));
+    wGrid.appendChild(mkWkBtn("f45", f45C, "F45 클래스", "#FB7185"));
     wGrid.appendChild(mkWkBtn("un", unC, "미시작", "var(--dim)"));
     wkCard.appendChild(wGrid);
     wkCard.appendChild(wkDetail);
@@ -6339,20 +6898,857 @@ function renderAdminDash(force){
   }, function(){ window._admDashInFlight = false; });
 }
 
+/* ---------- F45 클래스 모드 화면 ---------- */
+function f45FmtEl(fmtKey){
+  var k = F45_FMT[fmtKey] ? fmtKey : "hybrid";
+  return el("span","f45-fmt " + k, F45_FMT[k].label);
+}
+function f45NextBadge(total){
+  for(var i=0;i<F45_BADGES.length;i++){ if(total < F45_BADGES[i].n) return F45_BADGES[i]; }
+  return null;
+}
+function f45BadgeGrid(total){
+  var grid = el("div","f45-badges");
+  F45_BADGES.forEach(function(b){
+    var on = total >= b.n;
+    var cell = el("div","f45-badge" + (on ? " on" : ""));
+    cell.appendChild(elHTML("span","ic", svgIcon(b.ic)));
+    cell.appendChild(el("b", null, b.name));
+    cell.appendChild(el("span", null, b.n + "회"));
+    grid.appendChild(cell);
+  });
+  return grid;
+}
+/* ---------- F45 프로그램별 훈련 관점 브리핑 (코치 실전 3포인트) ---------- */
+var F45_COACH_PTS = [
+  { k:"pace", lb:"페이스 배분", ic:"timer" },
+  { k:"load", lb:"무게 · 강도 기준", ic:"dumbbell" },
+  { k:"str",  lb:"스트랭스 병행 팁", ic:"barbell" }
+];
+var F45_PROG_COACH = {
+  "athletica": {
+    name:"Athletica", meta:"9스테이션 · 3팟 · 1 SET · 4 LAPS · 45/15",
+    pace:"45/15는 1 SET씩 4 LAPS, 20/10은 4 SETS씩 2 LAPS로 진행. 팟마다 60초 수분 휴식이 있으니 1 LAP은 80%로 아끼고 3~4 LAPS에서 올리기.",
+    load:"맨몸과 가벼운 기구 위주라 중량보다 풀레인지와 일정한 리듬이 기준. 45초 동안 속도가 떨어지면 그게 오늘 강도의 한계.",
+    str:"심폐 소모가 큰 날이라 오늘 5×5가 하체 날이면 볼륨을 살짝 줄이고, 내일 5×5 하체 전날이면 마지막 LAP 전력은 남겨 두기."
+  },
+  "tokyo": {
+    name:"Tokyo", meta:"12스테이션 · 2팟(상체/하체) · 3 SETS · 1 LAP · 35/25",
+    pace:"35초 운동 / 25초 휴식, 스테이션당 3 SETS · 팟당 1 LAP. 휴식이 25초로 길어 SET가 끝나면 바로 다음 SET 중량을 잡을 준비를 해 두기.",
+    load:"동작 시간이 짧고 휴식이 길어 평소보다 한 단계 무거운 중량으로 3 SETS 같은 무게 도전. 2 SET에 자세가 무너지면 바로 내리기.",
+    str:"1팟 상체·2팟 하체 구성이라 5×5와 겹치기 쉬움. 오늘 5×5는 중량 85~90%로 낮추거나 SET 1개 줄이기, 내일이 하체 5×5면 오늘 하체 팟 뒤 5×5 하체는 거르기."
+  },
+  "firestorm": {
+    name:"Firestorm", meta:"27스테이션 · 1 SET · 2 LAPS · 30/10",
+    pace:"30초 운동 / 10초 휴식으로 27스테이션을 1 SET · 2 LAPS. 휴식이 10초뿐이라 1 LAP은 75~80%로 일정하게 돌고, LAP 사이 60초 휴식에 호흡을 정리한 뒤 2 LAP에서 올리기.",
+    load:"무게를 올릴 스테이션이 거의 없음. 30초 내내 자세가 유지되는 속도로 하고 반동으로 횟수 채우지 않기. 1 LAP에서 흐름을 익히고 2 LAP에 속도 올리기.",
+    str:"전신 심폐 부하가 커서 오늘 5×5는 하체를 빼고 상체나 휴식으로. 내일 하체 5×5가 있으면 오늘은 볼륨 80% 이하로."
+  },
+  "panthers": {
+    name:"Panthers", meta:"14스테이션 · 3 SETS · 1 LAP · 35/20",
+    pace:"35초 운동 / 20초 휴식, 스테이션당 3 SETS · 14스테이션 1 LAP. 수분 브레이크가 없으니 SET 간 20초는 호흡 두 번 정리하고 다음 SET 준비.",
+    load:"목표가 근육 피로와 과부하. 3 SETS 내내 같은 무게로 가는 걸 기준으로 잡고, 2 SET에서 자세가 무너지면 5~10% 내리기.",
+    str:"5×5와 겹치는 부위가 많음. Panthers 날 같은 날 5×5는 하지 말고, 전날이나 다음날이면 메인 리프트 중량 10% 감량 또는 SET 1개 줄이기."
+  },
+  "west hollywood": {
+    name:"West Hollywood", meta:"27스테이션 · 1 SET · 2 LAPS · 1 LAP 45/15 · 2 LAP 35/15",
+    pace:"1 LAP은 45초 운동 / 15초 휴식, 2 LAP은 35초 운동 / 15초 휴식, LAP 사이 30초. 1 LAP은 여유를 두고 패턴을 익힌 뒤 2 LAP에서 출력을 올리기.",
+    load:"1 LAP에서 근력 스테이션 중량과 자세를 확인하고, 2 LAP은 같은 무게로 템포만 올리기. 45초를 자세 유지하며 못 버틸 무게면 1 LAP에서 바로 내리기.",
+    str:"Hollywood처럼 전신 부하가 큼. 오늘 5×5가 있으면 상체 위주·중량 80%로 줄이고 하체 5×5는 내일로. 내일 하체 5×5면 오늘 마지막 LAP 스퍼트는 자제."
+  },
+  "hollywood": {
+    name:"Hollywood", meta:"27스테이션 · 1 SET · 2 LAPS · 40/15 · 60분 슈퍼 서킷",
+    pace:"40초 운동 / 15초 휴식, 27스테이션 1 SET · 2 LAPS, LAP 사이 60초. 1 LAP은 70%로 아끼고 2 LAP에서 올리기. 초반에 과속하면 후반 10스테이션에서 체력이 급격히 떨어짐.",
+    load:"근력 스테이션은 2 LAPS까지 같은 무게로 완주할 수 있는 선에서. 1 LAP에서 버겁다면 바로 내리고, 카디오 스테이션은 2 LAPS 내내 같은 출력 유지.",
+    str:"60분 전신 피로가 큰 수업. 오늘 5×5는 하지 말고 휴식·모빌리티로, 내일 하체 5×5가 있으면 중량 90%·SET 1개 줄이기."
+  },
+  "romans": {
+    name:"Romans", meta:"9스테이션 · 3팟 · 2 SETS · 2 LAPS · 35/25",
+    pace:"35초 운동 / 25초 휴식, 스테이션당 2 SETS를 2 LAPS, 팟마다 60초 휴식. 휴식이 25초로 길어 한 SET에 힘을 확실히 싣고, SET 사이에는 호흡을 가라앉히는 데 쓰기.",
+    load:"큰 복합 동작으로 가능한 무겁게 드는 게 이 프로그램의 기준. 1 SET로 감을 잡고 2 SET부터 목표 무게를 올리고, 2 LAP에서는 한 단계 더 무겁게 도전해 보기.",
+    str:"5×5와 성격이 가장 겹침. Romans 날은 5×5를 건너뛰거나 다른 날로 옮기기. 같은 날 불가피하면 오늘 쓴 부위는 빼고 상체 보조운동만 가볍게."
+  },
+  "mvp": {
+    name:"MVP", meta:"12스테이션 · 1 SET · 2 LAPS · 60/30 · 2 LAP 짝수 스테이션 동작 변경",
+    pace:"60초 운동 / 30초 휴식, 12스테이션 1 SET · 2 LAPS. 1 LAP은 같은 동작으로, 2 LAP은 짝수 스테이션 동작이 바뀌는 고강도 인터벌. 60초를 일정한 리듬으로 버티고, 바뀐 스테이션은 안내를 듣고 시작하기.",
+    load:"같은 기구로 동작만 바뀌는 유산소 중심 하이브리드. 고정 기구는 저항·속도를 60초 내내 일정하게 유지하고, 바뀐 동작은 첫 10초로 감을 잡은 뒤 올리기.",
+    str:"심폐 부하가 큰 하이브리드. 오늘 5×5는 상체·보조 위주로 가능하고, 전날 하체 5×5를 했으면 오늘은 가볍게 하고 회복을 우선."
+  },
+  "mont blanc": {
+    name:"Mont Blanc", meta:"하이브리드 · 2 ROUNDS · 2라운드 강도 상승",
+    pace:"겨울 스포츠(스키) 동작에서 착안한 하이브리드. 1라운드는 동작과 균형을 익히는 데 쓰고, 2라운드는 같은 동작을 더 높은 강도와 속도로 도전. 라운드가 올라갈수록 템포를 끌어올리기.",
+    load:"맨몸과 가벼운 기구 위주라 무게보다 균형·안정성·가동범위가 기준. 스키 동작처럼 무릎과 발목을 부드럽게 쓰고, 2라운드에서 반동으로 속도를 내지 않기.",
+    str:"하체·코어 안정성과 지구력을 함께 쓰는 하이브리드. 오늘 5×5가 하체 날이면 중량 90%·SET 1개 줄이기, 내일 하체 5×5 전날이면 2라운드 전력은 남겨 두기."
+  },
+  "major6": {
+    name:"Major 6", meta:"6스테이션 · 4 SETS · 6회 반복 · 점진적 증량",
+    pace:"6가지 기본 근력 운동을 스테이션당 4 SETS · 6회 반복. SET마다 휴식을 충분히 가져가며 같은 자세로 반복. 마지막 SET까지 자세가 무너지지 않는 무게가 오늘의 기준.",
+    load:"점진적 중량 증량이 핵심. 1 SET에서 가벼운 무게로 자세를 잡고 SET를 거듭할수록 한 단계씩 올리기. 6회를 정확한 자세로 못 하면 무게를 낮추기.",
+    str:"5×5와 가장 직접 겹치는 전신 근력 세션. 같은 날 5×5는 하지 말고, 전날·다음날이면 메인 리프트 중량 80~90% 또는 SET 1개 줄이기."
+  },
+  "docklands": {
+    name:"Docklands", meta:"12스테이션 · 3팟 · 4 LAPS · 60/30→30/10→20/5→20/5",
+    pace:"12스테이션 · 3팟, 팟당 4 LAPS. LAP마다 시간이 바뀜: 1 LAP 60/30 → 2 LAP 30/10 → 3·4 LAP 20/5. 1 LAP(지구력)은 최대의 50%로 18~25회, 2 LAP(용량)는 75%로 12~18회, 마지막 두 LAP(폭발)는 90%로 8~12회 목표. 팟을 마치면 30초 수분 휴식.",
+    load:"맨몸·빠른 템포 중심이라 무게보다 동작 전환 속도와 풀레인지가 기준. 마지막 두 LAP는 짧은 휴식에 바로 다음 스테이션으로 옮겨 가는 게 핵심.",
+    str:"지구력→폭발 구간 전환이 큰 카디오. 오늘 5×5는 하체 메인을 빼고 상체·보조로 대체. 내일 하체 5×5가 있으면 마지막 두 LAP 출력을 80%로 남기기."
+  },
+  "zeus": {
+    name:"ZEUS", meta:"9스테이션 · 3팟 · 2 SETS · 2 LAPS · 35/25 · 상체/하체 선택",
+    pace:"Romans 포맷에 선택을 더한 근력 세션. 9스테이션 · 3팟 · 스테이션당 2 SETS · 2 LAPS, 35초 운동 / 25초 휴식, 팟마다 60초 휴식. 스테이션마다 상체·하체 중 오늘 채우고 싶은 쪽을 미리 정해 두기.",
+    load:"스테이션마다 상·하체 선택이 가능하니 부위가 겹치지 않게 분배하는 게 기준. 큰 복합 동작은 가능한 무겁게, 2 LAP에서는 1 SET보다 한 단계 더 무겁게 도전하기.",
+    str:"5×5와 성격이 겹침. ZEUS 날 5×5를 같은 부위로 하지 말고, 오늘 ZEUS에서 상체를 골랐다면 5×5는 하체·보조 위주로 분리하기."
+  },
+  "angry bird": {
+    name:"Angry Bird", meta:"참고 세션 · 현재 주간 수업표 미편성",
+    pace:"현재 Transition Phase 주간 수업표에는 편성이 없는 참고 프로그램. 진행되면 그날 세션 구성 안내에 맞춰 1라운드는 페이스를 확인하고, 마지막 라운드에서 강도를 올리기.",
+    load:"무게보다 동작 자세와 리듬을 먼저 확인하고, 자세가 유지되는 범위에서 강도를 한 단계 올리기.",
+    str:"편성이 있으면 5×5와 겹치는 부위는 중량 10% 감량 또는 SET 1개 줄이기."
+  },
+  "red diamond": {
+    name:"Red Diamond", meta:"9스테이션 · 3팟 · 4 SETS · 1 LAP (45/15→30/30)",
+    pace:"한 스테이션에서 4 SETS · 1 LAP: 45/15 → 40/20 → 35/25 → 30/30. 갈수록 운동 시간이 줄고 휴식이 늘어남. 첫 SET부터 페이스를 정해 쓰고, 짧아진 마지막 SET는 쉬지 않고 집중해서 마무리.",
+    load:"과부하가 목적이라 4 SETS 내내 같은 무게로 가되, 마지막 30초 SET까지 자세가 지켜지는 무게를 고르기. 1 SET에 욕심내면 3~4 SETS에서 가동범위가 짧아짐.",
+    str:"고볼륨 근력이라 5×5와 부위가 겹치기 쉬움. 오늘 5×5는 건너뛰거나 다른 날로 옮기고, 내일 5×5면 같은 부위 중량 10% 감량·SET 1개 줄이기."
+  },
+  "triple threat": {
+    name:"Triple Threat", meta:"12스테이션 · 3 SETS · 1 LAP (20/10→60/30)",
+    pace:"3 SETS · 1 LAP. 1 SET(20초)에 센 반복 수를 기준으로 2 SET(40초)는 2배, 3 SET(60초)는 3배가 목표. 1 SET에 너무 많이 세지 말고 40초·60초를 버틸 수 있는 수로 기준 잡기.",
+    load:"맨몸과 가벼운 기구 중심. 3 SETS까지 같은 동작 강도를 지키려면 횟수보다 호흡과 리듬이 먼저. 수분 브레이크가 없으니 SET 사이 10~30초에 물을 한 모금.",
+    str:"심폐 자극이 큰 카디오. 오늘 5×5는 하체를 빼고 상체·보조로 줄이고, 내일 하체 5×5 전날이면 마지막 3배 SET는 욕심내지 않기."
+  },
+  "track stars": {
+    name:"Track Stars", meta:"18스테이션 · You Go I Go 15초 · 1 LAP 90/10 · 2 LAP 60/10",
+    pace:"2인 1조 You Go, I Go. 내 15초는 전력, 파트너 15초는 완전히 쉬는 리듬. 1 LAP(90초, 3 SETS씩)은 힘 배분을 보고, 2 LAP(60초, 2 SETS씩)에서 출력을 올리기.",
+    load:"15초짜리 전력 구간이라 무게는 15초를 자세 그대로 빠르게 할 수 있는 수준. 파트너와 무게를 공유하면 서로 맞추고, 횟수 경쟁보다 폼이 먼저.",
+    str:"60분 전신 하이브리드. 오늘 5×5가 있으면 하체를 빼고 상체만, 내일 하체 5×5면 오늘은 볼륨 80% 이하로."
+  }
+};
+var F45_PROG_COACH_FALLBACK = {
+  cardio: {
+    pace:"SET·LAP 수와 휴식 시간을 먼저 확인. 짧게 치고 쉬는 구성이면 1 LAP은 80%로 패턴을 익히고 마지막 LAP에서 올리기.",
+    load:"무게보다 동작 속도와 리듬이 기준. 자세가 유지되는 범위에서 풀레인지로 하고, 반동이 나오면 강도를 한 단계 내리기.",
+    str:"오늘 5×5는 하체 메인 리프트를 빼고 상체·보조로 대체. 내일 하체 5×5가 있으면 오늘 마지막 LAP 출력을 80%로 남기기."
+  },
+  resistance: {
+    pace:"스테이션당 SET 수와 휴식 시간을 먼저 확인. 휴식이 짧으면 1 SET부터 페이스를 낮춰 모든 SETS를 같은 퀄리티로, 휴식이 길면 SET마다 최대한.",
+    load:"자세가 무너지기 전까지 올리는 게 기준. 첫 SET에 목표 무게를 잡고 마지막 SET까지 같은 무게로 풀레인지가 나오는지 보기.",
+    str:"5×5와 부위가 겹치면 오늘 5×5 중량 10% 감량 또는 SET 1개 줄이기. 같은 부위 고강도면 5×5는 다른 날로 옮기기."
+  },
+  strength: {
+    pace:"스테이션당 SET 수와 휴식 시간을 먼저 확인. 휴식이 짧으면 1 SET부터 페이스를 낮춰 모든 SETS를 같은 퀄리티로, 휴식이 길면 SET마다 최대한.",
+    load:"자세가 무너지기 전까지 올리는 게 기준. 첫 SET에 목표 무게를 잡고 마지막 SET까지 같은 무게로 풀레인지가 나오는지 보기.",
+    str:"5×5와 부위가 겹치면 오늘 5×5 중량 10% 감량 또는 SET 1개 줄이기. 같은 부위 고강도면 5×5는 다른 날로 옮기기."
+  },
+  hybrid: {
+    pace:"근력 스테이션은 자세를, 카디오 스테이션은 리듬을 지키기. 1 LAP은 70~80%로 아끼고 마지막 LAP에서 올리기, 이동 시간에 호흡을 정리.",
+    load:"근력은 모든 LAPS 같은 무게로 가능한 선에서, 카디오는 풀레인지와 일정 출력. 1 LAP에서 욕심난 무게는 2 LAP 후반에 바로 드러남.",
+    str:"전신 피로도가 큼. 오늘 5×5는 하체를 빼고 상체 보조나 휴식으로. 내일 하체 5×5가 있으면 중량 90%·SET 1개 줄이기."
+  }
+};
+function f45CoachNorm(name){
+  return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/^\s+|\s+$/g, "");
+}
+function f45CoachFor(name, fmt){
+  var fk = F45_FMT[fmt] ? fmt : "hybrid";
+  var nn = f45CoachNorm(name);
+  var c = F45_PROG_COACH[nn] || F45_PROG_COACH[nn.replace(/ /g, "")];
+  var nm = String(name || (c && c.name) || "F45 클래스");
+  if(c) return { name:nm, fmt:fk, meta:c.meta || "", pace:c.pace, load:c.load, str:c.str, base:false };
+  var f = F45_PROG_COACH_FALLBACK[fk];
+  return { name:nm, fmt:fk, meta:"", pace:f.pace, load:f.load, str:f.str, base:true };
+}
+function openF45CoachModal(info){
+  if(!info) return;
+  var c = f45CoachFor(info.name, info.fmt);
+  var old = document.getElementById("f45CoachModal"); if(old) old.remove();
+  var ov = el("div", "modal on"); ov.id = "f45CoachModal";
+  ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+  ov.setAttribute("aria-label", c.name + " 훈련 관점 브리핑");
+  var bx = el("div", "f45c-box");
+  bx.appendChild(elHTML("span", "f45c-kick", svgIcon("target", "ico-sm") + " F45 훈련 관점 브리핑"));
+  bx.appendChild(el("div", "f45c-t", c.name));
+  bx.appendChild(elHTML("div", "f45c-note", svgIcon("lightbulb", "ico-sm") + "<span>" + esc("이코치가 미리 짚어주는 오늘 프로그램 팁입니다") + "</span>"));
+  bx.appendChild(el("div", "f45c-sub", F45_FMT[c.fmt].label + (c.meta ? (" · " + c.meta) : " · 기본 코칭")));
+  var list = el("div", "f45c-list");
+  F45_COACH_PTS.forEach(function(pt, i){
+    var row = el("div", "f45c-pt");
+    var hd = el("div", "f45c-pt-h");
+    hd.appendChild(el("span", "f45c-num", "0" + (i + 1)));
+    hd.appendChild(elHTML("span", "f45c-ic", svgIcon(pt.ic, "ico-sm")));
+    hd.appendChild(el("b", "f45c-lb", pt.lb));
+    row.appendChild(hd);
+    row.appendChild(el("div", "f45c-d", c[pt.k] || ""));
+    list.appendChild(row);
+  });
+  bx.appendChild(list);
+  var call = elHTML("div", "f45c-call", "<div class=\"f45c-call-h\">" + svgIcon("zap", "ico-sm") + "<span>" + esc("이코치의 당부") + "</span></div><span class=\"f45c-call-tx\">" + esc("잘 안되는 동작은\n10개 대충 하는 것보다 1개부터 제대로 하는 게\n원하는 결과에 더 빨리 도달합니다\n잘 안되는 동작은 몇 개 못하더라도 좋은 자세부터!\n그 다음에 강도를 올려 보세요.\n\n평소 잘 안되는 동작\n수업 후·전 언제든 봐달라고 해주세요\n귀찮게 하는 거 아닌가란 생각하지 마시고\n하나도~ 안 귀찮고\n좋습니다 오히려\n\n(수인코치님도 있습니다^^)") + "</span>");
+  call.setAttribute("role", "note");
+  bx.appendChild(call);
+  var btn = el("button", "f45c-close", "확인"); btn.type = "button";
+  function onKey(e){ if(e.key === "Escape") close(); }
+  function close(){
+    try{ document.removeEventListener("keydown", onKey); }catch(_){}
+    ov.remove();
+  }
+  btn.onclick = close;
+  bx.appendChild(btn);
+  ov.appendChild(bx);
+  ov.onclick = function(e){ if(e.target === ov) close(); };
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(ov);
+}
+function renderF45Main(){
+  var host = $("f45Main");
+  if(!host) return;
+  clearNode(host);
+  var t = todayIso();
+  var att = f45AttMap();
+  var rec = att[t] || null;
+  var closedInfo = f45ClosureInfo(t);
+  var info = closedInfo ? null : (f45DayInfo(t) || { name:"F45 클래스", fmt:"hybrid", none:true });
+  var sched = f45Sched();
+  var phaseLbl = f45PhaseLabel(sched.phase);
+  var dateLbl = mmdd(t).replace("/", ".") + " (" + DOW[dowOf(t)] + ")";
+
+  /* ① 오늘의 F45 수업 카드 */
+  var c1 = el("div","f45-card f45-hero" + (closedInfo ? " is-closed" : ""));
+  var kick = el("div","f45-kick");
+  kick.appendChild(el("span", null, "TODAY · F45 CLASS"));
+  kick.appendChild(el("span","ph", phaseLbl));
+  c1.appendChild(kick);
+  var tr = el("div","f45-title-row");
+  if(closedInfo){
+    tr.appendChild(el("div","f45-class f45-closed-title", "오늘은 센터 휴무일입니다"));
+    tr.appendChild(el("span","f45-fmt closed", "휴무"));
+    c1.appendChild(tr);
+    c1.appendChild(el("div","f45-sub", dateLbl + " · 충분한 회복을 취하십시오" + (closedInfo.label ? (" · " + closedInfo.label) : "")));
+    c1.appendChild(el("div","f45-closed-note", "오늘은 수업과 출석 체크가 없습니다. 몸을 충분히 쉬게 해 주십시오."));
+  } else {
+    if(info.none){
+      tr.appendChild(el("div","f45-class", info.name));
+    } else {
+      var titleBtn = el("button","f45-titlebtn");
+      titleBtn.type = "button";
+      titleBtn.setAttribute("aria-label", info.name + " 훈련 관점 브리핑 보기");
+      titleBtn.appendChild(el("span","f45-class", info.name));
+      titleBtn.appendChild(el("span","f45-q","?"));
+      titleBtn.onclick = function(){ openF45CoachModal(info); };
+      tr.appendChild(titleBtn);
+    }
+    tr.appendChild(f45FmtEl(info.fmt));
+    c1.appendChild(tr);
+    var subTxt;
+    if(rec) subTxt = dateLbl + " · " + rec.name + " 출석 완료";
+    else if(info.none) subTxt = dateLbl + " · 오늘은 등록된 수업이 없습니다. 자율 출석으로 체크할 수 있습니다.";
+    else subTxt = dateLbl + " · 오늘은 " + F45_FMT[info.fmt].label + " 데이";
+    c1.appendChild(el("div","f45-sub", subTxt));
+    var chk = el("button","f45-check" + (rec ? " on" : ""));
+    chk.type = "button";
+    chk.innerHTML = rec ? ('<span>' + svgIcon("checkCircle") + ' 오늘 F45 출석 완료 · 누르면 취소</span>') : ('<span>' + svgIcon("check") + ' 오늘 F45 출석</span>');
+    chk.onclick = f45ToggleCheck;
+    c1.appendChild(chk);
+    var chkNote = el("div", null, "명예의 전당 출석왕 시상은 Glofox·현장 실제 출석 기준으로 최종 확정됩니다.");
+    chkNote.style.cssText = "font-size:11px;font-weight:700;color:var(--dim2);text-align:center;margin-top:8px;line-height:1.4;word-break:keep-all;";
+    c1.appendChild(chkNote);
+  }
+  host.appendChild(c1);
+
+  /* ② 주간 출석 스탬프 & 누적 배지 카드 */
+  var c2 = el("div","f45-card");
+  var h2 = el("div","f45-sec-h");
+  h2.appendChild(el("b", null, "이번 주 출석 스탬프"));
+  var calLink = el("button","f45-link","캘린더 ›");
+  calLink.type = "button";
+  calLink.onclick = function(){ if(window.openMenuPanel) window.openMenuPanel("cal"); };
+  h2.appendChild(calLink);
+  c2.appendChild(h2);
+  var wk = el("div","f45-week");
+  f45WeekDays(t).forEach(function(dk){
+    var on = !!att[dk];
+    var cl = f45ClosureInfo(dk);
+    var cell = el("div","f45-day" + (on ? " on" : "") + (cl ? " closed" : "") + (dk === t ? " today" : ""));
+    cell.appendChild(el("span","dw", DOW[dowOf(dk)]));
+    cell.appendChild(cl && !on ? el("span","st", "휴") : (on ? elHTML("span","st", svgIcon("flame")) : el("span","st", "·")));
+    wk.appendChild(cell);
+  });
+  c2.appendChild(wk);
+  var goal = f45WeeklyGoal();
+  var wcnt = f45WeekCount(t);
+  var pct = Math.max(0, Math.min(100, Math.round(wcnt / goal * 100)));
+  var prog = el("div","f45-prog");
+  var fill = el("i");
+  fill.style.width = pct + "%";
+  prog.appendChild(fill);
+  c2.appendChild(prog);
+  var ptx = el("div","f45-progtx");
+  var lft = el("span"); lft.innerHTML = "주간 목표 <b>" + wcnt + " / " + goal + "회</b>";
+  ptx.appendChild(lft);
+  ptx.appendChild(el("span", null, pct + "%"));
+  c2.appendChild(ptx);
+  var total = f45Total();
+  var tot = el("div","f45-total");
+  tot.appendChild(el("div","num", String(total)));
+  var tl = el("div","lbl");
+  tl.appendChild(el("b", null, "누적 F45 출석"));
+  var nb = f45NextBadge(total);
+  tl.appendChild(el("span", null, nb ? ("다음 배지 " + nb.n + "회까지 " + (nb.n - total) + "회 남았습니다") : "모든 F45 출석 배지 달성!"));
+  tot.appendChild(tl);
+  c2.appendChild(tot);
+  c2.appendChild(f45BadgeGrid(total));
+  host.appendChild(c2);
+
+  /* ③ 인바디 한 줄 기록 카드 */
+  var c3 = el("div","f45-card");
+  var h3 = el("div","f45-sec-h");
+  h3.appendChild(el("b", null, "인바디 한 줄 기록"));
+  var grLink = el("button","f45-link","성장 ›");
+  grLink.type = "button";
+  grLink.onclick = function(){ if(window.openMenuPanel) window.openMenuPanel("motiv"); };
+  h3.appendChild(grLink);
+  c3.appendChild(h3);
+  var dv = f45DraftVals();
+  var ibg = el("div","f45-ib-grid");
+  [["w","체중","kg", dv.w], ["smm","골격근량","kg", dv.smm], ["bf","체지방률","%", dv.bf]].forEach(function(f){
+    var box = el("div","f45-ib");
+    var lab = el("label"); lab.textContent = f[1]; lab.appendChild(el("em", null, f[2]));
+    box.appendChild(lab);
+    var inp = document.createElement("input");
+    inp.type = "number"; inp.step = "0.1"; inp.inputMode = "decimal"; inp.placeholder = "—";
+    inp.id = "f45ib_" + f[0];
+    inp.value = f[3] || "";
+    inp.addEventListener("input", function(){ if(f45Draft && f45Draft.d === t) f45Draft[f[0]] = inp.value; });
+    box.appendChild(inp);
+    ibg.appendChild(box);
+  });
+  c3.appendChild(ibg);
+  var sbtn = el("button","f45-ib-save","오늘 인바디 저장");
+  sbtn.type = "button";
+  sbtn.onclick = f45SaveInBody;
+  c3.appendChild(sbtn);
+  var pair = f45InBodyPair();
+  if(pair.cur && pair.prev){
+    var dRow = el("div","f45-ib-delta");
+    [["w","체중"],["smm","골격근"],["bf","체지방률"]].forEach(function(m){
+      var cv = pair.cur[m[0]], pv = pair.prev[m[0]];
+      if(cv === null || cv === undefined || pv === null || pv === undefined) return;
+      var dv2 = Math.round((cv - pv) * 10) / 10;
+      var arrow = dv2 > 0 ? "▲" : (dv2 < 0 ? "▼" : "–");
+      var unit = m[0] === "bf" ? "%" : "kg";
+      var pill = el("span","f45-dp");
+      pill.appendChild(document.createTextNode(m[1] + " "));
+      pill.appendChild(el("b", null, (dv2 > 0 ? "+" : dv2 < 0 ? "−" : "") + fmtN(Math.abs(dv2)) + unit));
+      pill.appendChild(document.createTextNode(" " + arrow));
+      dRow.appendChild(pill);
+    });
+    c3.appendChild(dRow);
+  } else if(pair.cur){
+    c3.appendChild(el("div","f45-ib-note", "최근 기록 " + mmdd(pair.cur.d) + " · 다음 기록부터 직전 대비 증감을 보여 드립니다."));
+  } else {
+    c3.appendChild(el("div","f45-ib-note", "오늘 체중·골격근량·체지방률을 적어 두면 직전 대비 증감을 보여 드립니다."));
+  }
+  var g = S.f45goal || {};
+  var tgt = [];
+  if(g.bw) tgt.push("체중 " + fmtN(g.bw) + "kg");
+  if(g.smm) tgt.push("골격근 " + fmtN(g.smm) + "kg");
+  if(g.bf) tgt.push("체지방률 " + fmtN(g.bf) + "%");
+  var note = el("div","f45-ib-note");
+  if(tgt.length) note.innerHTML = "<b>목표</b> " + tgt.join(" · ");
+  else note.textContent = "목표를 정하려면 설정 › 인바디 목표에서 입력하십시오.";
+  c3.appendChild(note);
+  host.appendChild(c3);
+}
+function renderCalF45(){
+  var box = $("cal");
+  if(!box) return;
+  clearNode(box);
+  var y = calDate.getFullYear(), m = calDate.getMonth();
+  var firstDow = new Date(y, m, 1).getDay();
+  var colStart = 1;
+  var lastDate = new Date(y, m + 1, 0).getDate();
+  var mk = y + "-" + p2(m+1);
+  var att = f45AttMap();
+  var monthDone = 0;
+  Object.keys(att).forEach(function(k){ if(k.indexOf(mk + "-") === 0 && att[k]) monthDone++; });
+  var calLt = document.documentElement.getAttribute("data-theme") === "light";
+  var modeCalTag = elHTML("div", null, icoHtml("flame", "F45 클래스 모드 전용 캘린더"));
+  modeCalTag.style.cssText = "padding:8px 11px;border-radius:10px;background:" + (calLt ? "rgba(29,78,216,.08)" : "rgba(29,78,216,.17)") + ";border:1px solid " + (calLt ? "rgba(29,78,216,.32)" : "rgba(96,165,250,.42)") + ";color:" + (calLt ? "#1D4ED8" : "#93C5FD") + ";font-size:11.5px;font-weight:800;margin-bottom:8px";
+  box.appendChild(modeCalTag);
+  var hd = el("div","cal-hd");
+  var prevB = el("button","cal-nav","‹");
+  prevB.onclick = function(){ calDate = new Date(y, m - 1, 1); calSel = ""; renderCalF45(); };
+  var nextB = el("button","cal-nav","›");
+  nextB.onclick = function(){ calDate = new Date(y, m + 1, 1); calSel = ""; renderCalF45(); };
+  var stat = el("div","cal-stat","이번 달 " + monthDone + "회");
+  hd.appendChild(prevB);
+  hd.appendChild(el("div","cal-title", y + "." + p2(m+1)));
+  hd.appendChild(nextB);
+  hd.appendChild(stat);
+  box.appendChild(hd);
+  var dow = el("div","cal-dow");
+  for(var ci=0; ci<7; ci++) dow.appendChild(el("div",null, DOW[(colStart + ci) % 7]));
+  box.appendChild(dow);
+  var grid = el("div","cal-grid");
+  var leadN = ((firstDow - colStart) % 7 + 7) % 7;
+  var todayNow = todayIso();
+  for(var b=0; b<leadN; b++) grid.appendChild(el("div","cal-day empty"));
+  for(var d=1; d<=lastDate; d++){
+    var key = mk + "-" + p2(d);
+    var rc = att[key] || null;
+    var cl = f45ClosureInfo(key);
+    var inf = f45DayInfo(key);
+    var cls = "cal-day" + (key === todayNow ? " today" : "") + (calSel === key ? " sel" : "") + (rc ? " f45hit" : (cl ? " f45closed" : (inf ? " plan" : "")));
+    var btn = el("button", cls);
+    btn.appendChild(el("span", null, String(d)));
+    if(rc) btn.appendChild(elHTML("i","cal-tags", svgIcon("flame")));
+    else if(cl) btn.appendChild(el("i","cal-tags", "휴무"));
+    else if(inf) btn.appendChild(el("i","cal-tags", F45_FMT[inf.fmt].label));
+    (function(kk){ btn.onclick = function(){ calSel = (calSel === kk ? "" : kk); renderCalF45(); }; })(key);
+    grid.appendChild(btn);
+  }
+  box.appendChild(grid);
+  if(calSel){
+    var rec = att[calSel] || null;
+    var clSel = f45ClosureInfo(calSel);
+    var info = f45DayInfo(calSel);
+    var det = el("div","cal-detail");
+    var dhd = el("div","cal-detail-hd");
+    dhd.appendChild(document.createTextNode(calSel === todayNow ? "오늘 (" + calSel.slice(5).replace("-","/") + ")" : calSel.slice(5).replace("-","/")));
+    dhd.appendChild(el("span", null, rec ? "F45 출석 완료" : (clSel ? "센터 휴무일" : (info ? "예정된 수업" : "수업 없음"))));
+    det.appendChild(dhd);
+    if(rec){
+      var r1 = el("div","ln");
+      r1.appendChild(el("b", null, rec.name || "F45 클래스"));
+      r1.appendChild(document.createTextNode(" · " + (F45_FMT[rec.fmt] ? F45_FMT[rec.fmt].label : "클래스") + " 출석 완료"));
+      det.appendChild(r1);
+    } else if(clSel){
+      det.appendChild(el("div","ln", (clSel.label || "센터 휴무일") + " · 충분한 회복을 취하십시오"));
+    } else if(info){
+      var r2 = el("div","ln");
+      r2.appendChild(el("b", null, info.name));
+      r2.appendChild(document.createTextNode(" · " + F45_FMT[info.fmt].label));
+      det.appendChild(r2);
+    } else {
+      det.appendChild(el("div","hintline","이 날은 등록된 수업이 없습니다."));
+    }
+    box.appendChild(det);
+  }
+  box.appendChild(elHTML("div","hintline", icoHtml("flame", "출석 날짜 · 휴무는 운영·휴무 규칙에 따라 자동 표시됩니다. 요일별 수업은 설정 › F45 주간 수업표에서 관리합니다.")));
+}
+function f45SparkSvg(recs, key, color, label){
+  var pts = [];
+  recs.forEach(function(r){ if(r && r[key] !== null && r[key] !== undefined && isFinite(Number(r[key]))) pts.push({ d:r.d, v:Number(r[key]) }); });
+  if(pts.length < 2) return el("div");
+  var vals = pts.map(function(p){ return p.v; });
+  var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+  var W = 300, H = 64, padX = 6, padY = 10;
+  var span = (mx - mn) || 1;
+  var coords = pts.map(function(p, i){
+    var x = padX + (W - padX*2) * (i / (pts.length - 1));
+    var y = H - padY - (H - padY*2) * ((p.v - mn) / span);
+    return [Math.round(x*10)/10, Math.round(y*10)/10];
+  });
+  var wrap = el("div");
+  wrap.style.cssText = "margin-top:8px;padding:8px 9px 6px;border:1px solid var(--line);border-radius:11px;background:var(--card2)";
+  var hd = el("div");
+  hd.style.cssText = "display:flex;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:800;color:var(--dim2);margin-bottom:4px";
+  hd.appendChild(el("span", null, label + " 추이"));
+  var lastV = pts[pts.length-1].v, firstV = pts[0].v;
+  var chg = Math.round((lastV - firstV) * 10) / 10;
+  hd.appendChild(el("span", null, fmtN(lastV) + (chg === 0 ? "" : ((chg > 0 ? " (+" : " (−") + fmtN(Math.abs(chg)) + ")"))));
+  wrap.appendChild(hd);
+  var svgNS = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("class", "f45g-svg");
+  var poly = document.createElementNS(svgNS, "polyline");
+  poly.setAttribute("points", coords.map(function(c){ return c[0] + "," + c[1]; }).join(" "));
+  poly.setAttribute("fill", "none");
+  poly.setAttribute("stroke", color);
+  poly.setAttribute("stroke-width", "2.4");
+  poly.setAttribute("stroke-linecap", "round");
+  poly.setAttribute("stroke-linejoin", "round");
+  svg.appendChild(poly);
+  var dot = document.createElementNS(svgNS, "circle");
+  dot.setAttribute("cx", coords[coords.length-1][0]); dot.setAttribute("cy", coords[coords.length-1][1]); dot.setAttribute("r", "3.4");
+  dot.setAttribute("fill", color);
+  svg.appendChild(dot);
+  wrap.appendChild(svg);
+  return wrap;
+}
+/* ---------- 6주 완주 · 인바디 변화 카드 ---------- */
+var RECAP_LIFTS = [["sq","스쿼트"],["bp","벤치"],["dl","데드"],["ohp","밀프"]];
+function recapRawDisp(kg){
+  if(kg === null || kg === undefined || !isFinite(kg)) return null;
+  return S.unit === "lb" ? Math.round(kg * LB * 10) / 10 : Math.round(kg * 10) / 10;
+}
+function cycleRecapData(cycOpt){
+  var cyc = cycOpt || S.cyc || { num:1, week:1, start:todayIso() };
+  var start = cyc.start || todayIso();
+  var weeks = cycleWeeks();
+  var cycleEnd = addDaysIso(start, weeks * 7 - 1);
+  var today = todayIso();
+  var isCurrent = !cycOpt || !!(S.cyc && Number(cyc.num) === Number(S.cyc.num));
+  var until = (isCurrent && today < cycleEnd) ? today : cycleEnd;
+  if(start > until) until = start;
+  var liftData = {};
+  RECAP_LIFTS.forEach(function(p){ liftData[p[0]] = { id:p[0], name:p[1], base:0, cur:0, firstLog:0, week1:0, logBest:0, delta:0 }; });
+  var sessions = 0;
+  logDates().forEach(function(d){
+    if(d < start || d > until) return;
+    var l = getLog(d);
+    if(!l || !l.items) return;
+    var any = false;
+    Object.keys(l.items).forEach(function(id){
+      var it = l.items[id];
+      if(!it) return;
+      var reps = Array.isArray(it.reps) ? it.reps : [];
+      var done = reps.filter(function(r){ return Number(r) > 0; });
+      if(!done.length) return;
+      any = true;
+      if(!liftData[id]) return;
+      var w = Number(it.w || 0);
+      if(!(w > 0)) return;
+      var best = 0;
+      done.forEach(function(r){ var e = estOf(w, r); if(e > best) best = e; });
+      if(best > 0){
+        var ld = liftData[id];
+        if(!ld.firstLog) ld.firstLog = best;
+        if(d <= addDaysIso(start, 6) && best > ld.week1) ld.week1 = best;
+        if(best > ld.logBest) ld.logBest = best;
+      }
+    });
+    if(any) sessions++;
+  });
+  RECAP_LIFTS.forEach(function(p){
+    var ld = liftData[p[0]];
+    var rmFirst = 0, rmLast = 0;
+    var hs = (S.rmhist && S.rmhist[p[0]]) ? S.rmhist[p[0]] : [];
+    var inRange = (Array.isArray(hs) ? hs : []).filter(function(x){ return x && x.d && x.d >= start && x.d <= until && Number(x.v) > 0; }).sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    if(inRange.length){ rmFirst = Number(inRange[0].v); rmLast = Number(inRange[inRange.length - 1].v); }
+    var liveRm = 0;
+    try{ liveRm = Number(moveState(p[0]).rm || 0); }catch(_){}
+    ld.base = ld.week1 || rmFirst || ld.firstLog || 0;
+    ld.cur = Math.max(ld.logBest || 0, rmLast || 0);
+    if(isCurrent && liveRm > ld.cur) ld.cur = liveRm;
+    ld.cur = Math.round(ld.cur * 10) / 10;
+    ld.base = Math.round(ld.base * 10) / 10;
+    ld.delta = (ld.base > 0 && ld.cur > 0) ? Math.round((ld.cur - ld.base) * 10) / 10 : 0;
+  });
+  var rows = RECAP_LIFTS.map(function(p){ return liftData[p[0]]; }).filter(function(r){ return r.cur > 0 || r.base > 0; });
+  var f45Count = 0, f45TotalAll = 0;
+  var stampWeeks = 0;
+  try{
+    var att = f45AttMap();
+    Object.keys(att).forEach(function(k){
+      if(!att[k]) return;
+      f45TotalAll++;
+      if(k >= start && k <= until) f45Count++;
+    });
+    if(!f45TotalAll) f45TotalAll = f45Total();
+    var wkMap = {};
+    Object.keys(att).forEach(function(k){ if(att[k] && k >= start && k <= until) wkMap[weekStartOf(k)] = (wkMap[weekStartOf(k)] || 0) + 1; });
+    stampWeeks = Object.keys(wkMap).filter(function(wk){ return wkMap[wk] > 0; }).length;
+  }catch(_){}
+  var ib = null;
+  try{
+    var ibList = f45InBodyList();
+    var inRangeIb = ibList.filter(function(r){ return r && r.d >= start && r.d <= until && (r.smm !== null || r.bf !== null || r.w !== null); });
+    var baseIb = null, curIb = null;
+    if(inRangeIb.length >= 2){ baseIb = inRangeIb[0]; curIb = inRangeIb[inRangeIb.length - 1]; }
+    else {
+      var upTo = ibList.filter(function(r){ return r && r.d <= until; });
+      if(upTo.length >= 2){ baseIb = upTo[0]; curIb = upTo[upTo.length - 1]; }
+      else if(inRangeIb.length === 1){ curIb = inRangeIb[0]; }
+    }
+    if(curIb){
+      var smmDelta = null, bfDelta = null, wDelta = null;
+      if(baseIb && baseIb !== curIb){
+        if(baseIb.smm !== null && baseIb.smm !== undefined && curIb.smm !== null && curIb.smm !== undefined) smmDelta = Math.round((Number(curIb.smm) - Number(baseIb.smm)) * 10) / 10;
+        if(baseIb.bf !== null && baseIb.bf !== undefined && curIb.bf !== null && curIb.bf !== undefined) bfDelta = Math.round((Number(curIb.bf) - Number(baseIb.bf)) * 10) / 10;
+        if(baseIb.w !== null && baseIb.w !== undefined && curIb.w !== null && curIb.w !== undefined) wDelta = Math.round((Number(curIb.w) - Number(baseIb.w)) * 10) / 10;
+      }
+      ib = {
+        base: baseIb, cur: curIb,
+        smm: (curIb.smm !== null && curIb.smm !== undefined) ? Number(curIb.smm) : null,
+        bf: (curIb.bf !== null && curIb.bf !== undefined) ? Number(curIb.bf) : null,
+        w: (curIb.w !== null && curIb.w !== undefined) ? Number(curIb.w) : null,
+        smmDelta: smmDelta, bfDelta: bfDelta, wDelta: wDelta,
+        hasDelta: !!(smmDelta !== null || bfDelta !== null || wDelta !== null)
+      };
+    }
+  }catch(_){}
+  var nm = (S.profile && String(S.profile.name || "").trim()) || "회원";
+  var num = Number(cyc.num) || 1;
+  var wk = Number(cyc.week) || 1;
+  return { name:nm, num:num, week:wk, weeks:weeks, start:start, end:cycleEnd, until:until, sessions:sessions, rows:rows, f45Count:f45Count, f45Total:f45TotalAll, stampWeeks:stampWeeks, ib:ib, isCurrent:isCurrent };
+}
+function buildRecapCanvas(data){
+  data = data || cycleRecapData();
+  var dark = document.documentElement.getAttribute("data-theme") !== "light";
+  var C = {
+    bg: dark ? "#0F1013" : "#E3DFD7", ink: dark ? "#F2F1EE" : "#2B2824", dim: dark ? "#9CA2AA" : "#5C5751",
+    dim2: dark ? "#6C737C" : "#8B857C", line: dark ? "#2B3037" : "#CCC6BB", card: dark ? "#171A1E" : "#EDEAE3",
+    card2: dark ? "#1E2227" : "#DBD6CD", gold: "#E0A94F", blue: "#60A5FA", red: "#E0364A", green: "#4CAF8C"
+  };
+  var W = 1080, H = 1920, k = 2;
+  var cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k;
+  var ctx = cv.getContext("2d"); ctx.scale(k, k);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  var g = ctx.createLinearGradient(0, 0, W, 640);
+  g.addColorStop(0, dark ? "rgba(224,169,79,.20)" : "rgba(154,91,19,.12)");
+  g.addColorStop(0.55, "rgba(15,16,19,0)");
+  g.addColorStop(1, dark ? "rgba(224,54,74,.20)" : "rgba(224,54,74,.10)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 640);
+  ctx.strokeStyle = "rgba(224,169,79,.55)"; ctx.lineWidth = 3; rr(ctx, 26, 26, W - 52, H - 52, 34); ctx.stroke();
+  function tx(s, x, y, font, color, align, spacing){
+    ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || "left";
+    if("letterSpacing" in ctx) ctx.letterSpacing = (spacing || 0) + "px";
+    ctx.fillText(String(s == null ? "" : s), x, y);
+    if("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  }
+  var logo = dark ? CARD_LOGO : CARD_LOGO_INK;
+  var lx = 72, ly = 68;
+  if(logo && logo.naturalWidth){ var lh = 78, lw = lh * (logo.naturalWidth / logo.naturalHeight); ctx.drawImage(logo, lx, ly, lw, lh); lx += lw + 22; }
+  tx("6W CYCLE REPORT", lx, ly + 36, '700 30px "Barlow Condensed", Pretendard', C.gold, "left", 3);
+  tx(String(data.until || "").replace(/-/g, " . "), W - 72, ly + 36, '700 28px "Barlow Condensed", Pretendard', C.dim, "right", 2);
+  tx(data.name, 72, 252, '900 78px Pretendard', C.ink);
+  var sub = data.num + "번째 사이클 · " + String(data.start).slice(5).replace("-", ".") + " ~ " + String(data.end).slice(5).replace("-", ".") + " · " + data.week + "/" + data.weeks + "주차";
+  tx(sub, 72, 314, '700 30px Pretendard', C.dim);
+  var hy = 372;
+  ctx.fillStyle = dark ? "rgba(224,169,79,.12)" : "rgba(154,91,19,.09)"; rr(ctx, 72, hy, 936, 180, 28); ctx.fill();
+  ctx.strokeStyle = "rgba(224,169,79,.42)"; ctx.lineWidth = 2; rr(ctx, 72, hy, 936, 180, 28); ctx.stroke();
+  tx(data.week >= data.weeks ? "6주 완주" : (data.week + "주차 진행"), 106, hy + 78, '900 68px Pretendard', C.gold);
+  tx("인바디 · 기록 변화 리포트", 108, hy + 130, '800 32px Pretendard', C.ink);
+  tx(data.week >= data.weeks ? "COMPLETE" : "KEEP GOING", W - 106, hy + 108, '800 30px "Barlow Condensed", Pretendard', C.gold, "right", 3);
+
+  var y = 612;
+  tx("1RM · 대표 중량 변화", 72, y + 30, '900 34px Pretendard', C.ink);
+  tx("1주차 대비 현재", W - 72, y + 30, '700 24px Pretendard', C.dim2, "right");
+  y += 54;
+  var liftRows = data.rows.slice(0, 4);
+  if(!liftRows.length){
+    ctx.fillStyle = C.card; rr(ctx, 72, y, 936, 150, 22); ctx.fill();
+    tx("아직 이번 사이클 기록이 없습니다.", 108, y + 64, '800 30px Pretendard', C.dim);
+    tx("운동을 기록하면 여기에 1RM · 중량 변화가 표시됩니다.", 108, y + 108, '600 24px Pretendard', C.dim2);
+    y += 178;
+  } else {
+    liftRows.forEach(function(r){
+      ctx.fillStyle = C.card; rr(ctx, 72, y, 936, 112, 20); ctx.fill();
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; rr(ctx, 72, y, 936, 112, 20); ctx.stroke();
+      tx(r.name, 104, y + 70, '900 38px Pretendard', C.ink);
+      var baseTxt = r.base > 0 ? (fmtN(recapRawDisp(r.base)) + S.unit) : "첫 기록";
+      var curTxt = fmtN(recapRawDisp(r.cur)) + S.unit;
+      tx(baseTxt + "  →  " + curTxt, 358, y + 68, '700 32px "Barlow Condensed", Pretendard', C.dim);
+      var dTxt = r.delta > 0 ? ("▲ +" + fmtN(recapRawDisp(r.delta)) + S.unit) : (r.delta < 0 ? ("▼ " + fmtN(recapRawDisp(Math.abs(r.delta))) + S.unit) : (r.cur > 0 ? "유지" : "—"));
+      var dCol = r.delta > 0 ? C.green : (r.delta < 0 ? C.red : C.dim2);
+      tx(dTxt, W - 104, y + 70, '900 34px Pretendard', dCol, "right");
+      y += 126;
+    });
+  }
+  y += 18;
+  var stats = [["완료 세션", data.sessions + "회"], ["F45 CLASS", data.f45Count + "회"], ["주간 스탬프", data.stampWeeks + "주"]];
+  var tw = (936 - 24) / 3;
+  stats.forEach(function(p, i){
+    var bx = 72 + i * (tw + 12);
+    ctx.fillStyle = C.card2; rr(ctx, bx, y, tw, 132, 22); ctx.fill();
+    tx(p[0], bx + 26, y + 46, '800 23px Pretendard', C.dim);
+    tx(p[1], bx + 26, y + 106, '900 48px "Barlow Condensed", Pretendard', C.ink);
+  });
+  y += 158;
+  if(data.ib){
+    var deltas = data.ib.hasDelta;
+    ctx.fillStyle = dark ? "rgba(96,165,250,.10)" : "rgba(14,165,233,.08)"; rr(ctx, 72, y, 936, deltas ? 250 : 170, 26); ctx.fill();
+    ctx.strokeStyle = "rgba(96,165,250,.38)"; ctx.lineWidth = 2; rr(ctx, 72, y, 936, deltas ? 250 : 170, 26); ctx.stroke();
+    tx("인바디 변화" + (deltas ? (" · " + String(data.ib.cur.d || "").slice(5).replace("-", ".")) : ""), 104, y + 54, '900 32px Pretendard', C.ink);
+    if(deltas){
+      var ibItems = [];
+      if(data.ib.smmDelta !== null) ibItems.push(["골격근량", fmtN(data.ib.smm) + "kg", (data.ib.smmDelta > 0 ? "+" : data.ib.smmDelta < 0 ? "-" : "±") + fmtN(Math.abs(data.ib.smmDelta)) + "kg", data.ib.smmDelta, true]);
+      if(data.ib.bfDelta !== null) ibItems.push(["체지방률", fmtN(data.ib.bf) + "%", (data.ib.bfDelta > 0 ? "+" : data.ib.bfDelta < 0 ? "-" : "±") + fmtN(Math.abs(data.ib.bfDelta)) + "%", data.ib.bfDelta, false]);
+      if(data.ib.wDelta !== null) ibItems.push(["체중", fmtN(data.ib.w) + "kg", (data.ib.wDelta > 0 ? "+" : data.ib.wDelta < 0 ? "-" : "±") + fmtN(Math.abs(data.ib.wDelta)) + "kg", data.ib.wDelta, null]);
+      var iw = (936 - 48) / Math.max(1, ibItems.length);
+      ibItems.forEach(function(it, i){
+        var ix = 104 + i * iw;
+        tx(it[0], ix, y + 112, '800 24px Pretendard', C.dim);
+        tx(it[1], ix, y + 176, '900 52px "Barlow Condensed", Pretendard', C.ink);
+        var good = it[4] === true ? it[3] > 0 : (it[4] === false ? it[3] < 0 : null);
+        var col = it[3] === 0 ? C.dim2 : (good === null ? (it[3] > 0 ? C.green : C.gold) : (good ? C.green : C.gold));
+        tx(it[2], ix, y + 222, '900 28px Pretendard', col);
+      });
+    } else {
+      var parts = [];
+      if(data.ib.smm !== null) parts.push("골격근량 " + fmtN(data.ib.smm) + "kg");
+      if(data.ib.bf !== null) parts.push("체지방률 " + fmtN(data.ib.bf) + "%");
+      if(data.ib.w !== null) parts.push("체중 " + fmtN(data.ib.w) + "kg");
+      tx(parts.join(" · "), 104, y + 114, '800 30px Pretendard', C.ink);
+      tx("두 번 이상 기록하면 변화량이 함께 표시됩니다.", 104, y + 152, '600 22px Pretendard', C.dim2);
+    }
+    y += deltas ? 276 : 196;
+  }
+  if(y < H - 210){
+    tx("한 주 한 주 쌓인 기록이 몸의 변화를 만듭니다.", W / 2, H - 190, '800 28px Pretendard', C.ink, "center");
+    tx("F45 SAMSAN · " + (data.week >= data.weeks ? "6W COMPLETE" : "6W CYCLE"), W / 2, H - 146, '800 24px Pretendard', C.gold, "center", 3);
+  } else {
+    tx("F45 SAMSAN · 6W CYCLE", W / 2, H - 84, '800 24px Pretendard', C.gold, "center", 3);
+  }
+  var safeNm = String(data.name || "회원").replace(/[^0-9A-Za-z가-힣]/g, "") || "회원";
+  return { canvas: cv, name: "F45-6주완주-" + safeNm + "-" + todayIso().replace(/-/g, "") + ".png" };
+}
+function recapDataUrl(out){
+  try{ return out.canvas.toDataURL("image/png"); }catch(e){ return null; }
+}
+function saveCycleRecapImage(){
+  var out = window._lastRecap || buildRecapCanvas();
+  var url = recapDataUrl(out);
+  if(!url){ toast("이미지를 만들지 못했습니다."); return; }
+  var a = document.createElement("a");
+  a.href = url; a.download = out.name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 4000);
+  toast("공유 시트에서 '이미지 저장'을 고르면 사진 앨범에 들어갑니다.");
+}
+function shareCycleRecapImage(){
+  var out = window._lastRecap || buildRecapCanvas();
+  var url = recapDataUrl(out);
+  if(!url){ toast("이미지를 만들지 못했습니다."); return; }
+  var file = null;
+  try{ file = new File([dataUrlToBlob(url)], out.name, { type:"image/png" }); }catch(e){ file = null; }
+  if(file && navigator.share && navigator.canShare && navigator.canShare({ files:[file] })){
+    navigator.share({ files:[file], title:"F45 삼산 스트렝스 · 6주 완주" }).catch(function(){});
+    return;
+  }
+  if(navigator.share){
+    navigator.share({ title:"F45 삼산 스트렝스 · 6주 완주", text:"6주 사이클 기록을 확인해 보십시오!" }).catch(function(){});
+    return;
+  }
+  saveCycleRecapImage();
+}
+function openCycleRecapModal(){
+  var data = cycleRecapData();
+  var out = buildRecapCanvas(data);
+  var url = recapDataUrl(out);
+  if(!url){ toast("카드를 만들지 못했습니다."); return; }
+  window._lastRecap = out;
+  var oldM = $("cycleRecapModal"); if(oldM) oldM.remove();
+  var ov = el("div","modal on"); ov.id = "cycleRecapModal"; ov.style.display = "flex"; ov.style.zIndex = "10045";
+  var bx = el("div","recap-modal-box");
+  bx.appendChild(elHTML("div","modal-t", icoHtml("trophy", "6주 완주 · 인바디 변화 카드")));
+  bx.appendChild(el("div","modal-d", "이번 사이클의 1RM·중량 변화, 완료 세션, F45 출석, 인바디 기록을 한 장으로 정리했습니다."));
+  var img = document.createElement("img"); img.className = "recap-prev"; img.alt = "6주 완주 · 인바디 변화 카드 미리보기"; img.src = url;
+  bx.appendChild(img);
+  bx.appendChild(el("div","hintline", "인스타 스토리 · 카톡 공유용 세로 카드 (1080×1920)"));
+  var act = el("div","recap-actions");
+  var saveB = elHTML("button","btn primary", icoHtml("download", "이미지 저장")); saveB.type = "button"; saveB.id = "recapSaveBtn"; saveB.onclick = saveCycleRecapImage;
+  var shareB = elHTML("button","btn", icoHtml("message", "공유하기")); shareB.type = "button"; shareB.id = "recapShareBtn"; shareB.onclick = shareCycleRecapImage;
+  var closeB = el("button","btn recap-close","닫기"); closeB.type = "button"; closeB.onclick = function(){ ov.remove(); };
+  act.appendChild(saveB); act.appendChild(shareB); act.appendChild(closeB); bx.appendChild(act);
+  ov.appendChild(bx);
+  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+}
+function recapEntryButton(){
+  var b = document.createElement("button");
+  b.type = "button"; b.id = "recapCardBtn";
+  b.style.cssText = "width:100%;margin-top:12px;padding:14px 15px;border-radius:16px;border:1.5px solid rgba(96,165,250,.45);background:linear-gradient(135deg,rgba(96,165,250,.15) 0%,rgba(224,169,79,.07) 100%);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer";
+  b.innerHTML = '<div style="min-width:0;flex:1">'
+    + '<div style="font-size:13.5px;font-weight:900;color:var(--ink)">' + icoHtml("trophy", "6주 · 인바디 변화 카드") + '</div>'
+    + '<div style="font-size:11.5px;color:var(--dim);margin-top:3px">1주차 대비 기록 변화를 한 장으로 저장 · 공유</div>'
+    + '</div>'
+    + '<span style="flex-shrink:0;padding:6px 11px;border-radius:99px;background:rgba(96,165,250,.20);border:1px solid rgba(96,165,250,.48);font-size:11.5px;font-weight:900;color:#60A5FA">보기 ›</span>';
+  b.onclick = openCycleRecapModal;
+  return b;
+}
+function renderMotivF45(box){
+  var total = f45Total();
+  var goal = f45WeeklyGoal();
+  var wcnt = f45WeekCount(todayIso());
+  var pair = f45InBodyPair();
+  var cur = pair.cur || null;
+  var top = el("div","f45g-top");
+  function kpi(val, unit, lbl){
+    var k = el("div","f45g-kpi");
+    var b = el("b"); b.textContent = val; if(unit) b.appendChild(el("em", null, unit));
+    k.appendChild(b);
+    k.appendChild(el("span", null, lbl));
+    return k;
+  }
+  top.appendChild(kpi(String(total), "회", "누적 F45 출석"));
+  top.appendChild(kpi(wcnt + "/" + goal, "회", "이번 주 목표"));
+  top.appendChild(kpi(cur && cur.w !== null && cur.w !== undefined ? fmtN(cur.w) : "—", cur && cur.w !== null && cur.w !== undefined ? "kg" : "", "최근 체중"));
+  box.appendChild(top);
+  box.appendChild(recapEntryButton());
+
+  box.appendChild(el("div","f45g-ttl","인바디 추이"));
+  var ibc = el("div","f45g-card");
+  var list = f45InBodyList();
+  if(!list.length){
+    ibc.appendChild(emptyState("chart", "아직 인바디 기록이 없습니다", "메인 화면 인바디 카드에서 체중·골격근량·체지방률을 한 줄로 기록해 보십시오."));
+  } else {
+    if(list.length >= 2){
+      var recent = list.slice(-8);
+      ibc.appendChild(f45SparkSvg(recent, "w", "#60A5FA", "체중"));
+      ibc.appendChild(f45SparkSvg(recent, "bf", "#F43F5E", "체지방률"));
+    }
+    for(var i=list.length-1; i>=0 && i>=list.length-10; i--){
+      var r = list[i], pv = list[i-1] || null;
+      var row = el("div","f45g-row");
+      row.appendChild(el("span","d", mmdd(r.d)));
+      var v = [];
+      v.push("체중 " + (r.w === null || r.w === undefined ? "—" : fmtN(r.w) + "kg"));
+      v.push("골격근 " + (r.smm === null || r.smm === undefined ? "—" : fmtN(r.smm) + "kg"));
+      v.push("체지방 " + (r.bf === null || r.bf === undefined ? "—" : fmtN(r.bf) + "%"));
+      row.appendChild(el("span","v", v.join(" · ")));
+      if(pv && r.w !== null && r.w !== undefined && pv.w !== null && pv.w !== undefined){
+        var dw = Math.round((r.w - pv.w) * 10) / 10;
+        row.appendChild(el("span","dl", dw === 0 ? "체중 –" : ("체중 " + (dw > 0 ? "▲" : "▼") + fmtN(Math.abs(dw)) + "kg")));
+      }
+      ibc.appendChild(row);
+    }
+  }
+  box.appendChild(ibc);
+
+  box.appendChild(el("div","f45g-ttl","F45 출석 배지"));
+  var bg = el("div","f45g-card");
+  bg.appendChild(f45BadgeGrid(total));
+  var nb = f45NextBadge(total);
+  bg.appendChild(el("div","f45-ib-note", nb ? ("다음 배지 " + nb.n + "회까지 " + (nb.n - total) + "회 · " + nb.desc) : "모든 F45 출석 배지를 달성했습니다!"));
+  box.appendChild(bg);
+
+  box.appendChild(el("div","f45g-ttl","최근 F45 출석"));
+  var ac = el("div","f45g-card");
+  var att = f45AttMap();
+  var ks = Object.keys(att).filter(function(k){ return att[k]; }).sort().reverse().slice(0, 10);
+  if(!ks.length){
+    ac.appendChild(el("div","hintline","아직 F45 출석 기록이 없습니다. 메인 화면의 오늘 F45 출석 체크를 눌러 보십시오."));
+  } else {
+    ks.forEach(function(k){
+      var r = att[k];
+      var row = el("div","f45g-row");
+      row.appendChild(el("span","d", mmdd(k)));
+      row.appendChild(elHTML("span","v", icoHtml("flame", (r.name || "F45 클래스") + " · " + (F45_FMT[r.fmt] ? F45_FMT[r.fmt].label : "클래스"))));
+      row.appendChild(el("span","dl", "출석"));
+      ac.appendChild(row);
+    });
+  }
+  box.appendChild(ac);
+}
+
 function render(){
   clearLogCache();
   renderMemberPreviewBar();
   var admV = isAdminView();
-  try{ document.documentElement.setAttribute("data-mode", admV ? "admin" : (isBeginnerSafe() ? "basic" : "strength")); }catch(e){}
+  var f45V = !admV && isF45();
+  try{ document.documentElement.setAttribute("data-mode", admV ? "admin" : (f45V ? "f45" : (isBeginnerSafe() ? "basic" : "strength"))); }catch(e){}
   ["sesTabs","startStage","quickBar","todayProg","lifts","cycBar"].forEach(function(id){
     var eln = $(id);
-    if(eln) eln.style.display = admV ? "none" : "";
+    if(eln) eln.style.display = (admV || f45V) ? "none" : "";
   });
   var ns0 = $("nextSlot");
   if(ns0){
-    if(admV){ ns0.style.display = "none"; clearNode(ns0); }
+    if(admV || f45V){ ns0.style.display = "none"; clearNode(ns0); }
     else { ns0.style.display = ""; }
   }
+  var f45Host = $("f45Main");
+  if(f45Host) f45Host.style.display = f45V ? "" : "none";
   if(admV){
     syncTodayWeights();
     renderHead();
@@ -6366,6 +7762,17 @@ function render(){
   }
   var adEl = $("adminDash");
   if(adEl) adEl.style.display = "none";
+  if(f45V){
+    renderHead();
+    renderMotiv();
+    renderCal();
+    renderF45Main();
+    maybePromptUserName();
+    renderTimer();
+    syncScrollLock();
+    if(typeof refreshTeamBar === "function") refreshTeamBar();
+    return;
+  }
   syncTodayWeights();
   renderHead();
   renderCycle();
@@ -6458,13 +7865,9 @@ function openQuickModePicker(){
   var items = [
     { key:"admin", title:"🛡️ 관리자 모드 (ADMIN)", desc:"이코치 관제 대시보드 · 회원 현황 · 제보함", col:"#E2E8F0", bd:"rgba(203,213,225,.5)", bg:"rgba(203,213,225,.12)", active: admV, run:function(){ setAdminView(true); } },
     { key:"memberPreview", ico:"eye", title:"회원 시점으로 보기", desc:"회원 화면 그대로 미리보기 · 상단에서 관리자 복귀", col:"#60A5FA", bd:"rgba(96,165,250,.55)", bg:"rgba(96,165,250,.12)", active:false, run:function(){ setMemberPreview(true); } },
-    { key:"experienced", title:"🏋️ 5×5 Strength", desc:"1RM 기반 · 자동 증량 · 6주 사이클", col:"#E0A94F", bd:"rgba(224,169,79,.45)", bg:"rgba(224,169,79,.14)", active: (!admV && !beg), run:function(){ setMode("experienced"); } },
+    { key:"experienced", title:"🏋️ 5×5 Strength", desc:"1RM 기반 · 자동 증량 · 6주 사이클", col:"#E0A94F", bd:"rgba(224,169,79,.45)", bg:"rgba(224,169,79,.14)", active: (!admV && !beg && !isF45() && !isHyrox()), run:function(){ setMode("experienced"); } },
     { key:"beginner", title:"🌱 베이직 (BASIC)", desc:"처음 시작 · 자동 무게 · 요일 선택", col:"#34D399", bd:"rgba(52,211,153,.45)", bg:"rgba(52,211,153,.14)", active: (!admV && beg), run:function(){ setMode("beginner"); } },
-    { key:"f45soon", title:"F45 클래스 · 업데이트 예정", desc:"수업 출석 · 인바디", col:"#60A5FA", bd:"rgba(96,165,250,.55)", bg:"linear-gradient(135deg,rgba(29,78,216,.18) 0%,rgba(227,24,55,.14) 100%)", soon:true, active:false, run:function(){
-      ov.remove();
-      openSettings("mode");
-      setTimeout(function(){ var fb = document.querySelector(".modepick .mf45soon"); if(fb) fb.click(); }, 80);
-    }},
+    { key:"f45", title:"F45 클래스", desc:"수업 출석 · 주간 스탬프 · 인바디 · Transition Phase", col:"#FFFFFF", bd:"rgba(96,165,250,.65)", bg:"linear-gradient(135deg,#00205B 0%,#1D4ED8 48%,#E31837 100%)", active: (!admV && isF45()), run:function(){ setMode("f45"); } },
     { key:"hyrox", title:"HYROX · 업데이트 예정", desc:"챌린지 · 기록", col:"#FFE600", bd:"rgba(255,230,0,.45)", bg:"linear-gradient(160deg,#09090B 0%,#15151A 100%)", soon:true, active:false, run:function(){
       ov.remove();
       openSettings("mode");
@@ -6505,12 +7908,13 @@ function openQuickModePicker(){
 }
 function renderHead(){
   var admV = isAdminView();
+  var f45 = !admV && isF45();
   var beg = isBeginner();
   var isAdmAcc = isAdminUI();
   var bn = $("brandName");
   if(bn){
-    bn.textContent = (admV ? "ADMIN" : (beg ? "BASIC" : "STRENGTH")) + (isAdmAcc ? " ▾" : "");
-    bn.className = "btx " + (admV ? "mode-admin" : (beg ? "mode-basic" : "mode-strength"));
+    bn.textContent = (admV ? "ADMIN" : (f45 ? "F45 CLASS" : (beg ? "BASIC" : "STRENGTH"))) + ((isAdmAcc || f45) ? " ▾" : "");
+    bn.className = "btx " + (admV ? "mode-admin" : (f45 ? "mode-f45" : (beg ? "mode-basic" : "mode-strength")));
     bn.style.cursor = "pointer";
     bn.title = "눌러서 훈련 모드 변경";
     bn.onclick = function(){
@@ -6534,7 +7938,7 @@ function renderHead(){
   var us = $("mainUnitSlot");
   if(us){
     clearNode(us);
-    if(admV) return;
+    if(admV || f45) return;
     var u = el("div","unitSw" + (S.unit === "lb" ? " lb" : ""));
     u.setAttribute("role","group");
     u.setAttribute("aria-label","무게 단위");
@@ -9586,6 +10990,7 @@ function sessionOnDate(dateIso){
 }
 
 function renderCal(){
+  if(isF45()){ renderCalF45(); return; }
   var box = $("cal");
   clearNode(box);
   var y = calDate.getFullYear(), m = calDate.getMonth();
@@ -10784,16 +12189,27 @@ function refreshTeamBar(force){
     }
   }catch(_){}
   try{
-    var hKeys = Object.keys(S.hist || {}).filter(function(k){ return S.hist[k] && (S.hist[k].done || (S.hist[k].sets && S.hist[k].sets.length)); }).sort();
-    window.F45Team.syncMyProg({
-      name: (S.profile && S.profile.name) ? S.profile.name : "",
-      mode: isBeginner() ? "beginner" : "strength",
-      cycleNum: (S.cyc && S.cyc.num) ? S.cyc.num : 1,
-      week: cycleWeekOf(todayIso()) || (S.cyc && S.cyc.week) || 1,
-      startIso: (S.cyc && S.cyc.start) ? S.cyc.start : "",
-      sessions: hKeys.length,
-      lastDone: hKeys.length ? hKeys[hKeys.length - 1] : ""
-    });
+    if(isF45()){
+      window.F45Team.syncMyProg({
+        name: (S.profile && S.profile.name) ? S.profile.name : "",
+        mode: "f45",
+        cycleNum: 0, week: 0, startIso: "",
+        sessions: f45Total(),
+        lastDone: f45LastAttDate()
+      });
+      syncF45Month();
+    } else {
+      var hKeys = Object.keys(S.hist || {}).filter(function(k){ return S.hist[k] && (S.hist[k].done || (S.hist[k].sets && S.hist[k].sets.length)); }).sort();
+      window.F45Team.syncMyProg({
+        name: (S.profile && S.profile.name) ? S.profile.name : "",
+        mode: isBeginner() ? "beginner" : "strength",
+        cycleNum: (S.cyc && S.cyc.num) ? S.cyc.num : 1,
+        week: cycleWeekOf(todayIso()) || (S.cyc && S.cyc.week) || 1,
+        startIso: (S.cyc && S.cyc.start) ? S.cyc.start : "",
+        sessions: hKeys.length,
+        lastDone: hKeys.length ? hKeys[hKeys.length - 1] : ""
+      });
+    }
   }catch(_){}
   var ti = todayIso();
   var myTodayOn = mySchedSummary().todayOn;
@@ -12600,7 +14016,7 @@ function toast(msg){
 }
 
 /* ---------- 온보딩 ---------- */
-var ob = { step:1, kind:"new", name:"", gender:"", height:"", weight:"", unit:"kg", mode:"beginner", days:[1,3,5], cycNum:1, cycWeek:1, cycStart:"", rms:{}, err:"" };
+var ob = { step:1, kind:"new", name:"", gender:"", height:"", weight:"", unit:"kg", mode:"beginner", days:[1,3,5], cycNum:1, cycWeek:1, cycStart:"", rms:{}, f45goal:4, f45w:null, f45smm:"", f45bf:"", err:"" };
 var cpSel = null, cpHost = null;
 
 /* 6주 종목 선택 본문 */
@@ -12746,6 +14162,16 @@ function drawCyclePick(){
 function onbSummaryText(){
   var parts = [];
   if(ob.name) parts.push(String(ob.name).trim());
+  if(ob.mode === "f45"){
+    parts.push("F45 클래스");
+    parts.push("주간 출석 목표 " + (Math.max(2, Math.min(6, Number(ob.f45goal) || 4))) + "회");
+    var ibp = [];
+    if(String(ob.f45w === null || ob.f45w === undefined ? "" : ob.f45w).trim()) ibp.push("체중 " + String(ob.f45w).trim() + "kg");
+    if(String(ob.f45smm || "").trim()) ibp.push("골격근 " + String(ob.f45smm).trim() + "kg");
+    if(String(ob.f45bf || "").trim()) ibp.push("체지방 " + String(ob.f45bf).trim() + "%");
+    if(ibp.length) parts.push("인바디 " + ibp.join(" · "));
+    return parts.join(" · ");
+  }
   if(ob.mode) parts.push(ob.mode === "beginner" ? "베이직" : "5×5 Strength");
   if(ob.kind === "ongoing"){
     parts.push((ob.cycNum || 1) + "번째 사이클");
@@ -12930,22 +14356,107 @@ function renderOnboard(){
 
   if(ob.step === 3){
     wrap.appendChild(el("h1","onb-h","어떤 모드로 진행하시겠습니까?"));
-    wrap.appendChild(el("p","onb-p","베이직은 시작 무게를 자동으로 잡아 드리고, 5×5 Strength는 1RM 기준으로 증량합니다."));
-    wrap.appendChild(el("div","infobox","5×5 Strength는 설정 › 모드 설정에서 강도를 살살 65% · 표준 70% · 강하게 75% 중에 고를 수 있습니다. 수업과 병행하는 주에는 살살이나 표준을 권합니다."));
+    wrap.appendChild(el("p","onb-p","베이직은 시작 무게를 자동으로 잡아 드리고, 5×5 Strength는 1RM 기준으로 증량합니다. F45 클래스는 수업 출석과 인바디를 기록합니다."));
     var fs = el("div","field");
     var seg2 = el("div","seg");
     [["beginner","베이직","근력 운동이 처음"],["experienced","5×5 Strength","바벨 운동이 익숙"]].forEach(function(p){
       var b = el("button", (ob.mode === p[0] ? "on " : "") + (p[0] === "beginner" ? "mbeg" : "mexp"));
+      b.type = "button";
+      b.id = p[0] === "beginner" ? "onbModeBeginner" : "onbModeExp";
       b.appendChild(document.createTextNode(p[1]));
       b.appendChild(el("small",null,p[2]));
-      b.onclick = function(){ ob.mode = p[0]; renderOnboard(); };
+      b.onclick = function(){ ob.mode = p[0]; ob.err = ""; renderOnboard(); };
       seg2.appendChild(b);
     });
     fs.appendChild(seg2);
     wrap.appendChild(fs);
+
+    /* F45 클래스 · 정식 선택 카드 */
+    var f45b = el("button","onb-f45btn" + (ob.mode === "f45" ? " on" : ""));
+    f45b.type = "button";
+    f45b.id = "onbModeF45";
+    f45b.setAttribute("aria-pressed", ob.mode === "f45" ? "true" : "false");
+    var f45l = el("div","onb-f45-l");
+    f45l.appendChild(elHTML("b","onb-f45-t", '<span class="f45mi-wrap">' + f45LogoImgs() + '<span>F45 클래스</span></span>'));
+    f45l.appendChild(el("small", null, "수업 출석 · 주간 스탬프 · 인바디 · Phase 수업표"));
+    f45b.appendChild(f45l);
+    var f45chk = el("span","onb-f45-chk");
+    if(ob.mode === "f45") f45chk.innerHTML = svgIcon("check");
+    f45b.appendChild(f45chk);
+    f45b.onclick = function(){ ob.mode = "f45"; ob.err = ""; renderOnboard(); };
+    wrap.appendChild(f45b);
+
+    /* HYROX 대회 모드 · 업데이트 예정 */
+    var hyb = el("button","onb-soonbtn");
+    hyb.type = "button";
+    hyb.id = "onbModeHyrox";
+    hyb.setAttribute("aria-disabled", "true");
+    var hyl = el("div","onb-f45-l");
+    hyl.appendChild(elHTML("b","onb-f45-t", icoHtml("medal", "HYROX 대회 모드")));
+    hyl.appendChild(el("small", null, "D-Day · 8스테이션 · 예상 완주 타임"));
+    hyb.appendChild(hyl);
+    hyb.appendChild(el("span","onb-soon-pill","업데이트 예정"));
+    hyb.onclick = function(){ toast("HYROX 대회 모드는 업데이트 예정입니다."); };
+    wrap.appendChild(hyb);
+
+    var modeNote = el("div","onb-extra-note");
+    modeNote.style.marginTop = "12px";
+    modeNote.id = "onbModeNote";
+    modeNote.textContent = ob.mode === "f45"
+      ? "다음 단계에서 주간 목표 출석 횟수와 인바디(선택)를 설정합니다. 종목·1RM은 필요하지 않습니다."
+      : "5×5 Strength는 설정 › 모드 설정에서 강도를 살살 65% · 표준 70% · 강하게 75% 중에 고를 수 있습니다. 수업과 병행하는 주에는 살살이나 표준을 권합니다.";
+    wrap.appendChild(modeNote);
   }
 
-  if(ob.step === 4 && ob.kind === "new"){
+  if(ob.step === 4 && ob.mode === "f45"){
+    if(ob.f45w === null || ob.f45w === undefined) ob.f45w = String(ob.weight || "");
+    var gcurOnb = Math.max(2, Math.min(6, Number(ob.f45goal) || 4));
+    wrap.appendChild(el("h1","onb-h","F45 클래스 맞춤 설정"));
+    wrap.appendChild(el("p","onb-p","일주일에 몇 번 수업에 출석할지 정하고, 인바디를 알고 계시면 함께 적어 주십시오(선택). 나중에 설정에서 언제든 바꿀 수 있습니다."));
+    var goalCard = el("div","setcard");
+    goalCard.style.padding = "13px 14px 15px";
+    var gl = el("label", null, "주간 목표 출석 횟수");
+    gl.style.cssText = "display:block;font-size:11.5px;font-weight:900;color:var(--dim);margin-bottom:2px";
+    goalCard.appendChild(gl);
+    var ggrid = el("div","onb-f45goal");
+    [2,3,4,5,6].forEach(function(n){
+      var gb = el("button", n === gcurOnb ? "on" : "", n + "회");
+      gb.type = "button";
+      gb.setAttribute("data-goal", String(n));
+      gb.setAttribute("aria-pressed", n === gcurOnb ? "true" : "false");
+      gb.onclick = function(){ ob.f45goal = n; ob.err = ""; renderOnboard(); };
+      ggrid.appendChild(gb);
+    });
+    goalCard.appendChild(ggrid);
+    goalCard.appendChild(el("div","onb-f45sum","지금 주 " + gcurOnb + "회 목표 · F45는 보통 주 3~5회를 권장합니다. 목표를 채우면 주간 스탬프 진행 바가 가득 찹니다."));
+    wrap.appendChild(goalCard);
+
+    var ibCard = el("div","setcard");
+    ibCard.style.padding = "13px 14px 15px";
+    ibCard.style.marginTop = "10px";
+    var ibl = el("label", null, "인바디 기록 (선택)");
+    ibl.style.cssText = "display:block;font-size:11.5px;font-weight:900;color:var(--dim);margin-bottom:8px";
+    ibCard.appendChild(ibl);
+    var ibg = el("div","f45-ib-grid");
+    [["w","체중","kg"],["smm","골격근량","kg"],["bf","체지방률","%"]].forEach(function(f){
+      var box = el("div","f45-ib");
+      var lab = el("label"); lab.textContent = f[1]; lab.appendChild(el("em", null, f[2]));
+      box.appendChild(lab);
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.step = "0.1"; inp.inputMode = "decimal"; inp.placeholder = "—";
+      inp.id = "onbF45_" + f[0];
+      var curV = ob["f45" + f[0]];
+      inp.value = (curV === null || curV === undefined) ? "" : String(curV);
+      inp.addEventListener("input", function(){ ob["f45" + f[0]] = inp.value; });
+      box.appendChild(inp);
+      ibg.appendChild(box);
+    });
+    ibCard.appendChild(ibg);
+    ibCard.appendChild(el("div","f45-ib-note","오늘 인바디 결과가 있으면 지금 적어 두시면 F45 메인 화면과 인바디 추이에 바로 표시됩니다. 비워 두고 시작하셔도 됩니다."));
+    wrap.appendChild(ibCard);
+  }
+
+  if(ob.step === 4 && ob.kind === "new" && ob.mode !== "f45"){
     wrap.classList.add("cp-mode");
     if(ob.mode === "beginner"){
       cpSel = { ids: ["sq"] };
@@ -12964,7 +14475,7 @@ function renderOnboard(){
     }
   }
 
-  if(ob.step === 4 && ob.kind === "ongoing"){
+  if(ob.step === 4 && ob.kind === "ongoing" && ob.mode !== "f45"){
     wrap.appendChild(el("h1","onb-h","몇 번째 사이클, 몇 주차입니까?"));
     wrap.appendChild(el("p","onb-p","지금 진행 중인 사이클과 주차를 고르면 거기에 맞춰 바로 이어집니다."));
     var cycBox = el("div","setcard");
@@ -13006,7 +14517,7 @@ function renderOnboard(){
     wrap.appendChild(cycBox);
   }
 
-  if(ob.step === 5 && ob.kind === "new"){
+  if(ob.step === 5 && ob.kind === "new" && ob.mode !== "f45"){
     if(!ob.cycStart) ob.cycStart = todayIso();
     wrap.appendChild(el("h1","onb-h","언제부터 시작하시겠습니까?"));
     wrap.appendChild(el("p","onb-p","사이클 시작일을 정하면 주차와 요일 일정이 자동으로 잡힙니다."));
@@ -13023,7 +14534,7 @@ function renderOnboard(){
     wrap.appendChild(el("div","infobox","오늘 날짜 그대로 두고 바로 시작하거나, 이번 주 월요일 등 원하는 시작일로 맞출 수 있습니다."));
   }
 
-  if(ob.step === 5 && ob.kind === "ongoing"){
+  if(ob.step === 5 && ob.kind === "ongoing" && ob.mode !== "f45"){
     wrap.classList.add("cp-mode");
     if(!cpSel) cpSel = { ids: (sesList().length ? sesList().slice() : ["sq"]) };
     if(ob.mode === "beginner"){
@@ -13128,7 +14639,7 @@ function renderOnboard(){
   next.onclick = function(){ obNext(); };
   row.appendChild(next);
   foot.appendChild(row);
-  if(ob.step === totalSteps && ob.kind === "ongoing"){
+  if(ob.step === totalSteps && ob.kind === "ongoing" && ob.mode !== "f45"){
     var quick = elHTML("button","onb-quick", icoHtml("zap", "나중에 입력하고 바로 시작"));
     quick.type = "button";
     quick.id = "onbQuickStart";
@@ -13138,6 +14649,7 @@ function renderOnboard(){
       ? "1RM은 나중에 설정 › 1RM · 기록에서 넣으실 수 있습니다. 지금은 바로 메인 화면으로 들어갑니다."
       : "종목과 요일은 나중에 설정에서 바꾸실 수 있습니다. 지금은 바로 메인 화면으로 들어갑니다."));
   }
+  if(ob.step === totalSteps && ob.mode === "f45") foot.appendChild(el("div","onb-note","F45 클래스는 종목·1RM 설정 없이 바로 시작합니다. 주간 출석 목표·인바디 목표·수업표는 설정에서 언제든 바꾸실 수 있습니다."));
   if(ob.step === 1) foot.appendChild(el("div","onb-note","기록은 이 기기 브라우저에만 저장됩니다. 다른 곳으로 보내지 않습니다."));
   wrap.appendChild(foot);
 
@@ -13158,16 +14670,29 @@ function obNext(){
   if(ob.step === 3){
     ob.step = 4;
     if(ob.mode === "beginner") cpSel = { ids: ["sq"] };
-    else if(ob.kind === "new" && !cpSel) cpSel = { ids: (sesList().length ? sesList().slice() : ["sq"]) };
+    else if(ob.mode !== "f45" && ob.kind === "new" && !cpSel) cpSel = { ids: (sesList().length ? sesList().slice() : ["sq"]) };
     renderOnboard(); return;
   }
   if(ob.step === 4){
+    if(ob.mode === "f45"){
+      /* 인바디는 선택 입력 — 적은 값이 있으면 범위만 확인합니다 */
+      var rawW = String(ob.f45w === null || ob.f45w === undefined ? "" : ob.f45w).trim();
+      var rawS = String(ob.f45smm || "").trim();
+      var rawB = String(ob.f45bf || "").trim();
+      if(rawW && f45NumOrNull(rawW, 20, 300) === null){ ob.err = "체중은 20~300kg 사이로 입력해 주십시오."; renderOnboard(); return; }
+      if(rawS && f45NumOrNull(rawS, 5, 120) === null){ ob.err = "골격근량은 5~120kg 사이로 입력해 주십시오."; renderOnboard(); return; }
+      if(rawB && f45NumOrNull(rawB, 1, 80) === null){ ob.err = "체지방률은 1~80% 사이로 입력해 주십시오."; renderOnboard(); return; }
+      if(rawW) ob.f45w = String(f45NumOrNull(rawW, 20, 300));
+      if(rawS) ob.f45smm = String(f45NumOrNull(rawS, 5, 120));
+      if(rawB) ob.f45bf = String(f45NumOrNull(rawB, 1, 80));
+      ob.step = 5; renderOnboard(); return;
+    }
     if(ob.kind === "new" && (!cpSel || !cpSel.ids || !cpSel.ids.length)){
       ob.err = "종목을 하나 이상 골라 주십시오."; renderOnboard(); return;
     }
     ob.step = 5; renderOnboard(); return;
   }
-  if(ob.step === 5 && ob.kind === "ongoing" && (!cpSel || !cpSel.ids || !cpSel.ids.length)){
+  if(ob.step === 5 && ob.kind === "ongoing" && ob.mode !== "f45" && (!cpSel || !cpSel.ids || !cpSel.ids.length)){
     ob.err = "종목을 하나 이상 선택해 주십시오."; renderOnboard(); return;
   }
   finishOnboard();
@@ -13175,7 +14700,7 @@ function obNext(){
 
 function finishOnboard(){
   var kg = Number(ob.weight);
-  S.bw = Math.round(kg*10)/10;
+  S.bw = (ob.weight !== "" && ob.weight !== null && ob.weight !== undefined && isFinite(kg) && kg > 0) ? Math.round(kg*10)/10 : S.bw;
   S.unit = ob.unit || "kg";
   S.profile = {
     name: String(ob.name).replace(/\s+/g," ").slice(0,20),
@@ -13196,6 +14721,35 @@ function finishOnboard(){
       window.F45Team.setHofPref(hofPrefMode(), S.profile.name).catch(function(){});
     }
   }catch(_){}
+  if(ob.mode === "f45"){
+    /* F45 클래스 전용 온보딩 완료 — 주간 목표 · 인바디(선택) 저장 후 바로 메인으로 */
+    var fg = Math.max(2, Math.min(6, Number(ob.f45goal) || 4));
+    S.f45goal = Object.assign({}, (S.f45goal && typeof S.f45goal === "object") ? S.f45goal : {});
+    S.f45goal.weekly = fg;
+    put(K.f45goal, S.f45goal);
+    var ibW = f45NumOrNull(ob.f45w, 20, 300);
+    var ibS = f45NumOrNull(ob.f45smm, 5, 120);
+    var ibB = f45NumOrNull(ob.f45bf, 1, 80);
+    if(ibW !== null || ibS !== null || ibB !== null){
+      var ibT = todayIso(), ibList = f45InBodyList();
+      var ibRec = f45InBodyByDate(ibT);
+      if(ibRec){ ibRec.w = ibW; ibRec.smm = ibS; ibRec.bf = ibB; ibRec.ts = Date.now(); }
+      else { ibList.push({ d: ibT, w: ibW, smm: ibS, bf: ibB, ts: Date.now() }); }
+      ibList.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+      if(ibList.length > 400) ibList.splice(0, ibList.length - 400);
+      S.f45inbody = ibList;
+      put(K.f45inbody, ibList);
+      f45Draft = { d: ibT, w: ibW === null ? "" : String(ibW), smm: ibS === null ? "" : String(ibS), bf: ibB === null ? "" : String(ibB) };
+    }
+    S.onboarded = true;
+    put(K.onboard, 1);
+    $("onboard").className = "onb";
+    cur = "A";
+    syncF45Presence();
+    render();
+    toast("준비 끝! 오늘 F45 수업에 출석 체크해 보십시오.");
+    return;
+  }
   if(ob.kind === "ongoing"){
     var cNum = Math.max(1, Number(ob.cycNum) || 1);
     var cWk = Math.max(1, Math.min(cycleWeeks(), Number(ob.cycWeek) || 1));
@@ -14253,280 +15807,11 @@ function renderColl(){
   clearTimeout(collRaf);
   step();
 }
-/* ---------- 6주 완주 · 인바디 변화 카드 ---------- */
-var RECAP_LIFTS = [["sq","스쿼트"],["bp","벤치"],["dl","데드"],["ohp","밀프"]];
-function recapRawDisp(kg){
-  if(kg === null || kg === undefined || !isFinite(kg)) return null;
-  return S.unit === "lb" ? Math.round(kg * LB * 10) / 10 : Math.round(kg * 10) / 10;
-}
-function cycleRecapData(cycOpt){
-  var cyc = cycOpt || S.cyc || { num:1, week:1, start:todayIso() };
-  var start = cyc.start || todayIso();
-  var weeks = cycleWeeks();
-  var cycleEnd = addDaysIso(start, weeks * 7 - 1);
-  var today = todayIso();
-  var isCurrent = !cycOpt || !!(S.cyc && Number(cyc.num) === Number(S.cyc.num));
-  var until = (isCurrent && today < cycleEnd) ? today : cycleEnd;
-  if(start > until) until = start;
-  var liftData = {};
-  RECAP_LIFTS.forEach(function(p){ liftData[p[0]] = { id:p[0], name:p[1], base:0, cur:0, firstLog:0, week1:0, logBest:0, delta:0 }; });
-  var sessions = 0;
-  logDates().forEach(function(d){
-    if(d < start || d > until) return;
-    var l = getLog(d);
-    if(!l || !l.items) return;
-    var any = false;
-    Object.keys(l.items).forEach(function(id){
-      var it = l.items[id];
-      if(!it) return;
-      var reps = Array.isArray(it.reps) ? it.reps : [];
-      var done = reps.filter(function(r){ return Number(r) > 0; });
-      if(!done.length) return;
-      any = true;
-      if(!liftData[id]) return;
-      var w = Number(it.w || 0);
-      if(!(w > 0)) return;
-      var best = 0;
-      done.forEach(function(r){ var e = estOf(w, r); if(e > best) best = e; });
-      if(best > 0){
-        var ld = liftData[id];
-        if(!ld.firstLog) ld.firstLog = best;
-        if(d <= addDaysIso(start, 6) && best > ld.week1) ld.week1 = best;
-        if(best > ld.logBest) ld.logBest = best;
-      }
-    });
-    if(any) sessions++;
-  });
-  RECAP_LIFTS.forEach(function(p){
-    var ld = liftData[p[0]];
-    var rmFirst = 0, rmLast = 0;
-    var hs = (S.rmhist && S.rmhist[p[0]]) ? S.rmhist[p[0]] : [];
-    var inRange = (Array.isArray(hs) ? hs : []).filter(function(x){ return x && x.d && x.d >= start && x.d <= until && Number(x.v) > 0; }).sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
-    if(inRange.length){ rmFirst = Number(inRange[0].v); rmLast = Number(inRange[inRange.length - 1].v); }
-    var liveRm = 0;
-    try{ liveRm = Number(moveState(p[0]).rm || 0); }catch(_){}
-    ld.base = ld.week1 || rmFirst || ld.firstLog || 0;
-    ld.cur = Math.max(ld.logBest || 0, rmLast || 0);
-    if(isCurrent && liveRm > ld.cur) ld.cur = liveRm;
-    ld.cur = Math.round(ld.cur * 10) / 10;
-    ld.base = Math.round(ld.base * 10) / 10;
-    ld.delta = (ld.base > 0 && ld.cur > 0) ? Math.round((ld.cur - ld.base) * 10) / 10 : 0;
-  });
-  var rows = RECAP_LIFTS.map(function(p){ return liftData[p[0]]; }).filter(function(r){ return r.cur > 0 || r.base > 0; });
-  var nm = (S.profile && String(S.profile.name || "").trim()) || "회원";
-  var num = Number(cyc.num) || 1;
-  var wk = Number(cyc.week) || 1;
-  return { name:nm, num:num, week:wk, weeks:weeks, start:start, end:cycleEnd, until:until, sessions:sessions, rows:rows, f45Count:0, f45Total:0, stampWeeks:0, ib:null, isCurrent:isCurrent };
-}
-function buildRecapCanvas(data){
-  data = data || cycleRecapData();
-  var dark = document.documentElement.getAttribute("data-theme") !== "light";
-  var C = {
-    bg: dark ? "#0F1013" : "#E3DFD7", ink: dark ? "#F2F1EE" : "#2B2824", dim: dark ? "#9CA2AA" : "#5C5751",
-    dim2: dark ? "#6C737C" : "#8B857C", line: dark ? "#2B3037" : "#CCC6BB", card: dark ? "#171A1E" : "#EDEAE3",
-    card2: dark ? "#1E2227" : "#DBD6CD", gold: "#E0A94F", blue: "#60A5FA", red: "#E0364A", green: "#4CAF8C"
-  };
-  var W = 1080, H = 1920, k = 2;
-  var cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k;
-  var ctx = cv.getContext("2d"); ctx.scale(k, k);
-  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-  var g = ctx.createLinearGradient(0, 0, W, 640);
-  g.addColorStop(0, dark ? "rgba(224,169,79,.20)" : "rgba(154,91,19,.12)");
-  g.addColorStop(0.55, "rgba(15,16,19,0)");
-  g.addColorStop(1, dark ? "rgba(224,54,74,.20)" : "rgba(224,54,74,.10)");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 640);
-  ctx.strokeStyle = "rgba(224,169,79,.55)"; ctx.lineWidth = 3; rr(ctx, 26, 26, W - 52, H - 52, 34); ctx.stroke();
-  function tx(s, x, y, font, color, align, spacing){
-    ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || "left";
-    if("letterSpacing" in ctx) ctx.letterSpacing = (spacing || 0) + "px";
-    ctx.fillText(String(s == null ? "" : s), x, y);
-    if("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-  }
-  var logo = dark ? CARD_LOGO : CARD_LOGO_INK;
-  var lx = 72, ly = 68;
-  if(logo && logo.naturalWidth){ var lh = 78, lw = lh * (logo.naturalWidth / logo.naturalHeight); ctx.drawImage(logo, lx, ly, lw, lh); lx += lw + 22; }
-  tx("6W CYCLE REPORT", lx, ly + 36, '700 30px "Barlow Condensed", Pretendard', C.gold, "left", 3);
-  tx(String(data.until || "").replace(/-/g, " . "), W - 72, ly + 36, '700 28px "Barlow Condensed", Pretendard', C.dim, "right", 2);
-  tx(data.name, 72, 252, '900 78px Pretendard', C.ink);
-  var sub = data.num + "번째 사이클 · " + String(data.start).slice(5).replace("-", ".") + " ~ " + String(data.end).slice(5).replace("-", ".") + " · " + data.week + "/" + data.weeks + "주차";
-  tx(sub, 72, 314, '700 30px Pretendard', C.dim);
-  var hy = 372;
-  ctx.fillStyle = dark ? "rgba(224,169,79,.12)" : "rgba(154,91,19,.09)"; rr(ctx, 72, hy, 936, 180, 28); ctx.fill();
-  ctx.strokeStyle = "rgba(224,169,79,.42)"; ctx.lineWidth = 2; rr(ctx, 72, hy, 936, 180, 28); ctx.stroke();
-  tx(data.week >= data.weeks ? "6주 완주" : (data.week + "주차 진행"), 106, hy + 78, '900 68px Pretendard', C.gold);
-  tx(data.ib ? "인바디 · 기록 변화 리포트" : "1RM · 기록 변화 리포트", 108, hy + 130, '800 32px Pretendard', C.ink);
-  tx(data.week >= data.weeks ? "COMPLETE" : "KEEP GOING", W - 106, hy + 108, '800 30px "Barlow Condensed", Pretendard', C.gold, "right", 3);
-
-  var y = 612;
-  tx("1RM · 대표 중량 변화", 72, y + 30, '900 34px Pretendard', C.ink);
-  tx("1주차 대비 현재", W - 72, y + 30, '700 24px Pretendard', C.dim2, "right");
-  y += 54;
-  var liftRows = data.rows.slice(0, 4);
-  if(!liftRows.length){
-    ctx.fillStyle = C.card; rr(ctx, 72, y, 936, 150, 22); ctx.fill();
-    tx("아직 이번 사이클 기록이 없습니다.", 108, y + 64, '800 30px Pretendard', C.dim);
-    tx("운동을 기록하면 여기에 1RM · 중량 변화가 표시됩니다.", 108, y + 108, '600 24px Pretendard', C.dim2);
-    y += 178;
-  } else {
-    liftRows.forEach(function(r){
-      ctx.fillStyle = C.card; rr(ctx, 72, y, 936, 112, 20); ctx.fill();
-      ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; rr(ctx, 72, y, 936, 112, 20); ctx.stroke();
-      tx(r.name, 104, y + 70, '900 38px Pretendard', C.ink);
-      var baseTxt = r.base > 0 ? (fmtN(recapRawDisp(r.base)) + S.unit) : "첫 기록";
-      var curTxt = fmtN(recapRawDisp(r.cur)) + S.unit;
-      tx(baseTxt + "  →  " + curTxt, 358, y + 68, '700 32px "Barlow Condensed", Pretendard', C.dim);
-      var dTxt = r.delta > 0 ? ("▲ +" + fmtN(recapRawDisp(r.delta)) + S.unit) : (r.delta < 0 ? ("▼ " + fmtN(recapRawDisp(Math.abs(r.delta))) + S.unit) : (r.cur > 0 ? "유지" : "—"));
-      var dCol = r.delta > 0 ? C.green : (r.delta < 0 ? C.red : C.dim2);
-      tx(dTxt, W - 104, y + 70, '900 34px Pretendard', dCol, "right");
-      y += 126;
-    });
-  }
-  y += 18;
-  var hasF45 = !!(data.f45Total > 0 || data.stampWeeks > 0);
-  var stats = [["완료 세션", data.sessions + "회"]];
-  if(hasF45){
-    stats.push(["F45 CLASS", data.f45Count + "회"]);
-    stats.push(["주간 스탬프", data.stampWeeks + "주"]);
-  } else {
-    stats.push(["진행 주차", data.week + " / " + data.weeks + "주"]);
-    stats.push(["기록 종목", data.rows.length + "종목"]);
-  }
-  var tw = (936 - 24) / 3;
-  stats.forEach(function(p, i){
-    var bx = 72 + i * (tw + 12);
-    ctx.fillStyle = C.card2; rr(ctx, bx, y, tw, 132, 22); ctx.fill();
-    tx(p[0], bx + 26, y + 46, '800 23px Pretendard', C.dim);
-    tx(p[1], bx + 26, y + 106, '900 48px "Barlow Condensed", Pretendard', C.ink);
-  });
-  y += 158;
-  if(data.ib){
-    var deltas = data.ib.hasDelta;
-    ctx.fillStyle = dark ? "rgba(96,165,250,.10)" : "rgba(14,165,233,.08)"; rr(ctx, 72, y, 936, deltas ? 250 : 170, 26); ctx.fill();
-    ctx.strokeStyle = "rgba(96,165,250,.38)"; ctx.lineWidth = 2; rr(ctx, 72, y, 936, deltas ? 250 : 170, 26); ctx.stroke();
-    tx("인바디 변화" + (deltas ? (" · " + String(data.ib.cur.d || "").slice(5).replace("-", ".")) : ""), 104, y + 54, '900 32px Pretendard', C.ink);
-    if(deltas){
-      var ibItems = [];
-      if(data.ib.smmDelta !== null) ibItems.push(["골격근량", fmtN(data.ib.smm) + "kg", (data.ib.smmDelta > 0 ? "+" : data.ib.smmDelta < 0 ? "-" : "±") + fmtN(Math.abs(data.ib.smmDelta)) + "kg", data.ib.smmDelta, true]);
-      if(data.ib.bfDelta !== null) ibItems.push(["체지방률", fmtN(data.ib.bf) + "%", (data.ib.bfDelta > 0 ? "+" : data.ib.bfDelta < 0 ? "-" : "±") + fmtN(Math.abs(data.ib.bfDelta)) + "%", data.ib.bfDelta, false]);
-      if(data.ib.wDelta !== null) ibItems.push(["체중", fmtN(data.ib.w) + "kg", (data.ib.wDelta > 0 ? "+" : data.ib.wDelta < 0 ? "-" : "±") + fmtN(Math.abs(data.ib.wDelta)) + "kg", data.ib.wDelta, null]);
-      var iw = (936 - 48) / Math.max(1, ibItems.length);
-      ibItems.forEach(function(it, i){
-        var ix = 104 + i * iw;
-        tx(it[0], ix, y + 112, '800 24px Pretendard', C.dim);
-        tx(it[1], ix, y + 176, '900 52px "Barlow Condensed", Pretendard', C.ink);
-        var good = it[4] === true ? it[3] > 0 : (it[4] === false ? it[3] < 0 : null);
-        var col = it[3] === 0 ? C.dim2 : (good === null ? (it[3] > 0 ? C.green : C.gold) : (good ? C.green : C.gold));
-        tx(it[2], ix, y + 222, '900 28px Pretendard', col);
-      });
-    } else {
-      var parts = [];
-      if(data.ib.smm !== null) parts.push("골격근량 " + fmtN(data.ib.smm) + "kg");
-      if(data.ib.bf !== null) parts.push("체지방률 " + fmtN(data.ib.bf) + "%");
-      if(data.ib.w !== null) parts.push("체중 " + fmtN(data.ib.w) + "kg");
-      tx(parts.join(" · "), 104, y + 114, '800 30px Pretendard', C.ink);
-      tx("두 번 이상 기록하면 변화량이 함께 표시됩니다.", 104, y + 152, '600 22px Pretendard', C.dim2);
-    }
-    y += deltas ? 276 : 196;
-  } else {
-    /* 주차별 사이클 진행 */
-    var wkCount = Math.max(1, data.weeks);
-    var doneWeeks = Math.max(1, Math.min(wkCount, data.week));
-    var wGap = 12;
-    var cellW = (936 - wGap * (wkCount - 1)) / wkCount;
-    for(var wi = 0; wi < wkCount; wi++){
-      var cx = 72 + wi * (cellW + wGap);
-      var wDone = wi < doneWeeks;
-      var wCur = wi === doneWeeks - 1;
-      ctx.fillStyle = wDone ? (dark ? "rgba(224,169,79,.16)" : "rgba(154,91,19,.12)") : C.card;
-      rr(ctx, cx, y, cellW, 128, 22); ctx.fill();
-      ctx.strokeStyle = wCur ? "rgba(224,169,79,.68)" : C.line;
-      ctx.lineWidth = wCur ? 2.5 : 1.5;
-      rr(ctx, cx, y, cellW, 128, 22); ctx.stroke();
-      tx((wi + 1) + "주차", cx + cellW / 2, y + 56, '900 27px Pretendard', wDone ? C.gold : C.dim2, "center");
-      var wLbl = (wi === wkCount - 1) ? (wDone ? "완주" : "목표") : (wCur ? "진행 중" : (wDone ? "완료" : "예정"));
-      tx(wLbl, cx + cellW / 2, y + 98, '800 23px Pretendard', wDone ? C.ink : C.dim2, "center");
-    }
-    y += 128 + 26;
-    tx("한 주 한 주 쌓인 기록이 몸의 변화를 만듭니다.", W / 2, y + 26, '800 28px Pretendard', C.dim, "center");
-  }
-  if(y < H - 210){
-    if(data.ib) tx("한 주 한 주 쌓인 기록이 몸의 변화를 만듭니다.", W / 2, H - 190, '800 28px Pretendard', C.ink, "center");
-    tx("F45 SAMSAN · " + (data.week >= data.weeks ? "6W COMPLETE" : "6W CYCLE"), W / 2, H - 146, '800 24px Pretendard', C.gold, "center", 3);
-  } else {
-    tx("F45 SAMSAN · 6W CYCLE", W / 2, H - 84, '800 24px Pretendard', C.gold, "center", 3);
-  }
-  var safeNm = String(data.name || "회원").replace(/[^0-9A-Za-z가-힣]/g, "") || "회원";
-  return { canvas: cv, name: "F45-6주완주-" + safeNm + "-" + todayIso().replace(/-/g, "") + ".png" };
-}
-function recapDataUrl(out){
-  try{ return out.canvas.toDataURL("image/png"); }catch(e){ return null; }
-}
-function saveCycleRecapImage(){
-  var out = window._lastRecap || buildRecapCanvas();
-  var url = recapDataUrl(out);
-  if(!url){ toast("이미지를 만들지 못했습니다."); return; }
-  var a = document.createElement("a");
-  a.href = url; a.download = out.name;
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 4000);
-  toast("공유 시트에서 '이미지 저장'을 고르면 사진 앨범에 들어갑니다.");
-}
-function shareCycleRecapImage(){
-  var out = window._lastRecap || buildRecapCanvas();
-  var url = recapDataUrl(out);
-  if(!url){ toast("이미지를 만들지 못했습니다."); return; }
-  var file = null;
-  try{ file = new File([dataUrlToBlob(url)], out.name, { type:"image/png" }); }catch(e){ file = null; }
-  if(file && navigator.share && navigator.canShare && navigator.canShare({ files:[file] })){
-    navigator.share({ files:[file], title:"F45 삼산 스트렝스 · 6주 완주" }).catch(function(){});
-    return;
-  }
-  if(navigator.share){
-    navigator.share({ title:"F45 삼산 스트렝스 · 6주 완주", text:"6주 사이클 기록을 확인해 보십시오!" }).catch(function(){});
-    return;
-  }
-  saveCycleRecapImage();
-}
-function openCycleRecapModal(){
-  var data = cycleRecapData();
-  var out = buildRecapCanvas(data);
-  var url = recapDataUrl(out);
-  if(!url){ toast("카드를 만들지 못했습니다."); return; }
-  window._lastRecap = out;
-  var oldM = $("cycleRecapModal"); if(oldM) oldM.remove();
-  var ov = el("div","modal on"); ov.id = "cycleRecapModal"; ov.style.display = "flex"; ov.style.zIndex = "10045";
-  var bx = el("div","recap-modal-box");
-  bx.appendChild(elHTML("div","modal-t", icoHtml("trophy", "6주 완주 · 인바디 변화 카드")));
-  var mdesc = data.ib ? "이번 사이클의 1RM·중량 변화, 완료 세션, F45 출석, 인바디 기록을 한 장으로 정리했습니다." : "이번 사이클의 1주차 대비 1RM·중량 변화와 완료 세션을 한 장으로 정리했습니다.";
-  bx.appendChild(el("div","modal-d", mdesc));
-  var img = document.createElement("img"); img.className = "recap-prev"; img.alt = "6주 완주 · 인바디 변화 카드 미리보기"; img.src = url;
-  bx.appendChild(img);
-  bx.appendChild(el("div","hintline", "인스타 스토리 · 카톡 공유용 세로 카드 (1080×1920)"));
-  var act = el("div","recap-actions");
-  var saveB = elHTML("button","btn pri", icoHtml("download", "이미지 저장")); saveB.type = "button"; saveB.id = "recapSaveBtn"; saveB.onclick = saveCycleRecapImage;
-  var shareB = elHTML("button","btn", icoHtml("message", "공유하기")); shareB.type = "button"; shareB.id = "recapShareBtn"; shareB.onclick = shareCycleRecapImage;
-  var closeB = el("button","btn recap-close","닫기"); closeB.type = "button"; closeB.onclick = function(){ ov.remove(); };
-  act.appendChild(saveB); act.appendChild(shareB); act.appendChild(closeB); bx.appendChild(act);
-  ov.appendChild(bx);
-  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
-  document.body.appendChild(ov);
-}
-function recapEntryButton(){
-  var b = document.createElement("button");
-  b.type = "button"; b.id = "recapCardBtn";
-  b.style.cssText = "width:100%;margin-top:12px;padding:14px 15px;border-radius:16px;border:1.5px solid rgba(96,165,250,.45);background:linear-gradient(135deg,rgba(96,165,250,.15) 0%,rgba(224,169,79,.07) 100%);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer";
-  b.innerHTML = '<div style="min-width:0;flex:1">'
-    + '<div style="font-size:13.5px;font-weight:900;color:var(--ink)">' + icoHtml("trophy", "6주 · 인바디 변화 카드") + '</div>'
-    + '<div style="font-size:11.5px;color:var(--dim);margin-top:3px">1주차 대비 기록 변화를 한 장으로 저장 · 공유</div>'
-    + '</div>'
-    + '<span style="flex-shrink:0;padding:6px 11px;border-radius:99px;background:rgba(96,165,250,.20);border:1px solid rgba(96,165,250,.48);font-size:11.5px;font-weight:900;color:#60A5FA">보기 ›</span>';
-  b.onclick = openCycleRecapModal;
-  return b;
-}
 function renderMotiv(){
   var box = $("motiv");
   if(!box) return;
   clearNode(box);
+  if(isF45()){ renderMotivF45(box); return; }
   var st = motivStats();
 
   var top = el("div","mtop");
@@ -15259,7 +16544,11 @@ function renderSettings(){
     progress: "회원 진행 현황판",
     report: "오류 제보",
     reports: "오류 제보함",
-    guide: "앱 사용 · 운동 진행 안내"
+    guide: "앱 사용 · 운동 진행 안내",
+    f45goal: "주간 출석 목표",
+    f45sched: "F45 주간 수업표",
+    f45inbody: "인바디 목표",
+    f45ops: "센터 운영 · 휴무일",
   };
   var head = el("div","sethead");
   var back = el("button","back","‹");
@@ -15289,6 +16578,76 @@ function renderSettings(){
     nBtn.onclick = function(){ setSub = "notice"; renderSettings(); try{ window.scrollTo(0,0); }catch(e){} };
     box.appendChild(nBtn);
 
+    if(isF45()){
+      /* ---------- F45 클래스 모드 전용 설정 메뉴 ---------- */
+      var f45Card = el("div","setcard setmenu");
+      function addF45Menu(key, ico, title, sub){
+        var b = el("button","setmenu-row");
+        var l = el("div","setmenu-l");
+        l.appendChild(elHTML("b",null, icoHtml(ico, title)));
+        l.appendChild(elHTML("span",null, icoFromText(sub)));
+        b.appendChild(l);
+        b.appendChild(el("span","setmenu-r","›"));
+        b.onclick = function(){ setSub = key; renderSettings(); try{ window.scrollTo(0,0); }catch(e){} };
+        f45Card.appendChild(b);
+      }
+      function addF45Sec(t){ f45Card.appendChild(el("div","setsec", t)); }
+      var fpParts = [];
+      if(S.profile && S.profile.name) fpParts.push(S.profile.name);
+      if(S.profile && S.profile.age) fpParts.push(S.profile.age + "세");
+      if(S.bw) fpParts.push(fmtN(round1(S.bw)) + "kg");
+      addF45Sec("내 정보");
+      addF45Menu("info", "user", "내 정보", fpParts.length ? fpParts.join(" · ") : "이름 · 성별 · 나이 · 키 · 체중");
+      addF45Sec("F45 클래스");
+      addF45Menu("f45ops", "calendar", "센터 운영 · 휴무일", f45OpsSummary());
+      addF45Menu("f45goal", "target", "주간 출석 목표", "주 " + f45WeeklyGoal() + "회 · 이번 주 " + f45WeekCount(todayIso()) + "회 출석");
+      var sch0 = f45Sched();
+      addF45Menu("f45sched", "list", "F45 주간 수업표", f45PhaseLabel(sch0.phase) + (isAdminUI() ? " · 확인 · 관리자 편집" : " · 주간 수업표 확인"));
+      var g0 = S.f45goal || {};
+      var tgtParts = [];
+      if(g0.bw) tgtParts.push("체중 " + fmtN(g0.bw) + "kg");
+      if(g0.smm) tgtParts.push("골격근 " + fmtN(g0.smm) + "kg");
+      if(g0.bf) tgtParts.push("체지방률 " + fmtN(g0.bf) + "%");
+      addF45Menu("f45inbody", "scale", "인바디 목표", tgtParts.length ? tgtParts.join(" · ") : "체중 · 골격근량 · 체지방률 목표 정하기");
+      addF45Sec("모드");
+      addF45Menu("mode", "refresh", "훈련 모드", "F45 클래스 이용 중 · 다른 모드로 전환");
+      addF45Sec("그 밖에");
+      var thMapF = { system:"자동", light:"라이트", dark:"다크" };
+      addF45Menu("help", "mail", "문의 · 건의", "이코치에게 연락하기");
+      addF45Menu("display", "gear", "화면", "테마 · " + (thMapF[S.theme] || "다크"));
+      addF45Menu("data", "save", "백업 · 휴식 · 초기화", "클라우드·파일 백업/복구 · 기록 지우기");
+      if(isAdminUI()){
+        addF45Sec("관리자");
+        addF45Menu("progress", "chart", "회원 진행 현황판", "회원 모드 · 스트렝스/F45 출석 현황 한눈에 보기");
+        addF45Menu("allow", "users", "명단 · 등록 요청 관리", "등록 요청 승인/거절 및 허용 명단 관리");
+        addF45Menu("reports", "inbox", "오류 제보함", "회원 오류 제보 확인 · 처리");
+        try{
+          if(window.F45Requests){
+            window.F45Requests.listPending().then(function(rows){
+              if(!rows || !rows.length) return;
+              var subSpans = f45Card.querySelectorAll(".setmenu-l span");
+              subSpans.forEach(function(sp){
+                if(sp.textContent && sp.textContent.indexOf("등록 요청 승인/거절") >= 0){
+                  sp.innerHTML = '<b style="color:#f5b342">대기 요청 ' + rows.length + '건</b> · 승인/거절 및 명단 관리';
+                }
+              });
+            }).catch(function(){});
+          }
+        }catch(e){}
+      }
+      box.appendChild(f45Card);
+      var f45Foot = el("div","foot");
+      var f45Ver = (typeof APP_VER !== "undefined" && APP_VER) ? APP_VER : BRAND.ver;
+      f45Foot.appendChild(document.createTextNode(BRAND.name + " v" + f45Ver));
+      var f45Mk = el("div","maker");
+      f45Mk.innerHTML = '만든이 · 이현석 <span>F45 SAMSAN</span><br><span style="font-size:10px;opacity:.72;letter-spacing:.3px">© 2026 이현석. All rights reserved.</span>';
+      f45Foot.appendChild(f45Mk);
+      var f45Lw = document.createElement("img"); f45Lw.src = "flogo-paper.png"; f45Lw.alt = "F45 SAMSAN"; f45Lw.className = "set-flogo set-flogo-w";
+      var f45Lb = document.createElement("img"); f45Lb.src = "flogo-ink.png"; f45Lb.alt = "F45 SAMSAN"; f45Lb.className = "set-flogo set-flogo-b";
+      f45Foot.append(f45Lw, f45Lb);
+      box.appendChild(f45Foot);
+      return;
+    }
     var mcard = el("div","setcard setmenu");
     function addMenu(key, ico, title, sub){
       var b = el("button","setmenu-row");
@@ -15409,7 +16768,7 @@ function renderSettings(){
     box.appendChild(el("div","hintline","궁금한 점이나 건의사항은 설정 › 문의 · 건의에서 이코치에게 바로 연락 주십시오."));
   }
 
-  if(setSub === "guide"){
+  if(setSub === "guide" && !isF45()){
     box.appendChild(elHTML("div","settitle", icoHtml("book", "앱 사용 · 운동 진행 안내")));
     var gTabs = el("div","tb-tabs");
     gTabs.style.gridTemplateColumns = "repeat(2,1fr)";
@@ -15507,7 +16866,7 @@ function renderSettings(){
   addSettingsSaveBtn(box);
   }
 
-  if(setSub === "rm" && !isBeginner()){
+  if(setSub === "rm" && !isBeginner() && !isF45() && !isHyrox()){
     /* 1RM */
     var rmT = null;
     box.appendChild(el("div","settitle","1RM"));
@@ -15599,6 +16958,17 @@ function renderSettings(){
           "• <b>영양/회복</b>: F45 본 수업 + 고중량 병행 회복(탄수·단백질 넉넉히) 기준",
           "• <b>화면 구성</b>: 주차 사이클, 배지, 1RM 성장 그래프 활성화"
         ]
+      },
+      f45: {
+        title: "🔥 F45 클래스 모드",
+        color: "#FB7185",
+        bg: "rgba(227,24,55,.12)",
+        bd: "rgba(244,63,94,.45)",
+        items: [
+          "• <b>오늘의 F45 수업</b> 요일별 수업명 · 원터치 출석 체크",
+          "• <b>주간 출석 스탬프 · 누적 배지</b>(1·10·45·100회) · 팀보드 연동",
+          "• <b>인바디 한 줄 기록</b>: 체중 · 골격근량 · 체지방률 추이와 목표"
+        ]
       }
     }[targetMode];
     if(!info){ setMode(targetMode); return; }
@@ -15634,49 +17004,20 @@ function renderSettings(){
       setMode(targetMode);
     };
   }
-  [["beginner","베이직","처음 시작 · 자동 무게"],["experienced","5×5 Strength","1RM 기반 · 증량"]].forEach(function(p){
-    var on = !isAdminView() && ((isBeginner() ? "beginner" : "experienced") === p[0]);
-    var b = el("button", (on ? "on " : "") + (p[0] === "beginner" ? "mbeg" : "mexp"));
-    b.appendChild(elHTML("b",null, icoFromText(p[1])));
+  var curModePick = isBeginner() ? "beginner" : (isF45() ? "f45" : (isHyrox() ? "hyrox" : "experienced"));
+  [["beginner","베이직","처음 시작 · 자동 무게"],["experienced","5×5 Strength","1RM 기반 · 증량"],["f45","🔥 F45 클래스","수업 출석 · 인바디"]].forEach(function(p){
+    var on = !isAdminView() && (curModePick === p[0]);
+    var b = el("button", (on ? "on " : "") + (p[0] === "beginner" ? "mbeg" : (p[0] === "f45" ? "mf45" : "mexp")));
+    if(p[0] === "f45") b.appendChild(elHTML("b",null, '<span class="f45mi-wrap">' + f45LogoImgs() + '<span>클래스</span></span>'));
+    else b.appendChild(elHTML("b",null, icoFromText(p[1])));
     b.appendChild(el("span",null,p[2]));
     b.onclick = function(){
-      if(on) toast("현재 " + p[1] + " 모드를 사용 중입니다.");
-      else if(isAdminView() && ((isBeginner() ? "beginner" : "experienced") === p[0])) setAdminView(false);
+      if(on) toast("현재 " + stripEmojiPrefix(p[1]) + " 모드를 사용 중입니다.");
+      else if(isAdminView() && (curModePick === p[0])) setAdminView(false);
       else openWebModeSwitchModal(p[0]);
     };
     modeBox.appendChild(b);
   });
-  var f45SoonBtn = el("button","mf45soon");
-  f45SoonBtn.type = "button";
-  f45SoonBtn.title = "F45 클래스 · 업데이트 예정";
-  f45SoonBtn.appendChild(elHTML("b",null, '<span class="f45mi-wrap">' + f45LogoImgs() + '<span>클래스</span></span><span style="font-size:9px;font-weight:900;letter-spacing:-.2px;padding:2px 5px;border-radius:99px;border:1px dashed rgba(96,165,250,.65);color:#93C5FD;background:rgba(59,130,246,.10);white-space:nowrap;line-height:1.2">업데이트 예정</span>'));
-  f45SoonBtn.appendChild(el("span",null,"수업 출석 · 인바디"));
-  f45SoonBtn.onclick = function(){
-    var old = $("f45SoonModal"); if(old) old.remove();
-    var ov = el("div","modal on"); ov.id = "f45SoonModal";
-    ov.style.display = "flex"; ov.style.zIndex = "965";
-    var mb = el("div","modal-box"); mb.style.maxWidth = "380px";
-    mb.innerHTML = ''
-      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
-      +   '<div style="font-size:16px;font-weight:900;color:#60A5FA;display:flex;align-items:center;gap:7px"><span class="f45mi-wrap">' + f45LogoImgs() + '<span>클래스 모드</span></span></div>'
-      +   '<span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;background:rgba(59,130,246,.14);border:1px dashed rgba(96,165,250,.55);color:#93C5FD;white-space:nowrap">업데이트 예정</span>'
-      + '</div>'
-      + '<div style="font-size:16px;font-weight:900;color:var(--ink);margin:2px 0 8px">F45 클래스 모드 업데이트 예정</div>'
-      + '<div style="font-size:12.5px;line-height:1.55;color:var(--dim);margin-bottom:12px">F45 수업 출석과 인바디 기록을 한곳에서 챙길 수 있는 전용 모드를 준비하고 있습니다. 곧 정식 업데이트로 찾아오겠습니다!</div>'
-      + '<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:linear-gradient(135deg,rgba(29,78,216,.10) 0%,rgba(227,24,55,.08) 100%);border:1px dashed rgba(96,165,250,.45);font-size:12px;line-height:1.5;color:var(--ink);margin-bottom:14px">'
-      +   '<div><b>' + icoHtml("target", "오늘의 F45 수업 · 이코치 브리핑") + '</b><br><span style="color:var(--dim)">요일별 프로그램과 페이스·무게·5×5 병행 팁을 한눈에</span></div>'
-      +   '<div style="padding-top:8px;border-top:1px solid rgba(96,165,250,.18)"><b>' + icoHtml("checkCircle", "원터치 출석 체크 · 주간 스탬프") + '</b><br><span style="color:var(--dim)">주간 출석 목표와 1·10·45·100회 누적 배지</span></div>'
-      +   '<div style="padding-top:8px;border-top:1px solid rgba(96,165,250,.18)"><b>' + icoHtml("chart", "인바디 한 줄 기록") + '</b><br><span style="color:var(--dim)">체중 · 골격근량 · 체지방률 추이와 목표 관리</span></div>'
-      +   '<div style="padding-top:8px;border-top:1px solid rgba(96,165,250,.18)"><b>' + icoHtml("calendar", "Phase 주간 수업표 · 휴무 안내") + '</b><br><span style="color:var(--dim)">페이즈별 요일 수업 확인 및 정기·임시 휴무 자동 반영</span></div>'
-      +   '<div style="padding-top:8px;border-top:1px solid rgba(96,165,250,.18)"><b>' + icoHtml("trophy", "F45 전용 출석·기록 카드") + '</b><br><span style="color:var(--dim)">수업 완료와 누적 배지를 한 장의 인증 카드로 저장</span></div>'
-      + '</div>'
-      + '<button type="button" id="f45SoonClose" class="btn pri wide" style="width:100%">확인</button>';
-    ov.appendChild(mb);
-    document.body.appendChild(ov);
-    ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
-    document.getElementById("f45SoonClose").onclick = function(){ ov.remove(); };
-  };
-  modeBox.appendChild(f45SoonBtn);
   var hyxSoonBtn = el("button","mhyxsoon");
   hyxSoonBtn.type = "button";
   hyxSoonBtn.title = "HYROX · 업데이트 예정";
@@ -15726,6 +17067,7 @@ function renderSettings(){
   c3.appendChild(modeBox);
 
 
+  if(!isF45()){
   var grp = el("div","grp");
 
 
@@ -15865,6 +17207,7 @@ function renderSettings(){
   cs.appendChild(csIn);
   csWrap.appendChild(cs);
   c3.appendChild(csWrap);
+  }
   box.appendChild(c3);
   addSettingsSaveBtn(box);
   }
@@ -16029,7 +17372,7 @@ function renderSettings(){
     addSettingsSaveBtn(box);
   }
 
-  if(setSub === "cycle"){
+  if(setSub === "cycle" && !isF45()){
   /* 6주 사이클 */
   box.appendChild(el("div","settitle", cycleWeeks() + "주 사이클"));
   var ccy = el("div","setcard");
@@ -16051,7 +17394,7 @@ function renderSettings(){
   addSettingsSaveBtn(box);
   }
 
-  if(setSub === "cards"){
+  if(setSub === "cards" && !isF45()){
   /* 기록 카드 모아 보기 */
   box.appendChild(el("div","settitle","기록 카드"));
   var ccards = el("div","setcard");
@@ -16098,7 +17441,7 @@ function renderSettings(){
   }
 
 
-  if(setSub === "manual"){
+  if(setSub === "manual" && !isF45()){
   /* 지난 훈련 수기 입력 */
   box.appendChild(el("div","settitle","지난 훈련 입력"));
   var mcard2 = el("div","setcard");
@@ -16320,6 +17663,7 @@ function renderSettings(){
   var body5 = el("div");
   body5.style.padding = "14px 0";
 
+  if(!isF45()){
   var z1 = el("div","zone");
   z1.appendChild(el("div","zonelab","진행 상황 보내기"));
   var b0 = el("button","btn kakao wide","카톡으로 보내기");
@@ -16327,6 +17671,7 @@ function renderSettings(){
   z1.appendChild(b0);
   z1.appendChild(el("div","hintline","최근 운동을 사이클·주차별로 묶어 날짜·종목·무게·횟수로 정리해 보냅니다."));
   body5.appendChild(z1);
+  }
 
   /* 로그인 계정 클라우드 자동 백업 */
   var zCloud = el("div","zone");
@@ -16435,7 +17780,7 @@ function renderSettings(){
     }
   };
   z3.appendChild(rb);
-  body5.appendChild(z3);
+  if(!isF45()) body5.appendChild(z3);
   var z2 = el("div","zone");
   z2.appendChild(el("div","zonelab","백업 · 복구"));
   var r2 = el("div","btnrow");
@@ -16516,6 +17861,337 @@ function renderSettings(){
   db.appendChild(el("div","dangerhint","운동 기록·메모·설정이 이 기기에서 모두 사라집니다. 되돌릴 수 없습니다."));
   c6.appendChild(db);
   box.appendChild(c6);
+  }
+
+  if(setSub === "f45ops"){
+    var isAdmO = isAdminUI();
+    var ops = f45Ops();
+    function f45OpsSaved(){ S.f45ops = ops; put(K.f45ops, ops); renderSettings(); render(); }
+
+    var firstT = el("div","settitle","운영 요일");
+    if(!isAdmO) firstT.style.marginTop = "clamp(56px, 16vh, 120px)";
+    box.appendChild(firstT);
+    var dcard = el("div","setcard");
+    dcard.style.padding = "12px 14px 16px";
+    var dgrid = el("div","f45ops-days");
+    [1,2,3,4,5,6,0].forEach(function(dw){
+      var on = ops.openDays.indexOf(dw) >= 0;
+      var db = el("button","f45ops-day" + (on ? " on" : ""), DOW[dw]);
+      db.type = "button";
+      if(!isAdmO){ db.disabled = true; db.style.cursor = "default"; }
+      db.onclick = function(){
+        if(!isAdmO) return;
+        var ix = ops.openDays.indexOf(dw);
+        if(ix >= 0) ops.openDays.splice(ix, 1); else ops.openDays.push(dw);
+        ops.openDays = ops.openDays.slice().sort(function(a, b){ return ((a + 6) % 7) - ((b + 6) % 7); });
+        f45OpsSaved();
+        toast("운영 요일을 저장했습니다.");
+      };
+      dgrid.appendChild(db);
+    });
+    dcard.appendChild(dgrid);
+    dcard.appendChild(el("div","hintline", isAdmO ? "켜 둔 요일만 센터를 엽니다. 주 7일 운영은 일요일까지 모두 켜 두면 됩니다." : "센터를 운영하는 요일입니다. 변경은 이코치가 합니다."));
+    box.appendChild(dcard);
+
+    box.appendChild(el("div","settitle","정기 휴무"));
+    var mcard = el("div","setcard");
+    mcard.style.padding = "10px 14px 14px";
+    if(!ops.monthly.length){
+      mcard.appendChild(el("div","hintline","등록된 정기 휴무가 없습니다."));
+    } else {
+      ops.monthly.forEach(function(r, idx){
+        var row = el("div","f45ops-row");
+        row.appendChild(el("span","lbl", "매월 " + r.n + "번째 " + DOW[r.dow] + "요일 휴무"));
+        if(isAdmO){
+          var delB = el("button","f45ops-del","삭제");
+          delB.type = "button";
+          delB.onclick = function(){ ops.monthly.splice(idx, 1); f45OpsSaved(); toast("정기 휴무 규칙을 삭제했습니다."); };
+          row.appendChild(delB);
+        }
+        mcard.appendChild(row);
+      });
+    }
+    if(isAdmO){
+      var addRow = el("div","f45ops-addrow");
+      var nsel = document.createElement("select");
+      [1,2,3,4,5].forEach(function(n){ var op = document.createElement("option"); op.value = String(n); op.textContent = "매월 " + n + "번째"; nsel.appendChild(op); });
+      nsel.value = "3";
+      var wsel = document.createElement("select");
+      F45_DOW_ORDER.forEach(function(dw){ var op = document.createElement("option"); op.value = String(dw); op.textContent = DOW[dw] + "요일"; wsel.appendChild(op); });
+      wsel.value = "6";
+      var addB = el("button","f45ops-add","추가");
+      addB.type = "button";
+      addB.onclick = function(){
+        var n = Number(nsel.value) || 1, dw = Number(wsel.value);
+        if(!isFinite(dw)) dw = 0;
+        var dup = ops.monthly.some(function(r){ return r && r.n === n && r.dow === dw; });
+        if(dup){ toast("이미 등록된 정기 휴무입니다."); return; }
+        ops.monthly.push({ n:n, dow:dw });
+        ops.monthly.sort(function(a, b){ return a.dow - b.dow || a.n - b.n; });
+        f45OpsSaved();
+        toast("정기 휴무 규칙을 추가했습니다.");
+      };
+      addRow.appendChild(nsel); addRow.appendChild(wsel); addRow.appendChild(addB);
+      mcard.appendChild(addRow);
+      mcard.appendChild(el("div","hintline","여러 개 등록할 수 있습니다. 예: 매월 3번째 토요일 · 매월 1번째 월요일."));
+    }
+    box.appendChild(mcard);
+
+    box.appendChild(el("div","settitle","임시 휴무"));
+    var tcard = el("div","setcard");
+    tcard.style.padding = "10px 14px 14px";
+    var fixedClos = Object.keys(F45_FIXED_CLOSURES).sort();
+    if(!ops.temp.length && !fixedClos.length){
+      tcard.appendChild(el("div","hintline","등록된 임시 휴무가 없습니다."));
+    } else {
+      fixedClos.forEach(function(dIsoStr){
+        var row = el("div","f45ops-row");
+        row.appendChild(el("span","lbl", dIsoStr.replace(/-/g,".") + " (" + DOW[dowOf(dIsoStr)] + ") · " + F45_FIXED_CLOSURES[dIsoStr]));
+        row.appendChild(el("span","f45ops-fixed","기본"));
+        tcard.appendChild(row);
+      });
+      ops.temp.slice().sort().forEach(function(dIsoStr){
+        var row = el("div","f45ops-row");
+        row.appendChild(el("span","lbl", dIsoStr.replace(/-/g,".") + " (" + DOW[dowOf(dIsoStr)] + ")"));
+        if(isAdmO){
+          var tb = el("button","f45ops-del","삭제");
+          tb.type = "button";
+          tb.onclick = function(){ ops.temp = ops.temp.filter(function(x){ return x !== dIsoStr; }); f45OpsSaved(); toast("임시 휴무일을 삭제했습니다."); };
+          row.appendChild(tb);
+        }
+        tcard.appendChild(row);
+      });
+    }
+    if(isAdmO){
+      var tadd = el("div","f45ops-addrow");
+      var tin = document.createElement("input"); tin.type = "date";
+      var tab = el("button","f45ops-add","추가");
+      tab.type = "button";
+      tab.onclick = function(){
+        var v = String(tin.value || "");
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ toast("날짜를 선택해 주십시오."); return; }
+        if(ops.temp.indexOf(v) >= 0 || F45_FIXED_CLOSURES[v]){ toast("이미 등록된 임시 휴무일입니다."); return; }
+        ops.temp.push(v);
+        ops.temp.sort();
+        f45OpsSaved();
+        toast("임시 휴무일을 추가했습니다.");
+      };
+      tadd.appendChild(tin); tadd.appendChild(tab);
+      tcard.appendChild(tadd);
+      tcard.appendChild(el("div","hintline","명절·수리·행사 등으로 임시 휴무하는 날짜를 지정하십시오."));
+    }
+    box.appendChild(tcard);
+
+    if(isAdmO){
+      var rstRow = el("div","btnrow");
+      var rstB = el("button","btn wide","삼산점 기본값으로 되돌리기");
+      rstB.type = "button";
+      rstB.onclick = function(){
+        S.f45ops = null;
+        del(K.f45ops);
+        renderSettings();
+        render();
+        toast("삼산점 기본값(월~토 운영 · 일요일 · 매월 3번째 토요일 · 12/25 성탄절 휴무)으로 되돌렸습니다.");
+      };
+      rstRow.appendChild(rstB);
+      box.appendChild(rstRow);
+      box.appendChild(el("div","hintline","기본값 · 삼산점: 월~토 운영, 일요일 휴무, 매월 3번째 토요일 정기 휴무, 12/25 성탄절 휴무(기본 휴무). 다른 지점은 이 설정만 바꾸면 그대로 적용됩니다."));
+      addSettingsSaveBtn(box);
+    }
+  }
+
+  if(setSub === "f45goal"){
+    box.appendChild(el("div","settitle","주간 출석 목표"));
+    var gcard = el("div","setcard");
+    gcard.style.padding = "14px 14px 16px";
+    gcard.appendChild(el("div","setnote","일주일에 몇 번 F45 수업에 출석할지 정하십시오. 메인 화면의 이번 주 스탬프와 진행 바에 바로 반영됩니다."));
+    var gcur = f45WeeklyGoal();
+    var ggrid = el("div","f45goal-grid");
+    for(var gn=1; gn<=7; gn++){
+      (function(n){
+        var gb = el("button", "f45goal-btn" + (n === gcur ? " on" : ""), String(n));
+        gb.type = "button";
+        gb.setAttribute("aria-label", "주 " + n + "회");
+        gb.onclick = function(){
+          S.f45goal = S.f45goal || {};
+          S.f45goal.weekly = n;
+          put(K.f45goal, S.f45goal);
+          renderSettings();
+          render();
+          toast("주간 출석 목표를 주 " + n + "회로 정했습니다.");
+        };
+        ggrid.appendChild(gb);
+      })(gn);
+    }
+    gcard.appendChild(ggrid);
+    gcard.appendChild(el("div","f45goal-cap", "지금 주 " + gcur + "회 목표 · 이번 주 " + f45WeekCount(todayIso()) + "회 출석 · 누적 " + f45Total() + "회"));
+    box.appendChild(gcard);
+    box.appendChild(el("div","hintline", "F45는 보통 주 3~5회를 권장합니다. 목표를 채우면 주간 스탬프 진행 바가 가득 찹니다."));
+    addSettingsSaveBtn(box);
+  }
+
+  if(setSub === "f45sched"){
+    var isAdmS = isAdminUI();
+    box.appendChild(el("div","settitle","F45 주간 수업표"));
+    if(!window._f45SchedEdit) window._f45SchedEdit = false;
+    var schData = f45Sched();
+    var hcard = el("div","setcard");
+    hcard.style.padding = "12px 14px 14px";
+    var htop = el("div","f45s-top");
+    htop.appendChild(el("b",null,f45PhaseLabel(schData.phase)));
+    if(isAdmS){
+      var edBtn = el("button","f45s-editbtn", window._f45SchedEdit ? "편집 취소" : "편집");
+      edBtn.type = "button";
+      edBtn.onclick = function(){ window._f45SchedEdit = !window._f45SchedEdit; renderSettings(); };
+      htop.appendChild(edBtn);
+    }
+    hcard.appendChild(htop);
+    hcard.appendChild(el("div","hintline", window._f45SchedEdit
+      ? "요일별 수업 종류와 이름을 바꾼 뒤 저장을 누르십시오. 이름을 비우거나 휴식을 고르면 쉬는 날이 됩니다."
+      : "월~일 요일별 F45 수업 시간표입니다. 오늘의 F45 수업 카드와 캘린더에 자동으로 표시됩니다."));
+    box.appendChild(hcard);
+
+    if(window._f45SchedEdit && isAdmS){
+      var ecard = el("div","setcard");
+      ecard.style.padding = "12px 14px 14px";
+      var phaseRow = el("div","f45s-phrow");
+      phaseRow.appendChild(el("span",null,"Phase"));
+      var phaseIn = document.createElement("input");
+      phaseIn.type = "text"; phaseIn.maxLength = 16;
+      phaseIn.value = schData.phase || F45_PHASE_DEFAULT;
+      phaseIn.placeholder = "Transition Phase";
+      phaseRow.appendChild(phaseIn);
+      ecard.appendChild(phaseRow);
+      var drafts = {};
+      var fmtOpts = [["cardio","유산소"],["resistance","근력(Resistance)"],["strength","근력(Strength)"],["hybrid","하이브리드"],["none","휴식"]];
+      F45_DOW_ORDER.forEach(function(dw){
+        var curS = (schData.days && schData.days[dw]) || null;
+        var row = el("div","f45s-erow");
+        row.appendChild(el("span","f45s-day", DOW[dw]));
+        var sel = document.createElement("select");
+        sel.className = "f45s-sel";
+        fmtOpts.forEach(function(o){
+          var op = document.createElement("option");
+          op.value = o[0]; op.textContent = o[1];
+          sel.appendChild(op);
+        });
+        sel.value = curS && curS.name ? (F45_FMT[curS.fmt] ? curS.fmt : "hybrid") : "none";
+        var nin = document.createElement("input");
+        nin.type = "text"; nin.maxLength = 20;
+        nin.placeholder = "수업 이름";
+        nin.value = curS && curS.name ? curS.name : "";
+        drafts[dw] = { sel: sel, inp: nin };
+        row.appendChild(sel);
+        row.appendChild(nin);
+        ecard.appendChild(row);
+      });
+      var srow = el("div","btnrow");
+      var sbtn = elHTML("button","set-savebtn", icoHtml("save", "수업표 저장"));
+      sbtn.type = "button";
+      sbtn.style.width = "auto";
+      sbtn.style.flex = "1.4";
+      sbtn.onclick = function(){
+        var nd = {};
+        F45_DOW_ORDER.forEach(function(dw){
+          var dr = drafts[dw];
+          var nm = String(dr.inp.value || "").trim().slice(0, 20);
+          var fm = dr.sel.value;
+          if(fm === "none" || !nm) return;
+          nd[dw] = { name: nm, fmt: (F45_FMT[fm] ? fm : "hybrid") };
+        });
+        S.f45sched = { phase: String(phaseIn.value || "").trim().slice(0,16) || F45_PHASE_DEFAULT, days: nd };
+        put(K.f45sched, S.f45sched);
+        window._f45SchedEdit = false;
+        renderSettings();
+        render();
+        toast("F45 주간 수업표를 저장했습니다.");
+      };
+      var rbtn = el("button","btn","기본 시간표");
+      rbtn.type = "button";
+      rbtn.onclick = function(){
+        S.f45sched = null;
+        del(K.f45sched);
+        window._f45SchedEdit = false;
+        renderSettings();
+        render();
+        toast(f45PhaseLabel() + " 기본 시간표로 되돌렸습니다.");
+      };
+      srow.appendChild(sbtn); srow.appendChild(rbtn);
+      ecard.appendChild(srow);
+      box.appendChild(ecard);
+    } else {
+      var vcard = el("div","setcard");
+      vcard.style.padding = "8px 14px";
+      F45_DOW_ORDER.forEach(function(dw){
+        var itS = schData.days && schData.days[dw];
+        var hasIt = itS && String(itS.name || "").trim();
+        var openWd = f45Ops().openDays.indexOf(dw) >= 0;
+        var row = el("div","f45s-row" + (dw === dowOf(todayIso()) ? " today" : ""));
+        row.appendChild(el("span","f45s-day", DOW[dw]));
+        if(!openWd){
+          row.appendChild(el("span","f45-fmt closed", "휴무"));
+          row.appendChild(el("span","f45s-rest","운영하지 않는 요일"));
+        } else if(hasIt){
+          var fm = F45_FMT[itS.fmt] ? itS.fmt : "hybrid";
+          row.appendChild(el("span","f45-fmt " + fm, F45_FMT[fm].label));
+          row.appendChild(el("b",null, itS.name));
+        } else {
+          row.appendChild(el("span","f45s-rest","수업 없음"));
+        }
+        vcard.appendChild(row);
+      });
+      box.appendChild(vcard);
+    }
+  }
+
+  if(setSub === "f45inbody"){
+    box.appendChild(el("div","settitle","인바디 목표"));
+    var ibc = el("div","setcard");
+    var go = S.f45goal || (S.f45goal = {});
+    function f45GoalSaved(){ S.f45goal = go; put(K.f45goal, go); render(); }
+    function f45GoalInput(val, onSet, ph){
+      var i = document.createElement("input");
+      i.type = "number"; i.step = "0.1"; i.inputMode = "decimal";
+      i.placeholder = ph || "—";
+      i.value = (val === null || val === undefined) ? "" : val;
+      i.addEventListener("change", function(){ onSet(i.value); });
+      return i;
+    }
+    function f45GoalWrap(node, unit){
+      var w = el("div","unitwrap");
+      w.appendChild(node); w.appendChild(el("span","unit", unit));
+      return w;
+    }
+    ibc.appendChild(setRow("목표 체중", f45GoalWrap(f45GoalInput(go.bw, function(v){ go.bw = f45NumOrNull(v, 20, 300); f45GoalSaved(); }, "kg"), "kg")));
+    ibc.appendChild(setRow("목표 골격근량", f45GoalWrap(f45GoalInput(go.smm, function(v){ go.smm = f45NumOrNull(v, 5, 120); f45GoalSaved(); }, "kg"), "kg")));
+    ibc.appendChild(setRow("목표 체지방률", f45GoalWrap(f45GoalInput(go.bf, function(v){ go.bf = f45NumOrNull(v, 1, 80); f45GoalSaved(); }, "%"), "%")));
+    box.appendChild(ibc);
+    box.appendChild(el("div","hintline","목표는 메인 화면 인바디 카드에 표시됩니다. 실제 인바디 기록은 메인 화면 인바디 카드에서 오늘 날짜로 저장합니다."));
+
+    box.appendChild(el("div","settitle","최근 인바디 기록"));
+    var fullIb = f45InBodyList();
+    var ibc2 = el("div","setcard");
+    if(!fullIb.length){
+      ibc2.appendChild(emptyState("📊", "아직 인바디 기록이 없습니다", "메인 화면 인바디 카드에서 체중·골격근량·체지방률을 기록해 보십시오."));
+    } else {
+      for(var fi = fullIb.length - 1, shown = 0; fi >= 0 && shown < 8; fi--, shown++){
+        var rIb = fullIb[fi], pvIb = fullIb[fi-1] || null;
+        var rowIb = el("div","f45g-row");
+        rowIb.appendChild(el("span","d", mmdd(rIb.d)));
+        var vt = [];
+        vt.push("체중 " + (rIb.w === null || rIb.w === undefined ? "—" : fmtN(rIb.w) + "kg"));
+        vt.push("골격근 " + (rIb.smm === null || rIb.smm === undefined ? "—" : fmtN(rIb.smm) + "kg"));
+        vt.push("체지방 " + (rIb.bf === null || rIb.bf === undefined ? "—" : fmtN(rIb.bf) + "%"));
+        rowIb.appendChild(el("span","v", vt.join(" · ")));
+        if(pvIb && rIb.w !== null && rIb.w !== undefined && pvIb.w !== null && pvIb.w !== undefined){
+          var dwIb = Math.round((rIb.w - pvIb.w) * 10) / 10;
+          rowIb.appendChild(el("span","dl", dwIb === 0 ? "체중 –" : ("체중 " + (dwIb > 0 ? "▲" : "▼") + fmtN(Math.abs(dwIb)) + "kg")));
+        }
+        ibc2.appendChild(rowIb);
+      }
+    }
+    box.appendChild(ibc2);
+    addSettingsSaveBtn(box);
   }
 
   if(setSub === "allow"){
@@ -17144,6 +18820,7 @@ function renderSettings(){
         var strRows = rows.filter(function(r){ return r.mode === "strength"; });
         var begRows = rows.filter(function(r){ return r.mode === "beginner"; });
         var unRows  = rows.filter(function(r){ return r.mode === "unstarted"; });
+        var f45Rows = rows.filter(function(r){ return r.mode === "f45"; });
         var byWk = {1:[],2:[],3:[],4:[],5:[],6:[]};
         strRows.forEach(function(r){
           var w = Math.max(1, Math.min(6, r.week || 1));
@@ -17165,6 +18842,7 @@ function renderSettings(){
         mkChip("all", "전체", rows.length);
         for(var w=1; w<=6; w++) mkChip("w"+w, w+"주", byWk[w].length);
         mkChip("beg", "베이직", begRows.length);
+        if(f45Rows.length) mkChip("f45", "F45", f45Rows.length);
         if(unRows.length) mkChip("un", "미시작", unRows.length);
         pWrap.appendChild(chipBar);
 
@@ -17186,15 +18864,17 @@ function renderSettings(){
             var nm = esc(m.name) + (m.paused ? ' <span style="font-size:10px;color:#f87171">(잠금)</span>' : '');
             var sub = m.mode === "unstarted"
               ? "아직 앱 미접속"
-              : (m.mode === "beginner"
+              : (m.mode === "f45"
+                  ? ("F45 클래스 · 출석 " + m.sessions + "회" + (m.lastDone ? " · 최근 " + m.lastDone.slice(5).replace("-",".") : ""))
+                  : (m.mode === "beginner"
                   ? ("베이직 · 완료 " + m.sessions + "회" + (m.lastDone ? " · 최근 " + m.lastDone.slice(5).replace("-",".") : ""))
-                  : (m.cycleNum + "사이클 " + m.week + "주차 · 완료 " + m.sessions + "회" + (m.lastDone ? " · 최근 " + m.lastDone.slice(5).replace("-",".") : "")));
+                  : (m.cycleNum + "사이클 " + m.week + "주차 · 완료 " + m.sessions + "회" + (m.lastDone ? " · 최근 " + m.lastDone.slice(5).replace("-",".") : ""))));
             left.innerHTML = '<div style="font-size:13px;font-weight:800;color:var(--ink)">' + nm + '</div><div style="font-size:11px;color:var(--dim);margin-top:2px">' + esc(sub) + '</div>';
             var rightWrap = document.createElement("div");
             rightWrap.style.cssText = "flex-shrink:0;display:flex;align-items:center;gap:6px";
             var right = document.createElement("span");
             right.style.cssText = "font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05);color:" + accent;
-            right.textContent = m.mode === "strength" ? (m.week + "주차") : (m.mode === "beginner" ? "베이직" : "대기");
+            right.textContent = m.mode === "strength" ? (m.week + "주차") : (m.mode === "f45" ? "F45" : (m.mode === "beginner" ? "베이직" : "대기"));
             var msgB = document.createElement("button");
             msgB.type = "button";
             msgB.textContent = "응원·쪽지";
@@ -17212,6 +18892,7 @@ function renderSettings(){
           clearNode(listHost);
           chipBar.querySelectorAll("button").forEach(function(b, i){
             var keys = ["all","w1","w2","w3","w4","w5","w6","beg"];
+            if(f45Rows.length) keys.push("f45");
             if(unRows.length) keys.push("un");
             var on = (keys[i] === wkFilter);
             b.style.borderColor = on ? "rgba(224,169,79,.65)" : "var(--line)";
@@ -17221,6 +18902,7 @@ function renderSettings(){
           if(wkFilter === "all"){
             for(var w=1; w<=6; w++) renderGroup("STRENGTH · " + w + "주차", "#E0A94F", byWk[w]);
             renderGroup("BASIC 모드", "#34D399", begRows);
+            renderGroup("F45 클래스 모드", "#FB7185", f45Rows);
             renderGroup("미시작 (등록 대기)", "var(--dim)", unRows);
           } else if(wkFilter.indexOf("w") === 0){
             var wNum = Number(wkFilter.slice(1));
@@ -17229,6 +18911,9 @@ function renderSettings(){
           } else if(wkFilter === "beg"){
             renderGroup("BASIC 모드", "#34D399", begRows);
             if(!begRows.length) listHost.appendChild(el("div","hintline","베이직 모드 회원이 없습니다."));
+          } else if(wkFilter === "f45"){
+            renderGroup("F45 클래스 모드", "#FB7185", f45Rows);
+            if(!f45Rows.length) listHost.appendChild(el("div","hintline","F45 클래스 모드 회원이 없습니다."));
           } else {
             renderGroup("미시작 (등록 대기)", "var(--dim)", unRows);
           }
@@ -17381,6 +19066,14 @@ function setMode(mode){
   try{ localStorage.setItem("f45s_admin_view", "0"); }catch(_){}
   S.profile.mode = mode;
   put(K.profile, S.profile);
+  if(mode === "f45"){
+    /* F45 모드는 스트렝스·베이직 기록을 건드리지 않고 별도 데이터만 사용합니다 */
+    syncF45Presence();
+    render();
+    renderSettings();
+    toast("F45 클래스 모드로 바꿨습니다. 오늘 수업에 출석 체크해 보십시오!");
+    return;
+  }
   lifts.forEach(function(L){
     if(!MOVES[L.id]) return;
     var m = moveState(L.id);
@@ -17480,7 +19173,7 @@ function deleteAll(){
   loadState();
   pendingRestore = null;
   cpSel = null;
-  ob = { step:1, kind:"new", name:"", gender:"", height:"", weight:"", unit:"kg", mode:"beginner", days:[1,3,5], cycNum:1, cycWeek:1, cycStart:"", rms:{}, err:"" };
+  ob = { step:1, kind:"new", name:"", gender:"", height:"", weight:"", unit:"kg", mode:"beginner", days:[1,3,5], cycNum:1, cycWeek:1, cycStart:"", rms:{}, f45goal:4, f45w:null, f45smm:"", f45bf:"", err:"" };
   try{ closeSettings(); }catch(e){ document.body.classList.remove("settings-open"); }
   renderOnboard();
   toast("모든 기록을 지웠습니다.");
@@ -17497,6 +19190,19 @@ function loadState(){
   S.bw = ls(K.bw, null);
   S.unit = (ls(K.unit, "kg") === "lb") ? "lb" : "kg";
   S.theme = ls(K.theme, "dark");
+  /* F45 클래스 모드 데이터 */
+  S.f45att = ls(K.f45att, {}) || {};
+  if(typeof S.f45att !== "object" || Array.isArray(S.f45att)) S.f45att = {};
+  S.f45inbody = ls(K.f45inbody, []) || [];
+  if(!Array.isArray(S.f45inbody)) S.f45inbody = [];
+  S.f45inbody = S.f45inbody.filter(function(x){ return x && x.d; }).sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+  S.f45goal = ls(K.f45goal, {}) || {};
+  if(typeof S.f45goal !== "object" || Array.isArray(S.f45goal)) S.f45goal = {};
+  S.f45sched = ls(K.f45sched, null) || null;
+  if(S.f45sched && (typeof S.f45sched !== "object" || !S.f45sched.days)) S.f45sched = null;
+  S.f45ops = ls(K.f45ops, null) || null;
+  if(S.f45ops && (typeof S.f45ops !== "object" || Array.isArray(S.f45ops))) S.f45ops = null;
+  f45Draft = null;
   S.moves = ls(K.moves, {}) || {};
   S.begMoves = ls(P + "begmoves", {}) || {};
   S.vars = ls(K.vars, {}) || {};
