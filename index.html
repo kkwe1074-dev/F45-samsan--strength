@@ -3025,7 +3025,7 @@ window.F45Team = {
     snap.forEach(function(d){
       const x = d.data() || {};
       if (x.kind !== "coachmsg") return;
-      const items = self._coachHistory(x);
+      const items = self._coachHistory(x).filter(function(it){ return String(it.text || "").trim().length > 0; });
       if (!items.length) return;
       const em = String(x.email || d.id || "").replace(/^coachmsg_/, "").toLowerCase();
       out.push({ email: em, latest: items[0], history: items.slice(1), items: items });
@@ -4044,7 +4044,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.86";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.87";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -5873,9 +5873,11 @@ function renderAdminDash(force){
     return;
   }
   window._admWaitTries = 0;
+  if(window._admDashInFlight) return;
   var nowTs = Date.now();
-  if(!force && window._admDashLastTs && (nowTs - window._admDashLastTs) < 4000 && host.childNodes.length) return;
+  if(!force && window._admDashLastTs && (nowTs - window._admDashLastTs) < 10000 && host.childNodes.length) return;
   window._admDashLastTs = nowTs;
+  window._admDashInFlight = true;
   if(!host.childNodes.length){
     host.innerHTML = '<div class="setcard"><div class="hintline">관리자 현황을 불러오는 중…</div></div>';
   }
@@ -5890,6 +5892,7 @@ function renderAdminDash(force){
     window.F45Team && window.F45Team.listQna ? window.F45Team.listQna().catch(function(){ return []; }) : Promise.resolve([]),
     window.F45Team && window.F45Team.listCoachNotes ? window.F45Team.listCoachNotes().catch(function(){ return []; }) : Promise.resolve([])
   ]).then(function(res){
+    window._admDashInFlight = false;
     if(!isAdminView()) return;
     var schedObj = res[0] || { count: 0, list: [] };
     var presRows = res[1] || [];
@@ -6246,7 +6249,7 @@ function renderAdminDash(force){
     if(gp) gp.onclick = function(){
       confirmAdminNav("📊 회원 진행 현황판", "전체 회원의 주차별 진행 현황판 화면으로 이동하시겠습니까?", function(){ openAdminDirectSub("progress"); });
     };
-  });
+  }, function(){ window._admDashInFlight = false; });
 }
 
 function render(){
@@ -10754,7 +10757,7 @@ function refreshTeamBar(force){
     } else {
       txt.innerHTML = 'F45 SAMSAN 팀보드 <em>· 챌린지 · 티어 · Q&A</em>';
     }
-    if(typeof renderAdminDash === "function" && isAdminView()) renderAdminDash(true);
+    if(typeof renderAdminDash === "function" && isAdminView()) renderAdminDash(false);
   }
   window.F45Team.countScheduledToday(ti, myTodayOn, isAdm).catch(function(){ return null; }).then(function(schedCnt){
     _lastBarSchedCnt = schedCnt;
@@ -10903,7 +10906,7 @@ function refreshTeamBar(force){
   function renderPersonalBanner(note){
     var oldB = $("coachMsgBanner");
     if(oldB && oldB.parentNode) oldB.parentNode.removeChild(oldB);
-    if(!note || (!note.text && !note.cheer)) return;
+    if(!note || !String(note.text || "").trim()) return;
     if(note.readAt) return;
     var b = document.createElement("button");
     b.type = "button";
