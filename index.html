@@ -2217,6 +2217,7 @@ window.F45Allow = {
     if (name !== undefined) upd.ignoredName = String(name || "").trim();
     if (phone !== undefined) upd.ignoredPhone = String(phone || "").trim();
     await updateDoc(doc(db, COLL, e), upd);
+    if (window.F45Team && window.F45Team._invalidatePresenceCache) window.F45Team._invalidatePresenceCache();
   },
   add: async function(email, name, phone, days, role){
     const e = String(email || "").trim().toLowerCase();
@@ -2236,6 +2237,7 @@ window.F45Allow = {
       data.expiresAt = null;
     }
     await setDoc(doc(db, COLL, e), data);
+    if (window.F45Team && window.F45Team._invalidatePresenceCache) window.F45Team._invalidatePresenceCache();
     return { email: e, name: n, phone: p, role: data.role, expiresAt: data.expiresAt };
   },
   setExpiry: async function(email, days){
@@ -2250,6 +2252,7 @@ window.F45Allow = {
       exp = end.getTime();
     }
     await setDoc(doc(db, COLL, e), { expiresAt: exp, paused: false, updatedAt: Date.now() }, { merge: true });
+    if (window.F45Team && window.F45Team._invalidatePresenceCache) window.F45Team._invalidatePresenceCache();
     return exp;
   },
   update: async function(oldEmail, newEmail, newName, newPhone, role){
@@ -2265,15 +2268,18 @@ window.F45Allow = {
     if (oe && oe !== ne) {
       await deleteDoc(doc(db, COLL, oe));
     }
+    if (window.F45Team && window.F45Team._invalidatePresenceCache) window.F45Team._invalidatePresenceCache();
     return { email: ne, name: nn, phone: np, role: upd.role };
   },
   setPaused: async function(email, paused){
     const e = String(email || "").trim().toLowerCase();
     if (!e) return;
     await setDoc(doc(db, COLL, e), { paused: !!paused, updatedAt: Date.now() }, { merge: true });
+    if (window.F45Team && window.F45Team._invalidatePresenceCache) window.F45Team._invalidatePresenceCache();
   },
   remove: async function(email){
     await deleteDoc(doc(db, COLL, String(email || "").toLowerCase()));
+    if (window.F45Team && window.F45Team._invalidatePresenceCache) window.F45Team._invalidatePresenceCache();
   }
 };
 
@@ -2556,6 +2562,32 @@ window.F45Team = {
     const u = auth.currentUser;
     return (u && u.email) ? String(u.email).trim().toLowerCase() : (window.F45AUTH && window.F45AUTH.email ? String(window.F45AUTH.email).toLowerCase() : "");
   },
+  _presenceCache: null,
+  _presenceInflight: null,
+  _invalidatePresenceCache: function(){
+    this._presenceCache = null;
+    this._presenceInflight = null;
+  },
+  _getPresenceSnap: function(force){
+    const self = this;
+    if (force) this._invalidatePresenceCache();
+    if (this._presenceCache && (Date.now() - this._presenceCache.ts) < 8000) {
+      return Promise.resolve(this._presenceCache.snap);
+    }
+    if (this._presenceInflight) return this._presenceInflight;
+    const p = getDocs(collection(db, "strength_presence")).then(function(snap){
+      if (self._presenceInflight === p) {
+        self._presenceCache = { ts: Date.now(), snap: snap };
+        self._presenceInflight = null;
+      }
+      return snap;
+    }, function(err){
+      if (self._presenceInflight === p) self._presenceInflight = null;
+      throw err;
+    });
+    this._presenceInflight = p;
+    return p;
+  },
   syncPresence: async function(dIso, name, lifts, volKg, liftVols, completed){
     const email = this._email();
     if (!email || !dIso) return;
@@ -2563,6 +2595,7 @@ window.F45Team = {
     const ref = doc(db, "strength_presence", key);
     if (email === ADMIN || !lifts || !lifts.length) {
       try { await deleteDoc(ref); } catch(_) {}
+      this._invalidatePresenceCache();
       return;
     }
     let curCheers = 0, curCheerers = [], curCheererNames = [], curCoach = false;
@@ -2590,6 +2623,7 @@ window.F45Team = {
       coachCheered: curCoach,
       updatedAt: Date.now()
     });
+    this._invalidatePresenceCache();
   },
   _parsePresenceSnap: function(snap, dIso){
     const rows = [];
@@ -2618,7 +2652,7 @@ window.F45Team = {
     return rows;
   },
   listPresence: async function(dIso){
-    const snap = await getDocs(collection(db, "strength_presence"));
+    const snap = await this._getPresenceSnap();
     return this._parsePresenceSnap(snap, dIso);
   },
   subscribePresence: function(dIso, cb, onErr){
@@ -2633,7 +2667,7 @@ window.F45Team = {
     const me = this._email();
     if (!me || !id) return null;
     const ref = doc(db, "strength_presence", id);
-    return await runTransaction(db, async function(tx){
+    const res = await runTransaction(db, async function(tx){
       const snap = await tx.get(ref);
       if (!snap.exists()) return null;
       const x = snap.data() || {};
@@ -2650,6 +2684,8 @@ window.F45Team = {
       tx.update(ref, { cheers: nc, cheerers: arr, cheererNames: names, coachCheered: coachFlag });
       return { cheers: nc, cheered: true, cheererNames: names, coachCheered: coachFlag };
     });
+    this._invalidatePresenceCache();
+    return res;
   },
   syncSched: async function(days, weekStart, skipped, added, userName){
     const email = this._email();
@@ -2657,6 +2693,7 @@ window.F45Team = {
     const key = "sched_" + email.replace(/[^a-z0-9]/g, "_");
     if (email === ADMIN) {
       try { await deleteDoc(doc(db, "strength_presence", key)); } catch(_) {}
+      this._invalidatePresenceCache();
       return;
     }
     const nm = String(userName || "").trim();
@@ -2674,6 +2711,7 @@ window.F45Team = {
     if (window._lastSchedSyncSig === sig) return;
     window._lastSchedSyncSig = sig;
     await setDoc(doc(db, "strength_presence", key), payload);
+    this._invalidatePresenceCache();
   },
   listScheduledToday: async function(dIso, myToday, isAdm){
     const me = this._email();
@@ -2681,7 +2719,7 @@ window.F45Team = {
     const dow = dt.getDay();
     const seen = {};
     const nameMap = {};
-    const snap = await getDocs(collection(db, "strength_presence"));
+    const snap = await this._getPresenceSnap();
     snap.forEach(function(d){
       const x = d.data() || {};
       const em = String(x.email || "").toLowerCase();
@@ -2999,6 +3037,7 @@ window.F45Team = {
         }
       } catch(_) {}
     }
+    self._invalidatePresenceCache();
   },
   getMyCoachNote: async function(){
     const me = this._email();
@@ -3021,7 +3060,7 @@ window.F45Team = {
   listCoachNotes: async function(){
     const self = this;
     const out = [];
-    const snap = await getDocs(collection(db, "strength_presence"));
+    const snap = await this._getPresenceSnap();
     snap.forEach(function(d){
       const x = d.data() || {};
       if (x.kind !== "coachmsg") return;
@@ -3058,6 +3097,7 @@ window.F45Team = {
             replyAt: (rx || rp) ? now : (h.replyAt || null)
           });
           await setDoc(ref, { history: hist }, { merge: true });
+          this._invalidatePresenceCache();
           return { readAt: now, unread: false, reaction: rx, replyText: rp, replyAt: (rx || rp) ? now : null, itemId: String(itemId) };
         }
       }
@@ -3069,6 +3109,7 @@ window.F45Team = {
         replyAt: (rx || rp) ? now : (xd.replyAt || null)
       };
       await setDoc(ref, patch, { merge: true });
+      this._invalidatePresenceCache();
       return patch;
     } catch(_) { return null; }
   },
@@ -3086,6 +3127,7 @@ window.F45Team = {
       text: msg,
       updatedAt: Date.now()
     });
+    this._invalidatePresenceCache();
   },
   getBroadcastNote: async function(){
     try {
@@ -3095,6 +3137,7 @@ window.F45Team = {
   },
   clearBroadcastNote: async function(){
     try { await deleteDoc(doc(db, "strength_presence", "coachmsg_all")); } catch(_) {}
+    this._invalidatePresenceCache();
   },
   watchCoachPopups: function(onPersonal, onBroadcast){
     const me = this._email();
@@ -3126,11 +3169,12 @@ window.F45Team = {
         email: em,
         updatedAt: Date.now()
       }, info));
+      this._invalidatePresenceCache();
     } catch(_) {}
   },
   listMemberProgress: async function(todayStr){
     const allowSnap = await getDocs(collection(db, COLL));
-    const presSnap = await getDocs(collection(db, "strength_presence"));
+    const presSnap = await this._getPresenceSnap();
     const pMap = {};
     presSnap.forEach(function(d){
       const x = d.data() || {};
@@ -3286,6 +3330,7 @@ window.F45Team = {
       nickname: String(nickname || "").trim().slice(0, 20),
       updatedAt: Date.now()
     });
+    this._invalidatePresenceCache();
     return true;
   },
   listHallOfFame: async function(monthIso){
@@ -3302,7 +3347,7 @@ window.F45Team = {
     const startIso = ym + "-01";
     const endIso = ym + "-" + String(monthDays).padStart(2, "0");
     let presSnap = null, tierSnap = null, userSnap = null;
-    try { presSnap = await getDocs(collection(db, "strength_presence")); } catch(_) {}
+    try { presSnap = await this._getPresenceSnap(); } catch(_) {}
     try { tierSnap = await getDocs(collection(db, "strength_tiers")); } catch(_) {}
     try { userSnap = await getDocs(collection(db, "strength_userdata")); } catch(_) {}
     const names = {}, f45 = {}, strength = {}, prefs = {}, finish = {};
@@ -4044,7 +4089,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.87";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.88";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -5881,6 +5926,7 @@ function renderAdminDash(force){
   if(!host.childNodes.length){
     host.innerHTML = '<div class="setcard"><div class="hintline">관리자 현황을 불러오는 중…</div></div>';
   }
+  if(force && window.F45Team && window.F45Team._invalidatePresenceCache) window.F45Team._invalidatePresenceCache();
   var ti = todayIso();
   var myTodayOn = mySchedSummary().todayOn;
   Promise.all([
