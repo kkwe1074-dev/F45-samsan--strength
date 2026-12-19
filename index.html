@@ -1483,8 +1483,8 @@ html[data-theme="light"] .set-savebtn.dirty{color:#F4F1ED}
 .tb-logo{height:24px;width:auto;display:block;flex:0 0 auto;opacity:.94}
 html[data-theme="light"] .tb-logo.logo-w,html[data-theme="dark"] .tb-logo.logo-b{display:none}
 .tb-title{font-family:var(--disp);font-size:22px;letter-spacing:.03em;color:var(--ink)}
-.tb-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
-.tb-tab{padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-family:var(--sans);font-size:12.5px;font-weight:700;cursor:pointer;text-align:center}
+.tb-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:14px}
+.tb-tab{padding:9px 2px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-family:var(--sans);font-size:11.5px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap}
 .tb-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .tb-card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;margin-bottom:10px}
 .tb-ctitle{font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1938,8 +1938,45 @@ html[data-theme="light"] .modepick button.mhyxsoon{border-color:rgba(255,230,0,.
 html[data-theme="light"] .modepick button.mhyxsoon b{color:#FFE600}
 html[data-theme="light"] .modepick button.mhyxsoon span{color:rgba(255,230,0,.82)}
 
+/* ---------- 이코치 1:1 피드백 배너 · 명예의 전당 · 6주 완주 카드 ---------- */
+.coach-fb-banner{width:100%;margin:8px 0 0;padding:13px 13px 12px;border-radius:16px;border:1.5px solid rgba(224,169,79,.68);background:linear-gradient(135deg,rgba(224,169,79,.22) 0%,rgba(224,169,79,.07) 55%,rgba(224,54,74,.10) 100%);color:var(--ink);display:flex;align-items:center;gap:10px;text-align:left;box-shadow:0 8px 22px rgba(0,0,0,.16);cursor:pointer}
+.coach-fb-banner:active{transform:scale(.99)}
+.coach-fb-banner .cfb-ico{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(224,169,79,.20);border:1px solid rgba(224,169,79,.42);color:#E0A94F}
+.coach-fb-banner .cfb-ico .ico-svg{width:18px;height:18px}
+.coach-fb-banner .cfb-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.coach-fb-banner .cfb-main{font-size:13px;font-weight:900;letter-spacing:-.2px;line-height:1.35;color:var(--ink);word-break:keep-all}
+.coach-fb-banner .cfb-main em{font-style:normal;color:#E0A94F;font-weight:900;white-space:nowrap}
+.coach-fb-banner .cfb-prev{font-size:11.5px;font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coach-fb-banner .cfb-go{display:none}
+html[data-theme="light"] .coach-fb-banner{border-color:rgba(154,91,19,.55);background:linear-gradient(135deg,rgba(154,91,19,.13) 0%,rgba(154,91,19,.04) 60%,rgba(154,59,44,.07) 100%)}
+html[data-theme="light"] .coach-fb-banner .cfb-ico,html[data-theme="light"] .coach-fb-banner .cfb-main em{color:#9A5B13}
+.hof-priv-card{border:1.5px solid rgba(224,169,79,.42);background:linear-gradient(135deg,rgba(224,169,79,.11),rgba(224,169,79,.03))}
+html[data-theme="light"] .hof-priv-card{border-color:rgba(154,91,19,.40)}
+.hof-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.hof-seg button{min-height:40px;padding:7px 8px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:12px;font-weight:900}
+.hof-seg button.on{border-color:#E0A94F;background:rgba(224,169,79,.20);color:#E0A94F}
+html[data-theme="light"] .hof-seg button.on{color:#9A5B13}
+.hof-row{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid var(--line)}
+.hof-row:first-of-type{border-top:none}
+.hof-rank{width:24px;height:24px;flex:0 0 auto;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:900;background:var(--card2);color:var(--dim)}
+.hof-rank.r1{background:rgba(245,196,81,.22);color:#f5c451}
+.hof-rank.r2{background:rgba(203,213,225,.18);color:#cbd5e1}
+.hof-rank.r3{background:rgba(208,139,91,.18);color:#d08b5b}
+html[data-theme="light"] .hof-rank.r1{color:#9A5B13}
+.hof-row-l{min-width:0;flex:1}
+.hof-row-l b{display:block;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hof-row-l span{display:block;font-size:11px;color:var(--dim);margin-top:1px}
+.hof-row-r{flex:0 0 auto;font-size:12px;font-weight:900;color:#E0A94F;text-align:right}
+html[data-theme="light"] .hof-row-r{color:#9A5B13}
+.hof-me{background:rgba(224,169,79,.09);border-radius:10px;padding-left:7px;padding-right:7px;margin-left:-7px;margin-right:-7px}
+.recap-modal-box{width:100%;max-width:420px;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 14px 14px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.recap-prev{display:block;width:auto;max-width:100%;max-height:58dvh;height:auto;border-radius:14px;border:1px solid var(--line);margin:12px auto;background:#0F1013;object-fit:contain}
+.recap-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.recap-actions .btn{min-height:44px;white-space:nowrap;font-size:12.5px;padding:10px 6px}
+.recap-actions .btn.recap-close{grid-column:1 / -1;min-height:38px;background:transparent;color:var(--dim)}
+
 </style>
-<!-- rev:31 -->
+<!-- rev:32 -->
 </head>
 <body>
 <div id="authGate" class="on">
@@ -3068,6 +3105,199 @@ window.F45Team = {
       if (typeof onErr === "function") onErr(err);
     });
   },
+  hofAlias: function(email){
+    const s = String(email || "member").toLowerCase();
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+    return "회원 #" + (h % 4096).toString(16).toUpperCase().padStart(3, "0");
+  },
+  setHofPref: async function(mode, nickname){
+    const me = this._email();
+    if(!me) return false;
+    const key = "hofpref_" + me.replace(/[^a-z0-9]/g, "_");
+    await setDoc(doc(db, "strength_presence", key), {
+      kind: "hofpref",
+      email: me,
+      mode: (mode === "anon") ? "anon" : "nick",
+      nickname: String(nickname || "").trim().slice(0, 20),
+      updatedAt: Date.now()
+    });
+    return true;
+  },
+  listHallOfFame: async function(monthIso){
+    const self = this;
+    const me = this._email();
+    let ym = String(monthIso || "").trim();
+    if(!/^\d{4}-\d{2}/.test(ym)){
+      const n = new Date();
+      ym = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0");
+    }
+    ym = ym.slice(0, 7);
+    const parts = ym.split("-").map(Number);
+    const monthDays = new Date(parts[0], parts[1], 0).getDate();
+    const startIso = ym + "-01";
+    const endIso = ym + "-" + String(monthDays).padStart(2, "0");
+    let presSnap = null, tierSnap = null, userSnap = null;
+    try { presSnap = await getDocs(collection(db, "strength_presence")); } catch(_) {}
+    try { tierSnap = await getDocs(collection(db, "strength_tiers")); } catch(_) {}
+    try { userSnap = await getDocs(collection(db, "strength_userdata")); } catch(_) {}
+    const names = {}, f45 = {}, strength = {}, prefs = {}, finish = {};
+    const setNm = function(em, nm){
+      if(!em || !nm) return;
+      nm = String(nm).trim();
+      if(!nm || nm === "회원" || nm === "이코치") return;
+      if(!names[em]) names[em] = nm;
+    };
+    const mkStrength = function(em){ if(!strength[em]) strength[em] = { sessions:0, vol:0 }; return strength[em]; };
+    const mkFinish = function(em){ if(!finish[em]) finish[em] = { cycles:0, prs:0, lifts:[] }; return finish[em]; };
+    if(presSnap) presSnap.forEach(function(d){
+      const x = d.data() || {};
+      const em = String(x.email || "").toLowerCase();
+      if(!em || em === ADMIN) return;
+      if(x.kind){
+        if(x.kind === "hofpref"){
+          prefs[em] = { mode: x.mode === "anon" ? "anon" : "nick", nickname: String(x.nickname || "").trim() };
+        }
+        return;
+      }
+      setNm(em, x.name);
+      if(!x.date || String(x.date).slice(0, 7) !== ym) return;
+      const lifts = Array.isArray(x.lifts) ? x.lifts : [];
+      const isF45 = lifts.some(function(s){ return String(s || "").toUpperCase().indexOf("F45") >= 0; });
+      if(isF45){
+        f45[em] = (f45[em] || 0) + 1;
+      } else if(lifts.length || x.completed){
+        const st = mkStrength(em);
+        if(x.completed) st.sessions += 1;
+        st.vol += Number(x.volKg || 0);
+      }
+    });
+    if(tierSnap) tierSnap.forEach(function(d){
+      const x = d.data() || {};
+      const em = String(x.email || d.id || "").toLowerCase();
+      if(!em || em === ADMIN) return;
+      setNm(em, x.name);
+    });
+    if(userSnap) userSnap.forEach(function(d){
+      const em = String(d.id || "").toLowerCase();
+      if(!em || em === ADMIN) return;
+      const raw = (d.data() && d.data().data) || {};
+      try{
+        const pr = raw.st55_profile ? JSON.parse(raw.st55_profile) : null;
+        if(pr) setNm(em, pr.name);
+      }catch(_){}
+      let localF45 = 0;
+      try{
+        const fa = raw.st55_f45att ? JSON.parse(raw.st55_f45att) : null;
+        if(fa && typeof fa === "object" && !Array.isArray(fa)){
+          Object.keys(fa).forEach(function(k){ if(fa[k] && k >= startIso && k <= endIso) localF45++; });
+        }
+      }catch(_){}
+      if(localF45 > (f45[em] || 0)) f45[em] = localF45;
+      let logDays = 0, logVol = 0;
+      Object.keys(raw).forEach(function(k){
+        const m = String(k).match(/^st55_log\.(\d{4}-\d{2}-\d{2})$/);
+        if(!m || m[1].slice(0, 7) !== ym) return;
+        let lg = null;
+        try{ lg = JSON.parse(raw[k]); }catch(_){}
+        if(!lg || !lg.items) return;
+        let any = false;
+        Object.keys(lg.items).forEach(function(id){
+          const it = lg.items[id] || {};
+          const reps = Array.isArray(it.reps) ? it.reps : [];
+          const done = reps.filter(function(r){ return Number(r) > 0; });
+          if(!done.length) return;
+          any = true;
+          const w = Number(it.w || 0);
+          const sumR = done.reduce(function(a, b){ return a + Number(b || 0); }, 0);
+          if(w > 0) logVol += w * sumR;
+        });
+        if(any) logDays++;
+      });
+      if(logDays > 0){
+        const st = mkStrength(em);
+        if(!st.sessions) st.sessions = logDays;
+        if(!st.vol) st.vol = logVol;
+      }
+      try{
+        const cyc = raw.st55_cyc ? JSON.parse(raw.st55_cyc) : null;
+        if(cyc && Number(cyc.num) > 1){
+          const f = mkFinish(em);
+          f.cycles = Math.max(f.cycles, Number(cyc.num) - 1);
+        }
+      }catch(_){}
+      try{
+        const rmmap = raw.st55_rmhist ? JSON.parse(raw.st55_rmhist) : null;
+        if(rmmap && typeof rmmap === "object"){
+          const liftNames = { sq:"스쿼트", bp:"벤치", dl:"데드", ohp:"밀프" };
+          let prCount = 0;
+          const liftSet = {};
+          Object.keys(rmmap).forEach(function(id){
+            let hs = rmmap[id];
+            if(!Array.isArray(hs)) return;
+            hs = hs.filter(function(x){ return x && x.d && Number(x.v) > 0; }).sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+            let best = null;
+            hs.forEach(function(x){
+              const v = Number(x.v);
+              if(best === null){ best = v; return; }
+              if(v > best + 0.001){
+                if(String(x.d).slice(0, 7) === ym){
+                  prCount++;
+                  liftSet[liftNames[id] || id] = true;
+                }
+                best = v;
+              }
+            });
+          });
+          if(prCount > 0){
+            const f = mkFinish(em);
+            f.prs = prCount;
+            f.lifts = Object.keys(liftSet);
+          }
+        }
+      }catch(_){}
+    });
+    if(me){
+      try{
+        const lm = JSON.parse(localStorage.getItem("st55.hofMode") || "null");
+        if(lm === "anon" || lm === "nick") prefs[me] = Object.assign({}, prefs[me] || {}, { mode: lm });
+      }catch(_){}
+    }
+    const labelFor = function(em){
+      const p = prefs[em] || {};
+      if(p.mode === "anon") return { email: em, label: self.hofAlias(em), anonymous: true };
+      const nm = String(p.nickname || names[em] || em.split("@")[0] || "회원").trim() || "회원";
+      return { email: em, label: nm + "님", anonymous: false };
+    };
+    const f45Rows = Object.keys(f45).map(function(em){
+      return Object.assign(labelFor(em), { count: Number(f45[em]) || 0 });
+    }).filter(function(r){ return r.count > 0; }).sort(function(a, b){
+      return (b.count - a.count) || a.label.localeCompare(b.label, "ko");
+    }).slice(0, 10);
+    const strengthRows = Object.keys(strength).map(function(em){
+      const st = strength[em] || {};
+      return Object.assign(labelFor(em), { sessions: Number(st.sessions) || 0, vol: Math.round(Number(st.vol) || 0) });
+    }).filter(function(r){ return r.sessions > 0 || r.vol > 0; }).sort(function(a, b){
+      return (b.sessions - a.sessions) || (b.vol - a.vol) || a.label.localeCompare(b.label, "ko");
+    }).slice(0, 10);
+    const finishRows = Object.keys(finish).map(function(em){
+      const f = finish[em] || {};
+      return Object.assign(labelFor(em), { cycles: Number(f.cycles) || 0, prs: Number(f.prs) || 0, lifts: Array.isArray(f.lifts) ? f.lifts : [] });
+    }).filter(function(r){ return r.cycles > 0 || r.prs > 0; }).sort(function(a, b){
+      return (b.cycles - a.cycles) || (b.prs - a.prs) || a.label.localeCompare(b.label, "ko");
+    }).slice(0, 10);
+    return {
+      month: ym,
+      monthLabel: parts[0] + "년 " + parts[1] + "월",
+      f45: f45Rows,
+      strength: strengthRows,
+      finishers: finishRows,
+      me: me,
+      myAlias: me ? self.hofAlias(me) : "회원 #A12",
+      prefs: prefs,
+      updatedAt: Date.now()
+    };
+  },
   getCoachNote: async function(){
     const snap = await getDoc(doc(db, "strength_challenge", "coach_note"));
     return snap.exists() ? String((snap.data() && snap.data().text) || "") : "이번 주도 부상 없이 안전하게 한 걸음씩 올려 봅시다";
@@ -3143,6 +3373,7 @@ window.F45Team = {
 };
 
 window.F45AUTH_READY = true;
+setTimeout(function(){ try{ if(typeof window.refreshTeamBar === "function") window.refreshTeamBar(); }catch(e){} }, 300);
 
 let _authBusy = false;
 async function handleAuthUser(user){
@@ -3153,7 +3384,7 @@ async function handleAuthUser(user){
     if (await isAllowed(user)) {
       unlock(user);
       if (window.onF45CloudReady) window.onF45CloudReady();
-      if (typeof refreshTeamBar === "function") refreshTeamBar();
+      if (typeof window.refreshTeamBar === "function") window.refreshTeamBar();
     } else {
       const deniedEmail = String(user.email || "").toLowerCase();
       const isPausedAcc = !!(window.F45AUTH && window.F45AUTH.pausedReason);
@@ -3596,6 +3827,7 @@ rbtn && rbtn.addEventListener("click", function(){
     <div class="dfx-b">한층 강해지셨습니다</div>
     <div class="dfx-s" id="dfxS">오늘 운동 소요 시간</div>
     <button class="dfx-go" id="dfxGo">오늘 기록 카드</button>
+    <button class="dfx-go" id="dfxRecap" type="button" style="display:none;margin-top:9px;padding:11px 22px;font-size:12.5px;background:rgba(224,169,79,.18);border-color:rgba(224,169,79,.55);color:#F5C451">6주 · 인바디 변화 카드</button>
   </div>
 </div>
 <div class="scard" id="scard" aria-hidden="true">
@@ -3647,7 +3879,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.84";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.85";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3977,7 +4209,7 @@ function openCoachNoteModal(m){
   bx.style.maxWidth = "380px";
   bx.appendChild(elHTML("div","mtitle", icoHtml("medal", m.name + "님에게 응원 · 쪽지")));
   var stDesc = m.mode === "strength" ? (m.cycleNum + "사이클 " + m.week + "주차") : (m.mode === "beginner" ? "베이직 모드" : (m.mode === "f45" ? "F45 클래스 모드" : (m.mode ? "등록 회원" : "허용 명단 회원")));
-  bx.appendChild(el("div","mbody", stDesc + " · 회원이 앱을 열면 팝업으로 바로 표시됩니다."));
+  bx.appendChild(el("div","mbody", stDesc + " · 회원이 앱을 열면 메인 상단 1:1 피드백 알림 배너로 바로 표시됩니다."));
   var quickB = document.createElement("button");
   quickB.className = "btn wide";
   quickB.innerHTML = icoHtml("medal", "이코치 응원만 바로 보내기");
@@ -10186,45 +10418,74 @@ function refreshTeamBar(force){
       if(onConfirm) onConfirm();
     };
   }
+  function openCoachFeedbackModal(note){
+    if(!note || (!note.text && !note.cheer)) return;
+    var oldM = $("coachFeedbackModal");
+    if(oldM && oldM.parentNode) oldM.parentNode.removeChild(oldM);
+    var ov = el("div", "modal on");
+    ov.id = "coachFeedbackModal";
+    ov.style.display = "flex";
+    ov.style.zIndex = "10050";
+    var bx = el("div", "modal-box");
+    bx.style.maxWidth = "380px";
+    bx.appendChild(elHTML("div","modal-t", icoHtml(note.cheer ? "medal" : "message", "이코치님 1:1 피드백")));
+    var meta = el("div","modal-d", (note.date ? note.date.replace(/-/g, ".") + " · " : "") + (note.cheer ? "응원과 함께 보낸 쪽지입니다." : "이코치님이 회원님에게 보낸 쪽지입니다."));
+    meta.style.marginBottom = "8px";
+    bx.appendChild(meta);
+    var body = el("div");
+    body.style.cssText = "padding:14px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(224,169,79,.15),rgba(224,169,79,.04));border:1px solid rgba(224,169,79,.42);font-size:14px;line-height:1.65;font-weight:700;color:var(--ink);white-space:pre-line;word-break:keep-all;margin-bottom:14px";
+    body.textContent = note.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅!";
+    bx.appendChild(body);
+    var row = el("div","btnrow");
+    row.style.marginTop = "0";
+    var readB = elHTML("button","btn pri", icoHtml("check", "확인 · 읽음 처리"));
+    readB.type = "button";
+    readB.id = "coachFbReadBtn";
+    readB.onclick = function(){
+      try{
+        if(window.F45Team && window.F45Team.dismissMyCoachNote) window.F45Team.dismissMyCoachNote();
+      }catch(_){}
+      var b = $("coachMsgBanner");
+      if(b && b.parentNode) b.parentNode.removeChild(b);
+      try{ localStorage.setItem("f45s_seen_coachpop", String(note.updatedAt || "0") + "|" + String(note.text || "")); }catch(_){}
+      ov.remove();
+      toast("이코치님 피드백을 확인했습니다.");
+    };
+    var closeB = el("button","btn","닫기");
+    closeB.type = "button";
+    closeB.onclick = function(){ ov.remove(); };
+    row.appendChild(readB); row.appendChild(closeB);
+    bx.appendChild(row);
+    ov.appendChild(bx);
+    ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+    document.body.appendChild(ov);
+  }
   function renderPersonalBanner(note){
     var oldB = $("coachMsgBanner");
     if(oldB && oldB.parentNode) oldB.parentNode.removeChild(oldB);
     if(!note || (!note.text && !note.cheer)) return;
-    var b = document.createElement("div");
+    var b = document.createElement("button");
+    b.type = "button";
     b.id = "coachMsgBanner";
-    b.style.cssText = "margin:8px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(224,169,79,.18),rgba(224,169,79,.06));border:1.5px solid rgba(224,169,79,.5);display:flex;align-items:center;justify-content:space-between;gap:10px";
-    var l = document.createElement("div");
-    l.style.cssText = "min-width:0;flex:1";
-    var hdTxt = note.cheer ? icoHtml("medal", "이코치의 응원") : icoHtml("message", "이코치의 메시지");
-    l.innerHTML = '<div style="font-size:11px;font-weight:900;color:#E0A94F">' + hdTxt + '</div>'
-      + '<div style="font-size:13px;font-weight:700;color:var(--ink);margin-top:3px;line-height:1.4;word-break:keep-all">'
-      + esc(note.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅!") + '</div>';
-    var okB = document.createElement("button");
-    okB.type = "button";
-    okB.textContent = "확인";
-    okB.style.cssText = "flex-shrink:0;padding:6px 12px;border-radius:99px;border:1px solid rgba(224,169,79,.55);background:rgba(224,169,79,.22);color:#E0A94F;font-size:11.5px;font-weight:900;cursor:pointer";
-    okB.onclick = function(){
-      window.F45Team.dismissMyCoachNote();
-      if(b.parentNode) b.parentNode.removeChild(b);
-      toast("확인했습니다!");
-    };
-    b.appendChild(l);
-    b.appendChild(okB);
-    bar.parentNode.insertBefore(b, bar.nextSibling);
+    b.className = "coach-fb-banner";
+    b.setAttribute("aria-label", "이코치님 1:1 피드백이 도착했습니다. 눌러서 확인하기");
+    var preview = String(note.text || (note.cheer ? "이코치가 항상 응원하고 있습니다! 오늘도 화이팅!" : "")).replace(/\s+/g, " ").trim();
+    b.innerHTML = ''
+      + '<span class="cfb-ico">' + svgIcon(note.cheer ? "medal" : "message") + '</span>'
+      + '<span class="cfb-body">'
+      +   '<span class="cfb-main">이코치님 1:1 피드백이 도착했습니다 <em>· 확인하기 ›</em></span>'
+      +   '<span class="cfb-prev">' + esc(preview || "내용을 확인해 주십시오.") + '</span>'
+      + '</span>';
+    b.onclick = function(){ openCoachFeedbackModal(window._lastCoachNote || note); };
+    if(bar && bar.parentNode) bar.parentNode.insertBefore(b, bar);
+    else {
+      var wrapEl = document.querySelector(".wrap") || document.body;
+      wrapEl.insertBefore(b, wrapEl.firstChild);
+    }
   }
   function handlePersonalNote(note){
+    window._lastCoachNote = note || null;
     renderPersonalBanner(note);
-    if(!note || (!note.text && !note.cheer)){ window._coachMsgShownSig = ""; return; }
-    var sig = String(note.updatedAt || "") + "|" + String(note.text || "");
-    var seenPop = "";
-    try{ seenPop = localStorage.getItem("f45s_seen_coachpop") || ""; }catch(_){}
-    if(seenPop === sig || window._coachMsgShownSig === sig) return;
-    window._coachMsgShownSig = sig;
-    var hdTxt = note.cheer ? "🏅 이코치의 응원" : "💬 이코치의 메시지";
-    var bodyTxt = note.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅!";
-    showCoachPopup(hdTxt, bodyTxt, function(){
-      try{ localStorage.setItem("f45s_seen_coachpop", sig); }catch(_){}
-    });
   }
   function handleBroadcastNote(an){
     if(!an || !an.text || !an.id) return;
@@ -10400,7 +10661,7 @@ function openTeamBoard(tab){
     sh = document.createElement("div");
     sh.id = "teamBoardSheet";
     sh.className = "tb-sheet";
-    sh.innerHTML = '<div class="tb-inner"><div class="tb-hd"><div class="tb-hd-l"><button type="button" class="back" id="tbClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><img class="tb-logo logo-w" src="flogo-paper.png" alt="F45 SAMSAN"><img class="tb-logo logo-b" src="flogo-ink.png" alt="F45 SAMSAN"><div class="tb-title">F45 SAMSAN 팀보드</div></div></div><div class="tb-tabs" id="tbTabs"><button type="button" class="tb-tab on" data-t="today">오늘</button><button type="button" class="tb-tab" data-t="chal">챌린지</button><button type="button" class="tb-tab" data-t="tier">티어</button><button type="button" class="tb-tab" data-t="qna">Q&amp;A</button></div><div id="tbBody"></div></div>';
+    sh.innerHTML = '<div class="tb-inner"><div class="tb-hd"><div class="tb-hd-l"><button type="button" class="back" id="tbClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><img class="tb-logo logo-w" src="flogo-paper.png" alt="F45 SAMSAN"><img class="tb-logo logo-b" src="flogo-ink.png" alt="F45 SAMSAN"><div class="tb-title">F45 SAMSAN 팀보드</div></div></div><div class="tb-tabs" id="tbTabs"><button type="button" class="tb-tab on" data-t="today">오늘</button><button type="button" class="tb-tab" data-t="chal">챌린지</button><button type="button" class="tb-tab" data-t="tier">티어</button><button type="button" class="tb-tab" data-t="hof">명예의 전당</button><button type="button" class="tb-tab" data-t="qna">Q&amp;A</button></div><div id="tbBody"></div></div>';
     document.body.appendChild(sh);
     $("tbClose").onclick = closeTeamBoardSheet;
     sh.querySelectorAll(".tb-tab").forEach(function(b){
@@ -10488,6 +10749,151 @@ function syncMySchedToTeam(){
     var nm = (S.profile && String(S.profile.name || "").trim()) || "";
     window.F45Team.syncSched(sm.days, sm.week, sm.skipped, sm.added, nm).catch(function(){});
   }catch(_){}
+}
+function hofAliasFor(email){
+  var s = String(email || "member").toLowerCase();
+  var h = 0;
+  for(var i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+  return "회원 #" + (h % 4096).toString(16).toUpperCase().padStart(3, "0");
+}
+function hofPrefMode(){
+  var mode = ls(P + "hofMode", "nick");
+  return mode === "anon" ? "anon" : "nick";
+}
+function setHofPrivacyMode(mode){
+  mode = (mode === "anon") ? "anon" : "nick";
+  put(P + "hofMode", mode);
+  try{
+    if(window.F45Team && window.F45Team.setHofPref){
+      window.F45Team.setHofPref(mode, (S.profile && S.profile.name) || "").catch(function(){});
+    }
+  }catch(_){}
+  toast(mode === "anon" ? "명예의 전당에 익명으로 공개합니다." : "명예의 전당에 닉네임(이름)으로 공개합니다.");
+  if($("teamBoardSheet") && $("teamBoardSheet").classList.contains("on") && _tbTab === "hof") renderTeamBoard();
+  if(document.body.classList.contains("settings-open") && setSub === "info"){
+    try{ renderSettings(); }catch(_){}
+  }
+}
+function hofPrivacyControl(){
+  var mode = hofPrefMode();
+  var meEmail = (window.F45Team && window.F45Team._email) ? window.F45Team._email() : notifyMyEmail();
+  var alias = hofAliasFor(meEmail);
+  var nm = (S.profile && String(S.profile.name || "").trim()) || "";
+  var wrap = el("div", "tb-card hof-priv-card");
+  wrap.appendChild(elHTML("div","tb-ctitle", icoHtml("shield", "명예의 전당 공개 설정")));
+  var desc = el("div","tb-csub", "이번 달 랭킹에 내 이름을 공개할지, 익명으로 가릴지 선택하십시오. 설정은 언제든 바꿀 수 있습니다.");
+  desc.style.marginBottom = "0";
+  wrap.appendChild(desc);
+  var seg = el("div","hof-seg");
+  [["nick", icoHtml("user", "닉네임 공개" + (nm ? (" · " + nm) : ""))],["anon", icoHtml("lock", "익명 공개 · " + alias)]].forEach(function(p){
+    var b = elHTML("button", "hof-seg-btn" + (mode === p[0] ? " on" : ""), p[1]);
+    b.type = "button";
+    b.onclick = function(){ if(mode !== p[0]) setHofPrivacyMode(p[0]); };
+    seg.appendChild(b);
+  });
+  wrap.appendChild(seg);
+  return wrap;
+}
+function renderHallOfFameBoard(body){
+  clearNode(body);
+  body.appendChild(el("div","hintline","불러오는 중…"));
+  var p = (window.F45Team && window.F45Team.listHallOfFame) ? window.F45Team.listHallOfFame(todayIso().slice(0, 7)) : null;
+  if(!p || !p.then){ clearNode(body); body.appendChild(el("div","hintline","명예의 전당을 불러올 수 없습니다.")); return; }
+  p.then(function(res){
+    if(_tbTab !== "hof") return;
+    var sh = $("teamBoardSheet");
+    if(!sh || !sh.classList.contains("on")) return;
+    drawHallOfFame(res || {});
+  }).catch(function(){
+    if(_tbTab !== "hof") return;
+    clearNode(body);
+    body.appendChild(emptyState("trophy", "명예의 전당을 불러오지 못했습니다", "인터넷 연결을 확인한 뒤 다시 열어 주십시오."));
+  });
+}
+function drawHallOfFame(res){
+  var body = $("tbBody");
+  if(!body) return;
+  clearNode(body);
+  var me = res.me || notifyMyEmail();
+  var ym = res.month || todayIso().slice(0, 7);
+  var mparts = ym.split("-");
+  var monthLbl = res.monthLabel || (mparts[0] + "년 " + Number(mparts[1]) + "월");
+  var head = el("div","tb-card");
+  head.appendChild(elHTML("div","tb-ctitle", icoHtml("trophy", monthLbl + " 명예의 전당")));
+  var hsub = el("div","tb-csub", "이번 달 1일~말일 기록을 기준으로 집계합니다. 이코치(관리자)는 순위에서 제외됩니다.");
+  hsub.style.marginBottom = "0";
+  head.appendChild(hsub);
+  body.appendChild(head);
+  body.appendChild(hofPrivacyControl());
+
+  /* ① F45 출석왕 TOP 3 */
+  var f45Rows = (res.f45 || []).slice(0, 3);
+  var c1 = el("div","tb-card");
+  c1.appendChild(elHTML("div","tb-ctitle", icoHtml("flame", "① 이번 달 F45 출석왕 TOP 3")));
+  if(!f45Rows.length){
+    c1.appendChild(emptyState("flame", "아직 이번 달 F45 출석 기록이 없습니다", "F45 CLASS 출석이 집계되면 이곳에 순위가 표시됩니다."));
+  } else {
+    f45Rows.forEach(function(r, idx){
+      var row = el("div", "hof-row" + (me && r.email === me ? " hof-me" : ""));
+      row.appendChild(el("span", "hof-rank r" + (idx + 1), String(idx + 1)));
+      var lf = el("div","hof-row-l");
+      lf.appendChild(el("b", null, r.label || "회원"));
+      lf.appendChild(el("span", null, r.anonymous ? "익명 공개" : "F45 CLASS 출석"));
+      row.appendChild(lf);
+      row.appendChild(el("div","hof-row-r", Number(r.count || 0) + "회"));
+      c1.appendChild(row);
+    });
+  }
+  body.appendChild(c1);
+
+  /* ② 스트렝스 성실왕 TOP 3 */
+  var stRows = (res.strength || []).slice(0, 3);
+  var c2 = el("div","tb-card");
+  c2.appendChild(elHTML("div","tb-ctitle", icoHtml("dumbbell", "② 이번 달 스트렝스 성실왕 TOP 3")));
+  if(!stRows.length){
+    c2.appendChild(emptyState("dumbbell", "아직 이번 달 스트렝스 완료 기록이 없습니다", "훈련을 완료하면 완료 세션과 볼륨으로 순위가 집계됩니다."));
+  } else {
+    stRows.forEach(function(r, idx){
+      var row = el("div", "hof-row" + (me && r.email === me ? " hof-me" : ""));
+      row.appendChild(el("span", "hof-rank r" + (idx + 1), String(idx + 1)));
+      var lf = el("div","hof-row-l");
+      lf.appendChild(el("b", null, r.label || "회원"));
+      lf.appendChild(el("span", null, (r.anonymous ? "익명 공개 · " : "") + "완료 세션 " + Number(r.sessions || 0) + "회"));
+      row.appendChild(lf);
+      row.appendChild(el("div","hof-row-r", Number(r.sessions || 0) + "회" + (r.vol ? (" · " + Number(r.vol).toLocaleString() + "kg") : "")));
+      c2.appendChild(row);
+    });
+  }
+  body.appendChild(c2);
+
+  /* ③ 6주 사이클 완주 · PR 달성자 */
+  var finRows = (res.finishers || []).slice(0, 8);
+  var c3 = el("div","tb-card");
+  c3.appendChild(elHTML("div","tb-ctitle", icoHtml("medal", "③ 6주 사이클 완주 · PR 달성자")));
+  if(!finRows.length){
+    c3.appendChild(emptyState("medal", "아직 완주 · PR 달성자가 없습니다", "6주 사이클을 마치거나 새 1RM을 세우면 여기에 이름이 올라옵니다."));
+  } else {
+    finRows.forEach(function(r, idx){
+      var row = el("div", "hof-row" + (me && r.email === me ? " hof-me" : ""));
+      row.appendChild(el("span", "hof-rank r" + (idx + 1), String(idx + 1)));
+      var lf = el("div","hof-row-l");
+      lf.appendChild(el("b", null, r.label || "회원"));
+      var parts = [];
+      if(r.cycles) parts.push("6주 완주 " + r.cycles + "회");
+      if(r.prs) parts.push("PR " + r.prs + "개");
+      if(r.lifts && r.lifts.length) parts.push(r.lifts.join(" · "));
+      lf.appendChild(el("span", null, (r.anonymous ? "익명 공개 · " : "") + parts.join(" · ")));
+      row.appendChild(lf);
+      var right = [];
+      if(r.cycles) right.push("완주 " + r.cycles + "회");
+      if(r.prs) right.push("PR " + r.prs);
+      row.appendChild(el("div","hof-row-r", right.join(" · ")));
+      c3.appendChild(row);
+    });
+  }
+  body.appendChild(c3);
+  body.appendChild(el("div","hintline", "이름 공개는 이 화면 상단 또는 설정 › 내 정보에서 언제든 바꿀 수 있습니다."));
+  try{ body.scrollTop = 0; }catch(e){}
 }
 function renderTeamBoard(){
   var body = $("tbBody");
@@ -11041,6 +11447,11 @@ function renderTeamBoard(){
     return;
   }
 
+  if(_tbTab === "hof"){
+    renderHallOfFameBoard(body);
+    return;
+  }
+
   if(_tbTab === "qna"){
     var qnaPending = null;
     function qnaDrafts(){
@@ -11521,6 +11932,11 @@ function dayDoneFx(){
       var dur = fmtDur((l && (l.dur || l.acc)) || sessElapsedSec());
       sEl.textContent = "오늘 운동 소요 시간 · " + dur;
     }
+  }
+  var recapB = $("dfxRecap");
+  if(recapB){
+    var showRecap = !!(S.cyc && Number(S.cyc.week) >= cycleWeeks());
+    recapB.style.display = showRecap ? "" : "none";
   }
   d.classList.add("on");
   d.setAttribute("aria-hidden","false");
@@ -13203,6 +13619,276 @@ function renderColl(){
   clearTimeout(collRaf);
   step();
 }
+/* ---------- 6주 완주 · 인바디 변화 카드 ---------- */
+var RECAP_LIFTS = [["sq","스쿼트"],["bp","벤치"],["dl","데드"],["ohp","밀프"]];
+function recapRawDisp(kg){
+  if(kg === null || kg === undefined || !isFinite(kg)) return null;
+  return S.unit === "lb" ? Math.round(kg * LB * 10) / 10 : Math.round(kg * 10) / 10;
+}
+function cycleRecapData(cycOpt){
+  var cyc = cycOpt || S.cyc || { num:1, week:1, start:todayIso() };
+  var start = cyc.start || todayIso();
+  var weeks = cycleWeeks();
+  var cycleEnd = addDaysIso(start, weeks * 7 - 1);
+  var today = todayIso();
+  var isCurrent = !cycOpt || !!(S.cyc && Number(cyc.num) === Number(S.cyc.num));
+  var until = (isCurrent && today < cycleEnd) ? today : cycleEnd;
+  if(start > until) until = start;
+  var liftData = {};
+  RECAP_LIFTS.forEach(function(p){ liftData[p[0]] = { id:p[0], name:p[1], base:0, cur:0, firstLog:0, week1:0, logBest:0, delta:0 }; });
+  var sessions = 0;
+  logDates().forEach(function(d){
+    if(d < start || d > until) return;
+    var l = getLog(d);
+    if(!l || !l.items) return;
+    var any = false;
+    Object.keys(l.items).forEach(function(id){
+      var it = l.items[id];
+      if(!it) return;
+      var reps = Array.isArray(it.reps) ? it.reps : [];
+      var done = reps.filter(function(r){ return Number(r) > 0; });
+      if(!done.length) return;
+      any = true;
+      if(!liftData[id]) return;
+      var w = Number(it.w || 0);
+      if(!(w > 0)) return;
+      var best = 0;
+      done.forEach(function(r){ var e = estOf(w, r); if(e > best) best = e; });
+      if(best > 0){
+        var ld = liftData[id];
+        if(!ld.firstLog) ld.firstLog = best;
+        if(d <= addDaysIso(start, 6) && best > ld.week1) ld.week1 = best;
+        if(best > ld.logBest) ld.logBest = best;
+      }
+    });
+    if(any) sessions++;
+  });
+  RECAP_LIFTS.forEach(function(p){
+    var ld = liftData[p[0]];
+    var rmFirst = 0, rmLast = 0;
+    var hs = (S.rmhist && S.rmhist[p[0]]) ? S.rmhist[p[0]] : [];
+    var inRange = (Array.isArray(hs) ? hs : []).filter(function(x){ return x && x.d && x.d >= start && x.d <= until && Number(x.v) > 0; }).sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    if(inRange.length){ rmFirst = Number(inRange[0].v); rmLast = Number(inRange[inRange.length - 1].v); }
+    var liveRm = 0;
+    try{ liveRm = Number(moveState(p[0]).rm || 0); }catch(_){}
+    ld.base = ld.week1 || rmFirst || ld.firstLog || 0;
+    ld.cur = Math.max(ld.logBest || 0, rmLast || 0);
+    if(isCurrent && liveRm > ld.cur) ld.cur = liveRm;
+    ld.cur = Math.round(ld.cur * 10) / 10;
+    ld.base = Math.round(ld.base * 10) / 10;
+    ld.delta = (ld.base > 0 && ld.cur > 0) ? Math.round((ld.cur - ld.base) * 10) / 10 : 0;
+  });
+  var rows = RECAP_LIFTS.map(function(p){ return liftData[p[0]]; }).filter(function(r){ return r.cur > 0 || r.base > 0; });
+  var nm = (S.profile && String(S.profile.name || "").trim()) || "회원";
+  var num = Number(cyc.num) || 1;
+  var wk = Number(cyc.week) || 1;
+  return { name:nm, num:num, week:wk, weeks:weeks, start:start, end:cycleEnd, until:until, sessions:sessions, rows:rows, f45Count:0, f45Total:0, stampWeeks:0, ib:null, isCurrent:isCurrent };
+}
+function buildRecapCanvas(data){
+  data = data || cycleRecapData();
+  var dark = document.documentElement.getAttribute("data-theme") !== "light";
+  var C = {
+    bg: dark ? "#0F1013" : "#E3DFD7", ink: dark ? "#F2F1EE" : "#2B2824", dim: dark ? "#9CA2AA" : "#5C5751",
+    dim2: dark ? "#6C737C" : "#8B857C", line: dark ? "#2B3037" : "#CCC6BB", card: dark ? "#171A1E" : "#EDEAE3",
+    card2: dark ? "#1E2227" : "#DBD6CD", gold: "#E0A94F", blue: "#60A5FA", red: "#E0364A", green: "#4CAF8C"
+  };
+  var W = 1080, H = 1920, k = 2;
+  var cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k;
+  var ctx = cv.getContext("2d"); ctx.scale(k, k);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  var g = ctx.createLinearGradient(0, 0, W, 640);
+  g.addColorStop(0, dark ? "rgba(224,169,79,.20)" : "rgba(154,91,19,.12)");
+  g.addColorStop(0.55, "rgba(15,16,19,0)");
+  g.addColorStop(1, dark ? "rgba(224,54,74,.20)" : "rgba(224,54,74,.10)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 640);
+  ctx.strokeStyle = "rgba(224,169,79,.55)"; ctx.lineWidth = 3; rr(ctx, 26, 26, W - 52, H - 52, 34); ctx.stroke();
+  function tx(s, x, y, font, color, align, spacing){
+    ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || "left";
+    if("letterSpacing" in ctx) ctx.letterSpacing = (spacing || 0) + "px";
+    ctx.fillText(String(s == null ? "" : s), x, y);
+    if("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  }
+  var logo = dark ? CARD_LOGO : CARD_LOGO_INK;
+  var lx = 72, ly = 68;
+  if(logo && logo.naturalWidth){ var lh = 78, lw = lh * (logo.naturalWidth / logo.naturalHeight); ctx.drawImage(logo, lx, ly, lw, lh); lx += lw + 22; }
+  tx("6W CYCLE REPORT", lx, ly + 36, '700 30px "Barlow Condensed", Pretendard', C.gold, "left", 3);
+  tx(String(data.until || "").replace(/-/g, " . "), W - 72, ly + 36, '700 28px "Barlow Condensed", Pretendard', C.dim, "right", 2);
+  tx(data.name, 72, 252, '900 78px Pretendard', C.ink);
+  var sub = data.num + "번째 사이클 · " + String(data.start).slice(5).replace("-", ".") + " ~ " + String(data.end).slice(5).replace("-", ".") + " · " + data.week + "/" + data.weeks + "주차";
+  tx(sub, 72, 314, '700 30px Pretendard', C.dim);
+  var hy = 372;
+  ctx.fillStyle = dark ? "rgba(224,169,79,.12)" : "rgba(154,91,19,.09)"; rr(ctx, 72, hy, 936, 180, 28); ctx.fill();
+  ctx.strokeStyle = "rgba(224,169,79,.42)"; ctx.lineWidth = 2; rr(ctx, 72, hy, 936, 180, 28); ctx.stroke();
+  tx(data.week >= data.weeks ? "6주 완주" : (data.week + "주차 진행"), 106, hy + 78, '900 68px Pretendard', C.gold);
+  tx(data.ib ? "인바디 · 기록 변화 리포트" : "1RM · 기록 변화 리포트", 108, hy + 130, '800 32px Pretendard', C.ink);
+  tx(data.week >= data.weeks ? "COMPLETE" : "KEEP GOING", W - 106, hy + 108, '800 30px "Barlow Condensed", Pretendard', C.gold, "right", 3);
+
+  var y = 612;
+  tx("1RM · 대표 중량 변화", 72, y + 30, '900 34px Pretendard', C.ink);
+  tx("1주차 대비 현재", W - 72, y + 30, '700 24px Pretendard', C.dim2, "right");
+  y += 54;
+  var liftRows = data.rows.slice(0, 4);
+  if(!liftRows.length){
+    ctx.fillStyle = C.card; rr(ctx, 72, y, 936, 150, 22); ctx.fill();
+    tx("아직 이번 사이클 기록이 없습니다.", 108, y + 64, '800 30px Pretendard', C.dim);
+    tx("운동을 기록하면 여기에 1RM · 중량 변화가 표시됩니다.", 108, y + 108, '600 24px Pretendard', C.dim2);
+    y += 178;
+  } else {
+    liftRows.forEach(function(r){
+      ctx.fillStyle = C.card; rr(ctx, 72, y, 936, 112, 20); ctx.fill();
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; rr(ctx, 72, y, 936, 112, 20); ctx.stroke();
+      tx(r.name, 104, y + 70, '900 38px Pretendard', C.ink);
+      var baseTxt = r.base > 0 ? (fmtN(recapRawDisp(r.base)) + S.unit) : "첫 기록";
+      var curTxt = fmtN(recapRawDisp(r.cur)) + S.unit;
+      tx(baseTxt + "  →  " + curTxt, 358, y + 68, '700 32px "Barlow Condensed", Pretendard', C.dim);
+      var dTxt = r.delta > 0 ? ("▲ +" + fmtN(recapRawDisp(r.delta)) + S.unit) : (r.delta < 0 ? ("▼ " + fmtN(recapRawDisp(Math.abs(r.delta))) + S.unit) : (r.cur > 0 ? "유지" : "—"));
+      var dCol = r.delta > 0 ? C.green : (r.delta < 0 ? C.red : C.dim2);
+      tx(dTxt, W - 104, y + 70, '900 34px Pretendard', dCol, "right");
+      y += 126;
+    });
+  }
+  y += 18;
+  var hasF45 = !!(data.f45Total > 0 || data.stampWeeks > 0);
+  var stats = [["완료 세션", data.sessions + "회"]];
+  if(hasF45){
+    stats.push(["F45 CLASS", data.f45Count + "회"]);
+    stats.push(["주간 스탬프", data.stampWeeks + "주"]);
+  } else {
+    stats.push(["진행 주차", data.week + " / " + data.weeks + "주"]);
+    stats.push(["기록 종목", data.rows.length + "종목"]);
+  }
+  var tw = (936 - 24) / 3;
+  stats.forEach(function(p, i){
+    var bx = 72 + i * (tw + 12);
+    ctx.fillStyle = C.card2; rr(ctx, bx, y, tw, 132, 22); ctx.fill();
+    tx(p[0], bx + 26, y + 46, '800 23px Pretendard', C.dim);
+    tx(p[1], bx + 26, y + 106, '900 48px "Barlow Condensed", Pretendard', C.ink);
+  });
+  y += 158;
+  if(data.ib){
+    var deltas = data.ib.hasDelta;
+    ctx.fillStyle = dark ? "rgba(96,165,250,.10)" : "rgba(14,165,233,.08)"; rr(ctx, 72, y, 936, deltas ? 250 : 170, 26); ctx.fill();
+    ctx.strokeStyle = "rgba(96,165,250,.38)"; ctx.lineWidth = 2; rr(ctx, 72, y, 936, deltas ? 250 : 170, 26); ctx.stroke();
+    tx("인바디 변화" + (deltas ? (" · " + String(data.ib.cur.d || "").slice(5).replace("-", ".")) : ""), 104, y + 54, '900 32px Pretendard', C.ink);
+    if(deltas){
+      var ibItems = [];
+      if(data.ib.smmDelta !== null) ibItems.push(["골격근량", fmtN(data.ib.smm) + "kg", (data.ib.smmDelta > 0 ? "+" : data.ib.smmDelta < 0 ? "-" : "±") + fmtN(Math.abs(data.ib.smmDelta)) + "kg", data.ib.smmDelta, true]);
+      if(data.ib.bfDelta !== null) ibItems.push(["체지방률", fmtN(data.ib.bf) + "%", (data.ib.bfDelta > 0 ? "+" : data.ib.bfDelta < 0 ? "-" : "±") + fmtN(Math.abs(data.ib.bfDelta)) + "%", data.ib.bfDelta, false]);
+      if(data.ib.wDelta !== null) ibItems.push(["체중", fmtN(data.ib.w) + "kg", (data.ib.wDelta > 0 ? "+" : data.ib.wDelta < 0 ? "-" : "±") + fmtN(Math.abs(data.ib.wDelta)) + "kg", data.ib.wDelta, null]);
+      var iw = (936 - 48) / Math.max(1, ibItems.length);
+      ibItems.forEach(function(it, i){
+        var ix = 104 + i * iw;
+        tx(it[0], ix, y + 112, '800 24px Pretendard', C.dim);
+        tx(it[1], ix, y + 176, '900 52px "Barlow Condensed", Pretendard', C.ink);
+        var good = it[4] === true ? it[3] > 0 : (it[4] === false ? it[3] < 0 : null);
+        var col = it[3] === 0 ? C.dim2 : (good === null ? (it[3] > 0 ? C.green : C.gold) : (good ? C.green : C.gold));
+        tx(it[2], ix, y + 222, '900 28px Pretendard', col);
+      });
+    } else {
+      var parts = [];
+      if(data.ib.smm !== null) parts.push("골격근량 " + fmtN(data.ib.smm) + "kg");
+      if(data.ib.bf !== null) parts.push("체지방률 " + fmtN(data.ib.bf) + "%");
+      if(data.ib.w !== null) parts.push("체중 " + fmtN(data.ib.w) + "kg");
+      tx(parts.join(" · "), 104, y + 114, '800 30px Pretendard', C.ink);
+      tx("두 번 이상 기록하면 변화량이 함께 표시됩니다.", 104, y + 152, '600 22px Pretendard', C.dim2);
+    }
+    y += deltas ? 276 : 196;
+  } else {
+    /* 주차별 사이클 진행 */
+    var wkCount = Math.max(1, data.weeks);
+    var doneWeeks = Math.max(1, Math.min(wkCount, data.week));
+    var wGap = 12;
+    var cellW = (936 - wGap * (wkCount - 1)) / wkCount;
+    for(var wi = 0; wi < wkCount; wi++){
+      var cx = 72 + wi * (cellW + wGap);
+      var wDone = wi < doneWeeks;
+      var wCur = wi === doneWeeks - 1;
+      ctx.fillStyle = wDone ? (dark ? "rgba(224,169,79,.16)" : "rgba(154,91,19,.12)") : C.card;
+      rr(ctx, cx, y, cellW, 128, 22); ctx.fill();
+      ctx.strokeStyle = wCur ? "rgba(224,169,79,.68)" : C.line;
+      ctx.lineWidth = wCur ? 2.5 : 1.5;
+      rr(ctx, cx, y, cellW, 128, 22); ctx.stroke();
+      tx((wi + 1) + "주차", cx + cellW / 2, y + 56, '900 27px Pretendard', wDone ? C.gold : C.dim2, "center");
+      var wLbl = (wi === wkCount - 1) ? (wDone ? "완주" : "목표") : (wCur ? "진행 중" : (wDone ? "완료" : "예정"));
+      tx(wLbl, cx + cellW / 2, y + 98, '800 23px Pretendard', wDone ? C.ink : C.dim2, "center");
+    }
+    y += 128 + 26;
+    tx("한 주 한 주 쌓인 기록이 몸의 변화를 만듭니다.", W / 2, y + 26, '800 28px Pretendard', C.dim, "center");
+  }
+  if(y < H - 210){
+    if(data.ib) tx("한 주 한 주 쌓인 기록이 몸의 변화를 만듭니다.", W / 2, H - 190, '800 28px Pretendard', C.ink, "center");
+    tx("F45 SAMSAN · " + (data.week >= data.weeks ? "6W COMPLETE" : "6W CYCLE"), W / 2, H - 146, '800 24px Pretendard', C.gold, "center", 3);
+  } else {
+    tx("F45 SAMSAN · 6W CYCLE", W / 2, H - 84, '800 24px Pretendard', C.gold, "center", 3);
+  }
+  var safeNm = String(data.name || "회원").replace(/[^0-9A-Za-z가-힣]/g, "") || "회원";
+  return { canvas: cv, name: "F45-6주완주-" + safeNm + "-" + todayIso().replace(/-/g, "") + ".png" };
+}
+function recapDataUrl(out){
+  try{ return out.canvas.toDataURL("image/png"); }catch(e){ return null; }
+}
+function saveCycleRecapImage(){
+  var out = window._lastRecap || buildRecapCanvas();
+  var url = recapDataUrl(out);
+  if(!url){ toast("이미지를 만들지 못했습니다."); return; }
+  var a = document.createElement("a");
+  a.href = url; a.download = out.name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 4000);
+  toast("공유 시트에서 '이미지 저장'을 고르면 사진 앨범에 들어갑니다.");
+}
+function shareCycleRecapImage(){
+  var out = window._lastRecap || buildRecapCanvas();
+  var url = recapDataUrl(out);
+  if(!url){ toast("이미지를 만들지 못했습니다."); return; }
+  var file = null;
+  try{ file = new File([dataUrlToBlob(url)], out.name, { type:"image/png" }); }catch(e){ file = null; }
+  if(file && navigator.share && navigator.canShare && navigator.canShare({ files:[file] })){
+    navigator.share({ files:[file], title:"F45 삼산 스트렝스 · 6주 완주" }).catch(function(){});
+    return;
+  }
+  if(navigator.share){
+    navigator.share({ title:"F45 삼산 스트렝스 · 6주 완주", text:"6주 사이클 기록을 확인해 보십시오!" }).catch(function(){});
+    return;
+  }
+  saveCycleRecapImage();
+}
+function openCycleRecapModal(){
+  var data = cycleRecapData();
+  var out = buildRecapCanvas(data);
+  var url = recapDataUrl(out);
+  if(!url){ toast("카드를 만들지 못했습니다."); return; }
+  window._lastRecap = out;
+  var oldM = $("cycleRecapModal"); if(oldM) oldM.remove();
+  var ov = el("div","modal on"); ov.id = "cycleRecapModal"; ov.style.display = "flex"; ov.style.zIndex = "10045";
+  var bx = el("div","recap-modal-box");
+  bx.appendChild(elHTML("div","modal-t", icoHtml("trophy", "6주 완주 · 인바디 변화 카드")));
+  var mdesc = data.ib ? "이번 사이클의 1RM·중량 변화, 완료 세션, F45 출석, 인바디 기록을 한 장으로 정리했습니다." : "이번 사이클의 1주차 대비 1RM·중량 변화와 완료 세션을 한 장으로 정리했습니다.";
+  bx.appendChild(el("div","modal-d", mdesc));
+  var img = document.createElement("img"); img.className = "recap-prev"; img.alt = "6주 완주 · 인바디 변화 카드 미리보기"; img.src = url;
+  bx.appendChild(img);
+  bx.appendChild(el("div","hintline", "인스타 스토리 · 카톡 공유용 세로 카드 (1080×1920)"));
+  var act = el("div","recap-actions");
+  var saveB = elHTML("button","btn pri", icoHtml("download", "이미지 저장")); saveB.type = "button"; saveB.id = "recapSaveBtn"; saveB.onclick = saveCycleRecapImage;
+  var shareB = elHTML("button","btn", icoHtml("message", "공유하기")); shareB.type = "button"; shareB.id = "recapShareBtn"; shareB.onclick = shareCycleRecapImage;
+  var closeB = el("button","btn recap-close","닫기"); closeB.type = "button"; closeB.onclick = function(){ ov.remove(); };
+  act.appendChild(saveB); act.appendChild(shareB); act.appendChild(closeB); bx.appendChild(act);
+  ov.appendChild(bx);
+  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+}
+function recapEntryButton(){
+  var b = document.createElement("button");
+  b.type = "button"; b.id = "recapCardBtn";
+  b.style.cssText = "width:100%;margin-top:12px;padding:14px 15px;border-radius:16px;border:1.5px solid rgba(96,165,250,.45);background:linear-gradient(135deg,rgba(96,165,250,.15) 0%,rgba(224,169,79,.07) 100%);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer";
+  b.innerHTML = '<div style="min-width:0;flex:1">'
+    + '<div style="font-size:13.5px;font-weight:900;color:var(--ink)">' + icoHtml("trophy", "6주 · 인바디 변화 카드") + '</div>'
+    + '<div style="font-size:11.5px;color:var(--dim);margin-top:3px">1주차 대비 기록 변화를 한 장으로 저장 · 공유</div>'
+    + '</div>'
+    + '<span style="flex-shrink:0;padding:6px 11px;border-radius:99px;background:rgba(96,165,250,.20);border:1px solid rgba(96,165,250,.48);font-size:11.5px;font-weight:900;color:#60A5FA">보기 ›</span>';
+  b.onclick = openCycleRecapModal;
+  return b;
+}
 function renderMotiv(){
   var box = $("motiv");
   if(!box) return;
@@ -13302,6 +13988,7 @@ function renderMotiv(){
     + '<span style="flex-shrink:0;padding:6px 11px;border-radius:99px;background:rgba(224,169,79,.22);border:1px solid rgba(224,169,79,.5);font-size:11.5px;font-weight:900;color:#E0A94F">보기 ›</span>';
   rwBtn.onclick = openRewardShowcaseModal;
   box.appendChild(rwBtn);
+  box.appendChild(recapEntryButton());
 
   pendingBadges = [];
 }
@@ -14095,6 +14782,8 @@ function renderSettings(){
     if(!document.activeElement || document.activeElement.tagName !== "INPUT") renderSettings();
   }, "0.1"), "kg")));
   box.appendChild(c1);
+  box.appendChild(el("div","settitle","명예의 전당 공개"));
+  box.appendChild(hofPrivacyControl());
   addSettingsSaveBtn(box);
   }
 
@@ -14646,6 +15335,7 @@ function renderSettings(){
   /* 기록 카드 모아 보기 */
   box.appendChild(el("div","settitle","기록 카드"));
   var ccards = el("div","setcard");
+  ccards.appendChild(recapEntryButton());
   var cardList = el("div","cardlist");
   var days = collectCardDays();
   if(!days.length){
@@ -16024,6 +16714,7 @@ function renderSettings(){
 }
 
 window.renderSettings = renderSettings;
+window.refreshTeamBar = refreshTeamBar;
 
 function setMode(mode){
   try{ localStorage.setItem("f45s_admin_view", "0"); }catch(_){}
@@ -16334,6 +17025,8 @@ function boot(){
   if(dfx) dfx.onclick = dayDoneFxHide;
   var dgo = $("dfxGo");
   if(dgo) dgo.onclick = function(e){ if(e && e.stopPropagation) e.stopPropagation(); dayDoneFxHide(); openShareCard(); };
+  var drc = $("dfxRecap");
+  if(drc) drc.onclick = function(e){ if(e && e.stopPropagation) e.stopPropagation(); dayDoneFxHide(); openCycleRecapModal(); };
   var scsh = $("scShare");
   if(scsh) scsh.onclick = shareCardImage;
   var scc = $("scardClose");
