@@ -1008,7 +1008,7 @@ html[data-theme="light"] .onb-f45goal button.on{color:#1D4ED8}
 #settings{display:none;position:fixed;inset:0;z-index:45;background:var(--bg);padding:0 max(15px,calc((100% - 600px)/2)) calc(48px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 body.settings-open #settings{display:block}
 body.settings-open{overflow:hidden}
-body.settings-open .wrap{visibility:hidden !important;pointer-events:none}
+body.settings-open .wrap,body:has(.msheet.on) .wrap{visibility:hidden !important;pointer-events:none}
 body.settings-open .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .sethead{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 10px}
 .back{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;display:flex;align-items:center;justify-content:center}
@@ -1875,7 +1875,8 @@ html[data-theme="light"] .f45-hero.is-closed{background:linear-gradient(145deg,#
 .f45-day.closed.today .st{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--dim2)}
 .f45-day.closed.on .st{border:1.5px solid var(--f45-red);background:var(--f45-red-soft);color:#FB7185}
 .cal-day.f45closed{background:rgba(154,154,158,.08);border-style:dashed;border-color:var(--line);color:var(--dim2)}
-.cal-day.f45closed .cal-tags{color:var(--dim2)}
+.cal-day.f45closed .cal-tags{color:#FB7185;font-weight:800}
+html[data-theme="light"] .cal-day.f45closed .cal-tags{color:#E11D48}
 .f45ops-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .f45ops-day{padding:11px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-family:var(--sans);font-size:12.5px;font-weight:900}
 .f45ops-day.on{border-color:var(--f45-blue);background:var(--f45-blue-soft);color:#93C5FD;box-shadow:0 0 0 1px var(--f45-blue) inset}
@@ -4465,7 +4466,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.13";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.14";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
