@@ -1950,6 +1950,47 @@ html[data-theme="light"] .modepick button.mhyxsoon span{color:rgba(255,230,0,.82
 .coach-fb-banner .cfb-go{display:none}
 html[data-theme="light"] .coach-fb-banner{border-color:rgba(154,91,19,.55);background:linear-gradient(135deg,rgba(154,91,19,.13) 0%,rgba(154,91,19,.04) 60%,rgba(154,59,44,.07) 100%)}
 html[data-theme="light"] .coach-fb-banner .cfb-ico,html[data-theme="light"] .coach-fb-banner .cfb-main em{color:#9A5B13}
+/* 1:1 피드백 원탭 반응 · 한 줄 답장 · 보관함 · 관리자 읽음 확인 */
+.coach-rx-row{display:flex;gap:8px;margin-bottom:12px}
+.coach-rx-chip{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:12.5px;font-weight:800;line-height:1.25;word-break:keep-all;text-align:center;cursor:pointer}
+.coach-rx-chip>.ico-svg{width:15px;height:15px;flex:0 0 auto}
+.coach-rx-chip.on{border-color:rgba(224,169,79,.72);background:rgba(224,169,79,.18);color:#E0A94F}
+html[data-theme="light"] .coach-rx-chip.on{color:#9A5B13;border-color:rgba(154,91,19,.55);background:rgba(154,91,19,.12)}
+.cfa-card{margin:0 0 14px;padding:12px 12px 10px;border-radius:14px;border:1px solid rgba(224,169,79,.42);background:linear-gradient(135deg,rgba(224,169,79,.12),rgba(224,169,79,.03))}
+.cfa-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.cfa-hd b{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:900;color:#E0A94F;letter-spacing:-.2px}
+.cfa-hd b>.ico-svg{width:15px;height:15px;flex:0 0 auto}
+.cfa-hd span{font-size:11px;font-weight:800;color:var(--dim);white-space:nowrap}
+.cfa-sub{font-size:11px;line-height:1.55;color:var(--dim);margin-bottom:2px}
+.cfa-empty{padding:10px 2px 6px;font-size:12px;line-height:1.6;color:var(--dim);word-break:keep-all}
+.cfa-item{display:block;width:100%;text-align:left;padding:10px 11px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.cfa-item:active{transform:scale(.995)}
+.cfa-item.unread{border-color:rgba(224,169,79,.58);background:rgba(224,169,79,.09)}
+.cfa-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.cfa-date{font-size:11px;font-weight:800;color:var(--dim);font-variant-numeric:tabular-nums}
+.cfa-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:99px;border:1px solid transparent;white-space:nowrap;flex-shrink:0}
+.cfa-badge>.ico-svg{width:11px;height:11px}
+.cfa-badge.unread{color:#fca5a5;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.12)}
+.cfa-badge.read{color:#34D399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
+html[data-theme="light"] .cfa-badge.unread{color:#B91C1C;border-color:rgba(185,28,28,.4);background:rgba(185,28,28,.08)}
+html[data-theme="light"] .cfa-badge.read{color:#166534;border-color:rgba(22,101,52,.35);background:rgba(22,101,52,.08)}
+.cfa-txt{font-size:12.5px;line-height:1.55;color:var(--ink);white-space:pre-line;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cfa-item .cfa-txt{display:block;-webkit-line-clamp:unset;overflow:visible}
+.cfa-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.cfa-rx,.cfa-rp{display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:8px;overflow-wrap:anywhere;line-height:1.4}
+.cfa-rx{color:#E0A94F;background:rgba(224,169,79,.12);border:1px solid rgba(224,169,79,.36)}
+.cfa-rx>.ico-svg{width:12px;height:12px;flex:0 0 auto}
+.cfa-rp{color:var(--dim);background:var(--card2);border:1px solid var(--line)}
+.cfa-status{padding:10px 11px;border-radius:12px;border:1px solid rgba(224,169,79,.38);background:var(--card2)}
+.cfa-status .cfa-txt{color:var(--ink)}
+.adm-fb-row{display:block;width:100%;text-align:left;padding:10px 11px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
+.adm-fb-row:active{transform:scale(.995)}
+.adm-fb-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.adm-fb-top b{font-size:12.5px;font-weight:900;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-fb-go{margin-top:6px;font-size:11px;font-weight:800;color:#E0A94F}
+html[data-theme="light"] .cfa-hd b,html[data-theme="light"] .cfa-rx,html[data-theme="light"] .adm-fb-go{color:#9A5B13}
+html[data-theme="light"] .cfa-item.unread{border-color:rgba(154,91,19,.5);background:rgba(154,91,19,.07)}
+html[data-theme="light"] .cfa-card{border-color:rgba(154,91,19,.4);background:linear-gradient(135deg,rgba(154,91,19,.08),rgba(154,91,19,.02))}
 .hof-priv-card{border:1.5px solid rgba(224,169,79,.42);background:linear-gradient(135deg,rgba(224,169,79,.11),rgba(224,169,79,.03))}
 html[data-theme="light"] .hof-priv-card{border-color:rgba(154,91,19,.40)}
 .hof-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
@@ -2868,17 +2909,80 @@ window.F45Team = {
     }
     return { goal: rec, basis: basis, memberCount: memberCount };
   },
+  _coachKey: function(email){
+    return "coachmsg_" + String(email || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+  },
+  _coachItem: function(x){
+    if (!x) return null;
+    const txt = String(x.text || "");
+    const cheer = !!x.cheer;
+    if (!txt && !cheer) return null;
+    const readAt = (x.readAt === null || x.readAt === undefined || !Number(x.readAt)) ? null : Number(x.readAt);
+    const replyAt = (x.replyAt === null || x.replyAt === undefined || !Number(x.replyAt)) ? null : Number(x.replyAt);
+    return {
+      id: String(x.id || x.updatedAt || ""),
+      text: txt,
+      cheer: cheer,
+      date: String(x.date || ""),
+      updatedAt: Number(x.updatedAt || 0),
+      readAt: readAt,
+      unread: !readAt,
+      reaction: String(x.reaction || ""),
+      replyText: String(x.replyText || ""),
+      replyAt: replyAt
+    };
+  },
+  _coachHistory: function(x){
+    const self = this;
+    if (!x) return [];
+    const out = [];
+    const latest = self._coachItem(x);
+    if (latest) out.push(latest);
+    if (Array.isArray(x.history)) {
+      x.history.forEach(function(h){
+        const it = self._coachItem(h);
+        if (it) out.push(it);
+      });
+    }
+    out.sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    return out;
+  },
   sendCoachNote: async function(email, text, withCheer, todayStr){
     const em = String(email || "").trim().toLowerCase();
     if (!em) return;
-    const key = "coachmsg_" + em.replace(/[^a-z0-9]/g, "_");
-    await setDoc(doc(db, "strength_presence", key), {
+    const self = this;
+    const key = self._coachKey(em);
+    const ref = doc(db, "strength_presence", key);
+    const now = Date.now();
+    const history = [];
+    try {
+      const ex = await getDoc(ref);
+      if (ex.exists()) {
+        const xd = ex.data() || {};
+        const prev = self._coachItem(xd);
+        if (prev) history.push(prev);
+        if (Array.isArray(xd.history)) {
+          xd.history.forEach(function(h){
+            const it = self._coachItem(h);
+            if (it) history.push(it);
+          });
+        }
+      }
+    } catch(_) {}
+    await setDoc(ref, {
       kind: "coachmsg",
+      id: "cm" + now.toString(36) + Math.floor(Math.random() * 1296).toString(36),
       email: em,
       text: String(text || "").trim(),
       cheer: !!withCheer,
       date: todayStr || "",
-      updatedAt: Date.now()
+      updatedAt: now,
+      readAt: null,
+      unread: true,
+      reaction: "",
+      replyText: "",
+      replyAt: null,
+      history: history.slice(0, 10)
     });
     if (withCheer && todayStr) {
       try {
@@ -2899,17 +3003,77 @@ window.F45Team = {
   getMyCoachNote: async function(){
     const me = this._email();
     if (!me) return null;
-    const key = "coachmsg_" + me.replace(/[^a-z0-9]/g, "_");
+    const key = this._coachKey(me);
     try {
       const snap = await getDoc(doc(db, "strength_presence", key));
       return snap.exists() ? (snap.data() || null) : null;
     } catch(_) { return null; }
   },
-  dismissMyCoachNote: async function(){
+  getCoachNoteFor: async function(email){
+    const em = String(email || "").trim().toLowerCase();
+    if (!em) return null;
+    const key = this._coachKey(em);
+    try {
+      const snap = await getDoc(doc(db, "strength_presence", key));
+      return snap.exists() ? (snap.data() || null) : null;
+    } catch(_) { return null; }
+  },
+  listCoachNotes: async function(){
+    const self = this;
+    const out = [];
+    const snap = await getDocs(collection(db, "strength_presence"));
+    snap.forEach(function(d){
+      const x = d.data() || {};
+      if (x.kind !== "coachmsg") return;
+      const items = self._coachHistory(x);
+      if (!items.length) return;
+      const em = String(x.email || d.id || "").replace(/^coachmsg_/, "").toLowerCase();
+      out.push({ email: em, latest: items[0], history: items.slice(1), items: items });
+    });
+    out.sort(function(a, b){ return (b.latest.updatedAt || 0) - (a.latest.updatedAt || 0); });
+    return out;
+  },
+  markMyCoachNoteRead: async function(reaction, replyText, itemId){
     const me = this._email();
-    if (!me) return;
-    const key = "coachmsg_" + me.replace(/[^a-z0-9]/g, "_");
-    try { await deleteDoc(doc(db, "strength_presence", key)); } catch(_) {}
+    if (!me) return null;
+    const ref = doc(db, "strength_presence", this._coachKey(me));
+    const now = Date.now();
+    const rx = String(reaction || "").trim().slice(0, 40);
+    const rp = String(replyText || "").trim().slice(0, 120);
+    try {
+      const ex = await getDoc(ref);
+      if (!ex.exists()) return null;
+      const xd = ex.data() || {};
+      const curId = String(xd.id || xd.updatedAt || "");
+      const hist = Array.isArray(xd.history) ? xd.history.slice() : [];
+      if (itemId && curId && String(itemId) !== curId) {
+        for (let i = 0; i < hist.length; i++) {
+          const h = hist[i] || {};
+          if (String(h.id || h.updatedAt || "") !== String(itemId)) continue;
+          hist[i] = Object.assign({}, h, {
+            readAt: h.readAt ? Number(h.readAt) : now,
+            unread: false,
+            reaction: rx,
+            replyText: rp,
+            replyAt: (rx || rp) ? now : (h.replyAt || null)
+          });
+          await setDoc(ref, { history: hist }, { merge: true });
+          return { readAt: now, unread: false, reaction: rx, replyText: rp, replyAt: (rx || rp) ? now : null, itemId: String(itemId) };
+        }
+      }
+      const patch = {
+        readAt: xd.readAt ? Number(xd.readAt) : now,
+        unread: false,
+        reaction: rx,
+        replyText: rp,
+        replyAt: (rx || rp) ? now : (xd.replyAt || null)
+      };
+      await setDoc(ref, patch, { merge: true });
+      return patch;
+    } catch(_) { return null; }
+  },
+  dismissMyCoachNote: async function(){
+    return await this.markMyCoachNoteRead("", "");
   },
   sendBroadcastNote: async function(title, text){
     const ttl = String(title || "📢 이코치 전체 공지").trim();
@@ -3735,6 +3899,7 @@ rbtn && rbtn.addEventListener("click", function(){
       <div class="nut" id="nut"></div>
     </div>
     <div class="menupanel" id="panel-hist">
+      <div id="coachFbArchive"></div>
       <div id="history"></div>
       <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
         <div class="note">
@@ -3879,7 +4044,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.85";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.86";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4203,36 +4368,178 @@ function stripEmojiPrefix(str){
 }
 window.svgIcon = svgIcon;
 function f45LogoImgs(){ return '<img src="flogo-paper.png" alt="F45" class="f45mi f45mi-w"><img src="flogo-ink.png" alt="F45" class="f45mi f45mi-b">'; }
-function openCoachNoteModal(m){
-  var ov = el("div","modal on"); ov.style.zIndex = "10030";
+/* ---------- 이코치 1:1 피드백: 원탭 반응 · 보관함 · 관리자 읽음 확인 공용 도우미 ---------- */
+var COACH_REACTIONS = [
+  { key: "감사합니다", icon: "heart" },
+  { key: "열심히 하겠습니다", icon: "flame" }
+];
+function coachFmtTs(ts){
+  if(!ts) return "";
+  var d = new Date(Number(ts));
+  if(isNaN(d.getTime())) return "";
+  function p2(n){ return String(n).length < 2 ? "0" + n : String(n); }
+  return p2(d.getMonth() + 1) + "." + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+}
+function coachNoteItems(x){
+  if(!x) return [];
+  var out = [];
+  function push(it){
+    if(!it || (!it.text && !it.cheer)) return;
+    var readAt = (it.readAt === null || it.readAt === undefined || !Number(it.readAt)) ? null : Number(it.readAt);
+    var replyAt = (it.replyAt === null || it.replyAt === undefined || !Number(it.replyAt)) ? null : Number(it.replyAt);
+    out.push({
+      id: String(it.id || it.updatedAt || ""),
+      text: String(it.text || ""),
+      cheer: !!it.cheer,
+      date: String(it.date || ""),
+      updatedAt: Number(it.updatedAt || 0),
+      readAt: readAt,
+      unread: !readAt,
+      reaction: String(it.reaction || ""),
+      replyText: String(it.replyText || ""),
+      replyAt: replyAt
+    });
+  }
+  push(x);
+  if(Array.isArray(x.history)) x.history.forEach(push);
+  out.sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  return out;
+}
+function coachReplyMetaEl(it, rxPrefix, rpPrefix){
+  var meta = el("div","cfa-meta");
+  if(it.reaction) meta.appendChild(elHTML("span","cfa-rx", svgIcon("heart","ico-sm") + "<span>" + esc((rxPrefix || "") + it.reaction) + "</span>"));
+  if(it.replyText) meta.appendChild(elHTML("span","cfa-rp", esc((rpPrefix || "답장 · ") + it.replyText)));
+  return meta;
+}
+function renderAdminCoachStatus(host, raw){
+  clearNode(host);
+  var items = coachNoteItems(raw);
+  if(!items.length){
+    host.appendChild(el("div","cfa-empty","아직 보낸 1:1 피드백이 없습니다."));
+    return;
+  }
+  var latest = items[0];
+  var box = el("div","cfa-status");
+  var top = el("div","cfa-top");
+  top.appendChild(el("span","cfa-date","최근 발송 · " + (latest.date ? latest.date.replace(/-/g,".") : (coachFmtTs(latest.updatedAt).slice(0,5) || "방금"))));
+  top.appendChild(elHTML("span","cfa-badge " + (latest.readAt ? "read" : "unread"), (latest.readAt ? svgIcon("check","ico-sm") + "읽음 (" + esc(coachFmtTs(latest.readAt)) + ")" : "미열람")));
+  box.appendChild(top);
+  var tx = el("div","cfa-txt", latest.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅!");
+  tx.style.webkitLineClamp = "4";
+  box.appendChild(tx);
+  if(latest.reaction || latest.replyText){
+    box.appendChild(coachReplyMetaEl(latest, "회원 반응 · ", "한 줄 답장 · "));
+  } else {
+    var noR = el("div","cfa-empty","아직 회원 반응이나 한 줄 답장이 없습니다.");
+    noR.style.padding = "6px 0 0";
+    box.appendChild(noR);
+  }
+  if(items.length > 1){
+    var hist = items.slice(1);
+    var tg = document.createElement("button");
+    tg.type = "button";
+    tg.id = "admCoachHistToggle";
+    tg.textContent = "이전 피드백 보기 (" + hist.length + "건) ▾";
+    tg.style.cssText = "margin-top:8px;font-size:11.5px;font-weight:800;color:var(--dim);background:none;border:none;padding:4px 0;cursor:pointer";
+    var list = el("div");
+    list.id = "admCoachHistList";
+    list.style.cssText = "display:none;margin-top:6px;border-top:1px solid var(--line);padding-top:6px";
+    hist.forEach(function(h){
+      var hi = el("div");
+      hi.style.cssText = "padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)";
+      var htop = el("div","cfa-top");
+      htop.appendChild(el("span","cfa-date", h.date ? h.date.replace(/-/g,".") : (coachFmtTs(h.updatedAt).slice(0,5) || "")));
+      htop.appendChild(elHTML("span","cfa-badge " + (h.readAt ? "read" : "unread"), (h.readAt ? svgIcon("check","ico-sm") + "읽음 (" + esc(coachFmtTs(h.readAt)) + ")" : "미열람")));
+      hi.appendChild(htop);
+      hi.appendChild(el("div","cfa-txt", h.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅!"));
+      if(h.reaction || h.replyText) hi.appendChild(coachReplyMetaEl(h));
+      list.appendChild(hi);
+    });
+    tg.onclick = function(){
+      var open = list.style.display !== "none";
+      list.style.display = open ? "none" : "block";
+      tg.textContent = "이전 피드백 보기 (" + hist.length + "건) " + (open ? "▾" : "▴");
+    };
+    box.appendChild(tg);
+    box.appendChild(list);
+  }
+  host.appendChild(box);
+}
+function adminCoachNoteRow(n, name){
+  var latest = (n && n.latest) || {};
+  var row = document.createElement("button");
+  row.type = "button";
+  row.className = "adm-fb-row";
+  row.setAttribute("data-email", (n && n.email) || "");
+  var top = el("div","adm-fb-top");
+  top.appendChild(el("b", null, (name || String((n && n.email) || "회원").split("@")[0]) + "님"));
+  top.appendChild(elHTML("span","cfa-badge " + (latest.readAt ? "read" : "unread"), (latest.readAt ? svgIcon("check","ico-sm") + "읽음 (" + esc(coachFmtTs(latest.readAt)) + ")" : "미열람")));
+  row.appendChild(top);
+  var tx = el("div","cfa-txt", latest.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅!");
+  tx.style.webkitLineClamp = "2";
+  row.appendChild(tx);
+  if(latest.reaction || latest.replyText){
+    row.appendChild(coachReplyMetaEl(latest, "반응 · ", "답장 · "));
+  }
+  row.appendChild(el("div","adm-fb-go", "1:1 피드백 보내기 · 읽음 확인 ›"));
+  row.onclick = function(){ openAdminNoteModal((n && n.email) || "", name || ""); };
+  return row;
+}
+function openAdminCoachComposeModal(m){
+  if(!m || !m.email) return;
+  var oldOv = document.getElementById("admCoachComposeModal");
+  if(oldOv) oldOv.remove();
+  var name = m.name || String(m.email).split("@")[0];
+  var ov = el("div","modal on"); ov.id = "admCoachComposeModal"; ov.style.display = "flex"; ov.style.zIndex = "10030";
   var bx = el("div","modal-box");
   bx.style.maxWidth = "380px";
-  bx.appendChild(elHTML("div","mtitle", icoHtml("medal", m.name + "님에게 응원 · 쪽지")));
-  var stDesc = m.mode === "strength" ? (m.cycleNum + "사이클 " + m.week + "주차") : (m.mode === "beginner" ? "베이직 모드" : (m.mode === "f45" ? "F45 클래스 모드" : (m.mode ? "등록 회원" : "허용 명단 회원")));
+  bx.appendChild(elHTML("div","mtitle", icoHtml("medal", name + "님에게 응원 · 쪽지")));
+  var stDesc = m.mode === "strength" ? (m.cycleNum + "사이클 " + m.week + "주차") : (m.mode === "beginner" ? "베이직 모드" : (m.mode ? "등록 회원" : "허용 명단 회원"));
   bx.appendChild(el("div","mbody", stDesc + " · 회원이 앱을 열면 메인 상단 1:1 피드백 알림 배너로 바로 표시됩니다."));
+  var stBox = el("div");
+  stBox.id = "admCoachStatus";
+  stBox.style.marginBottom = "10px";
+  stBox.appendChild(el("div","cfa-empty","최근 보낸 1:1 피드백 상태를 확인하는 중…"));
+  bx.appendChild(stBox);
+  function loadCoachStatus(){
+    if(!(window.F45Team && window.F45Team.getCoachNoteFor)){
+      clearNode(stBox); stBox.appendChild(el("div","cfa-empty","최근 보낸 기록을 불러올 수 없습니다.")); return;
+    }
+    window.F45Team.getCoachNoteFor(m.email).then(function(raw){ renderAdminCoachStatus(stBox, raw); }).catch(function(){
+      clearNode(stBox); stBox.appendChild(el("div","cfa-empty","최근 보낸 기록을 불러오지 못했습니다."));
+    });
+  }
+  loadCoachStatus();
   var quickB = document.createElement("button");
   quickB.className = "btn wide";
+  quickB.id = "admCoachQuickSend";
   quickB.innerHTML = icoHtml("medal", "이코치 응원만 바로 보내기");
   quickB.type = "button";
   quickB.style.cssText = "margin-bottom:10px;border-color:rgba(224,169,79,.55);background:rgba(224,169,79,.16);color:#E0A94F;font-weight:900";
+  function afterSend(msg){
+    ov.remove();
+    toast(msg);
+    if(typeof refreshTeamBar === "function") refreshTeamBar(true);
+    if(typeof renderAdminDash === "function" && isAdminView()) renderAdminDash(true);
+  }
   quickB.onclick = function(){
     quickB.disabled = true;
     window.F45Team.sendCoachNote(m.email, "", true, todayIso()).then(function(){
-      ov.remove();
-      toast(m.name + "님에게 이코치 응원을 보냈습니다!");
-      if(typeof refreshTeamBar === "function") refreshTeamBar();
+      afterSend(name + "님에게 이코치 응원을 보냈습니다!");
     }).catch(function(e){ quickB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
   };
   bx.appendChild(quickB);
   var inp = document.createElement("textarea");
   inp.rows = 3;
   inp.maxLength = 300;
+  inp.id = "admCoachText";
   inp.placeholder = "개별 메시지 (예: 3주차 화이팅! 오늘 스쿼트 좋았습니다)";
   inp.style.cssText = "width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;line-height:1.5;margin-bottom:10px;box-sizing:border-box;resize:vertical";
   bx.appendChild(inp);
   var row = el("div","btnrow");
   var noteB = document.createElement("button");
   noteB.className = "btn";
+  noteB.id = "admCoachNoteSend";
   noteB.innerHTML = icoHtml("mail", "쪽지만");
   noteB.type = "button";
   noteB.style.cssText = "border-color:rgba(96,165,250,.45);color:#60A5FA";
@@ -4241,13 +4548,12 @@ function openCoachNoteModal(m){
     if(!txt){ toast("보낼 쪽지 내용을 입력해 주십시오."); return; }
     noteB.disabled = true; sendB.disabled = true;
     window.F45Team.sendCoachNote(m.email, txt, false, todayIso()).then(function(){
-      ov.remove();
-      toast(m.name + "님에게 쪽지를 보냈습니다!");
-      if(typeof refreshTeamBar === "function") refreshTeamBar();
+      afterSend(name + "님에게 쪽지를 보냈습니다! 이전 피드백은 기록으로 넘어갑니다.");
     }).catch(function(e){ noteB.disabled = false; sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
   };
   var sendB = document.createElement("button");
   sendB.className = "btn primary";
+  sendB.id = "admCoachCheerSend";
   sendB.innerHTML = icoHtml("medal", "응원 + 메시지");
   sendB.type = "button";
   sendB.onclick = function(){
@@ -4255,13 +4561,12 @@ function openCoachNoteModal(m){
     if(!txt){ toast("보낼 메시지를 입력해 주십시오."); return; }
     noteB.disabled = true; sendB.disabled = true;
     window.F45Team.sendCoachNote(m.email, txt, true, todayIso()).then(function(){
-      ov.remove();
-      toast(m.name + "님에게 응원과 메시지를 보냈습니다!");
-      if(typeof refreshTeamBar === "function") refreshTeamBar();
+      afterSend(name + "님에게 응원과 메시지를 보냈습니다! 이전 피드백은 기록으로 넘어갑니다.");
     }).catch(function(e){ noteB.disabled = false; sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
   };
   var clsB = document.createElement("button");
   clsB.className = "btn";
+  clsB.id = "admCoachClose";
   clsB.textContent = "닫기";
   clsB.type = "button";
   clsB.onclick = function(){ ov.remove(); };
@@ -4274,6 +4579,37 @@ function openCoachNoteModal(m){
   document.body.appendChild(ov);
   setTimeout(function(){ try{ inp.focus(); }catch(_){} }, 80);
 }
+function openCoachNoteModal(m){ return openAdminCoachComposeModal(m); }
+function openAdminNoteModal(email, name){
+  var em = String(email || "").trim().toLowerCase();
+  if(!em) return;
+  var nm = String(name || "").trim();
+  if(nm.toLowerCase() === em) nm = "";
+  openAdminCoachComposeModal({ name: nm || em.split("@")[0], email: em });
+}
+window.openAdminNoteModal = openAdminNoteModal;
+function openAdminCoachNotesModal(notes, nameMap){
+  var old = document.getElementById("admCoachNotesModal");
+  if(old) old.remove();
+  var ov = el("div","modal on"); ov.id = "admCoachNotesModal"; ov.style.display = "flex"; ov.style.zIndex = "10025";
+  var bx = el("div","modal-box"); bx.style.maxWidth = "420px";
+  bx.appendChild(elHTML("div","modal-t", icoHtml("inbox", "전체 1:1 피드백 현황 (" + (notes || []).length + "명)")));
+  var body = el("div");
+  body.style.cssText = "max-height:58dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y";
+  (notes || []).forEach(function(n){
+    var nm = (nameMap || {})[n.email] || String(n.email || "회원").split("@")[0];
+    body.appendChild(adminCoachNoteRow(n, nm));
+  });
+  bx.appendChild(body);
+  var row = el("div","btnrow"); row.style.marginTop = "10px";
+  var cl = el("button","btn wide","닫기"); cl.type = "button";
+  cl.onclick = function(){ ov.remove(); };
+  row.appendChild(cl); bx.appendChild(row);
+  ov.appendChild(bx);
+  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+}
+window.openAdminCoachNotesModal = openAdminCoachNotesModal;
 function openBroadcastModal(){
   var ov = el("div","modal on"); ov.style.zIndex = "10030";
   var bx = el("div","modal-box");
@@ -5551,7 +5887,8 @@ function renderAdminDash(force){
     window.F45Team && window.F45Team.listMemberProgress ? window.F45Team.listMemberProgress(ti).catch(function(){ return []; }) : Promise.resolve([]),
     window.F45Requests && window.F45Requests.listPending ? window.F45Requests.listPending().catch(function(){ return []; }) : Promise.resolve([]),
     window.F45Report && window.F45Report.list ? window.F45Report.list().catch(function(){ return []; }) : Promise.resolve([]),
-    window.F45Team && window.F45Team.listQna ? window.F45Team.listQna().catch(function(){ return []; }) : Promise.resolve([])
+    window.F45Team && window.F45Team.listQna ? window.F45Team.listQna().catch(function(){ return []; }) : Promise.resolve([]),
+    window.F45Team && window.F45Team.listCoachNotes ? window.F45Team.listCoachNotes().catch(function(){ return []; }) : Promise.resolve([])
   ]).then(function(res){
     if(!isAdminView()) return;
     var schedObj = res[0] || { count: 0, list: [] };
@@ -5560,6 +5897,7 @@ function renderAdminDash(force){
     var reqRows = Array.isArray(res[3]) ? res[3] : [];
     var repRows = res[4] || [];
     var qnaRows = res[5] || [];
+    var coachNotes = Array.isArray(res[6]) ? res[6] : [];
 
     var reqCnt = reqRows.length;
     var openReps = repRows.filter(function(r){ return (r.status || "open") === "open"; });
@@ -5790,6 +6128,34 @@ function renderAdminDash(force){
       todayCard.appendChild(emptyState("📅", "오늘 예정된 회원이 없습니다", "회원이 일정을 등록하면 여기에 표시됩니다."));
     }
     host.appendChild(todayCard);
+
+    // 3-2. 최근 발송 1:1 피드백 현황 (읽음 확인 · 회원 반응/답장)
+    var admNameMap = {};
+    progRows.forEach(function(r){ if(r.email && r.name) admNameMap[String(r.email).toLowerCase()] = r.name; });
+    presRows.forEach(function(r){ var ek = String(r.email || "").toLowerCase(); if(ek && r.name && !admNameMap[ek]) admNameMap[ek] = r.name; });
+    var fbCard = el("div","setcard");
+    fbCard.id = "admCoachNotesCard";
+    fbCard.style.marginBottom = "12px";
+    var fbUnread = coachNotes.filter(function(n){ return !(n.latest && n.latest.readAt); }).length;
+    fbCard.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px"><span style="font-size:13px;font-weight:900;color:var(--ink)">' + icoHtml("inbox", "최근 발송 1:1 피드백 현황") + '</span><span style="font-size:11px;font-weight:800;color:' + (fbUnread ? cRedTxt : cBlu) + '">' + (coachNotes.length ? ("미열람 " + fbUnread + "건") : "") + '</span></div>'
+      + '<div style="font-size:11px;color:var(--dim);margin-bottom:2px">회원이 읽었는지, 반응과 한 줄 답장을 남겼는지 바로 확인하고 다시 1:1 피드백을 보낼 수 있습니다.</div>';
+    if(!coachNotes.length){
+      fbCard.appendChild(el("div","cfa-empty","아직 1:1 피드백을 보낸 회원이 없습니다. 회원 카드의 응원·쪽지에서 보낼 수 있습니다."));
+    } else {
+      coachNotes.slice(0, 5).forEach(function(n){
+        var nm = admNameMap[String(n.email || "").toLowerCase()] || String(n.email || "회원").split("@")[0];
+        fbCard.appendChild(adminCoachNoteRow(n, nm));
+      });
+      if(coachNotes.length > 5){
+        var moreFb = el("button", null, "전체 " + coachNotes.length + "명 보기 ›");
+        moreFb.type = "button";
+        moreFb.id = "admCoachNotesMore";
+        moreFb.style.cssText = "margin-top:8px;width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-size:11.5px;font-weight:800;cursor:pointer";
+        moreFb.onclick = function(){ openAdminCoachNotesModal(coachNotes, admNameMap); };
+        fbCard.appendChild(moreFb);
+      }
+    }
+    host.appendChild(fbCard);
 
     // 4. 주차별 회원 현황 요약
     var wkCard = el("div","setcard");
@@ -10418,7 +10784,8 @@ function refreshTeamBar(force){
       if(onConfirm) onConfirm();
     };
   }
-  function openCoachFeedbackModal(note){
+  function openCoachFeedbackModal(note, opts){
+    opts = opts || {};
     if(!note || (!note.text && !note.cheer)) return;
     var oldM = $("coachFeedbackModal");
     if(oldM && oldM.parentNode) oldM.parentNode.removeChild(oldM);
@@ -10429,41 +10796,115 @@ function refreshTeamBar(force){
     var bx = el("div", "modal-box");
     bx.style.maxWidth = "380px";
     bx.appendChild(elHTML("div","modal-t", icoHtml(note.cheer ? "medal" : "message", "이코치님 1:1 피드백")));
-    var meta = el("div","modal-d", (note.date ? note.date.replace(/-/g, ".") + " · " : "") + (note.cheer ? "응원과 함께 보낸 쪽지입니다." : "이코치님이 회원님에게 보낸 쪽지입니다."));
+    var wasRead = !!note.readAt;
+    var metaTxt = (note.date ? note.date.replace(/-/g, ".") + " · " : "") + (note.cheer ? "응원과 함께 보낸 쪽지입니다." : "이코치님이 회원님에게 보낸 쪽지입니다.");
+    if(wasRead) metaTxt += " · 읽음 (" + coachFmtTs(note.readAt) + ")";
+    var meta = el("div","modal-d", metaTxt);
     meta.style.marginBottom = "8px";
     bx.appendChild(meta);
     var body = el("div");
     body.style.cssText = "padding:14px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(224,169,79,.15),rgba(224,169,79,.04));border:1px solid rgba(224,169,79,.42);font-size:14px;line-height:1.65;font-weight:700;color:var(--ink);white-space:pre-line;word-break:keep-all;margin-bottom:14px";
     body.textContent = note.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅!";
     bx.appendChild(body);
+    var itemId = String(note.id || note.updatedAt || "");
+    var selected = String(note.reaction || "").trim();
+    var rxLbl = el("div", null, "원탭 반응");
+    rxLbl.style.cssText = "font-size:11.5px;font-weight:800;color:var(--dim);margin:0 0 6px";
+    bx.appendChild(rxLbl);
+    var chipRow = el("div","coach-rx-row");
+    chipRow.id = "coachFbChips";
+    bx.appendChild(chipRow);
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.id = "coachFbReply";
+    inp.maxLength = 120;
+    inp.placeholder = "코치님께 전할 한 마디가 있으면 적어 주십시오";
+    inp.value = String(note.replyText || "");
+    inp.style.cssText = "width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;box-sizing:border-box;margin-bottom:12px";
+    bx.appendChild(inp);
     var row = el("div","btnrow");
     row.style.marginTop = "0";
-    var readB = elHTML("button","btn pri", icoHtml("check", "확인 · 읽음 처리"));
+    var readB = document.createElement("button");
+    readB.className = "btn primary";
     readB.type = "button";
     readB.id = "coachFbReadBtn";
-    readB.onclick = function(){
-      try{
-        if(window.F45Team && window.F45Team.dismissMyCoachNote) window.F45Team.dismissMyCoachNote();
-      }catch(_){}
-      var b = $("coachMsgBanner");
-      if(b && b.parentNode) b.parentNode.removeChild(b);
-      try{ localStorage.setItem("f45s_seen_coachpop", String(note.updatedAt || "0") + "|" + String(note.text || "")); }catch(_){}
-      ov.remove();
-      toast("이코치님 피드백을 확인했습니다.");
-    };
     var closeB = el("button","btn","닫기");
     closeB.type = "button";
+    closeB.id = "coachFbCloseBtn";
     closeB.onclick = function(){ ov.remove(); };
+    function paintChips(){
+      clearNode(chipRow);
+      COACH_REACTIONS.forEach(function(r){
+        var on = (selected === r.key);
+        var c = document.createElement("button");
+        c.type = "button";
+        c.className = "coach-rx-chip" + (on ? " on" : "");
+        c.setAttribute("data-reaction", r.key);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+        c.innerHTML = svgIcon(r.icon) + "<span>" + esc(r.key) + "</span>";
+        c.onclick = function(){ selected = on ? "" : r.key; paintChips(); paintBtn(); };
+        chipRow.appendChild(c);
+      });
+    }
+    function isChanged(){
+      return (selected !== String(note.reaction || "").trim()) || ((inp.value || "").trim() !== String(note.replyText || "").trim());
+    }
+    function paintBtn(){
+      var hasReply = !!(inp.value || "").trim();
+      var label;
+      if(wasRead) label = isChanged() ? "반응 · 답장 저장" : "확인";
+      else label = (selected || hasReply) ? "답장 · 확인" : "확인 · 읽음 처리";
+      readB.innerHTML = icoHtml("check", label);
+    }
+    paintChips();
+    paintBtn();
+    inp.addEventListener("input", paintBtn);
+    readB.onclick = function(){
+      if(readB.disabled) return;
+      if(wasRead && !isChanged()){ ov.remove(); return; }
+      readB.disabled = true;
+      var rx = selected || "";
+      var rp = (inp.value || "").trim();
+      var p = Promise.resolve(null);
+      try{
+        if(window.F45Team && window.F45Team.markMyCoachNoteRead){ p = window.F45Team.markMyCoachNoteRead(rx, rp, itemId); }
+        else if(window.F45Team && window.F45Team.dismissMyCoachNote){ p = window.F45Team.dismissMyCoachNote(); }
+      }catch(_){}
+      Promise.resolve(p).then(function(){
+        var nowTs = Date.now();
+        if(window._lastCoachNote && !wasRead && String(window._lastCoachNote.id || window._lastCoachNote.updatedAt || "") === itemId){
+          window._lastCoachNote = Object.assign({}, window._lastCoachNote, { readAt: nowTs, unread: false, reaction: rx, replyText: rp, replyAt: (rx || rp) ? nowTs : null });
+        }
+        if(!wasRead){
+          var b = $("coachMsgBanner");
+          if(b && b.parentNode) b.parentNode.removeChild(b);
+        }
+        try{ localStorage.setItem("f45s_seen_coachpop", String(note.updatedAt || "0") + "|" + String(note.text || "")); }catch(_){}
+        ov.remove();
+        var msg;
+        if(rx && rp) msg = wasRead ? "반응과 답장을 저장했습니다." : "이코치님께 반응과 답장을 남겼습니다.";
+        else if(rx) msg = wasRead ? "반응을 저장했습니다." : "이코치님께 반응을 남겼습니다.";
+        else if(rp) msg = wasRead ? "답장을 저장했습니다." : "이코치님께 답장을 남겼습니다.";
+        else msg = wasRead ? "확인했습니다." : "이코치님 피드백을 확인했습니다.";
+        toast(msg);
+        if(typeof window.refreshCoachFbArchive === "function") window.refreshCoachFbArchive();
+      }).catch(function(){
+        readB.disabled = false;
+        toast("저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.");
+      });
+    };
     row.appendChild(readB); row.appendChild(closeB);
     bx.appendChild(row);
     ov.appendChild(bx);
     ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
     document.body.appendChild(ov);
   }
+  window.openCoachFeedbackModal = openCoachFeedbackModal;
   function renderPersonalBanner(note){
     var oldB = $("coachMsgBanner");
     if(oldB && oldB.parentNode) oldB.parentNode.removeChild(oldB);
     if(!note || (!note.text && !note.cheer)) return;
+    if(note.readAt) return;
     var b = document.createElement("button");
     b.type = "button";
     b.id = "coachMsgBanner";
@@ -10486,6 +10927,7 @@ function refreshTeamBar(force){
   function handlePersonalNote(note){
     window._lastCoachNote = note || null;
     renderPersonalBanner(note);
+    if(typeof window.refreshCoachFbArchive === "function") window.refreshCoachFbArchive();
   }
   function handleBroadcastNote(an){
     if(!an || !an.text || !an.id) return;
@@ -14129,6 +14571,63 @@ function renderMemoSheet(targetEl){
     body.appendChild(row);
   });
 }
+/* ---------- 이코치 1:1 피드백 보관함 (메모·기록 패널) ---------- */
+var _coachFbArchiveToken = 0;
+function renderCoachFbArchive(){
+  var host = $("coachFbArchive");
+  if(!host) return;
+  clearNode(host);
+  var card = el("div","cfa-card");
+  card.id = "coachFbArchiveCard";
+  var hd = el("div","cfa-hd");
+  hd.innerHTML = '<b>' + svgIcon("inbox","ico-sm") + '<span>이코치 1:1 피드백 보관함</span></b><span id="coachFbArchiveCnt"></span>';
+  card.appendChild(hd);
+  card.appendChild(el("div","cfa-sub","이코치가 보낸 1:1 피드백과 내가 남긴 반응 · 답장을 최근 10건까지 모아 봅니다."));
+  var body = el("div");
+  body.id = "coachFbArchiveBody";
+  body.appendChild(el("div","cfa-empty","이코치 피드백을 불러오는 중…"));
+  card.appendChild(body);
+  host.appendChild(card);
+  var token = ++_coachFbArchiveToken;
+  var fetcher = (window.F45Team && window.F45Team.getMyCoachNote) ? window.F45Team.getMyCoachNote() : Promise.resolve(null);
+  Promise.resolve(fetcher).then(function(raw){
+    if(token !== _coachFbArchiveToken) return;
+    clearNode(body);
+    var items = coachNoteItems(raw).slice(0, 10);
+    var cnt = $("coachFbArchiveCnt");
+    if(cnt) cnt.textContent = items.length ? ("최근 " + items.length + "건") : "";
+    if(!items.length){
+      body.appendChild(el("div","cfa-empty","아직 받은 이코치 피드백이 없습니다. 이코치가 1:1 피드백을 보내면 여기에 차곡차곡 모입니다."));
+      return;
+    }
+    items.forEach(function(it){
+      var unread = !it.readAt;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cfa-item" + (unread ? " unread" : "");
+      btn.setAttribute("data-ts", String(it.updatedAt || ""));
+      var top = el("div","cfa-top");
+      top.appendChild(el("span","cfa-date", it.date ? it.date.replace(/-/g,".") : (coachFmtTs(it.updatedAt).slice(0,5) || "")));
+      top.appendChild(elHTML("span","cfa-badge " + (unread ? "unread" : "read"), (unread ? "미열람 · 반응하기" : (svgIcon("check","ico-sm") + "읽음 (" + esc(coachFmtTs(it.readAt)) + ")"))));
+      btn.appendChild(top);
+      btn.appendChild(el("div","cfa-txt", it.text || "이코치가 항상 응원하고 있습니다! 오늘도 화이팅!"));
+      if(it.reaction || it.replyText) btn.appendChild(coachReplyMetaEl(it));
+      btn.onclick = function(){
+        if(typeof window.openCoachFeedbackModal === "function") window.openCoachFeedbackModal(it, { fromArchive: true });
+      };
+      body.appendChild(btn);
+    });
+  }).catch(function(){
+    if(token !== _coachFbArchiveToken) return;
+    clearNode(body);
+    body.appendChild(el("div","cfa-empty","피드백 보관함을 불러오지 못했습니다. 잠시 후 다시 열어 주십시오."));
+  });
+}
+window.renderCoachFbArchive = renderCoachFbArchive;
+window.refreshCoachFbArchive = function(){
+  var panel = document.getElementById("panel-hist");
+  if(panel && panel.classList.contains("on")) renderCoachFbArchive();
+};
 function closeSettings(){
   setSub = "";
   document.body.classList.remove("settings-open");
@@ -16519,66 +17018,7 @@ function renderSettings(){
         pWrap.appendChild(el("div","hintline","불러오기 실패: " + ((err && err.message) || "오류")));
       });
     }
-    function openCoachNoteModal(m){
-      var ov = el("div","modal on");
-      var bx = el("div","modal-box");
-      bx.style.maxWidth = "380px";
-      bx.appendChild(elHTML("div","mtitle", icoHtml("medal", m.name + "님에게 응원 · 쪽지")));
-      var stDesc = m.mode === "strength" ? (m.cycleNum + "사이클 " + m.week + "주차") : (m.mode === "beginner" ? "베이직 모드" : (m.mode === "f45" ? ("F45 클래스 모드 · 출석 " + (m.sessions || 0) + "회") : "미시작"));
-      bx.appendChild(el("div","mbody", stDesc + " 진행 중 · 회원이 앱을 열면 메인 상단에 바로 표시됩니다."));
-      var quickB = elHTML("button","btn wide", icoHtml("medal", "이코치 응원만 바로 보내기"));
-      quickB.type = "button";
-      quickB.style.cssText = "margin-bottom:10px;border-color:rgba(224,169,79,.55);background:rgba(224,169,79,.16);color:#E0A94F;font-weight:900";
-      quickB.onclick = function(){
-        quickB.disabled = true;
-        window.F45Team.sendCoachNote(m.email, "", true, todayIso()).then(function(){
-          ov.remove();
-          toast(m.name + "님에게 이코치 응원을 보냈습니다!");
-        }).catch(function(e){ quickB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
-      };
-      bx.appendChild(quickB);
-      var inp = document.createElement("input");
-      inp.type = "text";
-      inp.maxLength = 120;
-      inp.placeholder = "한 줄 메시지 (예: 3주차 화이팅! 스쿼트 좋았습니다)";
-      inp.style.cssText = "width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;margin-bottom:10px;box-sizing:border-box";
-      bx.appendChild(inp);
-      var row = el("div","btnrow");
-      var noteB = elHTML("button","btn", icoHtml("mail", "쪽지만"));
-      noteB.type = "button";
-      noteB.style.cssText = "border-color:rgba(96,165,250,.45);color:#60A5FA";
-      noteB.onclick = function(){
-        var txt = (inp.value || "").trim();
-        if(!txt){ toast("보낼 쪽지 내용을 입력해 주십시오."); return; }
-        noteB.disabled = true; sendB.disabled = true;
-        window.F45Team.sendCoachNote(m.email, txt, false, todayIso()).then(function(){
-          ov.remove();
-          toast(m.name + "님에게 쪽지를 보냈습니다!");
-        }).catch(function(e){ noteB.disabled = false; sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
-      };
-      var sendB = elHTML("button","btn primary", icoHtml("medal", "응원 + 메시지"));
-      sendB.type = "button";
-      sendB.onclick = function(){
-        var txt = (inp.value || "").trim();
-        if(!txt){ toast("보낼 한 줄 메시지를 입력해 주십시오."); return; }
-        noteB.disabled = true; sendB.disabled = true;
-        window.F45Team.sendCoachNote(m.email, txt, true, todayIso()).then(function(){
-          ov.remove();
-          toast(m.name + "님에게 응원과 한 줄 메시지를 보냈습니다!");
-        }).catch(function(e){ noteB.disabled = false; sendB.disabled = false; toast("전송 실패: " + ((e&&e.message)||"오류")); });
-      };
-      var clsB = el("button","btn","닫기");
-      clsB.type = "button";
-      clsB.onclick = function(){ ov.remove(); };
-      row.appendChild(noteB);
-      row.appendChild(sendB);
-      row.appendChild(clsB);
-      bx.appendChild(row);
-      ov.appendChild(bx);
-      ov.onclick = function(ev){ if(ev.target === ov) ov.remove(); };
-      document.body.appendChild(ov);
-      setTimeout(function(){ try{ inp.focus(); }catch(_){} }, 80);
-    }
+    function openCoachNoteModal(m){ return openAdminCoachComposeModal(m); }
     pRef.onclick = drawProgress;
     drawProgress();
   }
@@ -16950,12 +17390,14 @@ function boot(){
   function openMenuPanel(key){
     var sh = $("menuSheet");
     if(!sh) return;
+    if(key === "memo") key = "hist";
     $("menuTitle").textContent = MENU_TITLES[key] || "";
     var ps = sh.querySelectorAll(".menupanel");
     for(var i=0;i<ps.length;i++) ps[i].classList.toggle("on", ps[i].id === "panel-" + key);
     if(key === "nut"){ nutDay = ""; renderNut(); }
     if(key === "motiv") renderMotiv();
     if(key === "cal") renderCal();
+    if(key === "hist" && typeof renderCoachFbArchive === "function") renderCoachFbArchive();
     sh.className = "msheet on";
     sh.scrollTop = 0;
   }
