@@ -3323,7 +3323,7 @@ window.F45Team = {
       reaction: "",
       replyText: "",
       replyAt: null,
-      history: history.slice(0, 10)
+      history: history.slice(0, 100)
     });
     if (withCheer && todayStr) {
       try {
@@ -4418,7 +4418,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.1";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.2";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -16064,7 +16064,7 @@ function renderCoachFbArchive(){
   var hd = el("div","cfa-hd");
   hd.innerHTML = '<b>' + svgIcon("inbox","ico-sm") + '<span>이코치 1:1 피드백 보관함</span></b><span id="coachFbArchiveCnt"></span>';
   card.appendChild(hd);
-  card.appendChild(el("div","cfa-sub","이코치가 보낸 1:1 피드백과 내가 남긴 반응 · 답장을 최근 10건까지 모아 봅니다."));
+  card.appendChild(el("div","cfa-sub","이코치가 보낸 1:1 피드백과 내가 남긴 반응 · 답장을 모아 봅니다."));
   var body = el("div");
   body.id = "coachFbArchiveBody";
   body.appendChild(el("div","cfa-empty","이코치 피드백을 불러오는 중…"));
@@ -16075,7 +16075,7 @@ function renderCoachFbArchive(){
   Promise.resolve(fetcher).then(function(raw){
     if(token !== _coachFbArchiveToken) return;
     clearNode(body);
-    var items = coachNoteItems(raw).slice(0, 10);
+    var items = coachNoteItems(raw).slice(0, 100);
     var cnt = $("coachFbArchiveCnt");
     if(cnt) cnt.textContent = items.length ? ("최근 " + items.length + "건") : "";
     if(!items.length){
