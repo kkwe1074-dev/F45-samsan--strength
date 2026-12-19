@@ -3647,7 +3647,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.83";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.84";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -11722,6 +11722,38 @@ function cpApply(){
   put(K.ses, ses);
 }
 
+function refreshSettingsIfOpen(){
+  if(document.body.classList.contains("settings-open")){
+    try{ renderSettings(); }catch(e){}
+  }
+}
+function cyclePickSummary(){
+  var ids = sesList().filter(function(id){ return !!liftById(id); });
+  var daySet = [];
+  var addDay = function(d){ if(!has(daySet, d)) daySet.push(d); };
+  if(isBeginner()){
+    var split = !!(S.profile && S.profile.begSplit);
+    ids.forEach(function(id){
+      var L = liftById(id);
+      var ds = (split && L && L.begDays && L.begDays.length) ? L.begDays
+        : ((S.profile && S.profile.begDays && S.profile.begDays.length) ? S.profile.begDays : [1,3,5]);
+      ds.forEach(addDay);
+    });
+  } else {
+    ids.forEach(function(id){
+      var L = liftById(id);
+      if(L && L.days && L.days.length) L.days.forEach(addDay);
+    });
+  }
+  var order = [1,2,3,4,5,6,0];
+  daySet.sort(function(a,b){ return order.indexOf(a) - order.indexOf(b); });
+  var parts = [];
+  if(daySet.length) parts.push(daySet.map(function(d){ return DOW[d]; }).join("·"));
+  if(ids.length) parts.push(ids.length + "종목");
+  if(!parts.length) return "아직 선택 전";
+  if(!daySet.length) parts.unshift("요일 미정");
+  return parts.join(" · ");
+}
 function openCyclePick(){
   cpSel = { ids: sesList().slice() };
   if(!cpHost){
@@ -11742,7 +11774,7 @@ function drawCyclePick(){
   wrap.appendChild(cyclePickBody(drawCyclePick));
   var row = el("div","btnrow");
   var cancel = el("button","btn","닫기");
-  cancel.onclick = function(){ cpHost.className = "onb"; };
+  cancel.onclick = function(){ cpHost.className = "onb"; refreshSettingsIfOpen(); };
   var ok = el("button","btn pri","저장하기");
   ok.onclick = function(){
     cpApply();
@@ -11750,6 +11782,7 @@ function drawCyclePick(){
     cur = "A";
     render();
     toast("이번 사이클 종목을 정했습니다.");
+    refreshSettingsIfOpen();
   };
   row.appendChild(cancel);
   row.appendChild(ok);
@@ -13872,11 +13905,22 @@ function renderSettings(){
     addMenu("info", "user", "내 정보", pParts.length ? pParts.join(" · ") : "이름 · 성별 · 나이 · 키 · 체중");
     addSec("지금 설정");
     addMenu("mode", "refresh", "훈련 모드 · 사이클", isAdminView() ? "관리자 모드 (이코치 관제)" : ((isBeginner() ? "베이직 모드" : "5×5 Strength") + " · 지금 " + cWeek + "주차"));
+    var pickMenuRow = el("button","setmenu-row");
+    pickMenuRow.type = "button";
+    pickMenuRow.id = "setMenuPick";
+    var pickMenuL = el("div","setmenu-l");
+    pickMenuL.appendChild(elHTML("b",null, icoHtml("calendar", "종목 · 요일 선택")));
+    pickMenuL.appendChild(elHTML("span",null, icoFromText(cyclePickSummary())));
+    pickMenuRow.appendChild(pickMenuL);
+    pickMenuRow.appendChild(el("span","setmenu-r","›"));
+    pickMenuRow.onclick = function(){
+      if(isBeginner()){ setSub = "eq"; renderSettings(); try{ window.scrollTo(0,0); }catch(e){} }
+      else openCyclePick();
+    };
+    mcard.appendChild(pickMenuRow);
     if(!isBeginner()){
       var rmCnt = lifts.filter(function(L){ return varList(L.id).length && moveState(L.id).rm; }).length;
       addMenu("rm", "barbell", "1RM · 기록", (rmCnt ? rmCnt + "종목 입력됨" : "아직 미입력") + " · " + S.unit.toUpperCase());
-    } else {
-      addMenu("eq", "dumbbell", "종목 · 기구 · 요일", sesList().length + "종목 · 덤벨/바벨 · 요일 선택");
     }
     addSec("기록");
     var cDays = collectCardDays();
@@ -14276,16 +14320,7 @@ function renderSettings(){
   var grp = el("div","grp");
 
 
-  /* 이번 사이클 종목 · 요일 (스트렝스 모드에서만 표시) */
-  if(!isBeginner()){
-    var cyB = el("button","rowbtn");
-    var cyL = el("div","lb");
-    cyL.appendChild(document.createTextNode("사이클 · 종목 · 요일 선택"));
-    cyB.appendChild(cyL);
-    cyB.appendChild(el("span","go","고르기 ›"));
-    cyB.onclick = openCyclePick;
-    grp.appendChild(cyB);
-  }
+  /* 종목 · 요일 선택은 설정 › 지금 설정 메뉴로 옮겼습니다 */
 
   /* 베이직 / 1RM 적용 강도 */
   if(isBeginner()){
