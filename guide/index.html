@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>F45 삼산 스트랭스 · 5×5 근력 기록장</title>
-<meta name="description" content="F45 삼산점 회원용 5×5 근력 기록장. 설치 없이 링크 하나로 시작하는 방법을 1분 안에 소개합니다.">
+<title>F45 삼산 스트랭스 · 5×5 근력 기록장 사용 안내</title>
+<meta name="description" content="F45 삼산점 회원용 5×5 근력 기록장. 설치 없이 링크 하나로 시작하는 방법과 v2.9.90 새 기능을 1분 안에 안내합니다.">
 <meta name="theme-color" content="#0F1013">
 <meta property="og:title" content="F45 삼산 스트랭스 · 5×5 근력 기록장">
 <meta property="og:description" content="오늘 들 무게까지 미리 알려 주는 회원용 근력 기록장. 링크 하나면 시작됩니다.">
@@ -24,6 +24,9 @@
   --bg:#0F1013; --card:#171A1E; --card2:#1E2227; --line:#2B3037;
   --ink:#F2F1EE; --dim:#9CA2AA; --dim2:#6C737C;
   --accent:#E0364A; --accent-soft:rgba(224,54,74,.14);
+  --gold:#E0A94F; --gold-soft:rgba(224,169,79,.12);
+  --blue:#60A5FA; --blue-soft:rgba(96,165,250,.12);
+  --yellow:#FFE600; --yellow-soft:rgba(255,230,0,.08);
   --done:#4CAF8C; --rest:#62CFE6;
   --sans:'Noto Sans KR',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,"Segoe UI",Roboto,sans-serif;
 }
@@ -31,7 +34,10 @@
   :root{
     --bg:#E3DFD7; --card:#EDEAE3; --card2:#DBD6CD; --line:#CCC6BB;
     --ink:#2B2824; --dim:#5C5751; --dim2:#8B857C;
-    --accent:#9A5340; --accent-soft:#E7DAD3; --done:#2A6A4C; --rest:#14657A;
+    --accent:#9A5340; --accent-soft:#E7DAD3; --gold:#9A5B13; --gold-soft:rgba(154,91,19,.10);
+    --blue:#1D5FCC; --blue-soft:rgba(29,95,204,.10);
+    --yellow:#7A6A00; --yellow-soft:rgba(122,106,0,.10);
+    --done:#2A6A4C; --rest:#14657A;
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -43,6 +49,8 @@ body{
   padding-bottom:calc(48px + env(safe-area-inset-bottom));
 }
 .wrap{max-width:560px;margin:0 auto;padding:0 20px}
+.ic{width:18px;height:18px;flex:0 0 auto;display:inline-block;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.ic-sm{width:15px;height:15px;vertical-align:-2px}
 
 /* ---------- hero ---------- */
 .hero{
@@ -96,10 +104,6 @@ h1 em{font-style:normal;color:var(--accent)}
 .lead{margin:0;color:var(--dim);font-size:16.5px;line-height:1.75;max-width:24em}
 .lead + .lead{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .lead b{color:var(--ink);font-weight:800}
-.line-one{
-  white-space:normal; font-size:inherit; letter-spacing:inherit;
-  color:inherit; line-height:inherit;
-}
 .intro-lines{max-width:none;margin-top:14px;margin-bottom:4px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:17px;line-height:1.75;color:var(--ink);letter-spacing:-0.01em}
 .intro-lines .ln{display:block;white-space:normal;letter-spacing:-0.015em;font-family:var(--sans);font-size:17px;font-weight:400;line-height:1.75}
 .intro-lines b{font-weight:700}
@@ -111,6 +115,13 @@ h1 em{font-style:normal;color:var(--accent)}
   .intro-lines .em-red{color:#C42B3F}
   .intro-lines .em-acc{color:var(--accent)}
 }
+.verline{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:14px;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);
+  font-size:12.5px;font-weight:700;color:var(--dim);letter-spacing:0;
+}
+.verline b{color:var(--gold);font-family:'Bebas',var(--sans);font-weight:400;font-size:14px;letter-spacing:.06em}
 
 .cta{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -135,6 +146,7 @@ section:first-of-type{border-top:0;margin-top:18px}
   letter-spacing:.02em; color:var(--accent); margin:0 0 8px;
   background:var(--accent-soft); border-radius:999px; padding:4px 10px;
 }
+.kicker.new{color:var(--gold);background:var(--gold-soft)}
 h2{
   margin:0 0 12px; font-size:22px; line-height:1.38; font-weight:800;
   letter-spacing:-0.025em;
@@ -150,6 +162,7 @@ h2{
   margin:0 0 12px; font-size:17px; font-weight:800; letter-spacing:-0.01em;
   display:flex; align-items:center; gap:8px;
 }
+.card h3 .ic{width:20px;height:20px;color:var(--accent)}
 .card h3 .os{
   font-family:'Bebas',var(--sans); font-size:11px; letter-spacing:.14em;
   color:var(--dim2); background:var(--card2); border-radius:6px;
@@ -176,32 +189,34 @@ ol.steps li b{color:var(--accent);font-weight:800}
   font-size:14.5px; font-weight:700; color:var(--ink);
 }
 
-/* big 3 steps */
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-.trio div{
-  background:var(--card); border:1px solid var(--line); border-radius:12px;
-  padding:14px 10px; text-align:center;
+/* feature icon list */
+.flist{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.fitem{display:flex;gap:11px;align-items:flex-start}
+.fitem .fi{
+  flex:0 0 auto;width:34px;height:34px;border-radius:10px;
+  background:var(--card2);border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--accent);
 }
-.trio b{
-  display:block; font-family:'Bebas',var(--sans); font-size:26px;
-  color:var(--accent); line-height:1;
-}
-.trio span{display:block;font-size:14.5px;color:var(--dim);margin-top:6px}
+.fitem .fi .ic{width:18px;height:18px}
+.fitem .ft{min-width:0}
+.fitem .ft > b{display:block;font-size:16px;font-weight:800;color:var(--ink);line-height:1.45}
+.fitem .ft > span{display:block;font-size:14.5px;color:var(--dim);line-height:1.62;margin-top:1px}
+.fitem .ft > span b{display:inline;font-weight:800;color:var(--ink);font-size:inherit;line-height:inherit}
 
-/* mode compare */
-.mode{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mode article{
-  background:var(--card); border:1px solid var(--line); border-radius:14px;
-  padding:15px 14px;
+/* shots */
+.shot{
+  margin:12px 0 0; padding:10px; border-radius:14px;
+  background:var(--card2); border:1px solid var(--line);
 }
-.mode h3{margin:0 0 4px;font-size:16px;font-weight:800}
-.mode p{margin:0;font-size:15.5px;color:var(--dim);line-height:1.66}
-.mode article.new{border-color:rgba(224,54,74,.45);background:linear-gradient(180deg,var(--accent-soft),transparent 70%),var(--card)}
-.mode .tag{
-  font-family:'Bebas',var(--sans); font-size:11px; letter-spacing:.14em;
-  color:var(--accent); display:block; margin-bottom:6px;
+.shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.shot figcaption{
+  margin-top:8px; font-size:13px; color:var(--dim); text-align:center; line-height:1.55;
 }
-@media (max-width:360px){ .mode{grid-template-columns:1fr} }
+.shot.narrow{max-width:330px;margin-left:auto;margin-right:auto}
+.shot-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.shot-pair .shot{margin:0;padding:8px}
+.shot-pair .shot figcaption{font-size:12px;margin-top:6px}
+@media (max-width:420px){ .shot-pair{grid-template-columns:1fr} }
 
 /* cycle bar */
 .cyc{display:flex;gap:6px;margin:0 0 14px}
@@ -216,14 +231,6 @@ ol.steps li b{color:var(--accent);font-weight:800}
 .cyc .deload b{color:var(--rest)}
 .cyc .test b{color:var(--done)}
 
-/* menu grid */
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.grid2 div{
-  background:var(--card);border:1px solid var(--line);border-radius:12px;
-  padding:13px 14px;font-size:14px;font-weight:700;
-}
-.grid2 div span{display:block;font-size:14.5px;color:var(--dim);font-weight:400;margin-top:3px}
-
 /* warning */
 .warn{
   background:var(--card); border:1px solid rgba(224,54,74,.4);
@@ -234,6 +241,60 @@ ol.steps li b{color:var(--accent);font-weight:800}
 .warn p{margin:0;font-size:16px;color:var(--dim);line-height:1.78}
 .warn p + p{margin-top:8px}
 .warn b{color:var(--ink)}
+
+/* new feature highlight */
+.newfeat{
+  background:linear-gradient(180deg,var(--gold-soft),transparent 72%),var(--card);
+  border:1px solid rgba(224,169,79,.42); border-left:3px solid var(--gold);
+  border-radius:14px; padding:16px 16px; margin-bottom:10px;
+}
+.newfeat .ntag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11.5px;font-weight:900;letter-spacing:.08em;
+  color:var(--gold);background:var(--gold-soft);border:1px solid rgba(224,169,79,.45);
+  border-radius:999px;padding:3px 9px;margin-bottom:8px;
+}
+.newfeat .ntag .ic{width:13px;height:13px}
+.newfeat h3{margin:0 0 8px;font-size:18px;font-weight:800;line-height:1.4;display:flex;align-items:center;gap:8px}
+.newfeat h3 .ic{width:20px;height:20px;color:var(--gold)}
+.newfeat p{margin:0;font-size:16px;color:var(--dim);line-height:1.75}
+.newfeat p b{color:var(--ink)}
+.newfeat p + p{margin-top:8px}
+
+/* coming soon */
+.soon{
+  border-radius:16px; padding:16px 16px; margin-bottom:12px;
+  background:var(--card); border:1px solid var(--line);
+}
+.soon.b45{border-color:rgba(96,165,250,.45);background:linear-gradient(135deg,var(--blue-soft),transparent 70%),var(--card)}
+.soon.bhx{border-color:rgba(255,230,0,.32);background:linear-gradient(135deg,var(--yellow-soft),transparent 70%),var(--card)}
+.soon-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.soon-hd .st{display:inline-flex;align-items:center;gap:7px;font-size:17px;font-weight:900}
+.soon.b45 .soon-hd .st{color:var(--blue)}
+.soon.bhx .soon-hd .st{color:var(--yellow)}
+.soon-hd .st img{display:block;height:20px;width:auto}
+.soon-hd .st .ic{width:20px;height:20px}
+.soon-badge{
+  flex:0 0 auto;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800;
+  border:1px dashed;white-space:nowrap;
+}
+.soon.b45 .soon-badge{color:var(--blue);border-color:rgba(96,165,250,.55);background:var(--blue-soft)}
+.soon.bhx .soon-badge{color:var(--yellow);border-color:rgba(255,230,0,.55);background:var(--yellow-soft)}
+.soon h3{margin:6px 0 8px;font-size:18.5px;font-weight:800;line-height:1.4}
+.soon > p{margin:0 0 12px;font-size:15.5px;color:var(--dim);line-height:1.75}
+.soon .flist{
+  padding:12px 12px;border-radius:12px;border:1px dashed;
+  gap:11px;
+}
+.soon.b45 .flist{border-color:rgba(96,165,250,.4);background:var(--blue-soft)}
+.soon.bhx .flist{border-color:rgba(255,230,0,.3);background:var(--yellow-soft)}
+.soon .fitem .fi{width:30px;height:30px;background:transparent;border:none;border-radius:0}
+.soon.b45 .fitem .fi{color:var(--blue)}
+.soon.bhx .fitem .fi{color:var(--yellow)}
+.soon .fitem .ft > b{font-size:15px}
+.soon .fitem .ft > span{font-size:14px}
+.soon .shot{margin-top:12px}
+.soon .soon-sep{padding-top:8px;border-top:1px solid var(--line)}
 
 .made{
   margin-top:26px; padding:20px 18px;
@@ -292,6 +353,40 @@ main.step-mode section.cur{display:block;animation:stepFade .2s ease}
 </head>
 <body>
 
+<!-- line icon symbols (이모지 대신 라인 SVG) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14" r="5"/><path d="M9 9.5L7 3l5 2 5-2-2 6.5"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-1.6.6-2.8 1.5-4 .6 1 1.3 1.6 2.2 2 .3-2.6 0-4.6 1.3-7z"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-1.5 2v-5.5A8 8 0 0 1 12 4h1a8 8 0 0 1 8 8z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-8h11L20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h5l1 2h4l1-2h5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5a5 5 0 0 1 5 5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 17V10M12 17V5M17 17v-5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9.5A4 4 0 0 1 12 7a4 4 0 0 1 7 3.5C19 15.7 12 20 12 20z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11.5L12 16l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 4v11M8 8l4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 5v4h4M4 13a8 8 0 0 0 14.6 4.5M20 19v-4h-4"/></symbol>
+  <symbol id="i-barbell" viewBox="0 0 24 24"><path d="M4 8v8M8 6v12M16 6v12M20 8v8M8 12h8"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M4 10v4l12 5V5z"/><path d="M16 8a3 3 0 0 1 0 8M7 14v5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l.6-3h4.8L15 6M9 18l.6 3h4.8L15 18M12 10v2.5l1.6 1"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 13-12 13"/><path d="M5 19c2-5 6-8 10-10"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M10 2h4"/></symbol>
+</svg>
+
 <header class="hero">
   <div class="wrap">
     <div class="hero-mark" aria-hidden="true">
@@ -302,6 +397,7 @@ main.step-mode section.cur{display:block;animation:stepFade .2s ease}
     <h1>오늘 들 무게까지<br><em>미리 알려 주는</em> 기록장</h1>
     <p class="lead intro-lines" id="introLines"><span class="ln"><b class="em-blue">F45 프로그램</b>으로 컨디셔닝, 카디오, 웨이트<br><span class="em-u">기반 훈련을 쌓고</span>,</span><span class="ln"><b class="em-red">5×5 스트렝스</b>로 다룰 수 있는 한계 중량을 높여<br>육각형 피지컬을 만드는 프로젝트입니다.</span><span class="ln">F45 본 운동에 더해, 더 욕심이 있고 성장을 원하는 멤버분들의 <b>추가 개인 운동</b>까지 <b class="em-acc">이코치</b>가 직접 챙겨드리기 위해 만든 전용 앱입니다. <span style="opacity:.85">(여의치 않다면 스쿼트 한 종목만으로도 충분합니다!)</span></span></p>
     <p class="lead">별도 앱 설치 없이 링크를 열고 등록된 계정으로 로그인해 홈 화면에 담아 두면, 그날부터 무게와 세트가 자동으로 채워집니다.</p>
+    <span class="verline"><b>v2.9.90</b> 기준 · 2026.12.19 안내</span>
   </div>
 </header>
 
@@ -313,18 +409,22 @@ main.step-mode section.cur{display:block;animation:stepFade .2s ease}
     <div class="card">
       <ol class="steps">
         <li><b>회원 로그인</b> — F45 삼산 회원 전용 앱입니다. 등록된 <b>Google 계정</b> 또는 <b>이메일(메일 비번이 아닌 앱 전용 비밀번호 6자 이상)</b>로 로그인하면 계속 유지됩니다. 미등록 시 로그인 화면의 <b>명단 등록 요청하기</b>로 바로 신청할 수 있습니다.</li>
-        <li><b>초기 설정</b> — <b>이제 시작</b>과 <b>현재 진행 중</b> 중 내 상황에 맞춰 사이클·주차·종목·요일을 한 번에 설정합니다.</li>
+        <li><b>가벼워진 첫 설정</b> — <b>이제 시작</b>과 <b>현재 진행 중</b> 중 내 상황을 고르고, 기본 정보는 <b>이름 · 성별 · 체중</b>만 입력합니다. <b>전화번호는 받지 않습니다.</b> 키와 나이는 <b>추가 정보 입력(선택)</b>을 펼쳤을 때만 적으면 됩니다.</li>
       </ol>
+      <figure class="shot narrow">
+        <img src="onboarding.png?v=2990" alt="v2.9.90 가벼워진 온보딩 · 기본 정보 입력 화면">
+        <figcaption>시작하기 2/5 · 이름 · 성별 · 체중만 입력합니다</figcaption>
+      </figure>
     </div>
-    <div class="card" style="margin-top:12px">
-      <h3>아이폰 <span class="os">사파리</span></h3>
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-phone"/></svg>아이폰 <span class="os">사파리</span></h3>
       <ol class="steps">
         <li><b>사파리</b>로 위 링크를 엽니다. (카톡에선 <span class="key">⋯</span> → 사파리로 열기)</li>
         <li>아래 가운데 <b>공유 버튼</b> → <b>홈 화면에 추가</b> → <b>추가</b>.</li>
       </ol>
     </div>
-    <div class="card" style="margin-top:12px">
-      <h3>안드로이드 <span class="os">크롬</span></h3>
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-phone"/></svg>안드로이드 <span class="os">크롬</span></h3>
       <ol class="steps">
         <li><b>크롬</b>으로 위 링크를 엽니다. (카톡에선 <span class="key">⋮</span> → 다른 브라우저로 열기)</li>
         <li>오른쪽 위 <span class="key">⋮</span> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>) → <b>추가</b>.</li>
@@ -332,25 +432,102 @@ main.step-mode section.cur{display:block;animation:stepFade .2s ease}
     </div>
   </section>
 
+  <section id="settings">
+    <p class="kicker">2 · 설정</p>
+    <h2>지금 설정은 세 줄로 나뉩니다</h2>
+    <p class="sub">자주 바꾸는 설정만 모았습니다. 왼쪽 아이콘과 한 줄 요약을 보고 필요한 행만 누르십시오.</p>
+
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-calendar"/></svg>설정 › 지금 설정 세 줄</h3>
+      <ul class="flist">
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-refresh"/></svg></span>
+          <div class="ft"><b>훈련 모드 · 사이클</b><span>베이직 / 5×5 Strength, 1RM 적용 강도(살살 · 표준 · 강하게), 스쿼트 포지션, 현재 사이클 · 주차, 사이클 시작일을 바꿉니다.</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-calendar"/></svg></span>
+          <div class="ft"><b>종목 · 요일 선택</b><span>이번 사이클 동안 할 종목과 종목마다의 요일을 한 화면에서 고릅니다. 사이클마다 다시 고를 수 있습니다.</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-barbell"/></svg></span>
+          <div class="ft"><b>1RM · 기록</b><span>종목별 최고 무게(1RM)를 입력하고 수정합니다. 단위(KG · LB)도 여기에서 바꿉니다.</span></div>
+        </li>
+      </ul>
+      <figure class="shot">
+        <img src="settings-menu.png?v=2990" alt="v2.9.90 설정 › 지금 설정 세 줄 메뉴">
+        <figcaption>▲ 설정 첫 화면의 지금 설정 세 줄</figcaption>
+      </figure>
+    </div>
+
+    <div class="warn">
+      <h3>저장하기 버튼</h3>
+      <p>입력한 내용은 누르지 않아도 자동으로 저장됩니다. 화면 아래 <b>저장하기</b>를 누르면 바로 저장하고 설정 메뉴로 돌아갑니다. 값을 바꾸면 버튼이 <b>변경 내용 저장하기</b>로 바뀝니다.</p>
+      <figure class="shot">
+        <img src="settings-save.png?v=2990" alt="훈련 모드 · 사이클 화면 아래의 저장하기 버튼">
+        <figcaption>▲ 훈련 모드 · 사이클 화면 아래 저장하기 버튼</figcaption>
+      </figure>
+    </div>
+
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-calendar"/></svg>종목 · 요일 선택</h3>
+      <p style="margin:0 0 6px;font-size:16px;color:var(--dim);line-height:1.75">종목을 누르면 이번 사이클에 진행할 요일이 열립니다. 종목마다 요일을 하나씩 고르고 아래 <b style="color:var(--ink)">저장하기</b>를 누르십시오.</p>
+      <figure class="shot">
+        <img src="settings-pick.png?v=2990" alt="종목 · 요일 선택 화면">
+        <figcaption>▲ 종목 · 요일 선택 (스쿼트 월 · 수 · 토)</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section id="daily">
-    <p class="kicker">2 · 매일 운동</p>
-    <h2>세트마다 터치 한 번으로 기록</h2>
+    <p class="kicker">3 · 매일 운동</p>
+    <h2>운동하는 날과 쉬는 날이 자동으로 바뀝니다</h2>
     <div class="warn">
       <h3>운동하는 날 · 쉬는 날</h3>
       <p><b>운동하는 날</b>에만 <b>START WORKOUT</b> 버튼이 뜹니다. <b>쉬는 날</b>엔 <b>휴식</b>과 함께 <b>다음 훈련 예정 종목·무게</b>가 미리 표시됩니다.</p>
     </div>
-    <div class="warn">
+    <div class="shot-pair">
+      <figure class="shot">
+        <img src="screen-work.png?v=2990" alt="운동일 메인 화면">
+        <figcaption>운동일 메인 · START WORKOUT + 목표 무게</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screen-rest.png?v=2990" alt="휴식일 메인 화면">
+        <figcaption>휴식일 메인 · 다음 일정 + 휴식</figcaption>
+      </figure>
+    </div>
+    <div class="warn" style="margin-top:12px">
       <h3>한 세션은 이렇게 흘러갑니다</h3>
       <p><b>1.</b> 오늘 할 종목과 무게가 자동 계산돼 있습니다. 무게는 <b>−/＋</b>나 숫자 터치로 바로 조정할 수 있습니다.</p>
       <p><b>2.</b> 시작 전 <b>타이머</b>를 켜고, 세트를 마칠 때마다 <b>세트 칸을 눌러 횟수</b>를 입력합니다.</p>
       <p><b>3.</b> 마지막 세트까지 완료하면 타이머가 자동 종료되고 아래 <b>기록 카드</b>가 뜹니다. <b>공유</b> 버튼으로 카톡방에 바로 올릴 수 있습니다.</p>
-      <img src="record-card-example.png?v=2975" alt="운동 완료 후 생성되는 기록 카드 예시" style="display:block;width:100%;margin-top:12px;border-radius:12px;border:1px solid rgba(255,255,255,.1)">
-      <p style="margin-top:8px;font-size:12px;opacity:.75;text-align:center">▲ 오늘 운동 종료 후 자동으로 만들어지는 기록 카드 예시</p>
+      <figure class="shot">
+        <img src="record-card-example.png?v=2990" alt="운동 완료 후 생성되는 기록 카드 예시">
+        <figcaption>▲ 오늘 운동 종료 후 자동으로 만들어지는 STRENGTH 기록 카드 예시</figcaption>
+      </figure>
+    </div>
+
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-trophy"/></svg>완주하면 만나는 기록 카드</h3>
+      <div class="shot-pair">
+        <figure class="shot">
+          <img src="basic-card-example.png?v=2990" alt="베이직 모드 기록 카드 예시">
+          <figcaption>BASIC 기록 카드</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="strength-card-example.png?v=2990" alt="5×5 Strength 기록 카드 예시">
+          <figcaption>5×5 STRENGTH 기록 카드</figcaption>
+        </figure>
+      </div>
+      <figure class="shot">
+        <img src="pr-badge-example.png?v=2990" alt="오늘의 PR 전광판과 팀 챌린지 한정 공동 배지 예시">
+        <figcaption>▲ 오늘의 PR 전광판 &amp; 주간 팀 챌린지 한정 공동 배지</figcaption>
+      </figure>
+      <p style="margin:12px 0 0;font-size:15.5px;color:var(--dim);line-height:1.75">실제 오늘 운동에서 기존 기록을 넘기면 <b style="color:var(--ink)">24시간 동안 상단 PR 전광판</b>에 올라 함께 축하받습니다. 주간 챌린지 목표를 100% 달성하면 내 기여도 %가 각인된 <b style="color:var(--ink)">한정판 공동 배지</b>가 지급됩니다.</p>
     </div>
   </section>
 
   <section id="cycle">
-    <p class="kicker">3 · 사이클 · 회복</p>
+    <p class="kicker">4 · 사이클 · 회복</p>
     <h2>6주 자동 증량 &amp; 부위별 회복</h2>
     <div class="cyc">
       <div class="up"><b>1–4</b><span>올리는 주</span></div>
@@ -358,8 +535,8 @@ main.step-mode section.cur{display:block;animation:stepFade .2s ease}
       <div class="test"><b>6</b><span>확인 주</span></div>
     </div>
     <p class="sub" style="margin-top:12px">1RM만 넣으면 5주 디로드(55%)와 6주 1RM 측정까지 자동 계산됩니다. 입문자는 <b>베이직 모드</b>로 부담 없이 시작하십시오. F45 프로그램도 벅차고 개인 시간을 빼기 여의치 않다면, <b>가장 중요하고 평생 해야 할 동작인 스쿼트 한 종목만 꾸준히 하셔도 충분합니다.</b></p>
-    <div class="card" style="margin-top:14px">
-      <h3>체중 대비 중량(강도) 기준 회복</h3>
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-clock"/></svg>체중 대비 중량(강도) 기준 회복</h3>
       <ol class="steps">
         <li><b>하체(스쿼트)</b> — 체중의 1.3배↑ 3일 · 0.8배↑ 2일 · 미만 1일</li>
         <li><b>등(데드리프트)</b> — 체중의 1.5배↑ 4일 · 1.2배↑ 3일 · 0.8배↑ 2일 · 미만 1일</li>
@@ -367,55 +544,172 @@ main.step-mode section.cur{display:block;animation:stepFade .2s ease}
         <li><b>어깨(오버헤드 프레스)</b> — 체중의 0.8배↑ 3일 · 0.5배↑ 2일 · 미만 1일</li>
       </ol>
     </div>
-  </section>
 
-  <section id="features">
-    <p class="kicker">4 · 팀보드 · 기능</p>
-    <h2>함께 운동하고 자동으로 이어집니다</h2>
-    <div class="card">
-      <ol class="steps">
-        <li><b>🔥 F45 SAMSAN 팀보드</b> — 메인 상단 바에서 오늘 훈련예정·완료 인원을 확인하고 서로 🔥 응원을 보낼 수 있습니다. 주간 챌린지(목표 100% 달성 시 기여도 %가 각인된 <b>한정판 공동 배지</b> 지급)·체중 대비 1RM 티어(공개/비공개 전환)·이코치 1:1 비공개 Q&amp;A도 이용하십시오.</li>
-        <li><b>🏆 오늘의 PR 전광판 &amp; 👏 박수</b> — 실제 오늘 운동에서 기존 기록을 넘기면 24시간 동안 상단 전광판에 올라 함께 축하받습니다.</li>
-        <li><b>🥩 맞춤 영양 · 🏅 성장 배지</b> — 체중·성별·모드별 일일 단백질 목표와 운동 성장 배지를 제공합니다.</li>
-        <li><b>☁️ 클라우드 자동 백업 &amp; 제보</b> — 로그인한 본인 계정에 자동 백업돼 폰을 바꿔도 그대로 복원됩니다. 불편한 점은 상단 <b>BETA TEST</b> 버튼으로 바로 제보해 주십시오.</li>
-      </ol>
+    <div class="newfeat">
+      <span class="ntag"><svg class="ic"><use href="#i-sparkle"/></svg>v2.9.90 신규</span>
+      <h3><svg class="ic"><use href="#i-trophy"/></svg>6주 완주 · 1RM 변화 공유 카드</h3>
+      <p>6주 사이클을 마치면 <b>성장 기록</b> 화면의 <b>6주 · 인바디 변화 카드</b> 버튼이 열립니다. <b>1주차 대비 1RM · 대표 중량 변화</b>와 <b>완료 세션</b>, <b>진행 주차</b>를 인스타 스토리 · 카톡 공유용 세로 카드(1080×1920) 한 장으로 정리합니다.</p>
+      <p>카드 화면에서 <b>이미지 저장</b>과 <b>공유하기</b>를 누르면 바로 저장하거나 단톡방에 올릴 수 있습니다.</p>
+      <figure class="shot narrow">
+        <img src="recap-card.png?v=2990" alt="6주 완주 · 1RM 변화 공유 카드 미리보기">
+        <figcaption>▲ 6주 완주 · 인바디 변화 카드 미리보기</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section id="showcase">
-    <p class="kicker">5 · 동기부여 미리보기</p>
-    <h2>완주·달성하면 만나는 기록 카드</h2>
+  <section id="team">
+    <p class="kicker">5 · 팀보드</p>
+    <h2>함께 운동하고, 이번 달은 명예의 전당에서 만납니다</h2>
     <div class="card">
-      <p style="margin-bottom:12px">운동을 끝까지 완료하거나 목표를 달성하면, SNS나 단톡방에 바로 올릴 수 있는 전용 기록 카드와 한정 배지가 열립니다.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
-        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
-          <img src="record-card-example.png?v=2975" alt="5×5 완료 기록 카드" style="display:block;width:100%;border-radius:10px">
-          <p style="margin-top:8px;font-size:12.5px;font-weight:700;text-align:center">5×5 운동 완료 기록 카드</p>
-          <p style="margin-top:2px;font-size:11.5px;opacity:.75;text-align:center">마지막 세트 완료 시 자동 생성</p>
-        </div>
-        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
-          <img src="hyrox-card-example.png" alt="HYROX 챌린지 기록 카드" style="display:block;width:100%;border-radius:10px">
-          <p style="margin-top:8px;font-size:12.5px;font-weight:700;text-align:center">HYROX 챌린지 기록 카드</p>
-          <p style="margin-top:2px;font-size:11.5px;opacity:.75;text-align:center">약점 보완 루틴 완료 시 생성 (준비 중)</p>
-        </div>
-        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
-          <img src="pr-badge-example.png?v=2975" alt="PR 전광판 및 한정 공동 배지" style="display:block;width:100%;border-radius:10px">
-          <p style="margin-top:8px;font-size:12.5px;font-weight:700;text-align:center">PR 전광판 &amp; 한정 공동 배지</p>
-          <p style="margin-top:2px;font-size:11.5px;opacity:.75;text-align:center">1RM 갱신 축하 · 주간 챌린지 100% 보상</p>
-        </div>
+      <ul class="flist">
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-users"/></svg></span>
+          <div class="ft"><b>F45 SAMSAN 팀보드</b><span>메인 상단 바에서 오늘 훈련예정 · 완료 인원을 확인하고 서로 응원을 보낼 수 있습니다. 주간 챌린지(목표 100% 달성 시 기여도 %가 각인된 한정판 공동 배지 지급) · 체중 대비 1RM 티어(공개/비공개 전환) · 이코치 1:1 비공개 Q&amp;A도 이용하십시오.</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-megaphone"/></svg></span>
+          <div class="ft"><b>맞춤 영양 · 성장 배지</b><span>체중 · 성별 · 모드별 일일 단백질 목표와 운동 성장 배지를 제공합니다.</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-save"/></svg></span>
+          <div class="ft"><b>클라우드 자동 백업 &amp; 오류 제보</b><span>로그인한 본인 계정에 자동 백업돼 폰을 바꿔도 그대로 복원됩니다. 불편한 점은 상단 <b>오류 제보</b> 버튼으로 바로 제보해 주십시오.</span></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="newfeat">
+      <span class="ntag"><svg class="ic"><use href="#i-sparkle"/></svg>v2.9.90 신규</span>
+      <h3><svg class="ic"><use href="#i-medal"/></svg>팀보드 › 월간 명예의 전당</h3>
+      <p>팀보드의 <b>명예의 전당</b> 탭에서 이번 달 1일~말일 기록으로 <b>① 이번 달 F45 출석왕 TOP 3</b>, <b>② 이번 달 스트렝스 성실왕 TOP 3</b>, <b>③ 6주 사이클 완주 · PR 달성자</b>를 모아 봅니다. 이코치(관리자)는 순위에서 제외됩니다.</p>
+      <p>상단 <b>명예의 전당 공개 설정</b>에서 <b>닉네임 공개</b>와 <b>익명 공개(회원 #코드)</b>를 한 번 눌러 바꿉니다. 설정 › 내 정보에서도 언제든 바꿀 수 있습니다.</p>
+      <figure class="shot narrow">
+        <img src="hall-of-fame.png?v=2990" alt="팀보드 월간 명예의 전당 화면">
+        <figcaption>▲ 2026년 12월 명예의 전당 · 닉네임 / 익명 공개 토글</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="coach">
+    <p class="kicker">6 · 이코치 피드백</p>
+    <h2>이코치의 1:1 피드백이 도착하면 바로 확인합니다</h2>
+    <div class="newfeat">
+      <span class="ntag"><svg class="ic"><use href="#i-sparkle"/></svg>v2.9.90 신규</span>
+      <h3><svg class="ic"><use href="#i-message"/></svg>이코치 1:1 피드백</h3>
+      <ol class="steps" style="margin-top:2px">
+        <li><b>상단 배너</b> — 이코치가 1:1 피드백을 보내면 메인 상단에 <b>이코치님 1:1 피드백이 도착했습니다</b> 배너가 뜹니다. 배너를 누르면 내용을 바로 확인합니다.</li>
+        <li><b>원탭 반응 · 한 줄 답장</b> — <b>감사합니다</b>, <b>열심히 하겠습니다</b> 중 하나를 누르거나 한 마디를 적어 답장합니다. <b>확인 · 읽음 처리</b>를 누르면 읽음으로 바뀌고 배너가 사라집니다.</li>
+        <li><b>메모 · 기록 보관함</b> — 받은 피드백과 내가 남긴 반응 · 답장은 <b>메모·기록</b> 화면의 <b>이코치 1:1 피드백 보관함</b>에 최근 10건까지 모입니다. 최신 2건 뒤의 이전 피드백은 더보기로 펼칩니다.</li>
+      </ol>
+      <figure class="shot">
+        <img src="coach-banner.png?v=2990" alt="메인 상단의 이코치 1:1 피드백 배너">
+        <figcaption>▲ 메인 상단에 뜨는 1:1 피드백 배너</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="coach-modal.png?v=2990" alt="이코치 1:1 피드백 확인 · 원탭 반응 · 한 줄 답장 모달">
+        <figcaption>▲ 원탭 반응(감사합니다 · 열심히 하겠습니다)과 한 줄 답장</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="coach-archive.png?v=2990" alt="메모·기록 화면의 이코치 1:1 피드백 보관함">
+        <figcaption>▲ 메모·기록 화면의 이코치 1:1 피드백 보관함</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="soon">
+    <p class="kicker">7 · 출시 예정</p>
+    <h2>F45 CLASS · HYROX, 곧 찾아옵니다</h2>
+    <p class="sub">훈련 모드 화면의 <b>F45 클래스</b> · <b>HYROX(업데이트 예정)</b> 카드를 누르면 아래 안내 팝업을 그대로 미리 볼 수 있습니다.</p>
+
+    <div class="soon b45">
+      <div class="soon-hd">
+        <span class="st"><span>F45 CLASS</span></span>
+        <span class="soon-badge">업데이트 예정</span>
       </div>
+      <h3>F45 클래스 모드 업데이트 예정</h3>
+      <p>F45 수업 출석과 인바디 기록을 한곳에서 챙길 수 있는 전용 모드를 준비하고 있습니다. 곧 정식 업데이트로 찾아오겠습니다!</p>
+      <ul class="flist">
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-target"/></svg></span>
+          <div class="ft"><b>오늘의 F45 수업 · 이코치 브리핑</b><span>요일별 프로그램과 페이스 · 무게 · 5×5 병행 팁을 한눈에</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-check"/></svg></span>
+          <div class="ft"><b>원터치 출석 체크 · 주간 스탬프</b><span>주간 출석 목표와 1 · 10 · 45 · 100회 누적 배지</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-chart"/></svg></span>
+          <div class="ft"><b>인바디 한 줄 기록</b><span>체중 · 골격근량 · 체지방률 추이와 목표 관리</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-calendar"/></svg></span>
+          <div class="ft"><b>Phase 주간 수업표 · 휴무 안내</b><span>페이즈별 요일 수업 확인 및 정기 · 임시 휴무 자동 반영</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-trophy"/></svg></span>
+          <div class="ft"><b>F45 전용 출석 · 기록 카드</b><span>수업 완료와 누적 배지를 한 장의 인증 카드로 저장</span></div>
+        </li>
+      </ul>
+      <figure class="shot">
+        <img src="f45-class-soon.png?v=2990" alt="F45 클래스 모드 업데이트 예정 팝업">
+        <figcaption>▲ 앱의 F45 클래스 모드 업데이트 예정 팝업</figcaption>
+      </figure>
+    </div>
+
+    <div class="soon bhx">
+      <div class="soon-hd">
+        <span class="st"><svg class="ic"><use href="#i-medal"/></svg><span>HYROX</span></span>
+        <span class="soon-badge">업데이트 예정</span>
+      </div>
+      <h3>대회 모드 (HYROX)</h3>
+      <p>F45 본 운동과 함께 HYROX 대회를 준비하는 분들을 위한 전용 모드입니다. 곧 정식 업데이트로 찾아오겠습니다!</p>
+      <ul class="flist">
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-calendar"/></svg></span>
+          <div class="ft"><b>대회 D-Day &amp; 공식 무게 자동 세팅</b><span>Open(남/여) · Pro(남/여) · Doubles 부문별 규정 무게 자동 적용</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-timer"/></svg></span>
+          <div class="ft"><b>목표 기록 맞춤 페이스 배분</b><span>목표 완주 시간에 맞춘 1km 런 8구간 + 8스테이션 추천 페이스</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-flame"/></svg></span>
+          <div class="ft"><b>약점 스테이션 진단 &amp; 15분 보완 루틴</b><span>약점 TOP 2 자동 분석과 10초 준비 · 버저 알림 전용 타이머</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-watch"/></svg></span>
+          <div class="ft"><b>가민(Garmin) 기록 &amp; 직전 대회 비교</b><span>.tcx/.csv/.gpx 러닝 파일 분석 및 공식 대회 · 록스존(Roxzone) 비교</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-leaf"/></svg></span>
+          <div class="ft"><b>D-7 테이퍼링 식단 &amp; F45 강도 가이드</b><span>대회 일주일 전부터 탄수화물 · 수분 · F45 컨디셔닝 강도 자동 안내</span></div>
+        </li>
+        <li class="fitem">
+          <span class="fi"><svg class="ic"><use href="#i-trophy"/></svg></span>
+          <div class="ft"><b>HYROX 전용 완주 기록 카드</b><span>매트 블랙 &amp; 옐로우 디자인의 챌린지 인증 카드 저장</span></div>
+        </li>
+      </ul>
+      <figure class="shot">
+        <img src="hyrox-soon.png?v=2990" alt="대회 모드 (HYROX) 업데이트 예정 팝업">
+        <figcaption>▲ 앱의 대회 모드(HYROX) 업데이트 예정 팝업</figcaption>
+      </figure>
+      <figure class="shot narrow">
+        <img src="hyrox-card-example.png" alt="HYROX 챌린지 기록 카드 예시 (예정)">
+        <figcaption>HYROX 챌린지 기록 카드 (출시 예정)</figcaption>
+      </figure>
     </div>
   </section>
 
   <section id="faq">
-    <p class="kicker">5 · 질문</p>
+    <p class="kicker">8 · 질문</p>
     <h2>가끔 나오는 질문</h2>
     <div class="card">
       <ol class="steps">
-        <li><b>로그인 화면에서 막힌다면</b> — 로그인 화면의 <b>명단 등록 요청하기</b>로 성함과 이메일을 보내시거나 이코치에게 알려주십시오.</li>
+        <li><b>로그인 화면에서 막힌다면</b> — 로그인 화면의 <b>명단 등록 요청하기</b>로 성함과 이메일을 보내시거나 이코치에게 알려 주십시오.</li>
+        <li><b>처음에 무엇을 입력합니까</b> — 이름 · 성별 · 체중만 입력하면 됩니다. 전화번호는 받지 않습니다. 키와 나이는 <b>추가 정보 입력(선택)</b>을 펼쳐 적습니다.</li>
         <li><b>무게가 안 맞다면</b> — 카드의 −/＋나 무게 숫자를 눌러 오늘 기록에만 바꿀 수 있습니다.</li>
         <li><b>오늘 일정을 미루거나 당겨 하고 싶다면</b> — 훈련 날 사정이 생기면 원형 START 버튼 왼쪽의 <b>일정 미루기</b>로 해당 주 안에서 다른 요일로 미루고, 못 한 운동은 <b>이번 주 못 한 운동 / 미리 당겨 하기</b>에서 이어서 할 수 있습니다. (직전 훈련일과 최소 2일 회복 기준 적용)</li>
         <li><b>도중에 쉬거나 폰을 잠갔다면</b> — 안 누르고 넘겨도 기록은 남고, 도중에 잠가도 그대로 이어집니다.</li>
+        <li><b>명예의 전당에 이름을 숨기고 싶다면</b> — 팀보드 › 명예의 전당 상단의 <b>명예의 전당 공개 설정</b>에서 <b>익명 공개</b>를 고르면 회원 #코드로 표시됩니다.</li>
       </ol>
     </div>
   </section>
@@ -431,7 +725,7 @@ main.step-mode section.cur{display:block;animation:stepFade .2s ease}
   </div>
 
   <p class="foot">
-    <b>F45 삼산 스트랭스 · 근력 기록장</b><br>
+    <b>F45 삼산 스트랭스 · 근력 기록장 · v2.9.90</b><br>
     통증이 있으면 운동을 멈추고 코치에게 먼저 확인해 주십시오. 이 앱은 의학적 조언이 아닙니다.
   </p>
 
@@ -457,7 +751,6 @@ main.step-mode section.cur{display:block;animation:stepFade .2s ease}
   back.innerHTML = "기록장으로 돌아가기 <span>→</span>";
   var hero = document.querySelector(".hero .wrap");
   if(hero) hero.appendChild(back);
-  var mades = document.querySelectorAll("a[href='../index.html'], a[href$='index.html']");
 })();
 
 (function(){
