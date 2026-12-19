@@ -1389,6 +1389,23 @@ html[data-theme="dark"] .toast{box-shadow:0 12px 28px -12px rgba(0,0,0,.8)}
 .mansets button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:12px;padding:0}
 .mansets button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .mansave{width:100%;margin:14px 0 6px;padding:14px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;font-family:var(--sans)}
+
+/* 설정 화면 저장하기 버튼 */
+.set-savebar{margin:16px 0 calc(10px + env(safe-area-inset-bottom,0px));}
+.set-savebtn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:14px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-family:var(--sans);font-size:15px;font-weight:900;letter-spacing:-.2px;line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s,box-shadow .15s,transform .08s}
+.set-savebtn:active{transform:translateY(1px)}
+.set-savebtn .ico-inline{gap:8px;line-height:1.25}
+.set-savebtn .ico-inline>.ico-svg{width:1.15em;height:1.15em;vertical-align:0}
+.set-savebtn.dirty{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 10px 22px -14px var(--accent)}
+html[data-theme="light"] .set-savebtn.dirty{color:#F4F1ED}
+.set-savehint{margin:8px 2px 0;text-align:center;font-size:11px;line-height:1.5;color:var(--dim2);font-weight:700}
+
+/* 알약 버튼 (휴식 카드 안내 버튼 등) */
+.pillbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;line-height:1.25}
+.pillbtn .ico-inline{gap:7px;line-height:1.25}
+.pillbtn .ico-inline>.ico-svg{width:1.05em;height:1.05em;vertical-align:0}
+.pillbtn .pillbtn-arr{font-size:1.06em;line-height:1;opacity:.85;flex:0 0 auto}
+
 .setnote{font-size:12.5px;line-height:1.65;color:var(--dim2);padding:4px 2px 8px}
 
 /* ---------- 문의 · 건의 ---------- */
@@ -3612,7 +3629,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.81";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.82";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -3808,7 +3825,7 @@ function put(k, v){
     var nextStr = JSON.stringify(v);
     var prevStr = localStorage.getItem(k);
     localStorage.setItem(k, nextStr);
-    if(isUserSyncKey(k) && prevStr !== nextStr){ touchLocalMod(); scheduleCloudSave(); }
+    if(isUserSyncKey(k) && prevStr !== nextStr){ touchLocalMod(); scheduleCloudSave(); if(typeof markSettingDirty === "function") markSettingDirty(k); }
     return true;
   }
   catch(e){ toast("이 브라우저에 저장하지 못했습니다. 저장 공간을 확인해 주십시오."); return false; }
@@ -7641,9 +7658,9 @@ function restCard(){
   if(nx){
     c.appendChild(el("div","rn", (nx.gap === 1 ? "내일" : nx.gap + "일 뒤") + " " + DOW[nx.dow] + "요일 · " + nx.names.join("·")));
   }
-  var pvBtn = elHTML("button",null, icoHtml("book", "운동하는 날엔 이렇게 진행합니다 ›"));
+  var pvBtn = elHTML("button","pillbtn", icoHtml("book", "운동하는 날엔 이렇게 진행합니다") + '<span class="pillbtn-arr" aria-hidden="true">›</span>');
   pvBtn.type = "button";
-  pvBtn.style.cssText = "margin-top:14px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:12.5px;font-weight:800;cursor:pointer";
+  pvBtn.style.cssText = "margin-top:14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:12.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:var(--sans)";
   pvBtn.onclick = function(){ openWorkoutPreviewModal(0); };
   c.appendChild(pvBtn);
   return c;
@@ -7744,7 +7761,7 @@ function renderAccModalEngine(cfg){
   guideWrap.style.cssText = "margin-bottom:10px";
   var guideTog = elHTML("button",null, icoHtml("lightbulb", "진행 가이드 보기 ▾"));
   guideTog.type = "button";
-  guideTog.style.cssText = "width:100%;text-align:left;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:800;cursor:pointer;font-family:var(--sans)";
+  guideTog.style.cssText = "width:100%;display:flex;align-items:center;gap:6px;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:800;line-height:1.25;cursor:pointer;font-family:var(--sans)";
   var guideBox = el("div",null);
   guideBox.style.cssText = "display:none;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:" + cfg.accentBg + ";font-size:11.5px;color:var(--dim);line-height:1.55";
   guideBox.innerHTML = cfg.guideHtml;
@@ -7883,7 +7900,7 @@ function renderAccModalEngine(cfg){
     if(!isFocus){
       var rotBtn = elHTML("button",null, icoHtml("refresh", "다른 루틴"));
       rotBtn.type = "button";
-      rotBtn.style.cssText = "padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:11px;font-weight:800;cursor:pointer;font-family:var(--sans)";
+      rotBtn.style.cssText = "display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:11px;font-weight:800;line-height:1.25;cursor:pointer;font-family:var(--sans)";
       rotBtn.onclick = function(){
         varPick[g.id] = (vIdx + 1) % g.variants.length;
         renderView();
@@ -13637,9 +13654,56 @@ function markNoticesSeen(){
   paintNoticeBadge();
 }
 
+/* ---------- 설정 화면 저장하기 버튼 ---------- */
+var setDirty = false;
+var setDirtySub = null;
+function paintSettingsSaveBtn(){
+  var b = document.getElementById("setSaveBtn");
+  if(!b) return;
+  b.className = "set-savebtn" + (setDirty ? " dirty" : "");
+  var lb = b.querySelector(".set-save-label");
+  if(lb) lb.textContent = setDirty ? "변경 내용 저장하기" : "저장하기";
+}
+function markSettingDirty(k){
+  if(!k) return;
+  try{ if(k === K.undo || k === K.appver || k === K.noticeCache || k === K.mig) return; }catch(e){}
+  if(!setSub) return;
+  if(!document.body.classList.contains("settings-open")) return;
+  if(setDirty) return;
+  setDirty = true;
+  paintSettingsSaveBtn();
+}
+function settingsSaveNow(){
+  var hadPending = _cloudSavePending;
+  flushCloudSave();
+  if(window.F45Cloud && !hadPending){
+    try{
+      var p = window.F45Cloud.save(collectAll());
+      if(p && p.then) p.then(function(ok){ if(ok && typeof touchLocalMod === "function") touchLocalMod(cloudSavedAt()); if(typeof refreshCloudBackupInfo === "function") refreshCloudBackupInfo(); }).catch(function(){});
+    }catch(e){}
+  }
+  setDirty = false;
+  toast("저장되었습니다.");
+  setSub = "";
+  renderSettings();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function addSettingsSaveBtn(box){
+  var bar = el("div","set-savebar");
+  var b = el("button","set-savebtn" + (setDirty ? " dirty" : ""));
+  b.type = "button";
+  b.id = "setSaveBtn";
+  b.innerHTML = '<span class="ico-inline">' + svgIcon("save") + '<span class="set-save-label">' + (setDirty ? "변경 내용 저장하기" : "저장하기") + '</span></span>';
+  b.onclick = settingsSaveNow;
+  bar.appendChild(b);
+  box.appendChild(bar);
+  box.appendChild(el("div","set-savehint","입력한 내용은 누르지 않아도 자동으로 저장됩니다. 저장하기를 누르면 바로 저장하고 설정 메뉴로 돌아갑니다."));
+}
+
 function renderSettings(){
   var box = $("settings");
   clearNode(box);
+  if(setDirtySub !== setSub){ setDirtySub = setSub; setDirty = false; }
   if(!COACH_NOTICES.length) COACH_NOTICES = [
     {
       date: "2026.12.15",
@@ -13912,6 +13976,7 @@ function renderSettings(){
     if(!document.activeElement || document.activeElement.tagName !== "INPUT") renderSettings();
   }, "0.1"), "kg")));
   box.appendChild(c1);
+  addSettingsSaveBtn(box);
   }
 
   if(setSub === "rm" && !isBeginner()){
@@ -13973,6 +14038,7 @@ function renderSettings(){
     box.appendChild(t1rm);
     if(trWrap.children.length) box.appendChild(trWrap);
     else box.appendChild(el("div","hintline","1RM을 두 번 이상 넣거나 운동을 쌓으면 여기에 상승 추이가 그려집니다."));
+    addSettingsSaveBtn(box);
   }
 
   if(setSub === "mode"){
@@ -14281,6 +14347,7 @@ function renderSettings(){
   csWrap.appendChild(cs);
   c3.appendChild(csWrap);
   box.appendChild(c3);
+  addSettingsSaveBtn(box);
   }
 
   if(setSub === "eq" && isBeginner()){
@@ -14440,6 +14507,7 @@ function renderSettings(){
       }
     }
     box.appendChild(dCard);
+    addSettingsSaveBtn(box);
   }
 
   if(setSub === "cycle"){
@@ -14461,6 +14529,7 @@ function renderSettings(){
   ccy.appendChild(cycHost);
   box.appendChild(ccy);
   renderCycleSettings();
+  addSettingsSaveBtn(box);
   }
 
   if(setSub === "cards"){
@@ -14675,7 +14744,9 @@ function renderSettings(){
   });
   if(!anyPick) mcard2.appendChild(el("div","hintline","고른 종목이 없습니다. 위에서 종목을 눌러 주십시오."));
 
-  var mSave = el("button","mansave","이 날 기록 저장");
+  var mSave = elHTML("button","set-savebtn", icoHtml("save", "이 날 기록 저장"));
+  mSave.type = "button";
+  mSave.style.marginTop = "14px";
   mSave.onclick = function(){ manSave(); };
   mcard2.appendChild(mSave);
   box.appendChild(mcard2);
@@ -14719,6 +14790,7 @@ function renderSettings(){
     S.theme = t; put(K.theme, t); applyTheme(t); renderSettings();
   }));
   box.appendChild(c4);
+  addSettingsSaveBtn(box);
   }
 
   if(setSub === "data"){
