@@ -964,6 +964,21 @@ html[data-theme="light"] .seg button.on.mexp small{color:#8A5C18}
 .onb-in.cp-mode .onb-p{font-size:12px;margin:0 0 10px;line-height:1.45}
 .onb-in.cp-mode .onb-foot{margin-top:8px}
 .onb-err{color:var(--accent);font-size:12px;margin-top:9px;min-height:17px;font-weight:800}
+.onb-extra-tg{width:100%;display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:13px;border:1px dashed var(--line);background:transparent;color:var(--dim);font-family:var(--sans);font-size:12.5px;font-weight:800;cursor:pointer;text-align:left}
+.onb-extra-tg em{font-style:normal;font-size:11px;font-weight:700;color:var(--dim2);margin-left:auto}
+.onb-extra-tg .onb-extra-arrow{margin-left:auto;font-size:11px;color:var(--dim2);display:inline-block;transition:transform .2s}
+.onb-extra-tg em + .onb-extra-arrow{margin-left:6px}
+.onb-extra-tg.open .onb-extra-arrow{transform:rotate(180deg)}
+.onb-extra-note{font-size:11px;color:var(--dim2);line-height:1.55;margin:-4px 0 12px}
+.onb-sum{margin-top:12px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.onb-sum-t{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:var(--dim);margin-bottom:4px}
+.onb-sum-d{font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.5;word-break:keep-all}
+.onb-hof{margin-top:10px;padding:12px;border-radius:14px;border:1px solid rgba(224,169,79,.42);background:rgba(224,169,79,.08)}
+html[data-theme="light"] .onb-hof{border-color:rgba(154,91,19,.35);background:rgba(154,91,19,.06)}
+.onb-hof-t{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#E0A94F;margin-bottom:5px}
+html[data-theme="light"] .onb-hof-t{color:#9A5B13}
+.onb-hof-d{font-size:11.5px;color:var(--dim);line-height:1.6;margin-bottom:2px;word-break:keep-all}
+.onb-quick{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;padding:13px 12px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-family:var(--sans);font-size:13px;font-weight:900;cursor:pointer}
 .unitpick{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;margin-left:8px;vertical-align:middle}
 .unitpick button{padding:9px 16px;border-radius:8px;font-size:12px;font-weight:900;color:var(--dim)}
 .unitpick button.on{background:var(--accent);color:#fff}
@@ -1963,6 +1978,8 @@ html[data-theme="light"] .coach-rx-chip.on{color:#9A5B13;border-color:rgba(154,9
 .cfa-hd span{font-size:11px;font-weight:800;color:var(--dim);white-space:nowrap}
 .cfa-sub{font-size:11px;line-height:1.55;color:var(--dim);margin-bottom:2px}
 .cfa-empty{padding:10px 2px 6px;font-size:12px;line-height:1.6;color:var(--dim);word-break:keep-all}
+.cfa-more{display:block;width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-family:var(--sans);font-size:11.5px;font-weight:800;cursor:pointer;text-align:center}
+.cfa-more:active{transform:translateY(1px)}
 .cfa-item{display:block;width:100%;text-align:left;padding:10px 11px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .cfa-item:active{transform:scale(.995)}
 .cfa-item.unread{border-color:rgba(224,169,79,.58);background:rgba(224,169,79,.09)}
@@ -3064,7 +3081,7 @@ window.F45Team = {
     snap.forEach(function(d){
       const x = d.data() || {};
       if (x.kind !== "coachmsg") return;
-      const items = self._coachHistory(x).filter(function(it){ return String(it.text || "").trim().length > 0; });
+      const items = self._coachHistory(x).filter(function(it){ return String(it.text || "").trim().length > 0 || it.unread === true || it.readAt != null; });
       if (!items.length) return;
       const em = String(x.email || d.id || "").replace(/^coachmsg_/, "").toLowerCase();
       out.push({ email: em, latest: items[0], history: items.slice(1), items: items });
@@ -4089,7 +4106,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "2.9.88";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "2.9.89";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -4449,6 +4466,24 @@ function coachNoteItems(x){
   if(Array.isArray(x.history)) x.history.forEach(push);
   out.sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
   return out;
+}
+/* 회원이 남긴 반응·한 줄 답장 중 관리자가 그 뒤 새 피드백을 보내지 않은 '새 답장' 건수 */
+function coachNewReplyCount(notes){
+  var cnt = 0;
+  (notes || []).forEach(function(n){
+    var items = (n && (n.items || (n.latest ? [n.latest].concat(n.history || []) : []))) || [];
+    var replyTs = 0;
+    items.forEach(function(it){
+      if(!it) return;
+      if(!(it.replyText || it.reaction)) return;
+      var ts = Number(it.replyAt || it.readAt || 0);
+      if(ts > replyTs) replyTs = ts;
+    });
+    if(!replyTs) return;
+    var sentAfter = items.some(function(it){ return it && Number(it.updatedAt || 0) > replyTs; });
+    if(!sentAfter) cnt++;
+  });
+  return cnt;
 }
 function coachReplyMetaEl(it, rxPrefix, rpPrefix){
   var meta = el("div","cfa-meta");
@@ -6186,7 +6221,12 @@ function renderAdminDash(force){
     fbCard.id = "admCoachNotesCard";
     fbCard.style.marginBottom = "12px";
     var fbUnread = coachNotes.filter(function(n){ return !(n.latest && n.latest.readAt); }).length;
-    fbCard.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px"><span style="font-size:13px;font-weight:900;color:var(--ink)">' + icoHtml("inbox", "최근 발송 1:1 피드백 현황") + '</span><span style="font-size:11px;font-weight:800;color:' + (fbUnread ? cRedTxt : cBlu) + '">' + (coachNotes.length ? ("미열람 " + fbUnread + "건") : "") + '</span></div>'
+    var fbNewReply = coachNewReplyCount(coachNotes);
+    var fbHeadR = '<span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end">'
+      + (coachNotes.length ? '<span style="font-size:11px;font-weight:800;color:' + (fbUnread ? cRedTxt : cBlu) + '">미열람 ' + fbUnread + '건</span>' : '')
+      + (fbNewReply ? '<span class="adm-reply-badge" style="font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:99px;border:1px solid ' + cGldBd + ';background:' + cGldBg + ';color:' + cGld + ';white-space:nowrap">새 답장 ' + fbNewReply + '건</span>' : '')
+      + '</span>';
+    fbCard.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px"><span style="font-size:13px;font-weight:900;color:var(--ink)">' + icoHtml("inbox", "최근 발송 1:1 피드백 현황") + '</span>' + fbHeadR + '</div>'
       + '<div style="font-size:11px;color:var(--dim);margin-bottom:2px">회원이 읽었는지, 반응과 한 줄 답장을 남겼는지 바로 확인하고 다시 1:1 피드백을 보낼 수 있습니다.</div>';
     if(!coachNotes.length){
       fbCard.appendChild(el("div","cfa-empty","아직 1:1 피드백을 보낸 회원이 없습니다. 회원 카드의 응원·쪽지에서 보낼 수 있습니다."));
@@ -10663,7 +10703,7 @@ function maybePromptUserName(){
     if(window._namePromptShown || !S.onboarded) return;
     var curN = String((S.profile && S.profile.name) || "").trim();
     var curP = String((S.profile && S.profile.phone) || "").trim();
-    if(curN && curP) return;
+    if(curN) return; /* 전화번호는 온보딩에서 묻지 않으므로 이름만 확인 */
     var gate = document.getElementById("authGate");
     if(gate && gate.classList.contains("on")) return;
     window._namePromptShown = true;
@@ -10944,6 +10984,10 @@ function refreshTeamBar(force){
     };
     row.appendChild(readB); row.appendChild(closeB);
     bx.appendChild(row);
+    var guide = el("div","cfa-archive-guide","받은 피드백은 '메모·기록'에서 언제든 다시 확인할 수 있습니다.");
+    guide.id = "coachFbGuide";
+    guide.style.cssText = "margin-top:10px;font-size:11px;line-height:1.55;color:var(--dim2);text-align:center;word-break:keep-all";
+    bx.appendChild(guide);
     ov.appendChild(bx);
     ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
     document.body.appendChild(ov);
@@ -10952,8 +10996,8 @@ function refreshTeamBar(force){
   function renderPersonalBanner(note){
     var oldB = $("coachMsgBanner");
     if(oldB && oldB.parentNode) oldB.parentNode.removeChild(oldB);
-    if(!note || !String(note.text || "").trim()) return;
-    if(note.readAt) return;
+    if(!note || note.readAt) return;
+    if(!String(note.text || "").trim() && !(note.cheer && note.unread === true)) return;
     var b = document.createElement("button");
     b.type = "button";
     b.id = "coachMsgBanner";
@@ -12697,6 +12741,66 @@ function drawCyclePick(){
   cpHost.appendChild(wrap);
 }
 
+/* 온보딩 마지막 단계 — 시작 전 요약 · 명예의 전당 공개 안내 · 빠른 시작 */
+function onbSummaryText(){
+  var parts = [];
+  if(ob.name) parts.push(String(ob.name).trim());
+  if(ob.mode) parts.push(ob.mode === "beginner" ? "베이직" : "5×5 Strength");
+  if(ob.kind === "ongoing"){
+    parts.push((ob.cycNum || 1) + "번째 사이클");
+    parts.push((ob.cycWeek || 1) + "주차");
+  } else {
+    parts.push((ob.cycStart || todayIso()).replace(/-/g, ".") + " 시작");
+  }
+  return parts.join(" · ");
+}
+function onbHofBox(){
+  var mode = hofPrefMode();
+  var nm = String(ob.name || "").trim() || "닉네임";
+  var meEmail = (window.F45Team && window.F45Team._email) ? window.F45Team._email() : "";
+  var alias = meEmail ? hofAliasFor(meEmail) : "익명";
+  var wrap = el("div","onb-hof");
+  wrap.id = "onbHofBox";
+  wrap.appendChild(elHTML("div","onb-hof-t", icoHtml("shield", "월간 명예의 전당 공개 설정")));
+  wrap.appendChild(el("div","onb-hof-d","월간 명예의 전당에는 기본 닉네임이 표시됩니다. 지금 바꾸시거나 설정에서 언제든 익명으로 전환하실 수 있습니다."));
+  var seg = el("div","hof-seg");
+  [["nick", icoHtml("user", "닉네임 공개 · " + nm)],["anon", icoHtml("lock", "익명 공개 · " + alias)]].forEach(function(p){
+    var b = elHTML("button", "hof-seg-btn" + (mode === p[0] ? " on" : ""), p[1]);
+    b.type = "button";
+    b.setAttribute("data-hof-mode", p[0]);
+    b.setAttribute("aria-pressed", mode === p[0] ? "true" : "false");
+    b.onclick = function(){ if(hofPrefMode() !== p[0]) onbSetHofMode(p[0]); };
+    seg.appendChild(b);
+  });
+  wrap.appendChild(seg);
+  return wrap;
+}
+function onbSetHofMode(mode){
+  mode = (mode === "anon") ? "anon" : "nick";
+  put(P + "hofMode", mode);
+  try{
+    if(window.F45Team && window.F45Team.setHofPref){
+      window.F45Team.setHofPref(mode, String(ob.name || (S.profile && S.profile.name) || "").trim()).catch(function(){});
+    }
+  }catch(_){}
+  var box = document.getElementById("onbHofBox");
+  if(box){
+    var bs = box.querySelectorAll("button[data-hof-mode]");
+    for(var i=0;i<bs.length;i++){
+      var on = bs[i].getAttribute("data-hof-mode") === mode;
+      bs[i].className = "hof-seg-btn" + (on ? " on" : "");
+      bs[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  toast(mode === "anon" ? "명예의 전당에 익명으로 공개합니다." : "명예의 전당에 닉네임(이름)으로 공개합니다.");
+}
+function obQuickFinish(){
+  ob.err = "";
+  if(ob.kind === "ongoing" && (!cpSel || !cpSel.ids || !cpSel.ids.length)){
+    cpSel = { ids: (sesList().length ? sesList().slice() : ["sq"]) };
+  }
+  finishOnboard();
+}
 function renderOnboard(){
   var box = $("onboard");
   clearNode(box);
@@ -12755,58 +12859,72 @@ function renderOnboard(){
     f1.appendChild(nInp);
     wrap.appendChild(f1);
 
-    var f1p = el("div","field");
-    f1p.appendChild(el("label",null,"전화번호"));
-    var pInpOb = document.createElement("input");
-    pInpOb.className = "inp"; pInpOb.type = "tel"; pInpOb.placeholder = "예: 010-1234-5678";
-    pInpOb.value = ob.phone || "";
-    pInpOb.addEventListener("input", function(){ ob.phone = pInpOb.value; });
-    f1p.appendChild(pInpOb);
-    wrap.appendChild(f1p);
-
     var f2 = el("div","field");
     var l2 = el("label"); l2.appendChild(document.createTextNode("성별 ")); l2.appendChild(el("em",null,"선택"));
     f2.appendChild(l2);
     var seg = el("div","seg");
     [["m","남성"],["f","여성"]].forEach(function(p){
       var b = el("button", ob.gender === p[0] ? "on" : "", p[1]);
+      b.type = "button";
       b.onclick = function(){ ob.gender = p[0]; renderOnboard(); };
       seg.appendChild(b);
     });
     f2.appendChild(seg);
     wrap.appendChild(f2);
 
-    var g3 = el("div","field");
-    g3.style.display = "grid"; g3.style.gridTemplateColumns = "1fr 1fr 1fr"; g3.style.gap = "8px";
-    var cW = el("div");
+    var fW = el("div","field");
     var lw2 = el("label"); lw2.appendChild(document.createTextNode("체중 ")); lw2.appendChild(el("em",null,"kg"));
-    cW.appendChild(lw2);
+    fW.appendChild(lw2);
     var wInp = document.createElement("input");
     wInp.className = "inp"; wInp.type = "number"; wInp.inputMode = "decimal"; wInp.step = "0.1";
     wInp.placeholder = "70"; wInp.value = ob.weight;
     wInp.addEventListener("input", function(){ ob.weight = wInp.value; });
-    cW.appendChild(wInp);
+    fW.appendChild(wInp);
+    wrap.appendChild(fW);
 
-    var cH = el("div");
-    var lh2 = el("label"); lh2.appendChild(document.createTextNode("키 ")); lh2.appendChild(el("em",null,"cm"));
-    cH.appendChild(lh2);
-    var hInp = document.createElement("input");
-    hInp.className = "inp"; hInp.type = "number"; hInp.inputMode = "numeric"; hInp.step = "1";
-    hInp.placeholder = "175"; hInp.value = ob.height;
-    hInp.addEventListener("input", function(){ ob.height = hInp.value; });
-    cH.appendChild(hInp);
+    /* 나이 · 키는 접힌 선택 항목으로 빼서 첫 화면 부담을 줄입니다 (전화번호는 묻지 않고 빈 값으로 저장) */
+    var extraOn = !!ob.extraOpen;
+    var extraSet = [];
+    if(ob.height) extraSet.push("키 " + ob.height + "cm");
+    if(ob.age) extraSet.push("나이 " + ob.age + "세");
+    var exBtn = document.createElement("button");
+    exBtn.type = "button";
+    exBtn.id = "onbExtraToggle";
+    exBtn.className = "onb-extra-tg" + (extraOn ? " open" : "");
+    exBtn.setAttribute("aria-expanded", extraOn ? "true" : "false");
+    exBtn.innerHTML = "<span>" + (extraOn ? "추가 정보 접기" : "추가 정보 입력 (선택)") + "</span>"
+      + (extraSet.length ? ("<em>" + esc(extraSet.join(" · ")) + "</em>") : "")
+      + "<span class=\"onb-extra-arrow\">▾</span>";
+    exBtn.onclick = function(){ ob.extraOpen = !ob.extraOpen; renderOnboard(); };
+    wrap.appendChild(exBtn);
 
-    var cA = el("div");
-    var la2 = el("label"); la2.appendChild(document.createTextNode("나이 ")); la2.appendChild(el("em",null,"세"));
-    cA.appendChild(la2);
-    var ageInp = document.createElement("input");
-    ageInp.className = "inp"; ageInp.type = "number"; ageInp.inputMode = "numeric"; ageInp.step = "1";
-    ageInp.placeholder = "32"; ageInp.value = ob.age || "";
-    ageInp.addEventListener("input", function(){ ob.age = ageInp.value; });
-    cA.appendChild(ageInp);
+    if(extraOn){
+      var g3 = el("div","field");
+      g3.id = "onbExtraFields";
+      g3.style.display = "grid"; g3.style.gridTemplateColumns = "1fr 1fr"; g3.style.gap = "8px";
+      g3.style.marginTop = "10px";
+      var cH = el("div");
+      var lh2 = el("label"); lh2.appendChild(document.createTextNode("키 ")); lh2.appendChild(el("em",null,"cm"));
+      cH.appendChild(lh2);
+      var hInp = document.createElement("input");
+      hInp.className = "inp"; hInp.type = "number"; hInp.inputMode = "numeric"; hInp.step = "1";
+      hInp.placeholder = "175"; hInp.value = ob.height;
+      hInp.addEventListener("input", function(){ ob.height = hInp.value; });
+      cH.appendChild(hInp);
 
-    g3.appendChild(cW); g3.appendChild(cH); g3.appendChild(cA);
-    wrap.appendChild(g3);
+      var cA = el("div");
+      var la2 = el("label"); la2.appendChild(document.createTextNode("나이 ")); la2.appendChild(el("em",null,"세"));
+      cA.appendChild(la2);
+      var ageInp = document.createElement("input");
+      ageInp.className = "inp"; ageInp.type = "number"; ageInp.inputMode = "numeric"; ageInp.step = "1";
+      ageInp.placeholder = "32"; ageInp.value = ob.age || "";
+      ageInp.addEventListener("input", function(){ ob.age = ageInp.value; });
+      cA.appendChild(ageInp);
+
+      g3.appendChild(cH); g3.appendChild(cA);
+      wrap.appendChild(g3);
+      wrap.appendChild(el("div","onb-extra-note","나이와 키는 영양 목표 계산에만 참고합니다. 나중에 설정에서 입력하셔도 됩니다."));
+    }
   }
 
   if(ob.step === 3){
@@ -12838,7 +12956,7 @@ function renderOnboard(){
       bGuide.innerHTML = '<b>' + icoHtml("lightbulb", "첫 사이클은 스쿼트 한 종목으로 적응합니다") + '</b><br>처음 시작하시는 분들은 첫 사이클에서 스쿼트 단일 종목으로 자세와 루틴에 적응한 뒤, 이후 사이클부터 다른 종목들을 하나씩 추가해 나가는 방향으로 진행합니다.<br><br>F45 프로그램도 벅차고 개인 운동 시간을 따로 빼기 여의치 않다면, <b>가장 중요하고 평생 해야 할 동작인 스쿼트 한 종목만 꾸준히 하셔도 충분합니다.</b>';
       wrap.appendChild(bGuide);
     } else {
-      if(!cpSel) cpSel = { ids: [] };
+      if(!cpSel) cpSel = { ids: (sesList().length ? sesList().slice() : ["sq"]) };
       wrap.appendChild(el("h1","onb-h","이번 사이클 동안 할 종목"));
       wrap.appendChild(el("p","onb-p","고른 종목으로 이번 사이클을 진행합니다. 사이클마다 다시 고를 수 있습니다."));
       wrap.appendChild(cyclePickBody(function(){ renderOnboard(); }));
@@ -12906,7 +13024,7 @@ function renderOnboard(){
 
   if(ob.step === 5 && ob.kind === "ongoing"){
     wrap.classList.add("cp-mode");
-    if(!cpSel) cpSel = { ids: [] };
+    if(!cpSel) cpSel = { ids: (sesList().length ? sesList().slice() : ["sq"]) };
     if(ob.mode === "beginner"){
       cpSel = { ids: ["sq"] };
       wrap.appendChild(el("h1","onb-h","스쿼트 요일 선택"));
@@ -12986,6 +13104,15 @@ function renderOnboard(){
     }
   }
 
+  if(ob.step === totalSteps){
+    var sumBox = el("div","onb-sum");
+    sumBox.id = "onbSummary";
+    sumBox.appendChild(elHTML("div","onb-sum-t", icoHtml("clipboard", "시작 전 요약")));
+    sumBox.appendChild(el("div","onb-sum-d", onbSummaryText()));
+    wrap.appendChild(sumBox);
+    wrap.appendChild(onbHofBox());
+  }
+
   var err = el("div","onb-err", ob.err || "");
   wrap.appendChild(err);
 
@@ -13000,6 +13127,16 @@ function renderOnboard(){
   next.onclick = function(){ obNext(); };
   row.appendChild(next);
   foot.appendChild(row);
+  if(ob.step === totalSteps && ob.kind === "ongoing"){
+    var quick = elHTML("button","onb-quick", icoHtml("zap", "나중에 입력하고 바로 시작"));
+    quick.type = "button";
+    quick.id = "onbQuickStart";
+    quick.onclick = function(){ obQuickFinish(); };
+    foot.appendChild(quick);
+    foot.appendChild(el("div","onb-note", (ob.mode === "experienced")
+      ? "1RM은 나중에 설정 › 1RM · 기록에서 넣으실 수 있습니다. 지금은 바로 메인 화면으로 들어갑니다."
+      : "종목과 요일은 나중에 설정에서 바꾸실 수 있습니다. 지금은 바로 메인 화면으로 들어갑니다."));
+  }
   if(ob.step === 1) foot.appendChild(el("div","onb-note","기록은 이 기기 브라우저에만 저장됩니다. 다른 곳으로 보내지 않습니다."));
   wrap.appendChild(foot);
 
@@ -13020,7 +13157,7 @@ function obNext(){
   if(ob.step === 3){
     ob.step = 4;
     if(ob.mode === "beginner") cpSel = { ids: ["sq"] };
-    else if(ob.kind === "new" && !cpSel) cpSel = { ids: [] };
+    else if(ob.kind === "new" && !cpSel) cpSel = { ids: (sesList().length ? sesList().slice() : ["sq"]) };
     renderOnboard(); return;
   }
   if(ob.step === 4){
@@ -13053,6 +13190,11 @@ function finishOnboard(){
   put(K.profile, S.profile);
   put(K.bw, S.bw);
   put(K.unit, S.unit);
+  try{
+    if(window.F45Team && window.F45Team.setHofPref){
+      window.F45Team.setHofPref(hofPrefMode(), S.profile.name).catch(function(){});
+    }
+  }catch(_){}
   if(ob.kind === "ongoing"){
     var cNum = Math.max(1, Number(ob.cycNum) || 1);
     var cWk = Math.max(1, Math.min(cycleWeeks(), Number(ob.cycWeek) || 1));
@@ -14649,7 +14791,8 @@ function renderCoachFbArchive(){
       body.appendChild(el("div","cfa-empty","아직 받은 이코치 피드백이 없습니다. 이코치가 1:1 피드백을 보내면 여기에 차곡차곡 모입니다."));
       return;
     }
-    items.forEach(function(it){
+    var moreWrap = null, moreBtn = null;
+    items.forEach(function(it, idx){
       var unread = !it.readAt;
       var btn = document.createElement("button");
       btn.type = "button";
@@ -14664,8 +14807,36 @@ function renderCoachFbArchive(){
       btn.onclick = function(){
         if(typeof window.openCoachFeedbackModal === "function") window.openCoachFeedbackModal(it, { fromArchive: true });
       };
-      body.appendChild(btn);
+      if(idx < 2){
+        body.appendChild(btn);
+      } else {
+        /* 최신 2건 뒤의 이전 피드백은 접어 두고 토글로만 펼칩니다 */
+        if(!moreWrap){
+          moreWrap = el("div","cfa-extra");
+          moreWrap.id = "coachFbArchiveMoreWrap";
+          moreWrap.style.display = "none";
+          body.appendChild(moreWrap);
+        }
+        moreWrap.appendChild(btn);
+      }
     });
+    if(items.length > 2 && moreWrap){
+      var hiddenN = items.length - 2;
+      var moreLabel = "이전 피드백 더보기 (" + hiddenN + "건) ▾";
+      moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.id = "coachFbArchiveMore";
+      moreBtn.className = "cfa-more";
+      moreBtn.setAttribute("aria-expanded", "false");
+      moreBtn.textContent = moreLabel;
+      moreBtn.onclick = function(){
+        var open = moreWrap.style.display !== "none";
+        moreWrap.style.display = open ? "none" : "block";
+        moreBtn.setAttribute("aria-expanded", open ? "false" : "true");
+        moreBtn.textContent = open ? moreLabel : "접기 ▴";
+      };
+      body.appendChild(moreBtn);
+    }
   }).catch(function(){
     if(token !== _coachFbArchiveToken) return;
     clearNode(body);
