@@ -4464,7 +4464,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.8";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.9";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -7108,6 +7108,48 @@ function f45CoachFor(name, fmt){
   var f = F45_PROG_COACH_FALLBACK[fk];
   return { name:nm, fmt:fk, meta:"", pace:f.pace, load:f.load, str:f.str, base:true };
 }
+function openF45PhaseModal(phaseLbl){
+  var ov = document.createElement("div");
+  ov.id = "f45PhaseModal";
+  ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px";
+  ov.onclick = function(e){ if(e.target === ov) ov.remove(); };
+  var box = document.createElement("div");
+  box.style.cssText = "width:100%;max-width:370px;background:var(--card,#14171f);border:1px solid rgba(96,165,250,.4);border-radius:18px;padding:20px 18px 16px;color:var(--ink,#f5f2eb);box-shadow:0 20px 50px rgba(0,0,0,.55)";
+  var isTrans = /transition/i.test(String(phaseLbl || ""));
+  var periodTxt = isTrans ? "2026.12.07 ~ 2027.01.03 (4주)" : "현재 진행 중인 F45 공식 페이즈";
+  var featHtml = isTrans
+    ? '연말을 마무리하고 <b style="color:var(--ink,#fff)">2027년 1월 4일 Series 1</b>로 넘어가기 전, 정규 시즌 부담에서 벗어나 즐겁게 운동 리듬과 컨디션을 유지하는 <b style="color:#60A5FA">전환(Transition) 페이즈</b>입니다.<br><span style="color:var(--muted,#94a3b8);font-size:12px">• 하이브리드 3일(월 Mont Blanc · 금 MVP · 토 Hollywood) · 근력 2일(화 Major 6 · 목 ZEUS) · 유산소 1일(수 Docklands)</span>'
+    : 'F45 삼산점의 주간 수업 구성에 맞춰 근력·유산소·하이브리드 밸런스를 챙기는 정규 페이즈입니다.';
+  var goalsHtml = isTrans
+    ? '<div>• <b style="color:var(--ink,#fff)">출석 리듬 유지:</b> 연말 일정 중에도 주 3~5회 출석으로 운동 습관 끊지 않기</div>'
+      + '<div>• <b style="color:var(--ink,#fff)">자세·템포 점검:</b> 근력 데이(Major 6·ZEUS)는 무리한 증량보다 정확한 폼 다지기</div>'
+      + '<div>• <b style="color:var(--ink,#fff)">베이스 체력 확보:</b> 1월 4일 새 Series 1을 부상 없이 최상 컨디션으로 맞이하기</div>'
+    : '<div>• <b style="color:var(--ink,#fff)">주간 목표 출석:</b> 주 3~5회 규칙적 출석으로 4주 변화 카드 해금</div>'
+      + '<div>• <b style="color:var(--ink,#fff)">포맷별 페이스:</b> 근력은 정확한 가동범위, 유산소·하이브리드는 꾸준한 심박 유지</div>';
+  box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">'
+    + '<span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid rgba(96,165,250,.45);background:rgba(29,78,216,.18);color:#93C5FD">' + escHtml(phaseLbl) + '</span>'
+    + '<span style="font-size:11.5px;color:var(--muted,#94a3b8);font-weight:600">' + periodTxt + '</span>'
+    + '</div>'
+    + '<div style="font-size:15.5px;font-weight:900;margin-bottom:10px;letter-spacing:-.2px">페이즈 특징 · 주요 훈련 목표</div>'
+    + '<div style="display:flex;flex-direction:column;gap:10px;font-size:12.8px;line-height:1.62;color:var(--ink-2,#cbd5e1)">'
+    + '<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px 12px">'
+    + '<div style="font-size:11px;font-weight:800;color:#60A5FA;margin-bottom:4px">페이즈 특징</div>'
+    + '<div>' + featHtml + '</div>'
+    + '</div>'
+    + '<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:5px">'
+    + '<div style="font-size:11px;font-weight:800;color:#F5C451;margin-bottom:2px">주요 훈련 목표</div>'
+    + goalsHtml
+    + '</div>'
+    + '</div>';
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = "확인";
+  btn.style.cssText = "margin-top:14px;width:100%;padding:11px;border-radius:12px;border:0;background:linear-gradient(135deg,#1D4ED8,#2563EB);color:#fff;font-size:13.5px;font-weight:800;cursor:pointer";
+  btn.onclick = function(){ ov.remove(); };
+  box.appendChild(btn);
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+}
 function openF45InbodyHelp(){
   var ov = document.createElement("div");
   ov.id = "f45InbodyHelpModal";
@@ -7189,7 +7231,17 @@ function renderF45Main(){
   var c1 = el("div","f45-card f45-hero" + (closedInfo ? " is-closed" : ""));
   var kick = el("div","f45-kick");
   kick.appendChild(el("span", null, "TODAY · F45 CLASS"));
-  kick.appendChild(el("span","ph", phaseLbl));
+  var phBtn = el("button","ph");
+  phBtn.type = "button";
+  phBtn.style.cssText = "cursor:pointer;display:inline-flex;align-items:center;gap:4px";
+  phBtn.setAttribute("aria-label", phaseLbl + " 특징 및 훈련 목표 보기");
+  phBtn.textContent = phaseLbl + " ";
+  var phDot = document.createElement("span");
+  phDot.textContent = "?";
+  phDot.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;font-size:9.5px;font-weight:900;background:rgba(96,165,250,.22);color:#93C5FD";
+  phBtn.appendChild(phDot);
+  phBtn.onclick = function(){ openF45PhaseModal(phaseLbl); };
+  kick.appendChild(phBtn);
   c1.appendChild(kick);
   var tr = el("div","f45-title-row");
   if(closedInfo){
