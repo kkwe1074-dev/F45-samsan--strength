@@ -4466,7 +4466,7 @@ var CONTACT = {
 };
 
 var P = "st55.";
-var APP_VER = "3.0.15";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
+var APP_VER = "3.0.16";  /* 이 화면이 올라갈 때마다 함께 올립니다 */
 var K = {
   onboard: P+"onboard", profile: P+"profile", bw: P+"bw", unit: P+"unit", theme: P+"theme",
   moves: P+"moves", vars: P+"vars", next: P+"next", nextdone: P+"nextdone", cyc: P+"cyc", tdur: P+"tdur", restmode: P+"restmode", rmpct: P+"rmpct", begpct: P+"begpct", lifts: P+"lifts", ses: P+"ses",
@@ -19761,18 +19761,49 @@ function boot(){
   var rc = $("rpCancel"); if(rc) rc.onclick = closeRepSheet;
   var s3 = $("ssCancel"); if(s3) s3.onclick = closeStopSheet;
 
-  /* 날짜가 바뀌면 카드를 새로 그립니다 */
+  /* 날짜가 바뀌거나 2시간 이상 지나 다시 열면 F45 CLASS 홈으로 시작합니다 */
+  var F45_IDLE_RESET_MS = 2 * 60 * 60 * 1000;
+  function touchActiveStamp(){
+    try{
+      localStorage.setItem("f45s_last_active_at", String(Date.now()));
+      localStorage.setItem("f45s_last_active_day", todayIso());
+    }catch(e){}
+  }
+  function maybeResetToF45Home(doRender){
+    try{
+      if(!S || !S.prefs || !S.prefs.onboarded) return false;
+      if(typeof isAdminView === "function" && isAdminView()) return false;
+      var lastAt = Number(localStorage.getItem("f45s_last_active_at") || 0);
+      var lastDay = localStorage.getItem("f45s_last_active_day") || "";
+      var now = Date.now(), t = todayIso();
+      var expired = !lastAt || (now - lastAt >= F45_IDLE_RESET_MS) || (lastDay && lastDay !== t);
+      touchActiveStamp();
+      if(expired && S.prefs.mode !== "f45"){
+        S.prefs.mode = "f45";
+        put(K.prefs, S.prefs);
+        if(doRender && typeof render === "function") render();
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  maybeResetToF45Home(true);
+  ["pointerdown","keydown"].forEach(function(ev){
+    document.addEventListener(ev, touchActiveStamp, { passive:true });
+  });
+
   var dayStamp = todayIso();
   function checkDay(){
     var t = todayIso();
-    if(t !== dayStamp){ dayStamp = t; render(); return true; }
+    if(t !== dayStamp){ dayStamp = t; maybeResetToF45Home(false); render(); return true; }
     return false;
   }
   setInterval(checkDay, 30000);
   document.addEventListener("visibilitychange", function(){
-    if(!document.hidden) checkDay();
+    if(document.hidden){ touchActiveStamp(); }
+    else { if(!maybeResetToF45Home(true)) checkDay(); }
   });
-  window.addEventListener("focus", checkDay);
+  window.addEventListener("focus", function(){ if(!maybeResetToF45Home(true)) checkDay(); });
 
   $("memo").addEventListener("input", function(){
     put(K.note(todayIso()), $("memo").value);
