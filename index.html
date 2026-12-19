@@ -13700,6 +13700,24 @@ function addSettingsSaveBtn(box){
   box.appendChild(el("div","set-savehint","입력한 내용은 누르지 않아도 자동으로 저장됩니다. 저장하기를 누르면 바로 저장하고 설정 메뉴로 돌아갑니다."));
 }
 
+function openReportThanksModal(){
+  var old = document.getElementById("reportThanksModal"); if(old) old.remove();
+  var ov = el("div","modal on"); ov.id = "reportThanksModal";
+  ov.style.display = "flex"; ov.style.zIndex = "970";
+  var mb = el("div","modal-box"); mb.style.maxWidth = "340px"; mb.style.textAlign = "center";
+  mb.innerHTML = ''
+    + '<div style="display:flex;justify-content:center;margin:4px 0 12px;color:#34D399"><span class="ico-inline" style="gap:0;font-size:30px">' + svgIcon("checkCircle") + '</span></div>'
+    + '<div style="font-size:17px;font-weight:900;color:var(--ink);letter-spacing:-.3px;margin-bottom:8px">소중한 제보 감사합니다.</div>'
+    + '<div style="font-size:12.5px;line-height:1.6;color:var(--dim);margin-bottom:16px">보내주신 내용은 확인 후 빠르게 반영하겠습니다.</div>'
+    + '<button type="button" id="rtOkay" class="btn pri wide" style="width:100%">확인</button>';
+  ov.appendChild(mb);
+  document.body.appendChild(ov);
+  var close = function(){ ov.remove(); };
+  ov.onclick = function(e){ if(e.target === ov) close(); };
+  var ok = document.getElementById("rtOkay");
+  if(ok) ok.onclick = close;
+}
+
 function renderSettings(){
   var box = $("settings");
   clearNode(box);
@@ -15551,7 +15569,7 @@ function renderSettings(){
         rta.value = "";
         shotDataUrl = ""; shotInp.value = ""; shotPrev.style.display = "none";
         rBtn.disabled = false; rBtn.textContent = "제보 보내기";
-        toast("오류 제보가 이코치에게 전달되었습니다. 감사합니다!");
+        openReportThanksModal();
         loadMyReports();
       }).catch(function(e){
         rBtn.disabled = false; rBtn.textContent = "제보 보내기";
